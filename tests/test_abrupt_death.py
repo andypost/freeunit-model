@@ -37,6 +37,7 @@ def test_abrupt_worker_sigkill_recovery():
 
     router.register_worker("test_app", 99, q, sock)
     worker.on_send_response_to_router = router.on_worker_response_msg
+    worker.on_exit = router.on_worker_death
 
     # Simulate long running request
     def slow_handler(req):
@@ -62,6 +63,81 @@ def test_abrupt_worker_sigkill_recovery():
 
     # Verify that worker is dead
     assert worker.state.name == "DEAD"
+
+
+def _router_with_workers(worker_ids):
+    loop = SimEventLoop()
+    shm = SharedMemoryPool(loop, max_segments=4)
+    listener = Listener(loop, num_engines=1)
+    router = Router(loop, listener, shm, num_engines=1)
+    workers = []
+    for wid in worker_ids:
+        q = AppQueue(loop)
+        sock = UnixSocketPair(loop, name=f"worker_{wid}_sock")
+        w = AppWorker(loop, worker_id=wid, app_id="test_app", app_queue=q,
+                      socket_pair=sock, shm_pool=shm)
+        router.register_worker("test_app", wid, q, sock)
+        w.on_send_response_to_router = router.on_worker_response_msg
+        w.on_exit = router.on_worker_death
+        w.handler = lambda req: UnitResponse(status=200, content=b"ok")
+        workers.append(w)
+    return loop, shm, listener, router, workers
+
+
+def test_queued_request_of_dead_worker_is_sent_again_with_its_buffer():
+    """A request that the dead process never took runs on another process.
+
+    In master the router keeps the request buffer in req_rpc_data->msg_info
+    until the request ends (nxt_router_app_prepare_request(),
+    src/nxt_router.c:9286 at master f87172a9f).  A request still in the
+    queue is taken by another process, or retracted and sent again from the
+    same buffer (nxt_router_app_resend(), src/nxt_router.c:8712, 8743-8744).
+    No second request buffer is allocated, and none is lost.
+    """
+    loop, shm, listener, router, (w1, w2) = _router_with_workers([1, 2])
+    completed = []
+    listener.on_response_complete = lambda c, r: completed.append(r.status)
+    conn = listener.accept_client()
+    router.on_listener_request(0, conn, UnitRequest(target="/", path="/"), app_id="test_app")
+    allocations = shm.total_allocations
+
+    # Worker 1 dies before it reads its queue.
+    w1.crash_sigkill()
+    loop.run_until_idle()
+
+    assert completed == [200]
+    assert w2.requests_handled == 1
+    trace = [r.action for r in loop.get_trace()]
+    assert "redispatch_after_worker_death" in trace
+    # The request was sent again from its own buffer: the only new
+    # allocations are the response chunks of worker 2.
+    request_allocs = [r for r in loop.get_trace()
+                      if r.action == "dispatched_via_app_queue"]
+    assert len(request_allocs) == 2
+    checker = InvariantChecker(shm)
+    assert checker.verify_trace(loop.get_trace()) == []
+    assert shm.total_allocations - allocations <= 1
+
+
+def test_queued_request_of_sole_dead_worker_frees_its_buffer():
+    """Killing the only process right after dispatch leaks no chunk.
+
+    The request was not taken, so the router retracts it
+    (nxt_router_msg_retract(), src/nxt_router.c:1400-1440 at master
+    f87172a9f).  When the request ends, nxt_router_msg_cancel()
+    (src/nxt_router.c:1481-1509) clears is_port_mmap_sent on a retracted
+    buffer, so nxt_port_mmap_buf_completion() frees all of its chunks.
+    """
+    loop, shm, listener, router, (w1,) = _router_with_workers([1])
+    conn = listener.accept_client()
+    router.on_listener_request(0, conn, UnitRequest(target="/", path="/"), app_id="test_app")
+
+    w1.crash_sigkill()
+    loop.run_until_idle()
+
+    checker = InvariantChecker(shm)
+    assert checker.check_shm_leak(), checker.violations
+    assert checker.verify_trace(loop.get_trace()) == []
 
 
 if __name__ == "__main__":
