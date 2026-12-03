@@ -34,6 +34,8 @@ Models:
   releases the request (src/nxt_unit.c:2621-2627) and the unused tail of a
   response buffer right after the send (src/nxt_unit.c:3661-3680); the
   router releases the sent response chunks (nxt_port_mmap_buf_completion).
+- A response header name over 255 bytes, refused by the language module
+  (see MODULE_KINDS and _refuse_long_field_names()).
 - Detached response completion (nxt_port_detached_t).
 - Request limits (max_requests), abrupt worker crashes and shutdowns.
 """
@@ -61,6 +63,7 @@ from unit_model.c_types import (
     NXT_UNIT_SHM_UNKNOWN,
     PORT_MMAP_CHUNK_SIZE,
     PORT_MMAP_DATA_SIZE,
+    NXT_UNIT_FIELD_NAME_MAX,
     CNxtUnitField,
     CNxtUnitResponse,
     PortMsg,
@@ -73,6 +76,43 @@ from unit_model.engine.event_loop import SimEventLoop
 from unit_model.engine.ipc_queue import AppQueue
 from unit_model.engine.ipc_socket import SocketDatagram, UnixSocketPair
 from unit_model.engine.shm_pool import SharedMemoryPool
+
+
+# The language module of the worker, and what it does with a response header
+# name over NXT_UNIT_FIELD_NAME_MAX bytes.  Read at FreeUnit master f87172a9f:
+#
+# "module_response": the module sends its own 500, no fields, no body.
+#     nxt_php_send_headers() calls nxt_unit_response_init(req, 500, 0, 0)
+#     and returns SAPI_HEADER_SEND_FAILED (src/nxt_php_sapi.c:2096-2108);
+#     the request then ends with nxt_unit_request_done(req, NXT_UNIT_OK)
+#     (src/nxt_php_sapi.c:1931), which sends that header with the last flag
+#     (src/nxt_unit.c:5050-5056).
+# "rpc_error": the module fails the request; nxt_unit_request_done() with
+#     an error sends RPC_ERROR (src/nxt_unit.c:5029-5031, 5065-5066) and the
+#     router answers 503 (nxt_router_response_error_handler(),
+#     src/nxt_router.c:7085-7108).  WSGI start_response() raises ValueError
+#     (src/python/nxt_python_wsgi.c:1031-1039); ASGI add_field raises
+#     ValueError (src/python/nxt_python_asgi.c:1447-1456); PSGI returns
+#     NXT_UNIT_ERROR (src/perl/nxt_perl_psgi.c:848-854); Rack fails
+#     nxt_ruby_hash_info() (src/ruby/nxt_ruby.c:917-923, 987-991) and the
+#     request ends with NXT_UNIT_ERROR (src/ruby/nxt_ruby.c:653-659).
+# "process_exit": setHeader() throws a TypeError
+#     (src/nodejs/unit-http/http_server.js:97-100); uncaught, it ends the
+#     process, and nxt_port_rpc_remove_peer() calls the same error handler
+#     for the stream (src/nxt_port_rpc.c:561), so the router answers 503.
+# "field_dropped": the field is left out and the response goes on.
+#     Go skips the name (go/response.go:75-77, 88-90); Java logs a warning
+#     and returns (src/java/nxt_jni_Response.c:270-275).
+MODULE_KINDS: Dict[str, str] = {
+    "php": "module_response",
+    "python_wsgi": "rpc_error",
+    "python_asgi": "rpc_error",
+    "perl": "rpc_error",
+    "ruby": "rpc_error",
+    "nodejs": "process_exit",
+    "go": "field_dropped",
+    "java": "field_dropped",
+}
 
 
 class WorkerState(Enum):
@@ -133,6 +173,7 @@ class AppWorker:
         static_script: bool = False,
         script_exists: bool = True,
         has_port_queue: bool = True,
+        module: str = "php",
     ):
         self.loop = loop
         self.worker_id = worker_id
@@ -146,6 +187,11 @@ class AppWorker:
         self.script_exists = script_exists
         # port_impl->queue: the router port has a queue for small messages.
         self.has_port_queue = has_port_queue
+        # The language module (MODULE_KINDS).  PHP by default: the framework
+        # profiles (engine/frameworks/) are all PHP applications.
+        if module not in MODULE_KINDS:
+            raise ValueError(f"unknown module kind {module!r}")
+        self.module = module
 
         self.state: WorkerState = WorkerState.IDLE
         self.requests_handled: int = 0
@@ -353,6 +399,10 @@ class AppWorker:
         if self.state == WorkerState.DEAD:
             return
 
+        resp = self._refuse_long_field_names(resp)
+        if resp is None:
+            return
+
         ctx = ResponseContext(resp=resp)
         ctx.pending_writes = deque(resp.writes())
         self._resp = ctx
@@ -368,6 +418,73 @@ class AppWorker:
             writes=len(ctx.pending_writes),
         )
         self._continue_response()
+
+    def _refuse_long_field_names(self, resp: UnitResponse) -> Optional[UnitResponse]:
+        """What the module does with a header name over 255 bytes.
+
+        Returns the response to send, or None when the request has ended
+        another way.  The kinds and their master code are listed at
+        MODULE_KINDS (read at FreeUnit master f87172a9f).  The model checks
+        before nxt_unit_response_init(); WSGI, PSGI and Rack check there too,
+        while PHP, ASGI and Node.js have the buffer already, and libunit frees
+        it when the request is released.
+        """
+        long_names = [
+            h.name for h in resp.headers
+            if len(h.name.encode("utf-8")) > NXT_UNIT_FIELD_NAME_MAX
+        ]
+        if not long_names:
+            return resp
+
+        mechanism = MODULE_KINDS[self.module]
+        self.loop.record_trace(
+            f"worker_{self.worker_id}",
+            "response_header_name_too_long",
+            stream=self.current_stream,
+            module=self.module,
+            mechanism=mechanism,
+            name_bytes=max(len(n.encode("utf-8")) for n in long_names),
+        )
+
+        if mechanism == "module_response":
+            return UnitResponse(status=500, headers=[], content=b"")
+
+        if mechanism == "field_dropped":
+            return UnitResponse(
+                status=resp.status,
+                headers=[h for h in resp.headers if h.name not in long_names],
+                content=resp.content,
+                content_length=resp.content_length,
+                write_sizes=resp.write_sizes,
+                flush_header_first=resp.flush_header_first,
+            )
+
+        if mechanism == "process_exit":
+            # The process ends with the request in flight.  The model has one
+            # path for that: the router unmaps the segments of the gone
+            # process and fails its streams (crash_sigkill()).
+            self.crash_sigkill()
+            return None
+
+        # "rpc_error": nxt_unit_request_done(req, NXT_UNIT_ERROR) skips the
+        # response and sends a bare RPC_ERROR message with the last flag
+        # (src/nxt_unit.c:5059-5071), then releases the request.
+        ctx = ResponseContext(resp=resp)
+        self._resp = ctx
+        msg = PortMsg(
+            stream=self.current_stream or 0,
+            pid=self.worker_id,
+            reply_port=0,
+            type=PortMsgType.RPC_ERROR,
+            last=True,
+            mmap=False,
+        )
+        self.loop.record_trace(
+            f"worker_{self.worker_id}", "rpc_error_sent", stream=self.current_stream
+        )
+        self._req_send(ctx, msg, b"")
+        self._request_info_release()
+        return None
 
     def _continue_response(self) -> None:
         """Run the response state machine until it blocks or completes."""
