@@ -51,6 +51,16 @@ NXT_NNCQ_SIZE = 16384
 NXT_PORT_QUEUE_SIZE = NXT_NNCQ_SIZE
 NXT_PORT_QUEUE_MSG_SIZE = 31
 
+# A header name has at most 255 bytes on either side of the port boundary.
+# Read at FreeUnit master f87172a9f: nxt_unit_field_t.name_length is a
+# uint8_t (src/nxt_unit_field.h:27).  The HTTP parser refuses a longer
+# request name with NXT_HTTP_PARSE_TOO_LARGE_FIELD (NXT_HTTP_MAX_FIELD_NAME
+# 0xFF, src/nxt_http_parse.c:28, 578-579, 598-599), which is a 431.  Each
+# language module refuses a longer response name before
+# nxt_unit_response_add_field().  The model refuses it in serialize(),
+# where ctypes would wrap it (a c_uint8 set to 300 reads back 44).
+NXT_UNIT_FIELD_NAME_MAX = 0xFF
+
 # libunit response buffers (src/nxt_unit.c:30-38).
 NXT_UNIT_NONE_FIELD = 0xFFFFFFFF                 # src/nxt_unit_request.h:15
 NXT_UNIT_MAX_PLAIN_SIZE = 1024                   # :30
@@ -355,6 +365,21 @@ class QueueItem:
         )
 
 
+class FieldNameTooLong(ValueError):
+    """A header name longer than NXT_UNIT_FIELD_NAME_MAX bytes."""
+
+
+def check_field_names(headers: List["HttpHeaderField"], side: str) -> None:
+    """Refuse a header name that does not fit the uint8_t name_length
+    (src/nxt_unit_field.h:27 at FreeUnit master f87172a9f)."""
+    for h in headers:
+        n = len(h.name.encode("utf-8"))
+        if n > NXT_UNIT_FIELD_NAME_MAX:
+            raise FieldNameTooLong(
+                f"{side} header name of {n} bytes exceeds "
+                f"{NXT_UNIT_FIELD_NAME_MAX} (uint8_t name_length)")
+
+
 @dataclass
 class HttpHeaderField:
     name: str
@@ -384,6 +409,7 @@ class UnitRequest:
 
     def serialize(self) -> bytes:
         """Serializes request into an exact nxt_unit_request_t byte buffer."""
+        check_field_names(self.headers, "request")
         # Calculate offsets
         req_hdr_size = ctypes.sizeof(CNxtUnitRequest)
         fields_size = len(self.headers) * ctypes.sizeof(CNxtUnitField)
@@ -574,6 +600,7 @@ class UnitResponse:
 
     def serialize(self) -> bytes:
         """Serializes response into an exact nxt_unit_response_t byte buffer."""
+        check_field_names(self.headers, "response")
         resp_hdr_size = ctypes.sizeof(CNxtUnitResponse)
         fields_size = len(self.headers) * ctypes.sizeof(CNxtUnitField)
         payload_start = resp_hdr_size + fields_size

@@ -95,6 +95,14 @@ class Router:
         # Worker registrations: app_id -> List[(worker_id, app_queue, socket_pair)]
         self.workers: Dict[str, List[Tuple[int, AppQueue, UnixSocketPair]]] = {}
         self.worker_rr_index: Dict[str, int] = {}
+        # app_id -> number of targets (app->targets_count, src/nxt_router.c:3635
+        # at FreeUnit master f87172a9f).  An app without "targets" has one
+        # target, index 0.  See on_listener_request().
+        self.app_targets: Dict[str, int] = {}
+
+    def set_app_targets(self, app_id: str, count: int) -> None:
+        """Set how many targets an application has (default 1)."""
+        self.app_targets[app_id] = count
 
     def register_worker(
         self,
@@ -215,6 +223,24 @@ class Router:
             return
 
         if action == RouteAction.PASS:
+            if req.app_target >= self.app_targets.get(app_id, 1):
+                # A target the application does not have.  Read at FreeUnit
+                # master f87172a9f: nxt_router_application_init() returns
+                # NXT_DECLINED when the name is not in app->targets
+                # (src/nxt_router.c:4508-4515), and nxt_http_pass_query()
+                # answers NXT_DECLINED with nxt_http_request_error(404)
+                # (src/nxt_http_route.c:1488-1493).  No request goes to the
+                # application.  Master looks the target up by name; the
+                # model uses the index in req.app_target.
+                self.loop.record_trace(
+                    f"engine_{engine_id}",
+                    "target_not_found_404",
+                    stream=stream_id,
+                    app_id=app_id,
+                    app_target=req.app_target,
+                )
+                self._fail_stream(rpc, 404)
+                return
             self._dispatch_to_app(rpc)
 
     def _dispatch_to_app(self, rpc: RpcStream, mmsg: Optional[MmapMsg] = None) -> None:
@@ -387,6 +413,9 @@ class Router:
             return
 
         if pmsg.type == PortMsgType.RPC_ERROR:
+            # nxt_unit_request_done() with an error sends RPC_ERROR
+            # (src/nxt_unit.c:5065-5066); nxt_router_response_error_handler()
+            # answers 503 (src/nxt_router.c:7085-7107 at master f87172a9f).
             release_chunks()
             self._fail_stream(rpc, 503)
             return
