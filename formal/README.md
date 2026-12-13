@@ -1,37 +1,74 @@
-# Formal Verification Models (`formal/`)
+# Checking FreeUnit IPC with TLA+
 
-This directory contains formal specifications proving FreeUnit's core concurrency and IPC invariants.
+The three specifications use finite workloads. TLC explores the states allowed
+by the selected configuration. The results depend on the bounds, atomic steps
+and fairness assumptions in that model.
 
----
+## Run the checks
 
-## Specifications
+Use a JDK and the [TLA+ tools](https://github.com/tlaplus/tlaplus/releases).
+Set `TLA2TOOLS` to the absolute path of `tla2tools.jar`. From the repository
+root, run these three small checks first.
 
-### 1. `FreeUnitIPC.tla`
-Formally specifies the router -> application queue of FreeUnit master
-`42251f7c9e366df31a2e70a5da3679a2fa855b3d` (`src/nxt_app_queue.h`):
-- The lockless shared-memory ring buffer (`nxt_app_queue_t`) coupled with the `READ_QUEUE` doorbell datagram.
-- The producer-side doorbell decision (`nxt_app_queue_send_bound`, `src/nxt_app_queue.h:82-144`): with one reader, ring on the `0 -> 1` transition of `notified`; with more readers, ring when the item lands at a position below `depth_bound`:
-  $$\text{Notify}(pos, W) \equiv (pos < 0) \lor (pos < W)$$
-- The reader clears the flag when it takes a notification and drains the queue before it sleeps.
-- Checks `FIFOPreserved` (items complete in enqueue order), `DoorbellBounded` and `Liveness`.
-
-A worker-side "baton pass" (a worker re-ringing peers when depth remains) is **not in master**; it was removed from this specification and is listed as a proposal in `docs/models/model-b-verification.md`.
-
-### 2. `FreeUnitNNCQ.tla`
-Formally specifies:
-- The 32-bit atomic counter wrap behavior across `NXT_APP_NNCQ_CYCLES`.
-- Proves `NoCycleCollision`: slot entry cycle markers never collide or wrap into invalid states.
-
----
-
-## Running the TLC Model Checker
-
-If you have TLA+ tools installed (e.g. `tla2tools.jar`):
-
-```bash
-# Check Dual-Channel IPC specification
-java -cp tla2tools.jar tlc2.TLC formal/tla/FreeUnitIPC.tla -config formal/tla/FreeUnitIPC.cfg
-
-# Check NNCQ Index Wrap specification
-java -cp tla2tools.jar tlc2.TLC formal/tla/FreeUnitNNCQ.tla -config formal/tla/FreeUnitNNCQ.cfg
+```sh
+cd formal/tla
+java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitIPC.cfg FreeUnitIPC.tla
+java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitNNCQ.cfg FreeUnitNNCQ.tla
+java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitRoundTrip_live.cfg FreeUnitRoundTrip.tla
 ```
+
+Leave deadlock checking enabled. A complete run reports that model checking
+completed with no error and zero states left on the queue. With TLC revision
+`6926ea7` the three runs explored 1,469, 134 and 115,550 distinct states,
+respectively. The other round-trip configurations can take much longer.
+
+## Application queue
+
+[FreeUnitIPC](tla/FreeUnitIPC.tla) follows the application queue at
+[FreeUnit 42251f7c9](https://github.com/freeunitorg/freeunit/blob/42251f7c9e366df31a2e70a5da3679a2fa855b3d/src/nxt_app_queue.h).
+A single reader gets a notification when the flag changes from zero to one.
+With several readers, the producer uses the queue position and depth bound.
+
+The default workload has three workers, eight slots and six requests.
+`WorkerConsume` appends to `completedSeq` as it dequeues each request, so
+`FIFOPreserved` checks dequeue order. Workers can finish in a different order.
+After all requests have been consumed, all workers have returned to polling
+and no notifications remain, `Done` permits a step that leaves the state
+unchanged. This lets TLC distinguish a completed workload from an unexpected
+deadlock.
+
+## Queue counters
+
+[FreeUnitNNCQ](tla/FreeUnitNNCQ.tla) uses four slots and wraps the index at
+16. [Its configuration](tla/FreeUnitNNCQ.cfg) selects `Init` and `Next`
+explicitly. `NoCycleCollision` checks that each stored cycle is below
+`Cycles`. This range check alone cannot establish slot uniqueness or correct
+wraparound for the production 32-bit counters.
+
+## Router to worker and back
+
+[FreeUnitRoundTrip](tla/FreeUnitRoundTrip.tla) follows a request through
+[FreeUnit f87172a9f](https://github.com/freeunitorg/freeunit/tree/f87172a9fd100ba06f41d943bd281b2b1c919e5e).
+The router puts a request in the application queue. The worker claims it
+and sends an acknowledgement and response to the router engine. The model
+tracks which messages use the shared ring and which use the socket, including
+the markers that preserve their order.
+
+Choose a row below and substitute its filename for `FreeUnitRoundTrip_live.cfg`
+in the third command. All six configurations use the same TLA+ module.
+
+| Configuration | Workers | Requests | Slots | What changes |
+| --- | ---: | ---: | ---: | --- |
+| [live](tla/FreeUnitRoundTrip_live.cfg) | 1 | 2 | 2 | Checks that both requests eventually receive responses under weak fairness |
+| [baseline](tla/FreeUnitRoundTrip.cfg) | 2 | 2 | 2 | Allows acknowledgement timers to expire |
+| [notimer](tla/FreeUnitRoundTrip_notimer.cfg) | 2 | 2 | 2 | Disables acknowledgement timers |
+| [depth](tla/FreeUnitRoundTrip_depth.cfg) | 1 | 3 | 3 | Fixes the notification depth bound at two |
+| [order](tla/FreeUnitRoundTrip_order.cfg) | 2 | 2 | 2 | Sends a socket message, a ring message and another socket message |
+| [cancel](tla/FreeUnitRoundTrip_cancel.cfg) | 2 | 2 | 1 | Allows request timeouts while reusing one slot |
+
+The live configuration uses `FairSpec` and checks `AllDone` without symmetry
+reduction. The others use `Spec` and check invariants and deadlocks. All
+six disable worker crashes. The model uses one router engine port and FIFO
+queues with no counter wrap. It omits shared memory segment allocation,
+message fragmentation and the worker's periodic poll timeout. The module
+header lists the remaining assumptions and links each channel to its C types.

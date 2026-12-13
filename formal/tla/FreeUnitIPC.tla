@@ -30,7 +30,7 @@ VARIABLES
     workerState,    \* [w \in 1..MaxWorkers |-> "POLLING" | "ACTIVE"]
     workerServed,   \* [w \in 1..MaxWorkers |-> Nat]
     reqEnqueued,    \* Nat
-    completedSeq    \* Sequence of request ids in completion order
+    completedSeq    \* Sequence of request ids in dequeue order
 
 vars == <<queueHead, queueTail, queueEntries, notified, doorbells, workerState,
           workerServed, reqEnqueued, completedSeq>>
@@ -103,7 +103,17 @@ WorkerFinish(w) ==
     /\ UNCHANGED <<queueHead, queueTail, queueEntries, notified, doorbells,
                    workerServed, reqEnqueued, completedSeq>>
 
+\* Once the finite workload drains, allow a step that leaves the state
+\* unchanged. TLC still checks for deadlocks in every other state.
+Done ==
+    /\ reqEnqueued = MaxRequests
+    /\ Len(completedSeq) = MaxRequests
+    /\ QueueDepth = 0
+    /\ doorbells = 0
+    /\ \A w \in 1..MaxWorkers: workerState[w] = "POLLING"
+
 Next ==
+    \/ (Done /\ UNCHANGED vars)
     \/ EnqueueRequest
     \/ \E w \in 1..MaxWorkers: WorkerConsume(w)
     \/ \E w \in 1..MaxWorkers: WorkerFinish(w)
@@ -118,7 +128,7 @@ FIFOPreserved ==
 \* MaxWorkers readers at most MaxWorkers datagrams are outstanding per burst.
 DoorbellBounded == doorbells <= MaxWorkers + MaxRequests
 
-\* Liveness: all enqueued requests are eventually completed.
+\* Liveness: once all requests have been enqueued, all are eventually taken.
 Liveness ==
     (reqEnqueued = MaxRequests) ~> (Len(completedSeq) = MaxRequests)
 
