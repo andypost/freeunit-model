@@ -141,6 +141,11 @@ sequenceDiagram
 
 ---
 
+## TLA+ models
+
+The [formal verification guide](formal/README.md) shows how to run TLC on
+the application queue, queue counters and the full router–worker round trip.
+
 ## Quickstart
 
 ### Installation
