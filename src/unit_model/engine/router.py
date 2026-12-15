@@ -99,6 +99,35 @@ class Router:
         # at FreeUnit master f87172a9f).  An app without "targets" has one
         # target, index 0.  See on_listener_request().
         self.app_targets: Dict[str, int] = {}
+        # app_id -> app->threads (src/nxt_router.c:3627, 9368 at master
+        # 944a356d5).
+        self.app_threads: Dict[str, int] = {}
+
+    def set_app_threads(self, app_id: str, threads: int) -> None:
+        """Set app->threads (default 1): the contexts in each process."""
+        self.app_threads[app_id] = threads
+
+    def depth_bound(self, app_id: str) -> int:
+        """The doorbell bound that the router passes to send_bound().
+
+        nxt_router_app_prepare_request() (src/nxt_router.c:9365-9389 at
+        FreeUnit master 944a356d5) takes max(processes * threads,
+        port_hash_count): each registered context reads the shared queue.
+        port_hash_count counts the main port of each process and each
+        context port that the router registered (comment at :9376-9386).
+        In the model every worker is one process with app_threads contexts,
+        one port for each context, so port_hash_count is workers * threads.
+
+        The model gives each worker its own AppQueue, where master has one
+        queue for the application behind its shared port
+        (NXT_SHARED_PORT_ID).  The bound is computed as master does, so a
+        queue here can get more doorbells than its single reader needs; an
+        extra doorbell is harmless (src/nxt_app_queue.h:66-73).
+        """
+        workers = len(self.workers.get(app_id, ()))
+        threads = max(1, self.app_threads.get(app_id, 1))
+        port_hash_count = workers * threads
+        return max(max(workers, 1) * threads, port_hash_count)
 
     def set_app_targets(self, app_id: str, count: int) -> None:
         """Set how many targets an application has (default 1)."""
@@ -311,7 +340,10 @@ class Router:
 
         # Pack reply_port (4 bytes) + mmap_bytes (12 bytes) into queue payload (16 bytes <= 31 bytes)
         queue_payload = rpc.engine_id.to_bytes(4, "little") + mmap_bytes
-        queue_ok, need_notify, cookie = app_queue.send(queue_payload, tracking=rpc.stream_id)
+        queue_ok, need_notify, cookie = app_queue.send_bound(
+            queue_payload, tracking=rpc.stream_id,
+            depth_bound=self.depth_bound(rpc.app_id),
+        )
 
         if queue_ok:
             self.loop.record_trace(
@@ -322,7 +354,12 @@ class Router:
                 need_notify=need_notify,
             )
             if need_notify:
-                # Send READ_QUEUE doorbell over socket
+                # Send READ_QUEUE doorbell over the worker's socket.  This is
+                # master's branch for a port that is not the shared one
+                # (src/nxt_router.c:9414-9419).  The shared port's doorbell,
+                # skipped while its socket is backlogged
+                # (nxt_port_socket_doorbell(), src/nxt_port_socket.c:307,
+                # 598-601), is not modeled: the model has no shared port.
                 doorbell_msg = PortMsg(
                     stream=0,
                     pid=0,

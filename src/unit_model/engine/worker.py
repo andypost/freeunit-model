@@ -256,7 +256,6 @@ class AppWorker:
                     tracking=item.tracking,
                     size=item.size,
                 )
-                self.app_queue.notification_received()
                 if len(item.data) >= 16:
                     reply_port = int.from_bytes(item.data[:4], "little")
                     mmsg = MmapMsg.from_bytes(item.data[4:16])
@@ -277,6 +276,16 @@ class AppWorker:
             )
 
             if pmsg.type == PortMsgType.READ_QUEUE:
+                # A READ_QUEUE is a doorbell, not a message: clear the flag
+                # and read the queue again (src/nxt_unit.c:9410-9416 at
+                # FreeUnit master 944a356d5).  Taking an item does not clear
+                # it; draining the queue does (AppQueue.recv()).
+                self.app_queue.notification_received()
+                if self.app_queue.is_empty():
+                    # A redundant doorbell: read the next datagram in this
+                    # loop.  A recursive call per READ_QUEUE overflows the
+                    # Python stack with ~1,000 doorbells on one socket.
+                    continue
                 self._check_next_work()
                 return
 
