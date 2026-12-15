@@ -133,11 +133,24 @@ class SimEventLoop:
         self.running = False
         return count
 
+    def _drop_cancelled_head(self) -> None:
+        """Remove cancelled events from the top of the heap."""
+        while self._heap and self._heap[0].cancelled:
+            heapq.heappop(self._heap)
+
     def run_until_time(self, until_ns: int, max_steps: int = 100_000) -> int:
-        """Advance simulation until the specified time."""
+        """Advance simulation until the specified time.
+
+        Cancelled events are dropped before the time check. Otherwise a
+        cancelled event at or before until_ns lets step() run the next live
+        event even when that event is after until_ns.
+        """
         self.running = True
         count = 0
-        while count < max_steps and self._heap and self._heap[0].time_ns <= until_ns:
+        while count < max_steps:
+            self._drop_cancelled_head()
+            if not self._heap or self._heap[0].time_ns > until_ns:
+                break
             if not self.step():
                 break
             count += 1
