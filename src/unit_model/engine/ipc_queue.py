@@ -161,6 +161,17 @@ class AppQueue:
         )
         return item
 
+    def queued(self, cookie: int, tracking: int) -> bool:
+        """nxt_app_queue_queued(): the item is still waiting for a worker.
+
+        A read only: it takes nothing.  In C the slot's tracking word still
+        equals the stream; here the slot is still QUEUED with that tracking.
+        """
+        if not 0 <= cookie < self.capacity:
+            return False
+        slot = self.slots[cookie]
+        return slot.state == QueueItemState.QUEUED and slot.tracking == tracking
+
     def notification_received(self) -> None:
         """nxt_app_queue_notification_received: worker clears notified flag."""
         self.notified = 0

@@ -76,6 +76,9 @@ NXT_UNIT_SHM_RETRY = 60                          # :47, seconds
 # Queue drain wait before a request moves to the socket (src/nxt_unit.c:56-57).
 NXT_UNIT_DRAIN_YIELDS = 100
 NXT_UNIT_DRAIN_TIMEOUT_MS = 1000
+# The acknowledgement deadline of a request when "limits": {"timeout"} is 0
+# (src/nxt_router.h:160 at FreeUnit master 944a356d5, commit cea341c).
+NXT_APP_ACK_TIMEOUT_MS = 5000
 NXT_HAVE_SIGNALFD = 1
 
 NXT_OK = 0
