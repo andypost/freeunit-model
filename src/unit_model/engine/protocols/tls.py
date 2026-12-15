@@ -1,11 +1,22 @@
-"""TLS 1.3 0-RTT & Session Resumption Engine.
+"""TLS 1.3 handshake, session resumption and shutdown.
 
-Faithfully models FreeUnit's TLS lifecycle (nxt_conn_tls.c, OpenSSL 3.0+ EVP callback):
-- Full TLS 1.3 Handshake (1.5 RTT)
-- Session Ticket Resumption via NewSessionTicket (1.0 RTT)
-- 0-RTT Early Data with Anti-Replay Cache (RFC 8446 Section 8)
-- Session ticket rotation callback (SSL_CTX_set_tlsext_ticket_key_evp_cb)
-- Anti-replay rejection with HTTP 425 Too Early fallback
+FreeUnit's TLS code is src/nxt_openssl.c and src/nxt_tls.h (there is no
+nxt_conn_tls.c).  Read at FreeUnit master 944a356d5:
+
+- Full TLS 1.3 handshake (1.5 RTT).
+- Session ticket resumption (1.0 RTT).  With "tickets" configured the keys
+  go to OpenSSL through SSL_CTX_set_tlsext_ticket_key_evp_cb() and
+  nxt_tls_ticket_key_callback() (src/nxt_openssl.c:665-703); without them
+  SSL_OP_NO_TICKET is set (:694).
+- Shutdown: nxt_openssl_conn_io_shutdown() (src/nxt_openssl.c:1459-1593),
+  see tls_shutdown_action().
+
+NOT IN MASTER: 0-RTT early data, the anti-replay cache and the 425 Too Early
+fallback.  Master has no early data code (no SSL_CTX_set_max_early_data(),
+no SSL_read_early_data()), so OpenSSL's default applies and a server never
+accepts early data.  These parts are kept as an experiment: they run only
+with TlsHandshakeEngine(enable_0rtt=True), and the default is False, which
+is master's behaviour.
 """
 
 from __future__ import annotations
@@ -62,6 +73,8 @@ class TlsSessionTicket:
 class TlsAntiReplayCache:
     """Anti-Replay Cache for TLS 1.3 0-RTT (RFC 8446 Section 8.2).
 
+    Not in FreeUnit master: used only with enable_0rtt=True.
+
     Prevents replay attacks by tracking single-use ticket IDs within a sliding window.
     """
 
@@ -90,12 +103,17 @@ class TlsAntiReplayCache:
 
 
 class TlsHandshakeEngine:
-    """TLS 1.3 Server Handshake Engine modeling OpenSSL callbacks."""
+    """TLS 1.3 Server Handshake Engine modeling OpenSSL callbacks.
+
+    enable_0rtt=True turns on the 0-RTT experiment, which is not in master
+    (see the module docstring).  With the default, a ClientHello with early
+    data resumes in 1 RTT and the early data is not accepted.
+    """
 
     def __init__(
         self,
         server_name: str = "localhost",
-        enable_0rtt: bool = True,
+        enable_0rtt: bool = False,
         ticket_key: Optional[bytes] = None,
     ) -> None:
         self.server_name = server_name
@@ -158,3 +176,42 @@ class TlsHandshakeEngine:
 
         # 1-RTT Resumption (1.0 RTT, ~1000 ns simulated)
         return "RESUMPTION", 1000, False
+
+
+def tls_shutdown_action(
+    has_session: bool,
+    handshake_done: bool,
+    in_init: bool,
+    timed_out: bool = False,
+    socket_error: bool = False,
+    peer_closed: bool = False,
+    received_close_notify: bool = False,
+) -> str:
+    """What nxt_openssl_conn_io_shutdown() does when a TLS connection closes.
+
+    src/nxt_openssl.c:1459-1517 at FreeUnit master 944a356d5:
+
+    - "close": no session, or the handshake never completed; SSL_shutdown()
+      is not called (:1483-1486).
+    - "skip_in_init": SSL_in_init() is true, after a fatal TLS error or
+      while a renegotiation or post-handshake message is in progress.
+      SSL_shutdown() would refuse the session, so it is skipped and the
+      connection closes without close_notify (:1488-1503).
+    - "quiet_shutdown": SSL_shutdown() with quiet shutdown, no close_notify
+      sent: the socket timed out or failed, or the peer closed it without
+      its own close_notify (:1505-1517).
+    - "shutdown": SSL_shutdown() sends close_notify.
+
+    Not modeled: "no_wait_shutdown" (:1519-1521), which does not wait for
+    the close_notify of the peer, and the SSL_shutdown() retry loop
+    (:1525-1590).
+    """
+    if not has_session or not handshake_done:
+        return "close"
+    if in_init:
+        return "skip_in_init"
+    if timed_out or socket_error:
+        return "quiet_shutdown"
+    if peer_closed and not received_close_notify:
+        return "quiet_shutdown"
+    return "shutdown"
