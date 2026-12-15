@@ -4,6 +4,13 @@ The three specifications use finite workloads. TLC explores the states allowed
 by the selected configuration. The results depend on the bounds, atomic steps
 and fairness assumptions in that model.
 
+## C revision
+
+The specifications cite FreeUnit master
+[`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a)
+(2026-12-13). File and line references in the module comments are at that
+commit.
+
 ## Run the checks
 
 Use a JDK and the [TLA+ tools](https://github.com/tlaplus/tlaplus/releases).
@@ -25,7 +32,9 @@ respectively. The other round-trip configurations can take much longer.
 ## Application queue
 
 [FreeUnitIPC](tla/FreeUnitIPC.tla) follows the application queue at
-[FreeUnit 42251f7c9](https://github.com/freeunitorg/freeunit/blob/42251f7c9e366df31a2e70a5da3679a2fa855b3d/src/nxt_app_queue.h).
+[FreeUnit 944a356d5](https://github.com/freeunitorg/freeunit/blob/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a/src/nxt_app_queue.h).
+It has no tracking word, so the claim and cancel steps that master added in
+`nxt_app_queue_recv_claim()` are left to FreeUnitRoundTrip.
 A single reader gets a notification when the flag changes from zero to one.
 With several readers, the producer uses the queue position and depth bound.
 
@@ -48,7 +57,7 @@ wraparound for the production 32-bit counters.
 ## Router to worker and back
 
 [FreeUnitRoundTrip](tla/FreeUnitRoundTrip.tla) follows a request through
-[FreeUnit f87172a9f](https://github.com/freeunitorg/freeunit/tree/f87172a9fd100ba06f41d943bd281b2b1c919e5e).
+[FreeUnit 944a356d5](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a).
 The router puts a request in the application queue. The worker claims it
 and sends an acknowledgement and response to the router engine. The model
 tracks which messages use the shared ring and which use the socket, including
