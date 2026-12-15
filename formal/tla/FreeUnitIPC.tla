@@ -1,7 +1,7 @@
 ---------------------------- MODULE FreeUnitIPC ----------------------------
 (***************************************************************************)
 (* The router -> application queue of FreeUnit master                      *)
-(* 42251f7c9e366df31a2e70a5da3679a2fa855b3d, src/nxt_app_queue.h.          *)
+(* 944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a, src/nxt_app_queue.h.          *)
 (*                                                                         *)
 (* The producer decides the doorbell (nxt_app_queue_send_bound,            *)
 (* src/nxt_app_queue.h:82-144): with one reader the READ_QUEUE datagram    *)
@@ -13,6 +13,12 @@
 (* drains the queue before it sleeps.  Nothing in master makes a worker    *)
 (* ring another worker: a worker-side "baton pass" is a proposal, not      *)
 (* master, and it is not in this specification.                            *)
+(*                                                                         *)
+(* Since the previous pin (42251f7c) master added nxt_app_queue_queued()   *)
+(* and nxt_app_queue_recv_claim() (the claim CAS before the slot is        *)
+(* freed).  The lines cited above did not change.  This specification has  *)
+(* no tracking word, so it has no claim or cancel; FreeUnitRoundTrip.tla   *)
+(* models them.                                                            *)
 (***************************************************************************)
 EXTENDS Integers, Sequences, FiniteSets
 
@@ -63,7 +69,7 @@ Init ==
 Notify(pos) == pos < 0 \/ pos < MaxWorkers
 
 \* The router enqueues a request (nxt_router_app_prepare_request,
-\* src/nxt_router.c:8743-8790) and rings according to the producer rule.
+\* src/nxt_router.c:9391-9438) and rings according to the producer rule.
 EnqueueRequest ==
     /\ reqEnqueued < MaxRequests
     /\ QueueDepth < QueueSize

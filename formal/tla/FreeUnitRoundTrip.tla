@@ -1,7 +1,8 @@
 ---------------------------- MODULE FreeUnitRoundTrip ----------------------------
 (***************************************************************************)
 (* The message passing between the FreeUnit router and the processes of    *)
-(* one application, as of master f87172a9f.                                *)
+(* one application, as of master 944a356d5.  The C files cited below did   *)
+(* not change between f87172a9f and 944a356d5, so the line numbers hold.   *)
 (*                                                                         *)
 (* A request makes one round trip through two channels.                    *)
 (*                                                                         *)
