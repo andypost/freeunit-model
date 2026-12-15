@@ -15,19 +15,22 @@ commit.
 
 Use a JDK and the [TLA+ tools](https://github.com/tlaplus/tlaplus/releases).
 Set `TLA2TOOLS` to the absolute path of `tla2tools.jar`. From the repository
-root, run these three small checks first.
+root, run these four small checks first.
 
 ```sh
 cd formal/tla
 java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitIPC.cfg FreeUnitIPC.tla
 java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitNNCQ.cfg FreeUnitNNCQ.tla
+java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitNNCQ_port.cfg FreeUnitNNCQ.tla
 java -cp "$TLA2TOOLS" tlc2.TLC -config FreeUnitRoundTrip_live.cfg FreeUnitRoundTrip.tla
 ```
 
 Leave deadlock checking enabled. A complete run reports that model checking
 completed with no error and zero states left on the queue. With TLC revision
-`6926ea7` the three runs explored 1,469, 134 and 115,550 distinct states,
-respectively. The other round-trip configurations can take much longer.
+`6926ea7` the IPC and live round-trip runs explored 1,469 and 115,550
+distinct states. With TLC 2.19 (`5a47802`) the two NNCQ runs explored 80 and
+160 distinct states. The other round-trip configurations can take much
+longer.
 
 ## Application queue
 
@@ -48,11 +51,23 @@ deadlock.
 
 ## Queue counters
 
-[FreeUnitNNCQ](tla/FreeUnitNNCQ.tla) uses four slots and wraps the index at
-16. [Its configuration](tla/FreeUnitNNCQ.cfg) selects `Init` and `Next`
-explicitly. `NoCycleCollision` checks that each stored cycle is below
-`Cycles`. This range check alone cannot establish slot uniqueness or correct
-wraparound for the production 32-bit counters.
+[FreeUnitNNCQ](tla/FreeUnitNNCQ.tla) models the index and cycle arithmetic of
+the NNCQ rings at FreeUnit 944a356d5, at a small scale. It uses four slots.
+
+- `src/nxt_app_nncq.h`: 32-bit indices and 131072 slots give 32768 cycles.
+  The code counts them explicitly. The largest cycle must fit the `uint16_t`
+  cycle type. [FreeUnitNNCQ.cfg](tla/FreeUnitNNCQ.cfg) wraps the index at 16
+  and uses a cycle type with 8 values.
+- `src/nxt_nncq.h`: 16384 slots give 2^18 cycles. The code truncates them to
+  the `uint16_t` cycle type and they wrap with it. This is correct because
+  2^18 is a multiple of 2^16. [FreeUnitNNCQ_port.cfg](tla/FreeUnitNNCQ_port.cfg)
+  wraps the index at 32 and truncates 8 cycles to a type with 4 values.
+
+The `ASSUME` states the two static-assert conditions. Enqueue takes a slot
+only when its entry is one cycle behind the tail. Dequeue takes a slot only
+when its entry is in the cycle of the head. Thus a broken wrap shows as a
+deadlock or as a `Progress` violation. `NoCycleCollision` and `QueuedInCycle`
+check the stored cycles.
 
 ## Router to worker and back
 

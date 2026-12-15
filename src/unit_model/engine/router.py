@@ -6,7 +6,7 @@ Models:
 - RPC lvlhsh stream registry: tracks active streams, reply ports, and in-flight responses.
 - Dual-channel message dispatch: App Queue (<=31B) vs Socket fallback + Shared Memory chunks.
 - Response handling as nxt_router_response_ready_handler does it
-  (src/nxt_router.c:6437-6636 at FreeUnit master 42251f7c9e366df31a2e70a5da3679a2fa855b3d):
+  (src/nxt_router.c:6568-6938 at FreeUnit master 944a356d5; 6437-6764 at 42251f7c):
   the first DATA message carries the header, which is parsed, then the
   compression decision is made (nxt_http_comp_check_acceptable,
   nxt_http_comp_apply_compression) and the header is sent to the client once;
