@@ -273,7 +273,7 @@ Liveness ==
 ## 4. Subsystem Architectures & Lifecycle Flows
 
 ### 4.1 Protocol & Transport Engine (Phase 1)
-Models kernel `EPOLLEXCLUSIVE` distribution, TLS 1.3 0-RTT/session ticket lifecycle, HTTP/2 multiplexed streams with flow control windows, and WebSocket frame fragmentation.
+Models kernel `EPOLLEXCLUSIVE` distribution, TLS 1.3 session ticket lifecycle (0-RTT early data is a proposal and is not in FreeUnit master), HTTP/2 multiplexed streams with flow control windows, and WebSocket frame fragmentation.
 
 ```mermaid
 stateDiagram-v2
@@ -292,8 +292,10 @@ stateDiagram-v2
     state TLS_HANDSHAKE {
         [*] --> ClientHello
         ClientHello --> SessionTicketCheck: Session Ticket Present?
-        SessionTicketCheck --> Zero_RTT: Valid Ticket (0-RTT Early Data)
+        SessionTicketCheck --> Resumption: Valid Ticket (1-RTT, master)
+        SessionTicketCheck --> Zero_RTT: Valid Ticket, 0-RTT (proposal, not in master)
         SessionTicketCheck --> FullHandshake: No/Expired Ticket
+        Resumption --> TLS_ESTABLISHED
         Zero_RTT --> TLS_ESTABLISHED
         FullHandshake --> TLS_ESTABLISHED
     }
@@ -505,7 +507,8 @@ flowchart TD
 3. **TLS 1.3 0-RTT & Session Resumption Simulator (`protocols/tls.py`)**:
    - TLS handshake state machine matching OpenSSL 3.0+ EVP callback flow.
    - Session ticket creation, HMAC/AES-GCM encryption, and ticket verification callback (`SSL_CTX_set_tlsext_ticket_key_evp_cb`).
-   - 0-RTT early data simulation with anti-replay cache modeling.
+   - 0-RTT early data simulation with anti-replay cache modeling. Not in FreeUnit master: off by default, `TlsHandshakeEngine(enable_0rtt=True)` turns it on.
+   - Shutdown decision of `nxt_openssl_conn_io_shutdown()` (`tls_shutdown_action()`).
    - Handshake latency distribution (full handshake $1.5\text{ RTT}$, session ticket $1.0\text{ RTT}$, 0-RTT $0.0\text{ RTT}$).
 
 4. **Edge-Triggered Epoll & Connection Recycling FSM (`engine/epoll_fsm.py`)**:
