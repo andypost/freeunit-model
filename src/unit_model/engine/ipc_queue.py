@@ -124,16 +124,23 @@ class AppQueue:
         return True, need_notify, slot_idx
 
     def send(self, data: bytes, tracking: int) -> Tuple[bool, bool, int]:
-        """Legacy send simulation (defaults to depth_bound=1)."""
+        """nxt_app_queue_send(): send_bound() with depth_bound 1.
+
+        The router does not call it; it computes the bound, see
+        Router.depth_bound().
+        """
         return self.send_bound(data, tracking, depth_bound=1)
 
     def recv(self) -> Optional[QueueItem]:
         """nxt_app_queue_recv simulation.
-        
-        Faithfully simulates queue draining and automatic re-arming of the
-        one-reader doorbell (`notified` flag reset to 0) when the queue is emptied,
-        preventing sticky doorbell deadlocks if a worker dequeues without reading
-        the doorbell or dies abruptly.
+
+        Simulates queue draining and the re-arming of the one-reader doorbell
+        (`notified` reset to 0) when the queue is emptied, as master does in
+        nxt_app_queue_recv_claim() (src/nxt_app_queue.h:266-279 at FreeUnit
+        master 944a356d5): a worker that is already awake, or that dies
+        before it reads the READ_QUEUE datagram, would otherwise leave the
+        flag at 1.  libunit also clears the flag when it reads a READ_QUEUE
+        (src/nxt_unit.c:9410-9411); see AppWorker._check_next_work().
         """
         if not self.queue:
             return None
