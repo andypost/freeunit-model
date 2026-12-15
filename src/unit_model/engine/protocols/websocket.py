@@ -7,6 +7,11 @@ nxt_websocket_header.h, and nxt_h1proto_websocket.c), including:
 - Exact nxt_h1p_ws_utf8_t continuation buffer modeling across frame boundaries
 - RFC 6455 Section 5.5.3 pong coalescing (at most two PONGs kept for connection)
 - Control frame interleaving inside fragmented message streams
+- Router-side failure closes and read handling, as of FreeUnit master
+  944a356d5: CLOSE 1011 when the router cannot get memory for a frame or
+  cannot hand it to the application (fail_internal()), a partial frame
+  header kept across reads, and no read once the connection is closing
+  (receive_bytes()).
 """
 
 from __future__ import annotations
@@ -27,6 +32,12 @@ class WebSocketOpcode(IntEnum):
     @property
     def is_control(self) -> bool:
         return bool(self & 0x08)
+
+
+# CLOSE reasons the router sends with 1011 (FreeUnit master 944a356d5).
+WS_REASON_OUT_OF_MEMORY = "Out of memory"              # nxt_h1proto_websocket.c:49-51
+WS_REASON_NO_SHM = "Out of shared memory"              # nxt_http_websocket.c:47-48
+WS_REASON_NO_APP = "Application unreachable"           # nxt_http_websocket.c:49-50
 
 
 class WebSocketCloseCode(IntEnum):
@@ -262,18 +273,65 @@ class WebSocketConnection:
         self.close_code: Optional[int] = None
         self.close_reason: str = ""
 
+        # Bytes of a frame not complete yet (c->read in the router).
+        self.read_buf: bytearray = bytearray()
+
     def receive_bytes(self, data: bytes) -> int:
-        """Process incoming raw bytes, extracting frames. Returns total bytes consumed."""
-        consumed = 0
-        buf = data
-        while buf and self.state != WebSocketState.CLOSED:
-            frame, n = WebSocketFrame.decode(buf)
+        """Read raw bytes and process every complete frame.
+
+        Returns the number of bytes of data taken.  The bytes of an
+        incomplete frame stay in read_buf and the next read appends to them:
+        the router keeps a partial frame header in c->read (commit ceb838c,
+        nxt_h1p_ws_io_read_handler(), src/nxt_h1proto_websocket.c).
+
+        A connection that is closing reads nothing, so 0 is returned and the
+        bytes stay with the caller (the socket): commit f7465b9 sets
+        c->block_read in nxt_h1p_shutdown() and nxt_h1p_closing().
+
+        An unknown opcode does not raise.  The router sends CLOSE 1002
+        "Unrecognized opcode N" and closes (nxt_ws_err_invalid_opcode,
+        hxt_h1p_send_ws_error(), src/nxt_h1proto_websocket.c:73-75,
+        945-999).  The bytes of that frame are dropped, so the next read
+        returns 0 and does not decode them again.
+        """
+        if self.state in (WebSocketState.CLOSING, WebSocketState.CLOSED):
+            return 0
+        self.read_buf.extend(data)
+        while self.read_buf and self.state not in (
+            WebSocketState.CLOSING, WebSocketState.CLOSED
+        ):
+            try:
+                frame, n = WebSocketFrame.decode(bytes(self.read_buf))
+            except ValueError:
+                opcode = self.read_buf[0] & 0x0F
+                self.read_buf.clear()
+                self._close_with_error(
+                    WebSocketCloseCode.PROTOCOL_ERROR,
+                    f"Unrecognized opcode {opcode}",
+                )
+                break
             if frame is None or n == 0:
                 break
-            consumed += n
-            buf = buf[n:]
+            del self.read_buf[:n]
             self._handle_frame(frame)
-        return consumed
+        return len(data)
+
+    def fail_internal(self, reason: str = WS_REASON_OUT_OF_MEMORY) -> None:
+        """The router could not get memory for a frame or hand it on.
+
+        It sends CLOSE 1011 and ends the request (RFC 6455 7.1.7, 7.4.1):
+        - "Out of memory": the frame buffer allocation failed (commit
+          0e9c026, src/nxt_h1proto_websocket.c:115, 163, 448);
+        - "Out of shared memory" / "Application unreachable": the frame got
+          no shared memory, or the write to the application port failed
+          (commit 04cdb98, nxt_http_websocket_close(),
+          src/nxt_http_websocket.c:334-396).
+        No frame follows a CLOSE (Section 5.5.1): if one was sent already,
+        the connection only closes.
+        """
+        if self.state == WebSocketState.CLOSED:
+            return
+        self._close_with_error(WebSocketCloseCode.INTERNAL_SERVER_ERROR, reason)
 
     def _handle_frame(self, frame: WebSocketFrame) -> None:
         if self.state in (WebSocketState.CLOSING, WebSocketState.CLOSED):
