@@ -124,3 +124,36 @@ TLC `2026.12.16` (`7c00e6c`), `-workers 1`. The model omits the TLS sendbuf,
 which has no file path, a limit above the `nxt_off_t` range (only a direct
 caller can pass one; freeunit#1095 compares unsigned for that case), errors
 and the write timeout.
+
+## Request slot states of the 1.38 design
+
+[FreeUnitSlotState](tla/FreeUnitSlotState.tla) checks the slot state
+machine of the design in
+[freeunit#896](https://github.com/freeunitorg/freeunit/pull/896),
+`docs/design/ipc-request-handoff.md` at commit `c8d6a3e63`, sections 4.1 to
+4.3. It checks the design text. The C code does not have these states yet.
+
+Two rows tell the router to free an index that is in no ring: 4.3, row
+DEQUEUED, at the acknowledgement deadline, and 4.2, row "QUEUED or DEQUEUED
+-> CANCELLED", at a client close or a request timeout. A live worker can
+hold that index between its dequeue and its claim. Its claim then fails and
+it frees the slot too. The same index goes into `free_items` two times, and
+no worker dies. Two later requests then get the same slot.
+
+Constants `Deadlines` and `Cancels` turn the two router paths on or off.
+`RouterFreesUnfound` is TRUE for the design text and FALSE for the fix.
+
+| Configuration | Router frees an unfound slot | Deadline | Cancel | Workers die | Result |
+| --- | --- | --- | --- | --- | --- |
+| [design](tla/FreeUnitSlotState_design.cfg) | yes (4.3 as written) | yes | no | no | `NoDoubleFree` violated in 5 states (49 distinct states) |
+| [design_cancel](tla/FreeUnitSlotState_design_cancel.cfg) | yes (4.2 as written) | no | yes | no | `NoDoubleFree` violated in 5 states (75 distinct states) |
+| [fix](tla/FreeUnitSlotState.cfg) | no | yes | yes | no | no error, `NoLeak` holds (2,042 distinct states) |
+| [fix_kill](tla/FreeUnitSlotState_fix_kill.cfg) | no | yes | yes | yes | no error for the safety invariants (11,096 distinct states); deadlock check off |
+| [fix_kill_leak](tla/FreeUnitSlotState_fix_kill_leak.cfg) | no | yes | no | yes | `NoLeak` violated in 9 states |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`.
+
+In the fix the router retracts and answers 503, but the worker whose claim
+fails frees the slot. When that worker died between its dequeue and its
+claim, nobody frees the slot: `fix_kill_leak` shows the trace. How to
+recover that slot is an open question for the design.
