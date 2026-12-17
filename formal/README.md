@@ -96,3 +96,31 @@ six disable worker crashes. The model uses one router engine port and FIFO
 queues with no counter wrap. It omits shared memory segment allocation,
 message fragmentation and the worker's periodic poll timeout. The module
 header lists the remaining assumptions and links each channel to its C types.
+
+## Connection write limit
+
+[FreeUnitConnWrite](tla/FreeUnitConnWrite.tla) follows one connection write
+in the router: the loop of `nxt_conn_io_write()` and the plain sendbuf of a
+header and a file part. Unlike the other specifications, it cites FreeUnit
+master
+[`e749e9bf`](https://github.com/freeunitorg/freeunit/tree/e749e9bfa02fe486ed329350de3a06114d72291a)
+(2026-12-17), which has
+[freeunit#1095](https://github.com/freeunitorg/freeunit/pull/1095).
+
+The loop subtracts each sendbuf result from a `size_t` limit of 10 MiB and
+arms the write timer at 0, so the event loop runs before the next pass.
+Before freeunit#1095 the file path asked `sendfile()` for the whole rest of
+the file part. A result above the rest of the limit wrapped the limit, and
+the pass did not stop at 10 MiB. The model uses a limit of 4 modulo 16, a
+header of 1 byte and a file part of 9 bytes. The socket takes any number of
+bytes from 1 to the request in one call.
+
+| Configuration | `Bounded` | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitConnWrite.cfg) | TRUE | no error; `NoWrap`, `PassBound`, `YieldAtLimit` and `EventuallyDone` hold (45 distinct states) |
+| [before #1095](tla/FreeUnitConnWrite_master.cfg) | FALSE | violates `NoWrap` in 3 states: after the header the limit is 3, `sendfile()` sends 4, and the limit becomes 15 |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`. The model omits the TLS sendbuf,
+which has no file path, a limit above the `nxt_off_t` range (only a direct
+caller can pass one; freeunit#1095 compares unsigned for that case), errors
+and the write timeout.
