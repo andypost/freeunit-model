@@ -157,3 +157,24 @@ In the fix the router retracts and answers 503, but the worker whose claim
 fails frees the slot. When that worker died between its dequeue and its
 claim, nobody frees the slot: `fix_kill_leak` shows the trace. How to
 recover that slot is an open question for the design.
+
+## Manifest
+
+[MANIFEST.md](MANIFEST.md) lists each property of the models, the C
+symbols it binds to, the assumptions of its configurations and the mutant
+configuration that must fail. A row is `closed` only when a named mutant
+fails. A passing model closes no row.
+
+`manifest.py` prints one line per row: the row id, the model commit, the C
+sha, the C symbols, the assumptions and the mutant. It runs offline and
+needs Python 3 and git. Give it a clone of FreeUnit that has the shas:
+
+```sh
+python3 formal/manifest.py --c-tree /path/to/freeunit
+```
+
+It exits with 1 when the C sha of the manifest is not the pin in this file,
+when a symbol is not in `src/` at the sha of its row, when a configuration
+is missing, or when a row is `closed` with no mutant. It exits with 2 when
+it cannot check, for example with no C tree. Update the manifest in the
+same change that moves the pin.
