@@ -87,6 +87,19 @@
 (*     leave its mark with no datagram.                                    *)
 (*   - Known gap in master and in the pull request alike: the order of the *)
 (*     messages of one sender (_order.cfg).                                *)
+(*                                                                         *)
+(* The reader's drops (freeunit#1122).  A peer that sends datagrams ahead  *)
+(* of their marks (kinds "R" and "M"), and a failed allocation of the      *)
+(* suspended message (MaxSuspFail), make the reader drop a datagram whose  *)
+(* mark comes later.  Switch ReaderFix selects the answer:                 *)
+(*   - "base" (ba6ded07): the mark still counts, and the reader waits on   *)
+(*     the socket for ever (deadlock, _toomany_base and _suspfail_base).   *)
+(*   - "neg" (e878fdc9): a drop takes 1 from from_socket.  No stall, but   *)
+(*     a drop behind a suspended datagram swallows the mark of the         *)
+(*     suspended one, and a later ring message overtakes it (MarkOrder,    *)
+(*     _toomany_neg).                                                      *)
+(*   - "ordered" (cb64e8de): a drop behind a suspended datagram counts on  *)
+(*     it (dropped_after) and only once it is used.  No error.             *)
 (***************************************************************************)
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
@@ -98,11 +111,18 @@ CONSTANTS
     MaxAllocFail,   \* allocation or dup failures the environment injects
     PeerCanDie,     \* TRUE: the peer can die, and sends then fail outright
     \* Switch.  FALSE is master at the pin; TRUE is the pull request head.
-    PrepareFirst    \* reserve, allocate and dup before the mark is published
+    PrepareFirst,   \* reserve, allocate and dup before the mark is published
+    \* The reader's answer to a datagram it drops before its mark
+    \* (freeunit#1122): "base" keeps from_socket as it is (ba6ded07),
+    \* "neg" takes 1 from it (e878fdc9), "ordered" counts a drop behind a
+    \* suspended datagram on that datagram (cb64e8de).
+    ReaderFix,
+    MaxSuspFail     \* failures to allocate the suspended message
 
 ASSUME RingCap \in Nat \ {0} /\ SockCap \in Nat \ {0} /\ MaxFd \in Nat \ {0}
 ASSUME MaxAllocFail \in Nat
 ASSUME PeerCanDie \in BOOLEAN /\ PrepareFirst \in BOOLEAN
+ASSUME ReaderFix \in {"base", "neg", "ordered"} /\ MaxSuspFail \in Nat
 
 Threads == 1..Len(Plan)
 Ids == UNION {{<<t, i>> : i \in 1..Len(Plan[t])} : t \in Threads}
@@ -120,7 +140,9 @@ VARIABLES
     wready,      \* port->socket.write_ready
     sp,          \* sender t: [pc, i]; i is the index of its current send
     wh,          \* the write handler on the port engine: [pc, id]
-    rd,          \* the reader: [pc, fs (from_socket), susp (suspended)]
+    rd,          \* the reader: [pc, fs (from_socket), susp (suspended),
+                 \*   da (dropped_after of the suspended one), sf (failed
+                 \*   allocations of the suspended message)]
     errPending,  \* nxt_port_error_handler() is queued and has not run
     errEng,      \* one of them is queued on the port engine itself
     errRan,      \* nxt_port_error_handler() ran at least once
@@ -156,7 +178,7 @@ Init ==
     /\ wready = TRUE
     /\ sp = [t \in Threads |-> [pc |-> "next", i |-> 0]]
     /\ wh = [pc |-> "idle", id |-> NoMsg]
-    /\ rd = [pc |-> "ring", fs |-> 0, susp |-> NoMsg]
+    /\ rd = [pc |-> "ring", fs |-> 0, susp |-> NoMsg, da |-> 0, sf |-> 0]
     /\ errPending = FALSE
     /\ errEng = FALSE
     /\ errRan = FALSE
@@ -380,6 +402,39 @@ ErrU(t) ==
     /\ UNCHANGED <<ring, sock, pmsgs, wready, wh, rd, errPending, errEng, errRan, dead,
                    allocFails, accepted, delivered, dropped, lost, tooMany>>
 
+\* A peer that sends datagrams ahead of their marks, as the review of
+\* freeunit#1122 allows for a bad peer.  Kind "R" sends a datagram with no
+\* mark.  Kind "M" publishes the mark of the oldest "R" of the same plan
+\* that has none yet.  The reader suspends or drops a datagram that comes
+\* before its mark.
+Rank(t, j, K) == Cardinality({x \in 1..j : Plan[t][x] = K})
+MarkFor(t, j) ==
+    <<t, CHOOSE x \in 1..Len(Plan[t]) :
+             Plan[t][x] = "R" /\ Rank(t, x, "R") = Rank(t, j, "M")>>
+
+SendR(t) ==
+    /\ sp[t].pc = "next"
+    /\ sp[t].i < Len(Plan[t])
+    /\ LET m == <<t, sp[t].i + 1>> IN
+       /\ Kind(m) = "R"
+       /\ Len(sock) < SockCap
+       /\ sock' = Append(sock, m)
+       /\ accepted' = accepted \cup {m}
+    /\ sp' = [sp EXCEPT ![t] = [pc |-> "next", i |-> sp[t].i + 1]]
+    /\ UNCHANGED <<ring, portV, wh, rd, errPending, errEng, errRan, dead,
+                   allocFails, refused, delivered, dropped, lost, tooMany>>
+
+SendM(t) ==
+    /\ sp[t].pc = "next"
+    /\ sp[t].i < Len(Plan[t])
+    /\ Kind(<<t, sp[t].i + 1>>) = "M"
+    /\ Len(ring) < RingCap
+    /\ ring' = Append(ring, [k |-> "mark", id |-> MarkFor(t, sp[t].i + 1)])
+    /\ sp' = [sp EXCEPT ![t] = [pc |-> "next", i |-> sp[t].i + 1]]
+    /\ UNCHANGED <<sock, portV, wh, rd, errPending, errEng, errRan, dead,
+                   allocFails, accepted, refused, delivered, dropped, lost,
+                   tooMany>>
+
 (***************************************************************************)
 (* The port engine: write handler, poller, error handler.                  *)
 (***************************************************************************)
@@ -483,16 +538,20 @@ rdOther == <<sp, wh, portV, errPending, errEng, errRan, dead, allocFails, accept
 \* nxt_unit.c:9245).  A mark adds 1 to from_socket.  An empty ring sends
 \* the reader to the socket; read_ready can be set even when the socket
 \* is empty.
+\* No mark pending: from_socket is 0, or below 0 with ReaderFix "neg" or
+\* "ordered" (marks of dropped datagrams are next).
+NoMarkPending == IF ReaderFix = "base" THEN rd.fs = 0 ELSE rd.fs <= 0
+
 RdRing ==
     /\ ~dead
     /\ rd.pc = "ring"
-    /\ rd.fs = 0
+    /\ NoMarkPending
     /\ IF ring = <<>>
          THEN /\ rd' = [rd EXCEPT !.pc = "sock"]
               /\ UNCHANGED <<ring, delivered>>
          ELSE /\ ring' = Tail(ring)
               /\ IF Head(ring).k = "mark"
-                   THEN /\ rd' = [rd EXCEPT !.fs = 1]
+                   THEN /\ rd' = [rd EXCEPT !.fs = rd.fs + 1]
                         /\ delivered' = delivered
                    ELSE /\ delivered' = Append(delivered, Head(ring).id)
                         /\ rd' = rd
@@ -505,7 +564,8 @@ RdSusp ==
     /\ rd.fs > 0
     /\ rd.susp # NoMsg
     /\ delivered' = Append(delivered, rd.susp)
-    /\ rd' = [pc |-> "ring", fs |-> rd.fs - 1, susp |-> NoMsg]
+    /\ rd' = [rd EXCEPT !.pc = "ring", !.fs = rd.fs - 1 - rd.da,
+                         !.susp = NoMsg, !.da = 0]
     /\ UNCHANGED <<ring, sock, lost, tooMany, rdOther>>
 
 \* recvmsg() on the socket (2203; 2395 at 1e4b7712b, nxt_unit.c:9277).
@@ -522,12 +582,23 @@ RdSock ==
           /\ delivered' = Append(delivered, Head(sock))
           /\ rd' = [rd EXCEPT !.fs = rd.fs - 1, !.pc = "ring"]
           /\ UNCHANGED <<lost, tooMany>>
-       \/ /\ rd.fs = 0
+       \/ /\ NoMarkPending
           /\ rd.pc = "sock"
           /\ IF rd.susp = NoMsg
-               THEN /\ rd' = [rd EXCEPT !.susp = Head(sock), !.pc = "ring"]
-                    /\ UNCHANGED <<lost, tooMany>>
-               ELSE /\ rd' = [rd EXCEPT !.pc = "ring"]
+               THEN \/ /\ rd' = [rd EXCEPT !.susp = Head(sock), !.pc = "ring"]
+                       /\ UNCHANGED <<lost, tooMany>>
+                    \* The suspended message cannot be allocated (2296).
+                    \/ /\ rd.sf < MaxSuspFail
+                       /\ rd' = [rd EXCEPT !.pc = "ring", !.sf = rd.sf + 1,
+                                            !.fs = IF ReaderFix = "base"
+                                                   THEN rd.fs ELSE rd.fs - 1]
+                       /\ lost' = lost \cup {Head(sock)}
+                       /\ tooMany' = tooMany
+               ELSE /\ rd' = [rd EXCEPT !.pc = "ring",
+                                !.fs = IF ReaderFix = "neg" THEN rd.fs - 1
+                                       ELSE rd.fs,
+                                !.da = IF ReaderFix = "ordered" THEN rd.da + 1
+                                       ELSE rd.da]
                     /\ lost' = lost \cup {Head(sock)}
                     /\ tooMany' = TRUE
           /\ delivered' = delivered
@@ -538,7 +609,7 @@ RdSock ==
 RdEmpty ==
     /\ ~dead
     /\ rd.pc = "sock"
-    /\ rd.fs = 0
+    /\ NoMarkPending
     /\ sock = <<>>
     /\ rd' = [rd EXCEPT !.pc = "ring"]
     /\ UNCHANGED <<ring, sock, delivered, lost, tooMany, rdOther>>
@@ -555,12 +626,13 @@ Terminated ==
     /\ wh.pc = "idle"
     /\ ~errPending
     /\ pmsgs = <<>>
-    /\ dead \/ (ring = <<>> /\ sock = <<>> /\ rd.fs = 0 /\ rd.susp = NoMsg)
+    /\ dead \/ (ring = <<>> /\ sock = <<>> /\ rd.fs = 0 /\ rd.susp = NoMsg
+               /\ rd.da = 0)
     /\ UNCHANGED vars
 
 Sender(t) ==
     SendQ(t) \/ StartSock(t) \/ Prep(t) \/ Mark(t) \/ Chk(t) \/ Inline(t)
-    \/ Again(t) \/ SentU(t) \/ ErrU(t)
+    \/ Again(t) \/ SentU(t) \/ ErrU(t) \/ SendR(t) \/ SendM(t)
 
 Engine == WhPick \/ WhSend \/ WhUncount \/ WhRemove \/ Poller \/ ErrHandler
 
@@ -591,6 +663,13 @@ FairSpec == Spec /\ Fairness
 PlanFFQ == << <<"F", "Q">>, <<"F", "F">> >>
 \* Thread 1: one big message.  Thread 2: a small one, then a big one.
 PlanOrder == << <<"S">>, <<"Q", "S">> >>
+\* One peer sends two datagrams ahead of their marks, then the first
+\* mark, a small message and the second mark.  The reader suspends the
+\* first datagram and drops the second ("too many suspend messages").
+PlanTooMany == << <<"R", "R", "M", "Q", "M">> >>
+\* One datagram ahead of its mark, then the mark and a small message.  The
+\* reader can fail to allocate the suspended message and drop it.
+PlanSuspFail == << <<"R", "M", "Q">> >>
 
 (***************************************************************************)
 (* Properties.                                                             *)
@@ -609,7 +688,8 @@ TypeOK ==
     /\ wready \in BOOLEAN
     /\ \A t \in Threads : sp[t].pc \in Pcs /\ sp[t].i \in 0..Len(Plan[t])
     /\ wh.pc \in {"idle", "picked", "sent", "unc"}
-    /\ rd.pc \in {"ring", "sock"} /\ rd.fs \in Nat
+    /\ rd.pc \in {"ring", "sock"} /\ rd.fs \in Int
+    /\ rd.da \in Nat /\ rd.sf \in Nat
     /\ rd.susp \in Ids \cup {NoMsg}
     /\ accepted \cap refused = {}
 
@@ -654,6 +734,19 @@ PerSenderOrder ==
     \A a, b \in DOMAIN delivered :
         a < b /\ delivered[a][1] = delivered[b][1]
             => delivered[a][2] < delivered[b][2]
+
+\* For a peer that sends ahead of its marks ("R" and "M"), the place of a
+\* datagram is the place of its mark.  Each sender's messages reach the
+\* reader in the order of those places.
+MarkPos(m) ==
+    IF Kind(m) = "R"
+      THEN CHOOSE j \in 1..Len(Plan[m[1]]) :
+               Plan[m[1]][j] = "M" /\ MarkFor(m[1], j) = m
+      ELSE m[2]
+MarkOrder ==
+    \A a, b \in DOMAIN delivered :
+        a < b /\ delivered[a][1] = delivered[b][1]
+            => MarkPos(delivered[a]) < MarkPos(delivered[b])
 
 \* Under fairness every accepted message is delivered (no dead peer).
 Delivery == \A m \in Ids : [](m \in accepted => <>(m \in Range(delivered)))
