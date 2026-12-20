@@ -48,3 +48,5 @@ htmlcov/
 
 # Documentation build output
 site/
+formal/tla/states/
+formal/tla/*_TTrace_*
