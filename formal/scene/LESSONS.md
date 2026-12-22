@@ -13,11 +13,18 @@ for another project. Add a line when something surprised you.
 - Keep the layout ball-shaped. A layout that fits one angle looks stretched
   from another, and a phone is tall. Look at 400x800 from several angles.
 - One sentence per step. The movement carries the rest.
+- One gesture, one meaning. A tap that sometimes describes and sometimes opens
+  confuses people. Here a tap always comes closer.
 - Compute the camera distance of an inside from its clouds. Sizes set by hand
   cut off the outer clouds on a phone.
 
 - One crowded scene helps nobody. Keep the core small and make each further
   idea a layer that the viewer turns on.
+
+- A canvas is silent for a screen reader and dead for a keyboard. Every cloud
+  has a real button over it, so Tab, Enter and Escape walk the same way as a
+  finger. Take hidden buttons out of the tab order, and move the focus along
+  when the place changes.
 
 ## The facts
 
