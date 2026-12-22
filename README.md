@@ -11,6 +11,7 @@ A bit-accurate formal mathematical, discrete-event simulation, and adversarial v
 📖 **Online Documentation**: [https://andypost.github.io/freeunit-model/](https://andypost.github.io/freeunit-model/)  
 📰 **Announcement Article**: [Formal Model Announcement](https://andypost.github.io/freeunit-model/blog/announcing-freeunit-model/)  
 🤖 **Machine/LLM Index**: [`llms.txt`](https://andypost.github.io/freeunit-model/llms.txt)  
+📍 **Project State**: [releases, open pull requests, checks](https://andypost.github.io/freeunit-model/state/), updated by a script  
 🗺️ **Strategic Roadmap**: [Strategic Roadmap Chapter](https://andypost.github.io/freeunit-model/roadmap/)
 
 ---

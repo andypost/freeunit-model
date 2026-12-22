@@ -3,12 +3,15 @@ name: Deploy Documentation to GitHub Pages
 on:
   push:
     branches: [ "main" ]
+  # The state page changes when other repositories change, so it is read again on a
+  # timer. GitHub can delay or drop a run, and it turns the timer off after 60 days with
+  # no activity here; the page then says that it is out of date.
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -17,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      collected: ${{ steps.collect.outcome }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,15 +34,49 @@ jobs:
       - name: Set up Python
         run: uv python install 3.12
 
+      - name: Read the project state
+        id: collect
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I tools/state_page.py collect -o "$RUNNER_TEMP/raw.json"
+          python3 -I tools/state_page.py build -i "$RUNNER_TEMP/raw.json"
+
+      # The documents must deploy without the state. The last good files keep their own
+      # time, so the page shows their age.
+      - name: Fall back to the last good state
+        if: steps.collect.outcome != 'success'
+        run: |
+          git checkout -- docs/state
+          rm -f docs/state/state.json
+          if git fetch --depth=1 origin state; then
+            git show FETCH_HEAD:state.json > docs/state/state.json
+            git show FETCH_HEAD:index.md > docs/state/index.md
+          fi
+
       - name: Build documentation with MkDocs Material
         run: uv run --with mkdocs-material mkdocs build
+
+      - name: Publish the state page as Markdown too
+        run: cp docs/state/index.md site/state/index.md
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
+      - name: Keep the state files for the branch
+        if: steps.collect.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: state
+          path: docs/state
+
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -47,3 +86,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Agents in a closed network often reach the GitHub API but not github.io. The branch
+  # has one commit and no history. This is the only job that can write to the repository.
+  state-branch:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Fail when the state was not read
+        if: needs.build.outputs.collected != 'success'
+        run: |
+          echo "::error::tools/state_page.py failed; the site shows the last good state"
+          exit 1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: state
+          path: state
+
+      - name: Push the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd state
+          git init -q -b state
+          git add index.md state.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Project state"
+          git push -q --force \
+              "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" state
