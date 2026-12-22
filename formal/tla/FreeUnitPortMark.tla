@@ -100,6 +100,22 @@
 (*     _toomany_neg).                                                      *)
 (*   - "ordered" (cb64e8de): a drop behind a suspended datagram counts on  *)
 (*     it (dropped_after) and only once it is used.  No error.             *)
+(*                                                                         *)
+(* Datagrams that never get a mark (kind "U").  "ordered", which master    *)
+(* 0ae73b76 has, counts a mark for each datagram that it drops.  When that *)
+(* datagram has no mark, the count takes the mark of a later message, and  *)
+(* the reader drops messages of correct senders (_unmarked_ordered).       *)
+(* Branch fix/port-read-ahead at 6df36de1 does not drop the second         *)
+(* datagram:                                                               *)
+(*   - "takeover" (at 6df36de1 src/nxt_port_socket.c:2362): the ring is    *)
+(*     empty, so the reader delivers the suspended datagram at once, as if *)
+(*     its mark came, and suspends the new one.  The last datagram can stay*)
+(*     suspended until a later one comes.  So the _unmarked runs have no   *)
+(*     deadlock check, and the property is that no message of a correct    *)
+(*     sender is dropped (NoHonestLoss).                                   *)
+(*   - Known gap in both: after one such datagram each socket message of   *)
+(*     the port is delivered one mark too late, so a ring message can      *)
+(*     overtake it (PerSenderOrder, _unmarked_order).                      *)
 (***************************************************************************)
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
@@ -115,14 +131,15 @@ CONSTANTS
     \* The reader's answer to a datagram it drops before its mark
     \* (freeunit#1122): "base" keeps from_socket as it is (ba6ded07),
     \* "neg" takes 1 from it (e878fdc9), "ordered" counts a drop behind a
-    \* suspended datagram on that datagram (cb64e8de).
+    \* suspended datagram on that datagram (cb64e8de), "takeover" drops
+    \* nothing there (6df36de1).
     ReaderFix,
     MaxSuspFail     \* failures to allocate the suspended message
 
 ASSUME RingCap \in Nat \ {0} /\ SockCap \in Nat \ {0} /\ MaxFd \in Nat \ {0}
 ASSUME MaxAllocFail \in Nat
 ASSUME PeerCanDie \in BOOLEAN /\ PrepareFirst \in BOOLEAN
-ASSUME ReaderFix \in {"base", "neg", "ordered"} /\ MaxSuspFail \in Nat
+ASSUME ReaderFix \in {"base", "neg", "ordered", "takeover"} /\ MaxSuspFail \in Nat
 
 Threads == 1..Len(Plan)
 Ids == UNION {{<<t, i>> : i \in 1..Len(Plan[t])} : t \in Threads}
@@ -406,7 +423,7 @@ ErrU(t) ==
 \* freeunit#1122 allows for a bad peer.  Kind "R" sends a datagram with no
 \* mark.  Kind "M" publishes the mark of the oldest "R" of the same plan
 \* that has none yet.  The reader suspends or drops a datagram that comes
-\* before its mark.
+\* before its mark.  Kind "U" sends a datagram that never gets a mark.
 Rank(t, j, K) == Cardinality({x \in 1..j : Plan[t][x] = K})
 MarkFor(t, j) ==
     <<t, CHOOSE x \in 1..Len(Plan[t]) :
@@ -416,7 +433,7 @@ SendR(t) ==
     /\ sp[t].pc = "next"
     /\ sp[t].i < Len(Plan[t])
     /\ LET m == <<t, sp[t].i + 1>> IN
-       /\ Kind(m) = "R"
+       /\ Kind(m) \in {"R", "U"}
        /\ Len(sock) < SockCap
        /\ sock' = Append(sock, m)
        /\ accepted' = accepted \cup {m}
@@ -594,6 +611,12 @@ RdSock ==
                                                    THEN rd.fs ELSE rd.fs - 1]
                        /\ lost' = lost \cup {Head(sock)}
                        /\ tooMany' = tooMany
+               ELSE IF ReaderFix = "takeover"
+               THEN \* at 6df36de1 2362-2395: the older one is delivered below.
+                    /\ rd' = [rd EXCEPT !.pc = "ring", !.susp = Head(sock),
+                                         !.fs = rd.fs - 1 - rd.da, !.da = 0]
+                    /\ UNCHANGED lost
+                    /\ tooMany' = TRUE
                ELSE /\ rd' = [rd EXCEPT !.pc = "ring",
                                 !.fs = IF ReaderFix = "neg" THEN rd.fs - 1
                                        ELSE rd.fs,
@@ -601,7 +624,8 @@ RdSock ==
                                        ELSE rd.da]
                     /\ lost' = lost \cup {Head(sock)}
                     /\ tooMany' = TRUE
-          /\ delivered' = delivered
+          /\ delivered' = IF ReaderFix = "takeover" /\ rd.susp # NoMsg
+                          THEN Append(delivered, rd.susp) ELSE delivered
     /\ sock' = Tail(sock)
     /\ UNCHANGED <<ring, rdOther>>
 
@@ -670,6 +694,10 @@ PlanTooMany == << <<"R", "R", "M", "Q", "M">> >>
 \* One datagram ahead of its mark, then the mark and a small message.  The
 \* reader can fail to allocate the suspended message and drop it.
 PlanSuspFail == << <<"R", "M", "Q">> >>
+\* Two datagrams that never get a mark, then a correct sender.
+PlanUnmarked == << <<"U", "U">>, <<"S", "S", "S">> >>
+\* One of them, and a small message between two big ones.
+PlanUnmarkedOrder == << <<"U">>, <<"S", "Q", "S">> >>
 
 (***************************************************************************)
 (* Properties.                                                             *)
@@ -747,6 +775,9 @@ MarkOrder ==
     \A a, b \in DOMAIN delivered :
         a < b /\ delivered[a][1] = delivered[b][1]
             => MarkPos(delivered[a]) < MarkPos(delivered[b])
+
+\* The reader drops no message of a sender that puts the mark first.
+NoHonestLoss == \A m \in lost : Kind(m) \notin {"S", "F"}
 
 \* Under fairness every accepted message is delivered (no dead peer).
 Delivery == \A m \in Ids : [](m \in accepted => <>(m \in Range(delivered)))
