@@ -344,5 +344,9 @@
  "It may not, or there is no file: the spare way takes over, or the client gets an error.": "Нельзя или файла нет: срабатывает запасной путь, или клиент получает ошибку.",
  "For my agent": "Моему агенту",
  "Copy": "Скопировать",
- "This text tells your agent where you are in the scene. Paste it and say what you want to try.": "Этот текст расскажет вашему агенту, где вы сейчас в сцене. Вставьте его и скажите, что хотите попробовать."
+ "This text tells your agent where you are in the scene. Paste it and say what you want to try.": "Этот текст расскажет вашему агенту, где вы сейчас в сцене. Вставьте его и скажите, что хотите попробовать.",
+ "The application itself. The router knows nothing about it. Turn on the Wasm layer to look inside a component.": "Само приложение. Роутер ничего о нём не знает. Включите слой Wasm, чтобы заглянуть внутрь компонента.",
+ "Layers": "Слои",
+ "What the models check, and a bug they found.": "Что проверяют модели и какую ошибку они нашли.",
+ "Components inside a worker: what Unit does and what a component does.": "Компоненты внутри воркера: что делает Unit, а что компонент."
 }

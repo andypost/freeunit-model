@@ -16,6 +16,23 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def composed():
+    """scene.json with every layer on, as the page puts it together."""
+    data = load(SCENE / "scene.json")
+    for name in load(SCENE / "layers" / "index.json"):
+        layer = load(SCENE / "layers" / f"{name}.json")
+        assert not set(layer.get("inside", {})) & set(data["inside"])
+        data["inside"].update(layer.get("inside", {}))
+        data["scenarios"] += layer.get("scenarios", [])
+        for place, fields in layer.get("set", {}).items():
+            inside, _, cloud = place.rpartition("/")
+            nodes = data["inside"][inside]["nodes"] if inside else data["nodes"]
+            nodes[cloud].update(fields)
+    names = [s["name"] for s in data["scenarios"]]
+    assert len(names) == len(set(names))
+    return data
+
+
 def spawned(steps):
     return [op[3] for s in steps for op in s["do"] if op[1] == "spawn"]
 
@@ -33,13 +50,13 @@ def texts(data):
 
 
 def test_trace_gives_the_scenario(tmp_path):
-    out = tmp_path / "scene.json"
-    shutil.copy(SCENE / "scene.json", out)
+    out = tmp_path / "tla.json"
+    shutil.copy(SCENE / "layers" / "tla.json", out)
     subprocess.run(
         [sys.executable, FORMAL / "trace2scene.py",
          FORMAL / "FreeUnitIdle_reap.trace.txt",
          FORMAL / "FreeUnitIdle_reap.map.json", out], check=True)
-    assert load(out) == load(SCENE / "scene.json")
+    assert load(out) == load(SCENE / "layers" / "tla.json")
 
 
 def test_checks_come_from_the_manifest(tmp_path):
@@ -54,7 +71,7 @@ def test_checks_come_from_the_manifest(tmp_path):
 
 
 def test_links_name_known_clouds():
-    data = load(SCENE / "scene.json")
+    data = composed()
 
     def check(links, known):
         for link in links:
@@ -76,9 +93,17 @@ def test_links_name_known_clouds():
         assert pulses <= links, scenario["name"]
 
 
+def test_the_core_stands_alone():
+    """With every layer off, no cloud opens an inside that is missing."""
+    data = load(SCENE / "scene.json")
+    groups = [data["nodes"]] + [i["nodes"] for i in data["inside"].values()]
+    opened = {n["in"] for g in groups for n in g.values() if "in" in n}
+    assert opened == set(data["inside"])
+
+
 def test_insides_exist_and_never_loop():
     """A cloud opens the inside that its "in" names, at any depth."""
-    data = load(SCENE / "scene.json")
+    data = composed()
     insides = data["inside"]
     reached = set()
 
@@ -100,7 +125,10 @@ def test_every_text_is_translated():
     html = (SCENE / "index.html").read_text(encoding="utf-8")
     page = set(re.findall(r"data-t>([^<]+)<", html))
     page |= set(re.findall(r'data-a="([^"]+)"', html))
-    wanted = texts(load(SCENE / "scene.json")) | page
+    layers = [load(p) for p in (SCENE / "layers").glob("*.json")
+              if p.name != "index.json"]
+    wanted = texts(load(SCENE / "scene.json")) | texts(composed()) | page
+    wanted |= {layer["about"] for layer in layers}
     same = {"main", "router", "controller", "Control API", "libunit",
             "TLS", "regex"}
     for code in load(SCENE / "lang" / "index.json"):

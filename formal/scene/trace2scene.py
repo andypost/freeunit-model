@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Turn a TLC error trace into a scenario of scene.json.
+"""Turn a TLC error trace into a scenario of a scene layer.
 
-usage: trace2scene.py TRACE.txt MAP.json scene.json
+usage: trace2scene.py TRACE.txt MAP.json LAYER.json
 
 The trace is the text that TLC prints. MAP.json names the scenario and lists
 rules. The first rule whose "action" is the TLA+ action of the step and whose

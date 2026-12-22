@@ -16,6 +16,9 @@ for another project. Add a line when something surprised you.
 - Compute the camera distance of an inside from its clouds. Sizes set by hand
   cut off the outer clouds on a phone.
 
+- One crowded scene helps nobody. Keep the core small and make each further
+  idea a layer that the viewer turns on.
+
 ## The facts
 
 - Read the source before you draw an arrow. Reading corrected or settled:
@@ -45,5 +48,7 @@ for another project. Add a line when something surprised you.
 
 - One data file knows the project; the page does not. A new inside is data.
 - The English text is the key of a translation, so a missing one still reads.
+- The page keeps the viewer's own changes. A new field of a cloud must be copied
+  into a saved scene, or a returning viewer does not get it.
 - Weak random numbers show up as bands and lumps in a cloud of points.
 - Test nested zoom by address as well as by gesture, and test the way back.

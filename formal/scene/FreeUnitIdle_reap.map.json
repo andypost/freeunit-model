@@ -1,7 +1,7 @@
 {
  "name": "A bug from TLA+",
  "source": "FreeUnitIdle.tla, FreeUnit 944a356d5",
- "at": 4,
+ "at": 0,
  "t": 4,
  "intro": "TLC found this path in the FreeUnitIdle model of the code of 13 December 2026. The router keeps a list of free workers.",
  "setup": [

@@ -9,14 +9,15 @@ hollow for every other status.
 | File | What it is |
 | --- | --- |
 | `docs/scene/index.html` | The page. It draws the scene and knows nothing about FreeUnit |
-| `docs/scene/scene.json` | The clouds, the links, the insides and the scenarios |
+| `docs/scene/scene.json` | The core: the clouds, the links, the insides and the scenarios |
+| `docs/scene/layers/` | The layers that a viewer turns on; `index.json` lists them |
 | `docs/scene/checks.json` | The rows of the manifest, made by `manifest2scene.py` |
 | `docs/scene/lang/` | The texts. The English text is the key; `index.json` lists the languages |
 | `FreeUnitIdle_reap.cfg` | The configuration that gives the trace |
 | `FreeUnitIdle_reap_fix.cfg` | The same with freeunit#1013: no error |
 | `FreeUnitIdle_reap.trace.txt` | The trace that TLC printed |
 | `FreeUnitIdle_reap.map.json` | Which movement and caption each model action gets |
-| `trace2scene.py` | Trace and map to a scenario in `scene.json` |
+| `trace2scene.py` | Trace and map to a scenario in `layers/tla.json` |
 | `manifest2scene.py`, `checks.map.json` | Manifest to `checks.json`, and the place of each row in the scene |
 
 ## After an edit of the manifest
@@ -36,7 +37,7 @@ java -cp "$TLA2TOOLS" tlc2.TLC -workers 1 -config ../scene/FreeUnitIdle_reap.cfg
     FreeUnitIdle.tla > ../scene/FreeUnitIdle_reap.trace.txt
 cd ../..
 python3 formal/scene/trace2scene.py formal/scene/FreeUnitIdle_reap.trace.txt \
-    formal/scene/FreeUnitIdle_reap.map.json docs/scene/scene.json
+    formal/scene/FreeUnitIdle_reap.map.json docs/scene/layers/tla.json
 ```
 
 TLC exits with 12, because the invariant is violated.
@@ -48,13 +49,29 @@ an error, so the scene never skips a transition of the model. The captions are
 written by hand: check them against the module. The clouds stand for the
 processes of FreeUnit, not for the variables of the model.
 
+## Add a layer
+
+The core shows how FreeUnit works. Everything else is a layer, off until the
+viewer turns it on. A layer is one file in `docs/scene/layers/`, listed in
+`index.json`:
+
+| Key | What it adds |
+| --- | --- |
+| `name`, `about` | The text of the switch and its hint |
+| `scenarios` | Scenarios; the first one plays when the layer is turned on |
+| `inside` | Insides, see below |
+| `set` | New fields for clouds of the core, by `cloud` or `inside/cloud` |
+| `checks` | `true` shows the beads of `checks.json` |
+
+A link to a place that only a layer has turns that layer on.
+
 ## Add an inside
 
-An inside is an entry of `inside` in `scene.json`: its clouds, links, steps and
+An inside is an entry of `inside` in `scene.json` or in a layer: its clouds, links, steps and
 `sources`. A cloud opens it when its `in` names the entry. A cloud of an inside
 can have `in` too, so the scene goes as deep as the data does. The address keeps
-the place: `scene/#w1-code-front` opens the main component of the code of a
-worker. "For my agent" writes the place, the state of each part and the
+the place: `scene/#w1-code-front+wasm` opens the main component of the code of a
+worker with the Wasm layer on. "For my agent" writes the place, the state of each part and the
 `sources` into a prompt.
 
 `st` on a cloud says what is not on master: `PR`, `branch` or `plan`. Without
@@ -66,5 +83,5 @@ What we learned on the way is in [LESSONS.md](LESSONS.md).
 
 Copy `docs/scene/lang/ru.json`, translate the values and add the code to
 `docs/scene/lang/index.json`. A missing text stays English.
-`tests/test_scene.py` checks that no text of `scene.json` and of the page is
+`tests/test_scene.py` checks that no text of `scene.json`, of the layers and of the page is
 missing. The properties of the manifest can be missing: they stay English.
