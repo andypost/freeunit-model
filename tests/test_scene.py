@@ -203,6 +203,7 @@ def test_every_text_is_translated():
                for op in re.findall(r":'([^']+)'", re.search(
                    table + r"=\{(.*?)\}", html).group(1))}
     same = {"main", "router", "controller", "Control API", "libunit",
+            "isolation", "cgroup", "Docker", "GET /status", "unitctl",
             "TLS", "regex", "epoll", "TLA+", "Wasm", "JSON", "OpenSSL",
             "HTTP/2", "WebSocket", "PHP", "Python", "Ruby", "Perl", "Java",
             "Go", "Node.js", "WASI 0.2", "WASI 0.3", "wasi:http"}

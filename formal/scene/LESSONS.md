@@ -88,3 +88,12 @@ for another project. Add a line when something surprised you.
   in one line; a second line covers the clouds on a phone.
 - Weak random numbers show up as bands and lumps in a cloud of points.
 - Test nested zoom by address as well as by gesture, and test the way back.
+- A viewer with a saved picture must get a new core cloud, but not one that the
+  viewer deleted. So the picture keeps the list of clouds it knew.
+
+## The gaps
+
+- Read the scene against the table of contents of the documentation. TLS, the
+  rights of the processes and the logs were missing, and nobody had noticed.
+- When the documentation and the source disagree, follow the source, and report
+  the page. Do not copy the older statement into a caption.

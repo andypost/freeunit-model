@@ -132,8 +132,12 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.nodes&&s.links)S=s;
  for(const k in was){const o=S.nodes[k],b=BASE.nodes[k];if(o&&b&&String(o.p)===String(was[k])){o.p=[...b.p];if(k==='main'){o.at=b.at;if(o.r===10.5)o.r=b.r}}}
  /* names saved before the texts moved to lang/ were Russian */
  const ru={"world":"клиенты","shm":"общая память","proto":"прототип","w1":"воркер","w2":"воркер","conf":"настройка","files":"файлы","up":"другой сервер"};
- for(const k in S.nodes){const o=S.nodes[k],b=BASE.nodes[k];if(b){o.d=b.d;if(b.in)o.in=b.in;if(b.doc)o.doc=b.doc;if(ru[k]&&o.n===ru[k])o.n=b.n}else o.d=NEWD}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+ for(const k in S.nodes){const o=S.nodes[k],b=BASE.nodes[k];if(b){o.d=b.d;if(b.in)o.in=b.in;if(b.doc)o.doc=b.doc;if(ru[k]&&o.n===ru[k])o.n=b.n}else o.d=NEWD}
+ /* a cloud that joined the core after this picture was saved; one that the viewer deleted stays deleted */
+ const had=S.core||Object.keys(was),fresh=Object.keys(BASE.nodes).filter(k=>!had.includes(k)&&!S.nodes[k]);
+ for(const k of fresh)S.nodes[k]=JSON.parse(JSON.stringify(BASE.nodes[k]));
+ S.links.push(...BASE.links.filter(l=>{const e=l.split('>');return e.some(k=>fresh.includes(k))&&e.every(k=>S.nodes[k])&&!S.links.includes(l)}))}catch(e){}
+const save=()=>{S.core=Object.keys(BASE.nodes);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const edit=f=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();f();save();sync()};
 
 /* ---------- Live objects ---------- */

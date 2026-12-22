@@ -145,10 +145,10 @@ def test_every_cloud_answers_a_tap_on_its_label(visit):
     v = visit()
     inside = {"router": "router", "shared memory": "shm",
               "prototype": "proto", "files": "files",
-              "controller": "ctl"}
+              "controller": "ctl", "main": "main", "logs": "logs"}
     for name in ["router", "shared memory", "prototype", "files",
                  "controller", "configuration", "clients", "another server",
-                 "Control API", "main"]:
+                 "Control API", "main", "logs"]:
         v.finger(v.label(name))
         if name in inside:
             assert (v.place, v.sheet) == (inside[name], None), name
@@ -369,6 +369,22 @@ def test_an_experiment_opens_from_the_list(visit):
     assert v.page.get_attribute("#url", "href").endswith("/pull/924")
     v.page.tap("#done")
     assert v.panel == "tries"
+
+
+@pytest.mark.parametrize("core, there", [(None, True), (["logs"], False)])
+def test_a_new_core_cloud_joins_a_saved_picture(visit, core, there):
+    """Saved before the cloud existed: it joins. Deleted by the viewer: no."""
+    v = visit()
+    v.page.evaluate("""async core => {
+        const s = await (await fetch('scene.json')).json();
+        delete s.nodes.logs;
+        s.links = s.links.filter(l => !l.endsWith('>logs'));
+        localStorage.setItem('freeunit-volume-1', JSON.stringify(
+            {nodes: s.nodes, links: s.links, ...(core && {core})}))}""", core)
+    v.page.reload()
+    v.page.wait_for_function("window.scene")
+    v.page.click("#tabs [data-tab=here]")
+    assert v.page.locator("#near [data-id=logs]").count() == int(there)
 
 
 def test_clouds_of_a_layer_stay_out_of_the_saved_picture(visit):
