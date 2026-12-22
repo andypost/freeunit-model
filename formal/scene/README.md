@@ -53,7 +53,7 @@ processes of FreeUnit, not for the variables of the model.
 
 The tabs at the bottom open and fold the panel. "Scenarios", "What is here",
 "For my agent" and "Edit" are always there. A layer brings its own: `checks`
-adds "Invariants", `tries` adds "Experiments", `fixes` adds "Fixes", `cases` adds
+adds "Invariants", `tries` adds "What is coming", `fixes` adds "Fixes", `cases` adds
 "Examples". Only "Edit" changes the picture.
 
 ## Add a layer
@@ -71,10 +71,30 @@ viewer turns it on. A layer is one file in `docs/scene/layers/`, listed in
 | `cases` | Examples for the list: name, text, `u` link, `st` state, `play` scenario |
 | `checks` | `true` shows the beads of `checks.json` |
 | `nodes`, `links` | Clouds beside the core. They are never saved in the viewer's picture |
-| `tries` | Experiments for the list: name, text, `u` link, `st` stage, `go` the cloud (`cloud/part`) |
+| `tries` | What is coming, for the list: name, text, `u` link, `st` stage, `go` the cloud, a path of any depth (`w1/code/wasm/host`) |
+| `ways` | Kinds of links, see below |
 | `fixes`, `tracker` | Fixes of a release as beads: commit, place, text, link; and the issue that tracks the rest |
 
 A link to a place that only a layer has turns that layer on.
+
+## Kinds of links
+
+`ways` in `scene.json`, in a layer or in an inside gives a link its kind:
+`{"router>shm": "memory"}`. A link without a kind is a stream of dust.
+
+| Kind | How it looks | What it means |
+| --- | --- | --- |
+| `memory` | Lanes of blocks | Data in shared memory or in the memory of a module |
+| `queue` | Beads | Messages that wait their turn |
+| `order` | A thin dashed line | An order, a question or an answer to it |
+| `tls` | A braid | Encrypted |
+| `file` | Sheets | A file on disk |
+| `birth` | A horn | A process that splits off another one |
+
+In a scenario, `turn a>b kind` changes the kind until the scenario ends,
+`build id s` lets a cloud gather slowly, `bud id cloud parent` grows a copy out
+of its parent at once, and `count id from to s unit` runs a number beside a name.
+Use `count` only for a number that was measured, and link to it.
 
 ## Add an inside
 

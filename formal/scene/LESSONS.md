@@ -57,6 +57,14 @@ for another project. Add a line when something surprised you.
   the controller writes the configuration to disk; in the source it asks main to
   do it. The scene follows the source.
 
+- Give a link the shape of what it carries. When all links look the same, a
+  viewer cannot tell shared memory from an order.
+- Ask of each fast thing where it is fast today. The older C module of Wasm is
+  compiled in the prototype and its workers get the code with the fork; a
+  component is compiled in every worker. Only the first one buds.
+- A number in the picture needs a source that a reader can open. Without one,
+  show the difference and no number.
+
 ## The agent
 
 - Give an agent the place, the state of each part and the links to the source.

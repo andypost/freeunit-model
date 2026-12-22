@@ -296,11 +296,21 @@ def test_each_layer_brings_its_own_tab(visit):
     assert v.page.evaluate(tabs) == "play,here,agent,edit"
     v.page.tap("#layers [data-l=tla]")
     v.page.tap("#layers [data-l=wasm]")
-    assert v.page.evaluate(tabs) == "play,here,checks,cases,agent,edit"
+    assert v.page.evaluate(tabs) == "play,here,checks,tries,cases,agent,edit"
     v.tab("cases")
     v.page.tap("#layers [data-l=wasm]")
     assert v.panel == "play"
     assert v.page.evaluate(tabs) == "play,here,checks,agent,edit"
+
+
+def test_what_is_coming_leads_deep_inside(visit):
+    v = visit("#+wasm")
+    v.tab("tries")
+    v.page.tap("#stages [data-w=measured]")
+    v.page.locator("#tries button").last.tap()
+    v.run()
+    assert (v.place, v.panel) == ("w1/code/wasm/host/start", "card")
+    assert v.sheet == "forge before the start"
 
 
 def test_an_invariant_opens_from_the_panel_at_any_depth(visit):

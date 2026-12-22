@@ -196,8 +196,9 @@
       1.4,
       1.56
      ],
-     "d": "An accepted client connection. With TLS, the handshake comes first.",
-     "doc": "https://docs.freeunit.org/configuration/#listeners"
+     "d": "An accepted client connection. With TLS, the handshake comes first. Come closer to see it.",
+     "doc": "https://docs.freeunit.org/configuration/#listeners",
+     "in": "door"
     },
     "parse": {
      "n": "HTTP parser",
@@ -581,7 +582,18 @@
    "sources": [
     "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_port_memory.c",
     "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_app_queue.h"
-   ]
+   ],
+   "ways": {
+    "wr>chunk": "memory",
+    "chunk>rd": "memory",
+    "wr>map": "order",
+    "rd>map": "order",
+    "map>chunk": "order",
+    "wr>queue": "queue",
+    "queue>rd": "queue",
+    "queue>bell": "order",
+    "bell>rd": "order"
+   }
   },
   "worker": {
    "size": 5.4,
@@ -886,7 +898,13 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "seed>f1": "birth",
+    "seed>f2": "birth",
+    "seed>f3": "birth",
+    "ask>seed": "order"
+   }
   },
   "engine": {
    "size": 4.6,
@@ -1254,7 +1272,13 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "pack>q": "queue",
+    "pack>more": "order",
+    "q>ack": "queue",
+    "ack>wait": "order"
+   }
   },
   "static": {
    "size": 4.4,
@@ -1359,7 +1383,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "guard>disk": "file"
+   }
   },
   "epoll": {
    "size": 5,
@@ -1521,7 +1548,14 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "port>list": "order",
+    "conn>list": "order",
+    "proc>list": "order",
+    "thr>list": "order",
+    "list>out": "order"
+   }
   },
   "timers": {
    "size": 4.8,
@@ -1785,8 +1819,9 @@
       -3.4,
       1.4
      ],
-     "d": "TLS certificates and JavaScript modules are kept apart from the configuration. It refers to them by name.",
-     "doc": "https://docs.freeunit.org/certificates/"
+     "d": "TLS certificates and JavaScript modules are kept apart from the configuration. It refers to them by name. Come closer to see how a certificate is replaced.",
+     "doc": "https://docs.freeunit.org/certificates/",
+     "in": "certs"
     }
    },
    "links": [
@@ -1918,7 +1953,22 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "door>line": "order",
+    "line>json": "order",
+    "json>copy": "order",
+    "mem>copy": "order",
+    "copy>check": "order",
+    "check>rt": "order",
+    "rt>mem": "order",
+    "mem>disk": "file",
+    "disk>ans": "order",
+    "check>ans": "order",
+    "door>stat": "order",
+    "stat>rt": "order",
+    "door>certs": "order"
+   }
   },
   "content": {
    "size": 5,
@@ -2140,7 +2190,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "tree>open": "file",
+    "part>bufs": "file",
+    "cond>bufs": "file",
+    "bufs>out": "file",
+    "cond>zip": "file",
+    "zip>bufs": "file"
+   }
   },
   "libunit": {
    "size": 5,
@@ -2745,6 +2803,417 @@
      ]
     }
    ]
+  },
+  "door": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_openssl.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_h1proto.c"
+   ],
+   "nodes": {
+    "port": {
+     "n": "listening port",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -4.4,
+      1.5,
+      0.6
+     ],
+     "d": "Connections arrive here. TLS is turned on for each listener on its own.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl"
+    },
+    "first": {
+     "n": "first byte",
+     "k": "route",
+     "r": 0.7,
+     "p": [
+      -2.7,
+      -0.6,
+      -0.6
+     ],
+     "d": "One byte tells TLS from plain HTTP. Plain HTTP sent to a TLS port gets the answer 400."
+    },
+    "hello": {
+     "n": "handshake",
+     "k": "route",
+     "r": 1.15,
+     "p": [
+      -0.3,
+      0.7,
+      0.3
+     ],
+     "d": "Client and server agree on a version and on keys. The router thread does it in pieces and serves other connections in between."
+    },
+    "name": {
+     "n": "which site?",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      0.4,
+      3.1,
+      -0.9
+     ],
+     "d": "The client names the site. An exact name wins, then one like *.example.com, then the first certificate of the list.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl"
+    },
+    "certs": {
+     "n": "ready certificates",
+     "k": "crystal",
+     "r": 0.85,
+     "p": [
+      2.9,
+      2.6,
+      0.7
+     ],
+     "d": "Each certificate of the listener is prepared when the configuration is applied, not when a client comes.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    },
+    "again": {
+     "n": "a known client",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      -1.7,
+      -3,
+      1.1
+     ],
+     "d": "A session cache or a ticket saves a part of the next handshake. Both are off until you turn them on.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl-sessions"
+    },
+    "rules": {
+     "n": "TLS settings",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      1.3,
+      -3.1,
+      -0.9
+     ],
+     "d": "Versions and ciphers, set in \"conf_commands\". Without them the defaults of OpenSSL on this system apply.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl"
+    },
+    "lib": {
+     "n": "OpenSSL",
+     "k": "compute",
+     "r": 1.05,
+     "p": [
+      2.6,
+      -0.5,
+      0.4
+     ],
+     "d": "Linked into the server. It opens what comes in and seals what goes out, in the memory of the router."
+    },
+    "plain": {
+     "n": "plain HTTP",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      4.5,
+      -2.2,
+      -0.5
+     ],
+     "d": "From here on the router sees plain HTTP and remembers that it came through TLS."
+    }
+   },
+   "links": [
+    "port>first",
+    "first>hello",
+    "hello>name",
+    "name>certs",
+    "certs>hello",
+    "again>hello",
+    "rules>hello",
+    "hello>lib",
+    "lib>plain",
+    "plain>lib"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside a new connection. One byte is enough to see whether it is TLS.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "port>first"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The handshake: the client says which site it wants, and the router picks the certificate for it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "first>hello"
+      ],
+      [
+       1.2,
+       "pulse",
+       "hello>name"
+      ],
+      [
+       2.4,
+       "pulse",
+       "name>certs"
+      ],
+      [
+       3.4,
+       "pulse",
+       "certs>hello"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "A client that was here before can skip a part of it, if you allow that.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "again>hello"
+      ],
+      [
+       1.6,
+       "pulse",
+       "rules>hello"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "Then OpenSSL opens and seals the data, and the HTTP parser does not notice any of this.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "hello>lib"
+      ],
+      [
+       1.2,
+       "pulse",
+       "lib>plain"
+      ],
+      [
+       3,
+       "pulse",
+       "plain>lib"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "port>first": "tls",
+    "first>hello": "tls",
+    "hello>lib": "tls",
+    "hello>name": "order",
+    "name>certs": "order",
+    "certs>hello": "order",
+    "again>hello": "order",
+    "rules>hello": "order"
+   }
+  },
+  "certs": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_cert.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_controller.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c"
+   ],
+   "nodes": {
+    "acme": {
+     "n": "renewal",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.4,
+      2.6,
+      -0.6
+     ],
+     "d": "FreeUnit does not ask for certificates itself. An ACME client such as certbot or lego gets a new one and uploads it under the same name.",
+     "doc": "https://docs.freeunit.org/certificates/#configuration-ssl-acme"
+    },
+    "pem": {
+     "n": "certificate bundle",
+     "k": "store",
+     "r": 0.9,
+     "p": [
+      -3.7,
+      -0.4,
+      0.6
+     ],
+     "d": "One PEM file with the certificate, its chain and the private key, up to 1 MiB.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    },
+    "check": {
+     "n": "does it fit?",
+     "k": "grid",
+     "r": 0.95,
+     "p": [
+      -1.3,
+      0.9,
+      0.2
+     ],
+     "d": "The controller makes sure that the key belongs to the certificate. A wrong bundle changes nothing, and the same one again causes no work."
+    },
+    "main": {
+     "n": "main writes",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      0.6,
+      -1.5,
+      -0.6
+     ],
+     "d": "The controller has no rights to this folder. It hands the bundle to main. A child process writes a temporary file and then renames it, so a half-written one never appears."
+    },
+    "disk": {
+     "n": "certificates on disk",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      2.5,
+      -3,
+      0.7
+     ],
+     "d": "A folder in the state directory, for main only. The certificates survive a restart."
+    },
+    "ask": {
+     "n": "an open file",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      3.1,
+      0.1,
+      -0.6
+     ],
+     "d": "The router asks main for a bundle by name. It gets one open file, not the folder. main answers only the router."
+    },
+    "new": {
+     "n": "new connections",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      4.3,
+      2.6,
+      0.7
+     ],
+     "d": "They get the new certificate at once. Neither FreeUnit nor the applications restart.",
+     "doc": "https://docs.freeunit.org/certificates/#configuration-ssl-replace"
+    },
+    "old": {
+     "n": "old connections",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      1.5,
+      3.1,
+      -0.8
+     ],
+     "d": "They finish with the certificate they started with."
+    },
+    "info": {
+     "n": "what GET shows",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      -2.4,
+      -3.1,
+      -0.6
+     ],
+     "d": "The type of the key, the fingerprint, the chain and the dates. The private key is never shown.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    }
+   },
+   "links": [
+    "acme>pem",
+    "pem>check",
+    "check>main",
+    "main>disk",
+    "check>info",
+    "disk>ask",
+    "ask>new",
+    "ask>old"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the certificate store. A bundle comes through the Control API, by hand or from a renewal script.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "acme>pem"
+      ],
+      [
+       1.8,
+       "pulse",
+       "pem>check"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "If the key fits, main writes it to disk. The controller and the router cannot do that.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "check>main"
+      ],
+      [
+       1.8,
+       "carry",
+       "main>disk"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "If a listener uses this name, the router takes the new bundle right away.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "disk>ask"
+      ],
+      [
+       1.6,
+       "pulse",
+       "ask>new"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Old connections live on with the old certificate. Nobody notices the change.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ask>old"
+      ],
+      [
+       1.2,
+       "glow",
+       "info",
+       1.4
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "pem>check": "file",
+    "check>main": "memory",
+    "main>disk": "file",
+    "disk>ask": "file",
+    "ask>new": "tls",
+    "ask>old": "tls",
+    "acme>pem": "file",
+    "check>info": "order"
+   }
   }
  },
  "scenarios": [
@@ -2845,6 +3314,122 @@
        1.6,
        "pulse",
        "up>router"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "A TLS connection",
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "A client comes to a port with TLS. The first byte tells the router that this is not plain HTTP.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The client names the site, and the router shows the certificate for it.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "crt",
+       {
+        "n": "certificate",
+        "k": "crystal",
+        "r": 0.9,
+        "p": [
+         -6.6,
+         3.2,
+         2.2
+        ],
+        "d": "The certificate that the router prepared for this site."
+       },
+       "router"
+      ],
+      [
+       1.4,
+       "glow",
+       "crt",
+       1.6
+      ],
+      [
+       2,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The keys are agreed. From now on everything between the client and the router is encrypted.",
+     "do": [
+      [
+       0,
+       "turn",
+       "world>router",
+       "tls"
+      ],
+      [
+       0.4,
+       "turn",
+       "router>world",
+       "tls"
+      ],
+      [
+       1.6,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Encryption ends in the router. The workers get an ordinary request through shared memory.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       1.4
+      ],
+      [
+       0.6,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       2,
+       "pulse",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The response is encrypted in the router on its way out.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       1.4,
+       "pulse",
+       "shm>router"
+      ],
+      [
+       2.8,
+       "pulse",
+       "router>world"
       ]
      ]
     }
@@ -3375,6 +3960,106 @@
    ]
   },
   {
+   "name": "A new certificate",
+   "steps": [
+    {
+     "t": 5,
+     "say": "The old certificate is about to run out. A renewal script uploads a new one under the same name.",
+     "do": [
+      [
+       0,
+       "turn",
+       "world>router",
+       "tls"
+      ],
+      [
+       0,
+       "turn",
+       "router>world",
+       "tls"
+      ],
+      [
+       0.6,
+       "carry",
+       "ops>ctl"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The controller checks that the key fits.",
+     "do": [
+      [
+       0,
+       "glow",
+       "ctl",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "main writes it to disk. No other process has the right to do that.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>main"
+      ],
+      [
+       1.6,
+       "carry",
+       "main>conf"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The router prepares the new certificate next to the old one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>router"
+      ],
+      [
+       1.2,
+       "spawn",
+       "crt",
+       {
+        "n": "certificate",
+        "k": "crystal",
+        "r": 0.9,
+        "p": [
+         -6.6,
+         3.2,
+         2.2
+        ],
+        "d": "The certificate that the router prepared for this site."
+       },
+       "router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "New clients get the new one, and old connections finish with the old one. There was no restart.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ],
+      [
+       1.6,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "name": "Worker crash",
    "steps": [
     {
@@ -3838,5 +4523,22 @@
     }
    ]
   }
- ]
+ ],
+ "ways": {
+  "router>shm": "memory",
+  "shm>router": "memory",
+  "shm>w1": "memory",
+  "w1>shm": "memory",
+  "shm>w2": "memory",
+  "w2>shm": "memory",
+  "main>proto": "order",
+  "proto>w1": "birth",
+  "proto>w2": "birth",
+  "ops>ctl": "order",
+  "ctl>router": "order",
+  "ctl>main": "order",
+  "main>conf": "file",
+  "router>files": "order",
+  "files>router": "file"
+ }
 }

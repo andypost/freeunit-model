@@ -37,7 +37,7 @@ def composed():
 
 
 def spawned(steps):
-    return [op[3] for s in steps for op in s["do"] if op[1] == "spawn"]
+    return [op[3] for s in steps for op in s["do"] if op[1] in ("spawn", "bud")]
 
 
 def texts(data):
@@ -49,6 +49,7 @@ def texts(data):
     nodes += spawned(steps)
     out = {n[k] for n in nodes for k in ("n", "d")}
     out |= {s["say"] for s in steps}
+    out |= {op[6] for s in steps for op in s["do"] if op[1] == "count"}
     return out | {c["name"] for c in data["scenarios"]}
 
 
@@ -96,6 +97,21 @@ def test_links_name_known_clouds():
         assert pulses <= links, scenario["name"]
 
 
+def test_kinds_of_links():
+    """Each kind of a link is one the page can draw, on a link that exists."""
+    html = (SCENE / "index.html").read_text(encoding="utf-8")
+    kinds = set(re.findall(r"'(\w+)'", re.search(
+        r"const WAYS=\[(.*?)\]", html).group(1)))
+    data = composed()
+    for group in (data, *data["inside"].values()):
+        ways = group.get("ways", {})
+        assert set(ways) <= set(group["links"])
+        assert set(ways.values()) <= kinds
+    turns = {op[3] for c in data["scenarios"] for s in c["steps"]
+             for op in s["do"] if op[1] == "turn"}
+    assert turns and turns <= kinds
+
+
 def test_the_core_stands_alone():
     """With every layer off, no cloud opens an inside that is missing."""
     data = load(SCENE / "scene.json")
@@ -131,8 +147,10 @@ def test_experiments_lead_to_their_cloud():
         if path.name == "index.json":
             continue
         for item in load(path).get("tries", []):
-            place, _, name = item["go"].partition("/")
-            cloud = data["inside"][data["nodes"][place]["in"]]["nodes"][name]
+            place, *deeper = item["go"].split("/")
+            cloud = data["nodes"][place]
+            for name in deeper:
+                cloud = data["inside"][cloud["in"]]["nodes"][name]
             assert item["st"] == cloud.get("st", "master"), item["n"]
             assert item["u"].startswith("https://github.com/"), item["n"]
 
@@ -181,13 +199,13 @@ def test_every_text_is_translated():
                for c in layer.get("cases", []) + layer.get("tries", [])
                for k in ("n", "d")}
     wanted |= {f["d"] for layer in layers for f in layer.get("fixes", [])}
-    wanted |= {op for table in ("TABS", "NOTE")
+    wanted |= {op for table in ("TABS", "NOTE", "WNAME")
                for op in re.findall(r":'([^']+)'", re.search(
                    table + r"=\{(.*?)\}", html).group(1))}
     same = {"main", "router", "controller", "Control API", "libunit",
             "TLS", "regex", "epoll", "TLA+", "Wasm", "JSON", "OpenSSL",
             "HTTP/2", "WebSocket", "PHP", "Python", "Ruby", "Perl", "Java",
-            "Go", "Node.js"}
+            "Go", "Node.js", "WASI 0.2", "WASI 0.3", "wasi:http"}
     for code in load(SCENE / "lang" / "index.json"):
         if code == "en":
             continue

@@ -1,10 +1,16 @@
 {
  "name": "Wasm",
- "about": "Components inside a worker: what Unit does and what a component does.",
+ "about": "WebAssembly on FreeUnit: components, the forge for ready code, WASI versions, and what is being built.",
  "set": {
   "apps/wasm": {
    "in": "wasm",
    "d": "One .wasm file in \"component\". Come closer: it has an inside of its own."
+  },
+  "langs/wasm": {
+   "in": "wcomp"
+  },
+  "langs/cwasm": {
+   "in": "wcmod"
   }
  },
  "inside": {
@@ -25,7 +31,8 @@
       0.5,
       0
      ],
-     "d": "Wasmtime inside the worker. It loads one component file, makes a new instance for every request and gives it only what the configuration allows."
+     "d": "Wasmtime inside the worker. It prepares the component once and makes a new instance for every request. Come closer: it has parts of its own.",
+     "in": "wcomp"
     },
     "front": {
      "n": "main component",
@@ -101,6 +108,19 @@
      "d": "Outgoing HTTP. Master refuses all of it. The pull request opens only addresses from a list.",
      "st": "PR",
      "u": "https://github.com/freeunitorg/freeunit/pull/1049"
+    },
+    "stat": {
+     "n": "own counters",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      -4.4,
+      3.2,
+      1.4
+     ],
+     "d": "The idea: FreeUnit itself reports errors, start time and memory of a Wasm application.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit-exp/issues/178"
     }
    },
    "links": [
@@ -115,7 +135,8 @@
     "front>keys",
     "keys>front",
     "front>net",
-    "net>front"
+    "net>front",
+    "host>stat"
    ],
    "steps": [
     {
@@ -244,7 +265,14 @@
       ]
      ]
     }
-   ]
+   ],
+   "ways": {
+    "front>files": "file",
+    "files>front": "file",
+    "host>front": "order",
+    "front>host": "order",
+    "host>stat": "order"
+   }
   },
   "component": {
    "size": 4.6,
@@ -296,6 +324,39 @@
       -0.6
      ],
      "d": "What the component needs from outside: clocks, random numbers, files. If the host does not offer a needed interface, the application does not start."
+    },
+    "wit": {
+     "n": "the contract",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      -3.6,
+      -2.7,
+      0.5
+     ],
+     "d": "A short text in WIT lists what a component offers and what it needs. It is the same for all languages."
+    },
+    "abi": {
+     "n": "translator at the border",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      -1.1,
+      3.1,
+      -0.8
+     ],
+     "d": "Text, lists and records cross the border by fixed rules. So a component in Rust can call one in Python."
+    },
+    "join": {
+     "n": "assembled from several",
+     "k": "grid",
+     "r": 0.85,
+     "p": [
+      3.1,
+      3,
+      0.6
+     ],
+     "d": "Before the start several components can be joined into one file: what one needs, another offers. FreeUnit loads the result as one component."
     }
    },
    "links": [
@@ -304,9 +365,30 @@
     "mem>body",
     "body>imp",
     "imp>body",
-    "body>exp"
+    "body>exp",
+    "wit>exp",
+    "wit>imp",
+    "abi>body",
+    "exp>abi",
+    "join>imp"
    ],
    "steps": [
+    {
+     "t": 5.2,
+     "say": "The component model. A contract says what a component offers and what it needs, in any language.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wit>exp"
+      ],
+      [
+       1.4,
+       "pulse",
+       "wit>imp"
+      ]
+     ]
+    },
     {
      "t": 4.4,
      "say": "Inside one component. The request comes in through the entrance.",
@@ -360,11 +442,1288 @@
        "body>exp"
       ]
      ]
+    },
+    {
+     "t": 5.2,
+     "say": "Components fit together like bricks: the needs of one are met by the offer of another.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "join>imp"
+      ],
+      [
+       1.6,
+       "pulse",
+       "exp>abi"
+      ],
+      [
+       2.8,
+       "pulse",
+       "abi>body"
+      ]
+     ]
     }
-   ]
+   ],
+   "ways": {
+    "wit>exp": "order",
+    "wit>imp": "order",
+    "exp>abi": "order",
+    "join>imp": "order",
+    "body>mem": "memory",
+    "mem>body": "memory"
+   }
+  },
+  "wcomp": {
+   "size": 5.2,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs",
+    "https://docs.freeunit.org/webassembly/"
+   ],
+   "nodes": {
+    "start": {
+     "n": "getting ready",
+     "k": "compute",
+     "r": 1,
+     "p": [
+      -4,
+      1.6,
+      0.2
+     ],
+     "d": "Turns a .wasm file into machine code and checks what it needs. Today every worker does this for itself. Come closer to see the other ways.",
+     "in": "wstart"
+    },
+    "ready": {
+     "n": "ready code",
+     "k": "crystal",
+     "r": 1,
+     "p": [
+      -1.4,
+      0.2,
+      -0.5
+     ],
+     "d": "Compiled and linked with what the host offers. It stays while the worker lives."
+    },
+    "q": {
+     "n": "handover",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      -3.6,
+      -2.4,
+      0.8
+     ],
+     "d": "libunit hands requests to the threads that run components. Up to ten can wait here."
+    },
+    "free": {
+     "n": "a smoother handover",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      -1.3,
+      -3.4,
+      -0.8
+     ],
+     "d": "The goal: libunit never waits here, so the slowest answers get faster under load. First comes the measurement.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit/issues/1085"
+    },
+    "box": {
+     "n": "one request, one box",
+     "k": "grid",
+     "r": 1.1,
+     "p": [
+      1.3,
+      0.4,
+      0.6
+     ],
+     "d": "Every request gets a new instance with clean memory. Requests run side by side and cannot see each other."
+    },
+    "pool": {
+     "n": "boxes in stock",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      1.7,
+      3.2,
+      -0.7
+     ],
+     "d": "Memory for instances is kept ready instead of being asked from the system each time.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit/issues/1086"
+    },
+    "time": {
+     "n": "time limit",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      1.5,
+      -3,
+      0.9
+     ],
+     "d": "execution_timeout stops a component that runs too long. It is off until you set it.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-wasm"
+    },
+    "mem": {
+     "n": "limits of memory and stack",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      3.9,
+      -2.5,
+      -0.8
+     ],
+     "d": "New settings max_memory and max_stack for one instance.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/1048"
+    },
+    "wasi": {
+     "n": "interfaces of the host",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      3.6,
+      1.6,
+      0.2
+     ],
+     "d": "What a component may ask for: HTTP, files, clocks. Come closer to compare the versions of WASI.",
+     "in": "wasi"
+    }
+   },
+   "links": [
+    "start>ready",
+    "q>box",
+    "ready>box",
+    "box>wasi",
+    "wasi>box",
+    "time>box",
+    "mem>box",
+    "pool>box",
+    "q>free"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside Unit's side. Once, at the start, the component becomes ready code.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "start>ready"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Then every request gets a box of its own, made from this code.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "q>box"
+      ],
+      [
+       0.8,
+       "pulse",
+       "ready>box"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "From inside the box only the offered interfaces are visible.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "box>wasi"
+      ],
+      [
+       1.8,
+       "pulse",
+       "wasi>box"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "In work: limits of memory, boxes in stock and a handover that never stops.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mem>box"
+      ],
+      [
+       1.4,
+       "pulse",
+       "pool>box"
+      ],
+      [
+       2.8,
+       "pulse",
+       "q>free"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "q>box": "queue",
+    "q>free": "queue",
+    "box>wasi": "order",
+    "wasi>box": "order",
+    "time>box": "order",
+    "mem>box": "order"
+   }
+  },
+  "wstart": {
+   "size": 5.2,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs",
+    "https://github.com/freeunitorg/freeunit/issues/909",
+    "https://github.com/freeunitorg/freeunit/pull/911",
+    "https://docs.freeunit.org/webassembly/"
+   ],
+   "nodes": {
+    "raw": {
+     "n": "raw .wasm",
+     "k": "mist",
+     "r": 1,
+     "p": [
+      -4.2,
+      0.2,
+      0
+     ],
+     "d": "The same file for every system and processor. No processor can run it as it is."
+    },
+    "jit": {
+     "n": "forge in every worker",
+     "k": "compute",
+     "r": 1.05,
+     "p": [
+      -1.3,
+      2.6,
+      0.3
+     ],
+     "d": "Today: Cranelift compiles the component when a worker starts, on several threads.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "cache": {
+     "n": "a shelf for ready code",
+     "k": "store",
+     "r": 0.9,
+     "p": [
+      -0.6,
+      0.1,
+      -0.7
+     ],
+     "d": "The first worker compiles and puts the result here. The next ones take it.",
+     "st": "measured",
+     "u": "https://github.com/freeunitorg/freeunit/issues/902"
+    },
+    "aot": {
+     "n": "forge before the start",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      -1.2,
+      -2.8,
+      0.5
+     ],
+     "d": "AOT: compile once, for example when an image is built, and ship a .cwasm file. It fits one version of Wasmtime and one kind of processor, and only a trusted file may be loaded.",
+     "st": "measured",
+     "u": "https://github.com/freeunitorg/freeunit/issues/904"
+    },
+    "ready": {
+     "n": "ready code",
+     "k": "crystal",
+     "r": 1.1,
+     "p": [
+      2,
+      0.1,
+      0.2
+     ],
+     "d": "Machine code. A worker with it can answer."
+    },
+    "conf": {
+     "n": "a choice in the settings",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      2.1,
+      3.1,
+      -0.7
+     ],
+     "d": "The proposal for a \"wasm\" block: which way to compile, where the cache is, what the limits are.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/913"
+    },
+    "mode": {
+     "n": "for work and for production",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      4.3,
+      -1.9,
+      0.8
+     ],
+     "d": "The plan: a mode for development with quick reloads, and one for production with ready code.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit/issues/909"
+    },
+    "own": {
+     "n": "a release of its own",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      1.7,
+      -3.3,
+      -0.8
+     ],
+     "d": "The Wasm module could live in its own repository and follow the long-term versions of Wasmtime.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit/issues/907"
+    }
+   },
+   "links": [
+    "raw>jit",
+    "jit>ready",
+    "raw>cache",
+    "jit>cache",
+    "cache>ready",
+    "raw>aot",
+    "aot>ready",
+    "conf>jit",
+    "mode>ready",
+    "aot>own"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the preparation. Today every new worker runs the forge itself.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "raw>jit"
+      ],
+      [
+       2.6,
+       "pulse",
+       "jit>ready"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "With a shelf the work is done once, and the next worker takes the result.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "jit>cache"
+      ],
+      [
+       1.8,
+       "pulse",
+       "cache>ready"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Or the forge works before the start, and the worker only picks up the crystal.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "raw>aot"
+      ],
+      [
+       1.8,
+       "pulse",
+       "aot>ready"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The proposal: you choose the way in the settings, one for development and one for production.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "conf>jit"
+      ],
+      [
+       1.6,
+       "pulse",
+       "mode>ready"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "raw>jit": "file",
+    "raw>aot": "file",
+    "raw>cache": "file",
+    "cache>ready": "file",
+    "aot>ready": "file",
+    "jit>cache": "file",
+    "conf>jit": "order",
+    "mode>ready": "order",
+    "aot>own": "order"
+   }
+  },
+  "wasi": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs",
+    "https://github.com/freeunitorg/freeunit/pull/937",
+    "https://github.com/WebAssembly/WASI"
+   ],
+   "nodes": {
+    "which": {
+     "n": "which version?",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      -3.9,
+      0.3,
+      0
+     ],
+     "d": "The name of the entrance tells the version. The pull request looks at it once, when the component is loaded; nothing has to be set.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/937"
+    },
+    "p1": {
+     "n": "the first WASI",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -2.6,
+      -3.2,
+      0.8
+     ],
+     "d": "Plain functions for files and clocks, called preview 1. The older C module uses it. HTTP is not a part of it."
+    },
+    "p2": {
+     "n": "WASI 0.2",
+     "k": "compute",
+     "r": 1.1,
+     "p": [
+      -0.4,
+      1.7,
+      0.3
+     ],
+     "d": "Works on master. Interfaces are built from components, and HTTP has one of its own.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "p3": {
+     "n": "WASI 0.3",
+     "k": "compute",
+     "r": 1.1,
+     "p": [
+      -0.2,
+      -1.6,
+      -0.4
+     ],
+     "d": "Waiting is part of the interface itself: a component can wait for several things and work in between.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/937"
+    },
+    "http": {
+     "n": "wasi:http",
+     "k": "route",
+     "r": 0.9,
+     "p": [
+      3,
+      2.7,
+      -0.5
+     ],
+     "d": "A request comes in, a response goes out. Requests to other sites are refused on master."
+    },
+    "fs": {
+     "n": "files and clocks",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      4.3,
+      0.1,
+      0.7
+     ],
+     "d": "Only the folders from the settings, the time and random numbers.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-wasm"
+    },
+    "flow": {
+     "n": "body as a stream",
+     "k": "grid",
+     "r": 0.85,
+     "p": [
+      3,
+      -3,
+      0.4
+     ],
+     "d": "With 0.3 a body over 16 KB reaches the component in parts, at most four ahead. It does not have to fit into memory as a whole.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/1130"
+    }
+   },
+   "links": [
+    "which>p2",
+    "which>p3",
+    "p2>http",
+    "p2>fs",
+    "p3>http",
+    "p3>fs",
+    "p3>flow",
+    "p1>fs"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Versions of WASI, the interface between a component and the world. On master it is 0.2.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "p2>http"
+      ],
+      [
+       1.4,
+       "pulse",
+       "p2>fs"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "In a pull request: 0.3. FreeUnit sees by itself which version a component speaks, and 0.2 keeps working.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "which>p3"
+      ],
+      [
+       1.6,
+       "pulse",
+       "p3>http"
+      ],
+      [
+       2.8,
+       "pulse",
+       "which>p2"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The next step on top of it: a large body flows in parts.",
+     "do": [
+      [
+       0,
+       "carry",
+       "p3>flow"
+      ],
+      [
+       1.7,
+       "carry",
+       "p3>flow"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The older C module stays with the first WASI.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "p1>fs"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "which>p2": "order",
+    "which>p3": "order",
+    "p2>fs": "file",
+    "p3>fs": "file",
+    "p1>fs": "file",
+    "p3>flow": "memory"
+   }
+  },
+  "wcmod": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm/nxt_wasm.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm/nxt_rt_wasmtime.c",
+    "https://github.com/freeunitorg/freeunit-wasm"
+   ],
+   "nodes": {
+    "proto": {
+     "n": "compiled in the prototype",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      -4,
+      1.7,
+      0.2
+     ],
+     "d": "The module is compiled once, before the workers split off.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "copy": {
+     "n": "a copy in the worker",
+     "k": "crystal",
+     "r": 1,
+     "p": [
+      -1.3,
+      2.3,
+      -0.5
+     ],
+     "d": "A worker is a fork, so the ready code is already in its memory."
+    },
+    "names": {
+     "n": "functions by name",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      -3.4,
+      -2,
+      0.7
+     ],
+     "d": "You write in the settings which function takes a request and which ones give and free memory.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-wasm"
+    },
+    "win": {
+     "n": "window of 32 MB",
+     "k": "grid",
+     "r": 1.1,
+     "p": [
+      1.3,
+      -0.6,
+      0.3
+     ],
+     "d": "One piece of the memory of the module. The request and the response both go through it."
+    },
+    "code": {
+     "n": "your module",
+     "k": "compute",
+     "r": 1.05,
+     "p": [
+      3.7,
+      1.6,
+      -0.3
+     ],
+     "d": "C or Rust with libunit-wasm. One instance serves all requests of a worker, one after another, so it can remember things.",
+     "u": "https://github.com/freeunitorg/freeunit-wasm"
+    },
+    "old": {
+     "n": "a way to components",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      3.2,
+      -3.1,
+      0.7
+     ],
+     "d": "This interface is deprecated since 1.32. It still works, but a new application should be a component.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "lib": {
+     "n": "a fresh libunit-wasm",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      0.2,
+      -3.5,
+      -0.7
+     ],
+     "d": "The library for these modules is being brought up to date: version, documentation, tests.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit-exp/issues/187"
+    },
+    "thin": {
+     "n": "a smaller Wasmtime",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      -1,
+      -1.2,
+      -1.1
+     ],
+     "d": "The plan: build in only the parts of Wasmtime that this module really calls.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit/issues/908"
+    }
+   },
+   "links": [
+    "proto>copy",
+    "copy>code",
+    "names>win",
+    "win>code",
+    "code>win",
+    "lib>code",
+    "thin>copy",
+    "code>old"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the older C module. It is compiled in the prototype, and workers get the ready code with the fork.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "proto>copy"
+      ],
+      [
+       1.8,
+       "pulse",
+       "copy>code"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A request is copied into the window, and the module is called by name.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "names>win"
+      ],
+      [
+       1.2,
+       "carry",
+       "win>code"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The response comes back the same way.",
+     "do": [
+      [
+       0,
+       "carry",
+       "code>win"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "New applications should be components. This way stays for those that already exist.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "code>old"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "proto>copy": "birth",
+    "win>code": "memory",
+    "code>win": "memory",
+    "names>win": "order",
+    "code>old": "order",
+    "thin>copy": "order",
+    "lib>code": "file"
+   }
   }
  },
  "scenarios": [
+  {
+   "name": "Wasm: the forge (AOT)",
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "A .wasm file is the same for every processor. It is still raw: it cannot run as it is.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w2"
+      ],
+      [
+       0,
+       "spawn",
+       "raw",
+       {
+        "n": "raw .wasm",
+        "k": "mist",
+        "r": 1.15,
+        "p": [
+         6.9,
+         -6.2,
+         2.4
+        ],
+        "d": "The same file for every system and processor. No processor can run it as it is.",
+        "st": "master"
+       }
+      ],
+      [
+       0.8,
+       "glow",
+       "raw",
+       1.4
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "Today the forge burns in every worker at every start. An example of 938 KB takes 142 ms.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "fg",
+       {
+        "n": "forge",
+        "k": "compute",
+        "r": 1.35,
+        "p": [
+         8.1,
+         -2.6,
+         2.6
+        ],
+        "d": "The Cranelift compiler: it turns Wasm into machine code of this processor.",
+        "st": "master"
+       }
+      ],
+      [
+       0.2,
+       "link",
+       "raw>fg"
+      ],
+      [
+       0.2,
+       "turn",
+       "raw>fg",
+       "file"
+      ],
+      [
+       0.6,
+       "carry",
+       "raw>fg"
+      ],
+      [
+       1.6,
+       "count",
+       "fg",
+       0,
+       142,
+       2.6,
+       "ms"
+      ],
+      [
+       1.6,
+       "glow",
+       "fg",
+       1.8
+      ],
+      [
+       2.8,
+       "glow",
+       "fg",
+       1.8
+      ],
+      [
+       4.2,
+       "spawn",
+       "cr",
+       {
+        "n": "ready code",
+        "k": "crystal",
+        "r": 1.2,
+        "p": [
+         9.4,
+         0.9,
+         2.6
+        ],
+        "d": "Machine code of a 938 KB example: 142 ms to compile on several threads, under 1 ms to load when it is ready. One machine, a separate test program.",
+        "u": "https://github.com/freeunitorg/freeunit/pull/911"
+       },
+       "fg"
+      ],
+      [
+       4.3,
+       "link",
+       "fg>cr"
+      ],
+      [
+       4.3,
+       "link",
+       "cr>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A dense crystal of machine code comes out, and only then can the worker answer.",
+     "do": [
+      [
+       0,
+       "glow",
+       "cr",
+       1.6
+      ],
+      [
+       0.6,
+       "carry",
+       "cr>w1"
+      ],
+      [
+       2.4,
+       "pulse",
+       "w1>shm"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "With AOT the forge works once, before the start: for example when the image is built.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w1"
+      ],
+      [
+       0.6,
+       "fade",
+       "raw"
+      ],
+      [
+       1.4,
+       "fade",
+       "fg"
+      ],
+      [
+       2.4,
+       "glow",
+       "cr",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "A new worker only picks up the crystal. That takes under 1 ms, so each start saves about 141 ms.",
+     "do": [
+      [
+       0,
+       "show",
+       "w1"
+      ],
+      [
+       0.5,
+       "carry",
+       "cr>w1"
+      ],
+      [
+       1.8,
+       "count",
+       "cr",
+       0,
+       141,
+       1.6,
+       "ms saved"
+      ],
+      [
+       2.2,
+       "glow",
+       "w1",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "This is measured, but FreeUnit cannot load such a file yet (freeunit#904). The crystal fits one version of Wasmtime and one kind of processor.",
+     "do": [
+      [
+       0,
+       "glow",
+       "cr",
+       1.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wasm: fast copies",
+   "steps": [
+    {
+     "t": 5,
+     "say": "The older C module is compiled in the prototype, before any worker exists.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w1"
+      ],
+      [
+       0,
+       "hide",
+       "w2"
+      ],
+      [
+       0.6,
+       "spawn",
+       "kc",
+       {
+        "n": "ready code",
+        "k": "crystal",
+        "r": 0.8,
+        "p": [
+         7.4,
+         6.3,
+         -5.4
+        ],
+        "d": "The older C module, compiled in the prototype before the workers split off.",
+        "st": "master"
+       },
+       "proto"
+      ],
+      [
+       0.8,
+       "link",
+       "kc>proto"
+      ],
+      [
+       2,
+       "carry",
+       "kc>proto"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "Now copies bud off from it at once. The ready code is already in their memory.",
+     "do": [
+      [
+       0.3,
+       "bud",
+       "b1",
+       {
+        "n": "copy",
+        "k": "compute",
+        "r": 1.05,
+        "p": [
+         8.6,
+         4.4,
+         -2.6
+        ],
+        "d": "A fork of the prototype. The ready code came with its memory.",
+        "st": "master"
+       },
+       "proto"
+      ],
+      [
+       0.35,
+       "link",
+       "proto>b1"
+      ],
+      [
+       0.35,
+       "turn",
+       "proto>b1",
+       "birth"
+      ],
+      [
+       1.0,
+       "bud",
+       "b2",
+       {
+        "n": "copy",
+        "k": "compute",
+        "r": 1.05,
+        "p": [
+         8.9,
+         1.2,
+         -4.6
+        ],
+        "d": "A fork of the prototype. The ready code came with its memory.",
+        "st": "master"
+       },
+       "proto"
+      ],
+      [
+       1.0499999999999998,
+       "link",
+       "proto>b2"
+      ],
+      [
+       1.0499999999999998,
+       "turn",
+       "proto>b2",
+       "birth"
+      ],
+      [
+       1.7,
+       "bud",
+       "b3",
+       {
+        "n": "copy",
+        "k": "compute",
+        "r": 1.05,
+        "p": [
+         8.8,
+         -1.9,
+         -3.2
+        ],
+        "d": "A fork of the prototype. The ready code came with its memory.",
+        "st": "master"
+       },
+       "proto"
+      ],
+      [
+       1.75,
+       "link",
+       "proto>b3"
+      ],
+      [
+       1.75,
+       "turn",
+       "proto>b3",
+       "birth"
+      ]
+     ]
+    },
+    {
+     "t": 6.4,
+     "say": "A component is different today: its worker starts without the code and gathers it piece by piece.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "slow",
+       {
+        "n": "worker from scratch",
+        "k": "compute",
+        "r": 1.4,
+        "p": [
+         7.4,
+         -5.2,
+         3.2
+        ],
+        "d": "A worker of a component application. It is forked too, but it has to compile the component itself.",
+        "st": "master"
+       }
+      ],
+      [
+       0,
+       "build",
+       "slow",
+       5.4
+      ],
+      [
+       0.1,
+       "link",
+       "proto>slow"
+      ],
+      [
+       0.1,
+       "turn",
+       "proto>slow",
+       "birth"
+      ]
+     ]
+    },
+    {
+     "t": 6.4,
+     "say": "Side by side: a copy with ready code is there at once, a worker from scratch still gathers itself.",
+     "do": [
+      [
+       0,
+       "build",
+       "slow",
+       5.6
+      ],
+      [
+       0.4,
+       "fade",
+       "b3"
+      ],
+      [
+       1.4,
+       "bud",
+       "b4",
+       {
+        "n": "copy",
+        "k": "compute",
+        "r": 1.05,
+        "p": [
+         9.2,
+         -0.6,
+         -1.2
+        ],
+        "d": "A fork of the prototype. The ready code came with its memory.",
+        "st": "master"
+       },
+       "proto"
+      ],
+      [
+       1.5,
+       "link",
+       "proto>b4"
+      ],
+      [
+       1.5,
+       "turn",
+       "proto>b4",
+       "birth"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "Ready code would help a component in the same way: from a shelf or from the forge. That is planned, not written.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "cr2",
+       {
+        "n": "ready code",
+        "k": "crystal",
+        "r": 0.95,
+        "p": [
+         9.6,
+         -5,
+         -0.6
+        ],
+        "d": "Machine code of a 938 KB example: 142 ms to compile on several threads, under 1 ms to load when it is ready. One machine, a separate test program.",
+        "u": "https://github.com/freeunitorg/freeunit/issues/909",
+        "st": "plan"
+       }
+      ],
+      [
+       0.2,
+       "link",
+       "cr2>slow"
+      ],
+      [
+       1.2,
+       "carry",
+       "cr2>slow"
+      ],
+      [
+       3,
+       "glow",
+       "slow",
+       1.8
+      ]
+     ]
+    }
+   ]
+  },
   {
    "name": "Wasm: shared keys",
    "steps": [
@@ -1199,6 +2558,113 @@
    "d": "A text filter as a second component, isolated from the CMS.",
    "u": "https://github.com/freeunitorg/freeunit-exp/issues/173",
    "st": "plan"
+  }
+ ],
+ "tries": [
+  {
+   "n": "own keys",
+   "d": "An in-memory wasi:keyvalue store that belongs to one worker process.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1087",
+   "go": "w1/code/wasm/keys"
+  },
+  {
+   "n": "other sites",
+   "d": "Outgoing HTTP. Master refuses all of it. The pull request opens only addresses from a list.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1049",
+   "go": "w1/code/wasm/net"
+  },
+  {
+   "n": "own counters",
+   "d": "The idea: FreeUnit itself reports errors, start time and memory of a Wasm application.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/178",
+   "go": "w1/code/wasm/stat"
+  },
+  {
+   "n": "a smoother handover",
+   "d": "The goal: libunit never waits here, so the slowest answers get faster under load. First comes the measurement.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit/issues/1085",
+   "go": "w1/code/wasm/host/free"
+  },
+  {
+   "n": "boxes in stock",
+   "d": "Memory for instances is kept ready instead of being asked from the system each time.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit/issues/1086",
+   "go": "w1/code/wasm/host/pool"
+  },
+  {
+   "n": "limits of memory and stack",
+   "d": "New settings max_memory and max_stack for one instance.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1048",
+   "go": "w1/code/wasm/host/mem"
+  },
+  {
+   "n": "a shelf for ready code",
+   "d": "The first worker compiles and puts the result here. The next ones take it.",
+   "st": "measured",
+   "u": "https://github.com/freeunitorg/freeunit/issues/902",
+   "go": "w1/code/wasm/host/start/cache"
+  },
+  {
+   "n": "forge before the start",
+   "d": "AOT: compile once, for example when an image is built, and ship a .cwasm file. It fits one version of Wasmtime and one kind of processor, and only a trusted file may be loaded.",
+   "st": "measured",
+   "u": "https://github.com/freeunitorg/freeunit/issues/904",
+   "go": "w1/code/wasm/host/start/aot"
+  },
+  {
+   "n": "a choice in the settings",
+   "d": "The proposal for a \"wasm\" block: which way to compile, where the cache is, what the limits are.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/913",
+   "go": "w1/code/wasm/host/start/conf"
+  },
+  {
+   "n": "for work and for production",
+   "d": "The plan: a mode for development with quick reloads, and one for production with ready code.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit/issues/909",
+   "go": "w1/code/wasm/host/start/mode"
+  },
+  {
+   "n": "a release of its own",
+   "d": "The Wasm module could live in its own repository and follow the long-term versions of Wasmtime.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit/issues/907",
+   "go": "w1/code/wasm/host/start/own"
+  },
+  {
+   "n": "WASI 0.3",
+   "d": "Waiting is part of the interface itself: a component can wait for several things and work in between.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/937",
+   "go": "w1/code/wasm/host/wasi/p3"
+  },
+  {
+   "n": "body as a stream",
+   "d": "With 0.3 a body over 16 KB reaches the component in parts, at most four ahead. It does not have to fit into memory as a whole.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1130",
+   "go": "w1/code/wasm/host/wasi/flow"
+  },
+  {
+   "n": "a fresh libunit-wasm",
+   "d": "The library for these modules is being brought up to date: version, documentation, tests.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/187",
+   "go": "w1/mod/cwasm/lib"
+  },
+  {
+   "n": "a smaller Wasmtime",
+   "d": "The plan: build in only the parts of Wasmtime that this module really calls.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit/issues/908",
+   "go": "w1/mod/cwasm/thin"
   }
  ]
 }
