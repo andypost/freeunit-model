@@ -327,33 +327,36 @@ function label(){const used=[];
 /* ---------- Touch ---------- */
 const zoomBy=(f,x,y)=>{if(f<1&&(!cam.near||zoom>.9)){let b=null,m=1e9;for(const id in N){const n=N[id];if(up1(id)!==inn||n.dead||n.o.k==='shell')continue;const s=proj(n.x),d=Math.hypot(s[0]-x,s[1]-y)*(n.o.in?.7:1);if(d<m){m=d;b=id}}cam.near=b}
  zoom=Math.max(.3,Math.min(inn?2:1.8,zoom*f));mayEnter()};
-const pts=new Map();let start=null,pinch=0,hold=0,byKey=false;
-function hit(x,y){let best=null,bz=1e9;if(beading()&&!tying){for(const b of BEADS){if(b.b>.5)continue;const s=proj(b.x),m=Math.hypot(s[0]-x,s[1]-y);if(m<22&&m<bz){bz=m;best=b.id}}if(best)return best;bz=1e9}for(const id in N){const n=N[id];if(n.dead||n.tb||n.a<.4)continue;const s=proj(n.x),rad=Math.max(24,n.r*F*H/2/s[2]*.85);
-  const onW=showNames&&n.lx&&x>n.lx[0]-8&&x<n.lx[0]+n.lw+8&&y>n.lx[1]-8&&y<n.lx[1]+24;
-  if((onW||(n.o.k!=='shell'&&Math.hypot(s[0]-x,s[1]-y)<rad))&&(onW?0:s[2])<bz){bz=onW?0:s[2];best=id}}return best}
+const pts=new Map();let start=null,pinch=0,down=null,byKey=false;
+function hit(x,y){let best=null,bz=1e9;if(beading()&&!tying){for(const b of BEADS){if(b.b>.5)continue;const s=proj(b.x),m=Math.hypot(s[0]-x,s[1]-y);if(m<22&&m<bz){bz=m;best=b.id}}if(best)return best;bz=1e9}
+ /* The label under the finger wins; else the cloud whose middle is nearest. Depth does not count: a big cloud in front must not take the taps of a small one. */
+ let onLabel=false;for(const id in N){const n=N[id];if(n.dead||n.tb||n.a<.4)continue;const s=proj(n.x),shell=n.o.k==='shell',rad=Math.max(28,Math.min(110,n.r*F*H/2/s[2]*.85));
+  if(showNames&&n.lx&&x>n.lx[0]-8&&x<n.lx[0]+n.lw+8&&y>n.lx[1]-8&&y<n.lx[1]+24){const m=Math.abs(y-n.lx[1]-8);if(!onLabel||m<bz){bz=m;best=id;onLabel=true}continue}
+  const m=Math.hypot(s[0]-x,s[1]-y);if(!onLabel&&!shell&&m<rad&&m<bz){bz=m;best=id}}return best}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);document.activeElement?.blur?.();
- if(pts.size===1){start=[e.clientX,e.clientY];const h=hit(e.clientX,e.clientY);clearTimeout(hold);hold=setTimeout(()=>{if(start&&!tying&&h){start=null;pick(h)}},550);if(sel&&h===sel&&!tying&&N[sel]&&N[sel].o.k!=='shell')drag={id:sel,was:JSON.stringify(S)}}
+ if(pts.size===1){start=[e.clientX,e.clientY];const h=hit(e.clientX,e.clientY);down=h;if(sel&&h===sel&&!tying&&N[sel]&&N[sel].o.k!=='shell')drag={id:sel,was:JSON.stringify(S)}}
  else{start=null;drag=null;pinch=0}});
 cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomBy(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;return}
- if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>9)start=null;if(start)return;
+ if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>(e.pointerType==='mouse'?6:16))start=null;if(start)return;
  if(drag){const n=N[drag.id],z=proj(n.x)[2],s=2*z/(F*H),R=cam.R,h=place(n.o.p);n.o.p=unplace(h.map((v,i)=>v+(R[0][i]*dx-R[1][i]*dy)*s));drag.moved=1}
  else{cam.ty+=dx*.0075;cam.y=cam.ty;cam.p=Math.max(-1.35,Math.min(1.35,cam.p+dy*.006))}});
-const up=e=>{clearTimeout(hold);if(!pts.delete(e.pointerId))return;pinch=0;if(drag&&drag.moved&&!N[drag.id].o.tmp){hist.push(drag.was);save();sync()}
- if(start&&e.type==='pointerup')tap(hit(...start));start=null;drag=null};
+const up=e=>{if(!pts.delete(e.pointerId))return;pinch=0;if(drag&&drag.moved&&!N[drag.id].o.tmp){hist.push(drag.was);save();sync()}
+ if(start&&e.type==='pointerup')tap(down,start);start=null;drag=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(e.deltaY*.0012),e.clientX,e.clientY)},{passive:false});
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=='Escape')return;const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){cam.ty+=k[0];cam.p=Math.max(-1.35,Math.min(1.35,cam.p+k[1]))}if(e.key==='Escape'){if(sel)away();else if(inn){const id=inn,k=document.activeElement!==document.body;leave(true);if(k)inn?$('out').focus():setTimeout(()=>toWord(id),60)}}if(e.key==='+'||e.key==='=')zoomBy(.85,W/2,H/2);if(e.key==='-')zoomBy(1.18,W/2,H/2)});
 
 /* ---------- Panel ---------- */
-function tap(id){if(tying&&sel&&id&&id!==sel){const f=sel+'>'+id,b=id+'>'+sel,has=S.links.includes(f)||S.links.includes(b);
+function tap(id,at){if(tying&&sel&&id&&id!==sel){const f=sel+'>'+id,b=id+'>'+sel,has=S.links.includes(f)||S.links.includes(b);
   if(S.nodes[id])edit(()=>{S.links=S.links.filter(l=>l!==f&&l!==b);if(!has)S.links.push(f,b)});
   $('about').textContent=tr(has?'Link removed: ':'Link added: ')+tr(N[id].o.n)+tr('. You can touch the next cloud.');if(!has&&L[f])L[f].u=0;return}
- /* One rule: a tap comes closer. A cloud with an inside opens; any other one comes near and tells about itself. The second tap of a double tap is ignored. */
- if(!byKey&&performance.now()-entered<400)return;
- if(id&&id!==sel&&N[id]?.o.in&&up1(id)===inn&&inOf(id)){entered=performance.now();const k=byKey;enter(id);if(k)$('out').focus();return}
+ /* One rule: a tap comes closer, however long the finger stays. A cloud with an inside opens; any other one comes near and tells about itself.
+    The second tap of a double tap, at the same spot, is ignored. */
+ const now=performance.now(),twice=at&&last&&now-last.t<350&&Math.hypot(at[0]-last.at[0],at[1]-last.at[1])<30;last=at&&!twice?{t:now,at}:null;if(twice)return;
+ if(id&&N[id]?.o.in&&up1(id)===inn&&inOf(id)){const k=byKey;enter(id);if(k)$('out').focus();return}
  if(!id)return away();const k=byKey;pick(id);if(k)$('done').focus();if(N[id]&&N[id].o.k!=='shell'){cam.near=id;zoom=Math.min(zoom,.6)}}
-let entered=-1e9;const toWord=id=>{const e=words[id];if(e){e.style.visibility='visible';e.focus()}};
+let last=null;const toWord=id=>{const e=words[id];if(e){e.style.visibility='visible';e.focus()}};
 const away=()=>{const id=sel,k=$('sheet').contains(document.activeElement)&&document.activeElement.matches(':focus-visible');if(sel&&cam.near===sel){cam.near=null;zoom=1}pick(null);if(k&&id)id===inn?$('where').focus():id==='agent'?$('agent').focus():id==='cases'?$('list').focus():toWord(id)};
 function pick(id){sel=id;tying=false;$('tie').setAttribute('aria-pressed',false);$('sheet').hidden=!id;$('view').hidden=!!id;
  const bead=id&&BEADS.find(b=>b.id===id),agent=id==='agent',list=id==='cases',o=bead||agent||list?null:id&&N[id].o,u=bead?'https://github.com/andypost/freeunit-model/blob/main/formal/MANIFEST.md':o?.u;
@@ -400,7 +403,7 @@ $('nm').addEventListener('change',()=>{const v=$('nm').value.trim();if(sel&&S.no
 $('nm').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 const grow=f=>()=>sel&&edit(()=>{const o=S.nodes[sel];o.r=Math.max(.5,Math.min(o.k==='shell'?16:6,o.r*f))});
 $('more').onclick=grow(1.25);$('less').onclick=grow(.8);
-$('tie').onclick=()=>{tying=!tying;$('tie').setAttribute('aria-pressed',tying);$('about').textContent=tr(tying?'Touch another cloud to add or remove a link.':N[sel].o.d)};
+$('tie').onclick=()=>{if(sel===inn){const id=sel;leave(true);pick(id)}tying=!tying;$('tie').setAttribute('aria-pressed',tying);$('about').textContent=tr(tying?'Touch another cloud to add or remove a link.':N[sel].o.d)};
 $('kill').onclick=()=>{const id=sel;pick(null);edit(()=>{delete S.nodes[id];S.links=S.links.filter(l=>!l.split('>').includes(id))})};
 $('add').onclick=()=>{const id='u'+Date.now().toString(36),R=cam.R;edit(()=>S.nodes[id]={n:'new cloud',k:'mist',r:1.5,p:unplace([0,1,2].map(i=>R[2][i]*6+R[0][i]*1.5)),d:NEWD});pick(id)};
 $('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();sync()}};
@@ -422,7 +425,7 @@ else{init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.add
  const loop=t=>{if(!live)return;const raw=(t-was)/1000||.016,dt=Math.min(.05,raw);was=t;tick(dt);draw();
   if(raw<.3){slow=slow*.96+raw*.04;if(slow>.036&&q>.55){q*=.82;slow=.02;size()}}requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
- window.scene={stop(){live=false},go(s){for(let i=0;i<s*30;i++){tick(1/30);view()}draw()},play,pick,enter,leave,visit,layers,get on(){return on},get inn(){return inn},cam,N,L,BEADS}}
+ window.scene={stop(){live=false},go(s){for(let i=0;i<s*30;i++){tick(1/30);view()}draw()},play,pick,enter,leave,visit,layers,get on(){return on},get inn(){return inn},where(id){return proj(N[id].x).slice(0,2)},cam,N,L,BEADS}}
 })();
 </script>
 </body>

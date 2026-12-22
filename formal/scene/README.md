@@ -86,3 +86,13 @@ Copy `docs/scene/lang/ru.json`, translate the values and add the code to
 `docs/scene/lang/index.json`. A missing text stays English.
 `tests/test_scene.py` checks that no text of `scene.json`, of the layers and of the page is
 missing. The properties of the manifest can be missing: they stay English.
+
+## Test the touches
+
+```sh
+uv run --with playwright==1.63.0 playwright install chromium
+uv run --with pytest --with playwright==1.63.0 pytest tests/test_scene_touch.py
+```
+
+The tests press like a person: short, slow, shaky, twice, and with a keyboard.
+Without Playwright they are skipped; the `scene` job of the CI always runs them.

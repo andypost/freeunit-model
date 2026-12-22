@@ -59,6 +59,9 @@ for another project. Add a line when something surprised you.
 
 ## The code
 
+- Test touches with a browser that presses like a person: short, slow, a bit
+  shaky, twice. A "hold" gesture once took over every slow tap, and quick
+  checks with a script did not notice. `tests/test_scene_touch.py` does this.
 - One data file knows the project; the page does not. A new inside is data.
 - The English text is the key of a translation, so a missing one still reads.
 - The page keeps the viewer's own changes. A new field of a cloud must be copied

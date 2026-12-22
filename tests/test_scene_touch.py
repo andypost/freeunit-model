@@ -1,0 +1,237 @@
+"""Touch, click and type in the 3D scene the way a visitor does.
+
+Needs Playwright and Chromium; without them the tests are skipped, unless
+SCENE_BROWSER=required. SCENE_CHROMIUM names another Chromium binary.
+"""
+
+import functools
+import http.server
+import os
+import threading
+from pathlib import Path
+
+import pytest
+
+SCENE = Path(__file__).resolve().parent.parent / "docs" / "scene"
+
+if os.environ.get("SCENE_BROWSER") == "required":
+    from playwright import sync_api
+else:
+    sync_api = pytest.importorskip("playwright.sync_api")
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def url():
+    handler = functools.partial(Quiet, directory=str(SCENE))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}/index.html"
+    server.shutdown()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_api.sync_playwright() as p:
+        try:
+            b = p.chromium.launch(
+                executable_path=os.environ.get("SCENE_CHROMIUM"),
+                args=["--use-gl=angle", "--use-angle=swiftshader",
+                      "--enable-unsafe-swiftshader"])
+        except sync_api.Error as e:
+            if os.environ.get("SCENE_BROWSER") == "required":
+                raise
+            pytest.skip(f"no Chromium: {e}")
+        yield b
+        b.close()
+
+
+class Visitor:
+    """A finger, a mouse and a keyboard. The scene moves only in run()."""
+
+    def __init__(self, page, cdp):
+        self.page, self.cdp = page, cdp
+
+    def run(self, seconds=3):
+        self.page.evaluate("s => scene.go(s)", seconds)
+
+    def label(self, name):
+        """The middle of a visible label."""
+        spot = self.page.evaluate("""name => {
+            const e = [...document.querySelectorAll('#words button')].find(
+                b => b.textContent === name
+                  && getComputedStyle(b).visibility === 'visible');
+            if (!e) return null;
+            const r = e.getBoundingClientRect();
+            return [r.x + r.width / 2, r.y + r.height / 2]}""", name)
+        assert spot, f"no label {name}"
+        return spot
+
+    def finger(self, spot, ms=80, shake=0):
+        def send(kind, points):
+            self.cdp.send("Input.dispatchTouchEvent",
+                          {"type": kind, "touchPoints": points})
+
+        x, y = spot
+        send("touchStart", [{"x": x, "y": y}])
+        if shake:
+            send("touchMove", [{"x": x + shake, "y": y}])
+        self.page.wait_for_timeout(ms)
+        send("touchEnd", [])
+
+    @property
+    def place(self):
+        return self.page.evaluate("scene.inn")
+
+    @property
+    def sheet(self):
+        """The name on the open sheet, or None."""
+        return self.page.evaluate(
+            "document.getElementById('sheet').hidden"
+            " ? null : document.getElementById('nm').value")
+
+
+@pytest.fixture
+def visit(browser, url):
+    opened = []
+
+    def go(place=""):
+        context = browser.new_context(
+            viewport={"width": 400, "height": 800}, locale="en-US",
+            has_touch=True, is_mobile=True)
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(e.message))
+        page.route("**/*google*/**", lambda route: route.abort())
+        page.goto(url + place)
+        page.wait_for_function("window.scene")
+        page.evaluate("scene.stop()")
+        visitor = Visitor(page, context.new_cdp_session(page))
+        visitor.run()
+        opened.append((context, errors))
+        return visitor
+
+    yield go
+    for context, errors in opened:
+        context.close()
+        assert not errors
+
+
+@pytest.mark.parametrize("ms, shake", [(40, 0), (300, 6), (1200, 0),
+                                       (700, 10)])
+def test_a_tap_opens_a_cloud_however_long_it_is(visit, ms, shake):
+    v = visit()
+    v.finger(v.label("shared memory"), ms, shake)
+    assert (v.place, v.sheet) == ("shm", None)
+
+
+def test_every_cloud_answers_a_tap_on_its_label(visit):
+    v = visit()
+    inside = {"router": "router", "shared memory": "shm",
+              "prototype": "proto"}
+    for name in ["router", "shared memory", "prototype", "files",
+                 "controller", "configuration", "clients", "another server",
+                 "Control API", "main"]:
+        v.finger(v.label(name))
+        if name in inside:
+            assert (v.place, v.sheet) == (inside[name], None), name
+            v.page.click("#out")
+        else:
+            assert (v.place, v.sheet) == (None, name), name
+            v.page.click("#done")
+        v.page.wait_for_timeout(360)
+        v.run()
+
+
+def test_a_tap_on_a_cloud_takes_the_nearest_one(visit):
+    v = visit()
+    for key, name in [("ctl", "controller"), ("files", "files"),
+                      ("conf", "configuration")]:
+        spot = v.page.evaluate("key => scene.where(key)", key)
+        v.finger(spot)
+        assert v.sheet == name
+        v.page.click("#done")
+        v.page.wait_for_timeout(360)
+        v.run()
+
+
+def test_a_double_tap_goes_one_level_only(visit):
+    v = visit()
+    spot = v.label("router")
+    v.finger(spot, 30)
+    v.run(.5)
+    v.finger(spot, 30)
+    assert (v.place, v.sheet) == ("router", None)
+
+
+def test_quick_taps_at_different_spots_both_count(visit):
+    v = visit()
+    v.finger(v.label("files"), 30)
+    assert v.sheet == "files"
+    v.finger(v.label("router"), 30)
+    assert (v.place, v.sheet) == ("router", None)
+
+
+def test_deeper_and_back_out(visit):
+    v = visit()
+    for name, place in [("router", "router"),
+                        ("event loop", "router/loop"),
+                        ("timers", "router/loop/tm")]:
+        v.finger(v.label(name))
+        assert (v.place, v.sheet) == (place, None)
+        v.run()
+    for place in ["router/loop", "router", None]:
+        v.page.click("#out")
+        v.run()
+        assert v.place == place
+
+
+def test_a_drag_turns_the_scene_and_opens_nothing(visit):
+    v = visit()
+    x, y = v.label("router")
+    before = v.page.evaluate("scene.cam.ty")
+    v.finger((x, y), 30, shake=80)
+    assert (v.place, v.sheet) == (None, None)
+    assert v.page.evaluate("scene.cam.ty") != before
+
+
+def test_a_returning_visitor_can_still_open_clouds(visit):
+    """A scene saved before a cloud got its inside."""
+    v = visit()
+    v.page.evaluate("""() => {
+        const s = {nodes: {}, links: []};
+        for (const k in scene.N) {
+            s.nodes[k] = {...scene.N[k].o};
+            delete s.nodes[k].in}
+        localStorage.setItem('freeunit-volume-1', JSON.stringify(s))}""")
+    v.page.reload()
+    v.page.wait_for_function("window.scene")
+    v.page.evaluate("scene.stop()")
+    v.run()
+    v.finger(v.label("prototype"))
+    assert (v.place, v.sheet) == ("proto", None)
+
+
+def test_the_keyboard_walks_the_same_way(visit):
+    v = visit()
+    v.page.focus("#words button:text-is('router')")
+    v.page.keyboard.press("Enter")
+    assert v.place == "router"
+    assert v.page.evaluate("document.activeElement.id") == "out"
+    v.run()
+    v.page.keyboard.press("Escape")
+    assert v.place is None
+
+
+def test_a_layer_and_its_example(visit):
+    v = visit()
+    v.page.click("#layers [data-l=wasm]")
+    v.run()
+    v.page.click("#list")
+    v.page.locator("#cases button").first.click()
+    assert v.sheet is None
+    assert v.page.evaluate("location.hash") == "#+wasm"
