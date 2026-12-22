@@ -76,6 +76,26 @@ def test_links_name_known_clouds():
         assert pulses <= links, scenario["name"]
 
 
+def test_insides_exist_and_never_loop():
+    """A cloud opens the inside that its "in" names, at any depth."""
+    data = load(SCENE / "scene.json")
+    insides = data["inside"]
+    reached = set()
+
+    def walk(nodes, above):
+        for name, node in nodes.items():
+            key = node.get("in")
+            if key is None:
+                continue
+            assert key in insides, name
+            assert key not in above, name
+            reached.add(key)
+            walk(insides[key]["nodes"], above | {key})
+
+    walk(data["nodes"], set())
+    assert reached == set(insides)
+
+
 def test_every_text_is_translated():
     html = (SCENE / "index.html").read_text(encoding="utf-8")
     page = set(re.findall(r"data-t>([^<]+)<", html))

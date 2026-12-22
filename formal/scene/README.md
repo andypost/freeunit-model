@@ -48,6 +48,20 @@ an error, so the scene never skips a transition of the model. The captions are
 written by hand: check them against the module. The clouds stand for the
 processes of FreeUnit, not for the variables of the model.
 
+## Add an inside
+
+An inside is an entry of `inside` in `scene.json`: its clouds, links, steps and
+`sources`. A cloud opens it when its `in` names the entry. A cloud of an inside
+can have `in` too, so the scene goes as deep as the data does. The address keeps
+the place: `scene/#w1-code-front` opens the main component of the code of a
+worker. "For my agent" writes the place, the state of each part and the
+`sources` into a prompt.
+
+`st` on a cloud says what is not on master: `PR`, `branch` or `plan`. Without
+it the part exists on master.
+
+What we learned on the way is in [LESSONS.md](LESSONS.md).
+
 ## Add a language
 
 Copy `docs/scene/lang/ru.json`, translate the values and add the code to

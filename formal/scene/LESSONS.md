@@ -1,0 +1,49 @@
+# Lessons from the 3D scene
+
+Short notes for the next person or agent who changes the scene, or makes one
+for another project. Add a line when something surprised you.
+
+## The picture
+
+- Show roles, not boxes. The shape says what a part does (keeps, computes,
+  routes), so a viewer reads the scene before the labels.
+- Do not list settings. Let the viewer go into the part they care about, and
+  split it further there. The next level belongs inside the cloud, not on a
+  separate page.
+- Keep the layout ball-shaped. A layout that fits one angle looks stretched
+  from another, and a phone is tall. Look at 400x800 from several angles.
+- One sentence per step. The movement carries the rest.
+- Compute the camera distance of an inside from its clouds. Sizes set by hand
+  cut off the outer clouds on a phone.
+
+## The facts
+
+- Read the source before you draw an arrow. Reading corrected or settled:
+  only the router talks to clients; the request stays in shared memory and only
+  a short message goes through the queue; the main process writes the
+  configuration to disk.
+- The prototype loads the language module, and workers are its forks. It does
+  not follow that it loads the application code: the Python and Wasm component
+  modules do that in each worker, after the fork.
+- Mark what is on master, in a pull request, in a branch or only planned, on
+  the cloud itself. A plan drawn like a fact misleads people and agents.
+- "Closed" in the manifest means that a broken version fails the check. It is
+  about the model at one commit, not about the current code.
+- Generate what can be generated (the trace, the checks) and test that the
+  result is up to date. Captions stay handwritten, so check them against the
+  module.
+
+## The agent
+
+- Give an agent the place, the state of each part and the links to the source.
+  Do not copy text by outside authors into the prompt: it can carry
+  instructions.
+- Tell it to check the current state first, and to ask before it pushes or
+  comments.
+
+## The code
+
+- One data file knows the project; the page does not. A new inside is data.
+- The English text is the key of a translation, so a missing one still reads.
+- Weak random numbers show up as bands and lumps in a cloud of points.
+- Test nested zoom by address as well as by gesture, and test the way back.
