@@ -26,7 +26,6 @@ h1{font-size:clamp(24px,4vw,38px);line-height:1.05;font-weight:700;margin:0}
 #say{font-size:17px;min-height:4.2em;display:flex;align-items:flex-end;margin:0 0 10px;text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg);max-width:56ch}
 .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:2px 16px}
 .row::-webkit-scrollbar{display:none}
-#back{align-items:center}#back>span{flex:1 1 0;min-width:0;white-space:normal}
 button,input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px}
 button{flex:none;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -39,7 +38,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 #sheet a{color:var(--ink)}
 #sheet p{margin:8px 0 10px;color:var(--mute);font-size:15px}
 #back{align-items:center}
-#back span{white-space:nowrap}
+#back>span{flex:1 1 0;min-width:0}
 .name{display:flex;gap:8px}.name input{flex:1;font-weight:700;user-select:text;-webkit-user-select:text}
 [hidden]{display:none!important}
 </style>
