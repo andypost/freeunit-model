@@ -61,6 +61,7 @@ viewer turns it on. A layer is one file in `docs/scene/layers/`, listed in
 | `scenarios` | Scenarios; the first one plays when the layer is turned on |
 | `inside` | Insides, see below |
 | `set` | New fields for clouds of the core, by `cloud` or `inside/cloud` |
+| `cases` | Examples for the list: name, text, `u` link, `st` state, `play` scenario |
 | `checks` | `true` shows the beads of `checks.json` |
 
 A link to a place that only a layer has turns that layer on.

@@ -28,6 +28,12 @@ for another project. Add a line when something surprised you.
 - The prototype loads the language module, and workers are its forks. It does
   not follow that it loads the application code: the Python and Wasm component
   modules do that in each worker, after the fork.
+- Processes wake each other in different ways, and one picture must not mix
+  them. Data stays in shared memory. A message through a socket is a bell. A
+  signal comes from the kernel. Timers wake only their own thread. The scene
+  gives each of them its own colour.
+- Workers do not use epoll: libunit waits in poll(). epoll belongs to the event
+  loop of the router and of the other core processes.
 - Mark what is on master, in a pull request, in a branch or only planned, on
   the cloud itself. A plan drawn like a fact misleads people and agents.
 - "Closed" in the manifest means that a broken version fails the check. It is

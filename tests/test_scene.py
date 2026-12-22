@@ -89,7 +89,7 @@ def test_links_name_known_clouds():
         for step in scenario["steps"]:
             links |= {op[2] for op in step["do"] if op[1] == "link"}
         pulses = {op[2] for s in scenario["steps"] for op in s["do"]
-                  if op[1] == "pulse"}
+                  if op[1] in ("pulse", "carry", "wide")}
         assert pulses <= links, scenario["name"]
 
 
@@ -121,6 +121,18 @@ def test_insides_exist_and_never_loop():
     assert reached == set(insides)
 
 
+def test_examples_play_a_scenario_of_their_layer():
+    for path in (SCENE / "layers").glob("*.json"):
+        if path.name == "index.json":
+            continue
+        layer = load(path)
+        names = {s["name"] for s in layer["scenarios"]}
+        for case in layer.get("cases", []):
+            assert case.get("st") in (None, "PR", "branch", "plan"), case["n"]
+            assert case["u"].startswith("https://github.com/"), case["n"]
+            assert case.get("play") in names | {None}, case["n"]
+
+
 def test_every_text_is_translated():
     html = (SCENE / "index.html").read_text(encoding="utf-8")
     page = set(re.findall(r"data-t>([^<]+)<", html))
@@ -129,8 +141,10 @@ def test_every_text_is_translated():
               if p.name != "index.json"]
     wanted = texts(load(SCENE / "scene.json")) | texts(composed()) | page
     wanted |= {layer["about"] for layer in layers}
+    wanted |= {c[k] for layer in layers for c in layer.get("cases", [])
+               for k in ("n", "d")}
     same = {"main", "router", "controller", "Control API", "libunit",
-            "TLS", "regex"}
+            "TLS", "regex", "epoll"}
     for code in load(SCENE / "lang" / "index.json"):
         if code == "en":
             continue

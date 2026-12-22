@@ -910,7 +910,8 @@
       -0.4,
       0.8
      ],
-     "d": "epoll on Linux, kqueue on BSD and macOS. The thread sleeps here until an event or the nearest timer."
+     "d": "epoll on Linux, kqueue on BSD and macOS. The thread sleeps here until an event or the nearest timer.",
+     "in": "epoll"
     },
     "tm": {
      "n": "timers",
@@ -921,7 +922,8 @@
       -2.4,
       -0.4
      ],
-     "d": "Timeouts of connections, of applications and of idle workers."
+     "d": "Timeouts of connections, of applications and of idle workers.",
+     "in": "timers"
     }
    },
    "links": [
@@ -1341,6 +1343,302 @@
      ]
     }
    ]
+  },
+  "epoll": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_epoll_engine.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_conn_accept.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_event_engine.c"
+   ],
+   "nodes": {
+    "list": {
+     "n": "epoll",
+     "k": "grid",
+     "r": 1.35,
+     "p": [
+      0.2,
+      0.2,
+      0
+     ],
+     "d": "A list in the kernel: every socket this thread cares about. The thread asks once and sleeps for all of them together."
+    },
+    "port": {
+     "n": "listening port",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      -3.3,
+      -1.9,
+      0.8
+     ],
+     "d": "New connections. All router threads wait on it, and the kernel does not have to wake every one of them (EPOLLEXCLUSIVE)."
+    },
+    "conn": {
+     "n": "connections",
+     "k": "mist",
+     "r": 1,
+     "p": [
+      -3.5,
+      1.6,
+      -0.6
+     ],
+     "d": "Clients and other servers. The kernel reports a change once, so the handler remembers that the socket is ready."
+    },
+    "proc": {
+     "n": "other processes",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      -0.2,
+      3.2,
+      0.8
+     ],
+     "d": "Messages from main, the controller and the workers come through sockets too."
+    },
+    "thr": {
+     "n": "other threads",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      0.2,
+      -3.1,
+      -0.8
+     ],
+     "d": "Another thread of the router puts work into the queue and rings through an eventfd."
+    },
+    "out": {
+     "n": "ready work",
+     "k": "store",
+     "r": 1,
+     "p": [
+      3.6,
+      0.4,
+      0.4
+     ],
+     "d": "One wake-up can bring many events. Each one becomes work for the queues."
+    }
+   },
+   "links": [
+    "port>list",
+    "conn>list",
+    "proc>list",
+    "thr>list",
+    "list>out"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside epoll. The thread sleeps, and the kernel watches all its sockets at once.",
+     "do": [
+      [
+       0,
+       "glow",
+       "list",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "A new client knocks at the port.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "port>list"
+      ],
+      [
+       1.6,
+       "pulse",
+       "list>out"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Bytes come on open connections. Several events go out in one wake-up.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "conn>list"
+      ],
+      [
+       0.7,
+       "pulse",
+       "proc>list"
+      ],
+      [
+       2,
+       "pulse",
+       "list>out"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Another thread has work for this one. It puts the work into the queue and rings.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "thr>list"
+      ],
+      [
+       1.6,
+       "pulse",
+       "list>out"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If nothing happens, the kernel wakes the thread when the nearest timer is due.",
+     "do": [
+      [
+       0,
+       "glow",
+       "list",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  "timers": {
+   "size": 4.8,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.h"
+   ],
+   "nodes": {
+    "chg": {
+     "n": "changes",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      -3,
+      1.7,
+      0.4
+     ],
+     "d": "New, moved and cancelled timers are collected here and go into the tree together, before the thread sleeps."
+    },
+    "tree": {
+     "n": "timer tree",
+     "k": "store",
+     "r": 1.3,
+     "p": [
+      0,
+      0.6,
+      -0.2
+     ],
+     "d": "A red-black tree, ordered by time. The nearest timer is always at the edge."
+    },
+    "near": {
+     "n": "nearest timer",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      2.9,
+      2,
+      0.6
+     ],
+     "d": "It tells epoll how long the thread may sleep. With no timers, there is no limit."
+    },
+    "clock": {
+     "n": "clock",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -1.7,
+      -2.5,
+      0.8
+     ],
+     "d": "One look at the clock after each wake-up serves all timers of the thread."
+    },
+    "due": {
+     "n": "time is up",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      2.7,
+      -1.7,
+      -0.4
+     ],
+     "d": "Expired timers leave the tree and become work in the queues."
+    }
+   },
+   "links": [
+    "chg>tree",
+    "tree>near",
+    "clock>tree",
+    "tree>due"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the timers. Handlers set and cancel timers all the time, so the changes are collected first.",
+     "do": [
+      [
+       0,
+       "glow",
+       "chg",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "Before the thread sleeps, they go into the tree together.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "chg>tree"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The nearest one says how long to sleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tree>near"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The thread wakes up and looks at the clock. What is due becomes work.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "clock>tree"
+      ],
+      [
+       1.6,
+       "pulse",
+       "tree>due"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.",
+     "do": [
+      [
+       0,
+       "glow",
+       "tree",
+       1.5
+      ]
+     ]
+    }
+   ]
   }
  },
  "scenarios": [
@@ -1441,6 +1739,436 @@
        1.6,
        "pulse",
        "up>router"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Signals and shared memory",
+   "steps": [
+    {
+     "t": 5.4,
+     "say": "Shared memory is a bridge: the router and the worker see the same pages.",
+     "do": [
+      [
+       0,
+       "wide",
+       "router>shm"
+      ],
+      [
+       0,
+       "wide",
+       "shm>router"
+      ],
+      [
+       0,
+       "wide",
+       "shm>w1"
+      ],
+      [
+       0,
+       "wide",
+       "w1>shm"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "The request crosses it in blocks of 16 KB. Nobody sends them through a socket.",
+     "do": [
+      [
+       0,
+       "wide",
+       "router>shm"
+      ],
+      [
+       0,
+       "wide",
+       "shm>router"
+      ],
+      [
+       0,
+       "wide",
+       "shm>w1"
+      ],
+      [
+       0,
+       "wide",
+       "w1>shm"
+      ],
+      [
+       0,
+       "carry",
+       "router>shm"
+      ],
+      [
+       0.5,
+       "carry",
+       "router>shm"
+      ],
+      [
+       1,
+       "carry",
+       "router>shm"
+      ],
+      [
+       1.7,
+       "carry",
+       "shm>w1"
+      ],
+      [
+       2.2,
+       "carry",
+       "shm>w1"
+      ],
+      [
+       2.7,
+       "carry",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "A sleeping worker does not see the memory change, so it gets a short bell. If the queue is already busy, no bell is needed.",
+     "do": [
+      [
+       0,
+       "link",
+       "router>w1"
+      ],
+      [
+       0.4,
+       "pulse",
+       "router>w1"
+      ],
+      [
+       1.8,
+       "flash",
+       "w1",
+       "bell"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "The response comes back over the same bridge, and now the bell rings at the router.",
+     "do": [
+      [
+       0,
+       "carry",
+       "w1>shm"
+      ],
+      [
+       0.5,
+       "carry",
+       "w1>shm"
+      ],
+      [
+       1,
+       "carry",
+       "w1>shm"
+      ],
+      [
+       1.7,
+       "carry",
+       "shm>router"
+      ],
+      [
+       2.2,
+       "carry",
+       "shm>router"
+      ],
+      [
+       2.7,
+       "carry",
+       "shm>router"
+      ],
+      [
+       3.4,
+       "flash",
+       "router",
+       "bell"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "The bridge can be full. The worker tells the router and waits. When blocks are free again, the router rings back.",
+     "do": [
+      [
+       0,
+       "glow",
+       "shm",
+       2.4
+      ],
+      [
+       0.8,
+       "flash",
+       "router",
+       "bell"
+      ],
+      [
+       2.4,
+       "carry",
+       "shm>router"
+      ],
+      [
+       4.2,
+       "flash",
+       "w1",
+       "bell"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "A signal is something else: it comes from the kernel. A worker dies, and its parent, the prototype, gets SIGCHLD.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w2"
+      ],
+      [
+       1.4,
+       "flash",
+       "proto",
+       "signal"
+      ],
+      [
+       4.8,
+       "show",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "You stop FreeUnit: SIGTERM comes to main. It tells the others to quit with messages, not with signals.",
+     "do": [
+      [
+       0,
+       "flash",
+       "main",
+       "signal"
+      ],
+      [
+       1.6,
+       "flash",
+       "ctl",
+       "bell"
+      ],
+      [
+       1.9,
+       "flash",
+       "router",
+       "bell"
+      ],
+      [
+       2.2,
+       "flash",
+       "proto",
+       "bell"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Epoll and timers",
+   "steps": [
+    {
+     "t": 5.4,
+     "say": "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "ep",
+       {
+        "n": "epoll",
+        "k": "grid",
+        "r": 1.05,
+        "p": [
+         -4.4,
+         -3,
+         4.6
+        ],
+        "d": "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more."
+       },
+       "router"
+      ],
+      [
+       0.2,
+       "link",
+       "router>ep"
+      ],
+      [
+       0.2,
+       "link",
+       "ep>router"
+      ],
+      [
+       1.4,
+       "pulse",
+       "router>ep"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "Clients, other servers and workers all wake it at the same place.",
+     "do": [
+      [
+       0,
+       "link",
+       "world>ep"
+      ],
+      [
+       0,
+       "link",
+       "up>ep"
+      ],
+      [
+       0,
+       "link",
+       "w1>ep"
+      ],
+      [
+       0.8,
+       "pulse",
+       "world>ep"
+      ],
+      [
+       1.7,
+       "pulse",
+       "up>ep"
+      ],
+      [
+       2.6,
+       "pulse",
+       "w1>ep"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "It wakes up, does all the ready work and goes back to sleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ep>router"
+      ],
+      [
+       2.2,
+       "pulse",
+       "router>ep"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "But nobody may be silent for ever. For every wait the router sets a timer.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "tm",
+       {
+        "n": "timers",
+        "k": "store",
+        "r": 0.95,
+        "p": [
+         -4.2,
+         3.2,
+         4.4
+        ],
+        "d": "Every wait has a limit. Look inside the router, then into the event loop, to see more."
+       },
+       "router"
+      ],
+      [
+       0.2,
+       "link",
+       "router>tm"
+      ],
+      [
+       0.2,
+       "link",
+       "tm>ep"
+      ],
+      [
+       0.2,
+       "link",
+       "tm>router"
+      ],
+      [
+       1.6,
+       "pulse",
+       "router>tm"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The nearest timer tells epoll how long to sleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tm>ep"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "A client began a request and went silent. After 30 seconds by default the timer fires, and the client gets 408.",
+     "do": [
+      [
+       0,
+       "flash",
+       "tm",
+       "time"
+      ],
+      [
+       0.7,
+       "pulse",
+       "tm>router"
+      ],
+      [
+       2.2,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "A spare worker has no work. After 15 seconds by default its timer fires, and the worker goes.",
+     "do": [
+      [
+       0,
+       "flash",
+       "tm",
+       "time"
+      ],
+      [
+       0.7,
+       "pulse",
+       "tm>router"
+      ],
+      [
+       2.4,
+       "hide",
+       "w2"
+      ],
+      [
+       5,
+       "show",
+       "w2"
       ]
      ]
     }

@@ -780,6 +780,425 @@
      ]
     }
    ]
+  },
+  {
+   "name": "Wasm: a C module",
+   "steps": [
+    {
+     "t": 5.2,
+     "say": "The older way: a module in C or Rust with libunit-wasm. The worker makes it once and keeps it.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "cm",
+       {
+        "n": "C module",
+        "k": "compute",
+        "r": 1.15,
+        "p": [
+         8.6,
+         0.8,
+         6
+        ],
+        "d": "A Wasm module made with libunit-wasm. It lives as long as its worker.",
+        "u": "https://github.com/freeunitorg/freeunit-wasm/tree/main/examples/c"
+       },
+       "w1"
+      ],
+      [
+       0.2,
+       "spawn",
+       "cw",
+       {
+        "n": "window of 32 MB",
+        "k": "grid",
+        "r": 1,
+        "p": [
+         8.6,
+         -3.4,
+         5.4
+        ],
+        "d": "A part of the memory of the module. The worker writes the request here, and the module writes the response here.",
+        "u": "https://github.com/freeunitorg/freeunit/blob/master/src/wasm/nxt_wasm.c"
+       },
+       "w1"
+      ],
+      [
+       0.4,
+       "link",
+       "w1>cw"
+      ],
+      [
+       0.4,
+       "link",
+       "cw>w1"
+      ],
+      [
+       0.4,
+       "link",
+       "cw>cm"
+      ],
+      [
+       0.4,
+       "link",
+       "cm>cw"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The worker copies the request into the memory of the module and calls it.",
+     "do": [
+      [
+       0,
+       "carry",
+       "w1>cw"
+      ],
+      [
+       1.7,
+       "carry",
+       "cw>cm"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The module writes the response into the same memory, and the worker sends it.",
+     "do": [
+      [
+       0,
+       "carry",
+       "cm>cw"
+      ],
+      [
+       1.7,
+       "carry",
+       "cw>w1"
+      ],
+      [
+       3.2,
+       "pulse",
+       "w1>shm"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "A big upload does not fit. The worker calls the module again for each part, and the example writes the parts to a file.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "cf",
+       {
+        "n": "file",
+        "k": "store",
+        "r": 0.9,
+        "p": [
+         9.4,
+         4.6,
+         3.4
+        ],
+        "d": "The example writes the upload to a file in an allowed folder.",
+        "u": "https://github.com/freeunitorg/freeunit-wasm/tree/main/examples/c/large-upload.c"
+       },
+       "cm"
+      ],
+      [
+       0.2,
+       "link",
+       "cm>cf"
+      ],
+      [
+       0.4,
+       "carry",
+       "cw>cm"
+      ],
+      [
+       1.6,
+       "carry",
+       "cw>cm"
+      ],
+      [
+       2.8,
+       "carry",
+       "cw>cm"
+      ],
+      [
+       1.6,
+       "carry",
+       "cm>cf"
+      ],
+      [
+       2.8,
+       "carry",
+       "cm>cf"
+      ],
+      [
+       4,
+       "carry",
+       "cm>cf"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "So a module can remember things between requests. A component cannot: on master it starts empty every time.",
+     "do": [
+      [
+       0,
+       "glow",
+       "cm",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wasm: ask another site",
+   "steps": [
+    {
+     "t": 5,
+     "say": "On master a component cannot call other sites at all.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "oc",
+       {
+        "n": "component",
+        "k": "compute",
+        "r": 1.05,
+        "p": [
+         8.8,
+         0.6,
+         6
+        ],
+        "d": "A component that asks another site before it answers.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit/pull/1049"
+       },
+       "w1"
+      ],
+      [
+       0.2,
+       "link",
+       "w1>oc"
+      ],
+      [
+       0.2,
+       "link",
+       "oc>w1"
+      ],
+      [
+       1.4,
+       "pulse",
+       "w1>oc"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "In a pull request, the configuration gets a list of allowed addresses (freeunit#1049).",
+     "do": [
+      [
+       0,
+       "spawn",
+       "oa",
+       {
+        "n": "allowed site",
+        "k": "mist",
+        "r": 1,
+        "p": [
+         9.6,
+         4.4,
+         2.6
+        ],
+        "d": "An address from the \"outbound\" list of the application.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit/pull/1049"
+       },
+       "oc"
+      ],
+      [
+       0.2,
+       "link",
+       "oc>oa"
+      ],
+      [
+       0.2,
+       "link",
+       "oa>oc"
+      ],
+      [
+       1.4,
+       "carry",
+       "oc>oa"
+      ],
+      [
+       3,
+       "carry",
+       "oa>oc"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "An address that is not in the list is refused by the host. The component only gets an error.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "ox",
+       {
+        "n": "any other site",
+        "k": "mist",
+        "r": 0.9,
+        "p": [
+         9.4,
+         -4.4,
+         5
+        ],
+        "d": "Not in the list: the host refuses the request.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit/pull/1049"
+       },
+       "oc"
+      ],
+      [
+       1.4,
+       "glow",
+       "oc",
+       2
+      ],
+      [
+       2.6,
+       "fade",
+       "ox"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The answer goes back the usual way.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "oc>w1"
+      ],
+      [
+       1.5,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       3,
+       "pulse",
+       "shm>router"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "n": "Hello from a component",
+   "d": "The smallest wasi:http component, in Rust. FreeUnit uses it in its own tests.",
+   "u": "https://github.com/freeunitorg/freeunit/tree/master/test/wasm_component/hello_world"
+  },
+  {
+   "n": "A component that never ends",
+   "d": "Runs for ever, to show how execution_timeout stops it.",
+   "u": "https://github.com/freeunitorg/freeunit/tree/master/test/wasm_component/spin_loop"
+  },
+  {
+   "n": "Hello from a module",
+   "d": "The smallest module with libunit-wasm, in Rust.",
+   "u": "https://github.com/freeunitorg/freeunit-wasm/tree/main/examples/rust/hello-world"
+  },
+  {
+   "n": "Echo of the request",
+   "d": "Shows everything the module sees about a request. In C and in Rust.",
+   "u": "https://github.com/freeunitorg/freeunit-wasm/tree/main/examples/c/luw-echo-request.c"
+  },
+  {
+   "n": "Upload and send back",
+   "d": "Takes a file and returns it. In C and in Rust.",
+   "u": "https://github.com/freeunitorg/freeunit-wasm/tree/main/examples/c/luw-upload-reflector.c"
+  },
+  {
+   "n": "Large upload",
+   "d": "Takes a file in parts and writes it to disk. In C and in Rust.",
+   "u": "https://github.com/freeunitorg/freeunit-wasm/tree/main/examples/c/large-upload.c",
+   "play": "Wasm: a C module"
+  },
+  {
+   "n": "Counter that survives requests",
+   "d": "Keeps a number in wasi:keyvalue, inside one worker.",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1087",
+   "st": "PR",
+   "play": "Wasm: shared keys"
+  },
+  {
+   "n": "One store for all workers",
+   "d": "The same wasi:keyvalue, but in shared memory.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/89b94bb0ec02437096d9dac2ab2b96a15e0fbe80",
+   "st": "branch",
+   "play": "Wasm: shared keys"
+  },
+  {
+   "n": "Request to another site",
+   "d": "Outgoing HTTP to addresses from a list.",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1049",
+   "st": "PR",
+   "play": "Wasm: ask another site"
+  },
+  {
+   "n": "Echo on WASI 0.3",
+   "d": "The next version of the interface, with async components.",
+   "u": "https://github.com/freeunitorg/freeunit/pull/937",
+   "st": "PR"
+  },
+  {
+   "n": "Large body as a stream",
+   "d": "On WASI 0.3 a large request reaches the component in parts.",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1130",
+   "st": "PR"
+  },
+  {
+   "n": "JSON and thumbnails",
+   "d": "Five example apps that measure how fast Wasm starts.",
+   "u": "https://github.com/freeunitorg/freeunit/tree/test/wasm-bench/test/wasm-bench",
+   "st": "PR"
+  },
+  {
+   "n": "A small CMS",
+   "d": "List, article, form and JSON in one component. The articles lie in a file.",
+   "u": "https://github.com/freeunitorg/freeunit-exp/pull/174",
+   "st": "PR",
+   "play": "Wasm: a CMS"
+  },
+  {
+   "n": "Routes inside a component",
+   "d": "Measures the cost of a route table that is built for every request.",
+   "u": "https://github.com/freeunitorg/freeunit-exp/pull/177",
+   "st": "PR"
+  },
+  {
+   "n": "CMS with SQLite",
+   "d": "The next step of the CMS: a database compiled into the component.",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/173",
+   "st": "plan"
+  },
+  {
+   "n": "CMS with an add-on",
+   "d": "A text filter as a second component, isolated from the CMS.",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/173",
+   "st": "plan"
   }
  ]
 }
