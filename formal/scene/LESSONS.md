@@ -15,6 +15,8 @@ for another project. Add a line when something surprised you.
 - One sentence per step. The movement carries the rest.
 - One gesture, one meaning. A tap that sometimes describes and sometimes opens
   confuses people. Here a tap always comes closer.
+- Keep looking and changing apart. Buttons that change the picture, next to the
+  text about a cloud, looked like controls of FreeUnit itself.
 - Compute the camera distance of an inside from its clouds. Sizes set by hand
   cut off the outer clouds on a phone.
 

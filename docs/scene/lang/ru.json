@@ -458,5 +458,15 @@
  "ready": "готово",
  "Each example has its code or its discussion. \"Show\" plays it in the scene.": "У каждого примера есть код или обсуждение. «Показать» проигрывает его в сцене.",
  "Clouds. Enter comes closer.": "Облака. Enter приближает.",
- "opens": "открывается"
+ "opens": "открывается",
+ "Panel": "Панель",
+ "Scenarios": "Сценарии",
+ "What is here": "Что здесь",
+ "Invariants": "Инварианты",
+ "Edit": "Править",
+ "all": "все",
+ "closed": "закрыто",
+ "open": "открыто",
+ "unknown": "неизвестно",
+ "Touch a cloud to change it, then drag it. Your picture stays in this browser.": "Коснитесь облака, чтобы изменить его, потом перетащите. Ваша картинка остаётся в этом браузере."
 }

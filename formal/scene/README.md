@@ -49,6 +49,12 @@ an error, so the scene never skips a transition of the model. The captions are
 written by hand: check them against the module. The clouds stand for the
 processes of FreeUnit, not for the variables of the model.
 
+## The panel
+
+The tabs at the bottom open and fold the panel. "Scenarios", "What is here",
+"For my agent" and "Edit" are always there. A layer brings its own: `checks`
+adds "Invariants", `cases` adds "Examples". Only "Edit" changes the picture.
+
 ## Add a layer
 
 The core shows how FreeUnit works. Everything else is a layer, off until the

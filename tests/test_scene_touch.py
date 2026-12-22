@@ -83,6 +83,18 @@ class Visitor:
         self.page.wait_for_timeout(ms)
         send("touchEnd", [])
 
+    def tab(self, name):
+        """Touch a tab of the panel."""
+        self.page.tap(f"#tabs [data-tab={name}]")
+
+    @property
+    def panel(self):
+        """What the panel shows: a tab, a card or nothing."""
+        return self.page.evaluate("""() => {
+            const e = [...document.querySelectorAll('#panel [data-p], #sheet')]
+                .filter(e => !e.hidden);
+            return e.map(x => x.dataset.p || 'card').join()}""")
+
     @property
     def place(self):
         return self.page.evaluate("scene.inn")
@@ -149,6 +161,7 @@ def test_every_cloud_answers_a_tap_on_its_label(visit):
 
 def test_a_tap_on_a_cloud_takes_the_nearest_one(visit):
     v = visit()
+    v.page.click("#names")  # a label over a cloud would take the tap
     for key, name in [("ctl", "controller"), ("files", "files"),
                       ("conf", "configuration")]:
         spot = v.page.evaluate("key => scene.where(key)", key)
@@ -231,7 +244,102 @@ def test_a_layer_and_its_example(visit):
     v = visit()
     v.page.click("#layers [data-l=wasm]")
     v.run()
-    v.page.click("#list")
+    v.tab("cases")
     v.page.locator("#cases button").first.click()
     assert v.sheet is None
     assert v.page.evaluate("location.hash") == "#+wasm"
+
+
+def test_a_tab_opens_and_folds_the_panel(visit):
+    v = visit()
+    assert v.panel == "play"
+    v.tab("play")
+    assert v.panel == ""
+    for name in ["here", "agent", "edit", "play"]:
+        v.tab(name)
+        assert v.panel == name
+    assert "I am exploring FreeUnit" in v.page.input_value("#prompt")
+
+
+def test_the_panel_leads_inside(visit):
+    v = visit()
+    v.tab("here")
+    v.page.tap("#near [data-id=router]")
+    v.run()
+    assert (v.place, v.panel) == ("router", "here")
+    v.page.tap("#near [data-id='router/loop']")
+    v.run()
+    assert (v.place, v.panel) == ("router/loop", "here")
+    v.page.tap("#near [data-id='router/loop/run']")
+    assert (v.panel, v.sheet) == ("card", "handler")
+    v.page.tap("#done")
+    assert (v.place, v.panel) == ("router/loop", "here")
+
+
+def test_a_folded_panel_stays_folded(visit):
+    v = visit()
+    v.tab("play")
+    v.finger(v.label("files"))
+    assert v.panel == "card"
+    v.page.tap("#done")
+    assert v.panel == ""
+    v.run()
+    v.finger(v.label("router"))
+    assert (v.place, v.panel) == ("router", "")
+
+
+def test_each_layer_brings_its_own_tab(visit):
+    v = visit()
+    tabs = "[...document.querySelectorAll('#tabs button')]" \
+           ".map(b => b.dataset.tab).join()"
+    assert v.page.evaluate(tabs) == "play,here,agent,edit"
+    v.page.tap("#layers [data-l=tla]")
+    v.page.tap("#layers [data-l=wasm]")
+    assert v.page.evaluate(tabs) == "play,here,checks,cases,agent,edit"
+    v.tab("cases")
+    v.page.tap("#layers [data-l=wasm]")
+    assert v.panel == "play"
+    assert v.page.evaluate(tabs) == "play,here,checks,agent,edit"
+
+
+def test_an_invariant_opens_from_the_panel_at_any_depth(visit):
+    v = visit("#router-loop+tla")
+    v.tab("checks")
+    v.page.tap("#which [data-w=closed]")
+    row = v.page.locator("#rows button").first
+    name = row.get_attribute("data-c")
+    row.tap()
+    v.run()
+    assert (v.place, v.panel, v.sheet) == (None, "card", name)
+    v.page.tap("#done")
+    assert v.panel == "checks"
+
+
+def test_a_scenario_plays_from_inside(visit):
+    v = visit("#router")
+    v.tab("play")
+    v.page.tap("#scen [data-k='Worker crash']")
+    v.run(1)
+    assert (v.place, v.panel) == (None, "play")
+    assert v.page.inner_text("#say") == "Both workers are busy."
+
+
+def test_only_edit_changes_the_picture(visit):
+    v = visit()
+    v.finger(v.label("files"))
+    assert v.page.is_hidden("#acts") and v.page.is_hidden("#kinds")
+    v.page.tap("#done")
+    v.run()
+    v.tab("edit")
+    v.finger(v.label("router"))
+    assert (v.place, v.sheet) == (None, "router")
+    size = "scene.N.router.o.r"
+    before = v.page.evaluate(size)
+    v.page.tap("#more")
+    assert v.page.evaluate(size) > before
+    v.page.tap("#tie")
+    v.finger(v.label("files"))
+    assert "Link removed" in v.page.inner_text("#about")
+    v.page.tap("#done")
+    v.page.tap("#reset")
+    assert v.page.evaluate(size) == before
