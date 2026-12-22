@@ -89,5 +89,6 @@ nav:
   - Strategic Roadmap: roadmap.md
   - Articles & Posts:
       - Formal Model Announcement: blog/announcing-freeunit-model.md
+  - Project State: state/index.md
   - Machine & Bot Access:
       - LLM Reference (llms.txt): llms.md

@@ -39,3 +39,11 @@ Key Source Files:
 - src/unit_model/analyzer/invariants.py: Invariant verification engine evaluating the 6 core invariants
 - src/unit_model/analyzer/interleaver.py: Adversarial dual-channel timing jitter injector
 - src/unit_model/analyzer/fault_injector.py: Chaos injector simulating worker crashes and memory starvation
+
+## Project state
+
+What is happening in the FreeUnit project now: releases, open pull requests, checks and bug counts. A script writes these files from public GitHub data about once an hour. Read `generated_at` first, and check an open item on GitHub before you act on it.
+
+- [State as Markdown](https://andypost.github.io/freeunit-model/state/index.md): the page for reading
+- [State as JSON](https://andypost.github.io/freeunit-model/state/state.json): the same facts for a program
+- [Branch `state`](https://github.com/andypost/freeunit-model/tree/state): the same files, for a machine that can reach only GitHub
