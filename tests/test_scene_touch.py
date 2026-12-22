@@ -431,6 +431,9 @@ def test_an_old_link_into_a_component_still_works(visit):
 @pytest.mark.parametrize("code, name, layer",
                          [("ru", "router", "Эксперименты"),
                           ("es", "router", "Experimentos"),
+                          ("de", "Router", "Versuche"),
+                          ("fr", "routeur", "Expériences"),
+                          ("uk", "роутер", "Експерименти"),
                           ("zh", "路由器", "实验")])
 def test_the_language_changes_everywhere(visit, code, name, layer):
     v = visit()
