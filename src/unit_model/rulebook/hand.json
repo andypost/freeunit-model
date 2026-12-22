@@ -1,0 +1,74 @@
+{
+  "_note": "Written by hand, NOT read from the source. A gate function is pinned to a hash of its body: after an edit its verdicts become UNKNOWN until someone reads it again and updates the hash.",
+  "table_owner": {
+    "nxt_main_process_port_handlers": [
+      "MAIN",
+      "main"
+    ],
+    "nxt_router_app_port_handlers": [
+      "ROUTER",
+      "engine"
+    ],
+    "nxt_process_whoami_port_handlers": [
+      null,
+      "whoami"
+    ]
+  },
+  "parent": {
+    "DISCOVERY": "MAIN",
+    "CONTROLLER": "MAIN",
+    "ROUTER": "MAIN",
+    "PROTOTYPE": "MAIN",
+    "APP": "PROTOTYPE"
+  },
+  "sender_class": {
+    "NXT_ROUTER_SENDER_NONE": [],
+    "NXT_ROUTER_SENDER_MAIN": [
+      "MAIN"
+    ],
+    "NXT_ROUTER_SENDER_CONTROLLER": [
+      "CONTROLLER"
+    ],
+    "NXT_ROUTER_SENDER_MAIN_OR_PROTO": [
+      "MAIN",
+      "PROTOTYPE"
+    ],
+    "NXT_ROUTER_SENDER_NOT_APP": [
+      "MAIN",
+      "CONTROLLER",
+      "PROTOTYPE"
+    ],
+    "NXT_ROUTER_SENDER_SELF": [
+      "APP"
+    ],
+    "NXT_ROUTER_SENDER_ANY": [
+      "MAIN",
+      "DISCOVERY",
+      "CONTROLLER",
+      "ROUTER",
+      "PROTOTYPE",
+      "APP"
+    ]
+  },
+  "gate_functions": {
+    "nxt_main_gate_handler": {
+      "allow": [
+        "PROTOTYPE"
+      ],
+      "file": "src/nxt_main_process.c",
+      "body": "97cdf193cc06"
+    },
+    "nxt_app_gate_handler": {
+      "allow": [
+        "MAIN"
+      ],
+      "file": "src/nxt_application.c",
+      "body": "061f2352d857"
+    },
+    "nxt_router_gate_handler": {
+      "allow": null,
+      "file": "src/nxt_router.c",
+      "body": "e8eaefe59d33"
+    }
+  }
+}
