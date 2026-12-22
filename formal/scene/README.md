@@ -105,7 +105,7 @@ the place: `scene/#w1-code-wasm-front+wasm` opens the main component of the code
 worker with the Wasm layer on. "For my agent" writes the place, the state of each part and the
 `sources` into a prompt.
 
-`st` on a cloud says what is not on master: `plan`, `prototype`, `measured`,
+`st` on a cloud says what is not on master: `plan`, `trial`, `measured`,
 `branch` or `PR`. The further it is, the denser the cloud. Without `st` the part
 exists on master. `doc` is a link to the documentation, shown on the card.
 

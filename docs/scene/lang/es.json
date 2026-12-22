@@ -47,7 +47,6 @@
  "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "Este navegador no permitió 3D (WebGL), así que la escena no se puede mostrar.",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "La envoltura de todo. El único proceso con privilegios: arranca a los demás, abre puertos y escribe la configuración en disco. No participa en las peticiones.",
  "clients": "clientes",
- "The world outside. Only the router touches it.": "El mundo exterior. Solo el router lo toca.",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "El cruce de caminos. Acepta conexiones, interpreta HTTP y decide adónde seguir: una aplicación, un archivo u otro servidor. Tiene varios hilos, cada uno con su propio bucle de eventos.",
  "shared memory": "memoria compartida",
  "Where the router and the workers meet. Requests and responses lie here, and only short messages about them go through the queue.": "Donde se encuentran el router y los workers. Aquí están las peticiones y las respuestas, y por la cola solo pasan mensajes cortos sobre ellas.",
@@ -391,7 +390,6 @@
  "The bridge can be full. The worker tells the router and waits. When blocks are free again, the router rings back.": "El puente puede estar lleno. El worker avisa al router y espera. Cuando vuelve a haber bloques libres, el router le llama.",
  "A signal is something else: it comes from the kernel. A worker dies, and its parent, the prototype, gets SIGCHLD.": "Una señal es otra cosa: viene del kernel. Un worker muere y su padre, el prototipo, recibe SIGCHLD.",
  "You stop FreeUnit: SIGTERM comes to main. It tells the others to quit with messages, not with signals.": "Paras FreeUnit: SIGTERM llega a main. Él pide a los demás que salgan con mensajes, no con señales.",
- "C module": "módulo C",
  "A Wasm module made with libunit-wasm. It lives as long as its worker.": "Un módulo Wasm hecho con libunit-wasm. Vive tanto como su worker.",
  "window of 32 MB": "ventana de 32 MB",
  "A part of the memory of the module. The worker writes the request here, and the module writes the response here.": "Una parte de la memoria del módulo. El worker escribe aquí la petición y el módulo escribe aquí la respuesta.",
@@ -1038,5 +1036,8 @@
  "Later the last old connection goes, and the old map goes with it.": "Más tarde se va la última conexión antigua, y con ella el mapa antiguo.",
  "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.": "Las conexiones nuevas ya siguen el mapa nuevo. main escribe la configuración en disco y solo entonces llega el 200.",
  "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.": "El worker es un fork: el mismo proceso, copiado. Lo que un módulo preparó una vez está listo en cada copia. Go y Node.js arrancan en cambio su propio programa.",
- "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "La aplicación antes de dividirse. El módulo de lenguaje se carga y prepara aquí una vez, y cada worker es un fork de este proceso. Para Go y Node.js no hay módulo, y cada fork arranca el programa."
+ "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "La aplicación antes de dividirse. El módulo de lenguaje se carga y prepara aquí una vez, y cada worker es un fork de este proceso. Para Go y Node.js no hay módulo, y cada fork arranca el programa.",
+ "trial": "ensayo",
+ "older Wasm module": "módulo Wasm antiguo",
+ "The world outside. Their requests reach only the router.": "El mundo exterior. Sus peticiones llegan solo al router."
 }

@@ -23,7 +23,7 @@ h1{font-size:clamp(24px,4vw,38px);line-height:1.05;font-weight:700;margin:0}
 #layers .plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 6px}#layers .plain::before{display:none}
 .list{max-height:min(40vh,380px);overflow-y:auto;overscroll-behavior:contain;margin-bottom:8px}.list>*{padding:10px 0;border-top:1.5px solid var(--line)}.list p{margin:2px 0 6px;color:var(--mute);font-size:15px}.list small{color:var(--mute);font-size:14px}.list a{display:inline-block;padding:10px 16px 10px 0;color:var(--ink)}.list>button{display:block;width:100%;text-align:left;border-width:1.5px 0 0;border-radius:0}
 #words{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#words button{position:absolute;left:0;top:0;border:0;background:none;padding:0;min-height:0;font:500 14px/1.1 "Golos Text",system-ui,sans-serif;color:var(--ink);white-space:nowrap;pointer-events:none;text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg)}
+#words button{position:absolute;left:0;top:0;border:0;background:none;padding:0;min-height:0;font:500 14px/1.1 "Golos Text",system-ui,sans-serif;color:var(--ink);white-space:pre;text-align:center;pointer-events:none;text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg)}
 #words button.deep{text-decoration:underline dotted 1.5px;text-underline-offset:4px}
 #words button.on{color:var(--hot);font-weight:700}
 #foot{background:linear-gradient(transparent,var(--bg) var(--fade,120px));padding-top:28px!important;position:fixed;left:0;right:0;bottom:0;padding:0 16px max(12px,env(safe-area-inset-bottom))}
@@ -294,7 +294,7 @@ const proj=p=>{const o=[0,1,3].map(r=>V[r]*p[0]+V[4+r]*p[1]+V[8+r]*p[2]+V[12+r])
 let grain=1,deep=1;const words={};let T=20,drag=null;
 const anchor=n=>n.o.at&&n.o.k==='shell'?place(n.o.at):n.x;
 /* The less real a cloud is, the paler it is */
-const FADE={PR:.8,branch:.7,measured:.68,prototype:.6,plan:.45},NOTE={prototype:'Tried in a prototype. FreeUnit does not have it.',measured:'Measured in an experiment. FreeUnit does not have it.',PR:'Exists only in a pull request.',branch:'Exists only in a branch.',plan:'Planned, not written yet.'};
+const FADE={PR:.8,branch:.7,measured:.68,trial:.6,plan:.45},NOTE={trial:'Tried in a prototype. FreeUnit does not have it.',measured:'Measured in an experiment. FreeUnit does not have it.',PR:'Exists only in a pull request.',branch:'Exists only in a branch.',plan:'Planned, not written yet.'};
 /* Beads: one for each row of the manifest and for each fix of a layer, on the cloud or the link it is about */
 const beadTab=id=>id?.startsWith('check:')?'checks':id?.startsWith('fix:')?'fixes':null,lit=b=>!inn&&(b.l?on.includes(b.l):on.some(l=>LAYERS[l].checks)),solid=b=>!!b.l||b.c.status==='closed';
 const beading=()=>!inn&&on.some(l=>LAYERS[l].checks||LAYERS[l].fixes),checking=()=>beading()&&!!SC[cur].checks,bead=(c,l)=>{const s=l||c.status==='closed';return{c,l,id:(l?'fix:':'check:')+c.id,o:{k:'mist',n:c.id},x:[0,0,0],w:wt(s?'mist':'shell'),r:s?.34:.42,b:1,g:0,a:0,s:0}},BEADS=[...CH.rows.map(c=>bead(c)),...Object.keys(LAYERS).flatMap(l=>(LAYERS[l].fixes||[]).map(c=>bead(c,l)))];
@@ -341,16 +341,17 @@ function draw(){view();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...pal.
   else{const l=i.l,E=l.v*(1-i.a.b)*(1-i.b.b)*Math.min(i.a.a,i.b.a);gl.uniform3fv(u.A,i.A);gl.uniform3fv(u.M,i.M);gl.uniform3fv(u.Z,i.Z);{const k=l.wv||0,mix=c=>c.map((v,j)=>v+(pal.grid[j]-v)*k);gl.uniform3fv(u.ca,mix(tint(i.a)));gl.uniform3fv(u.cb,mix(tint(i.b)))}
    const w=i.a.o.sub&&i.b.o.sub?i.a.o.sc||1:1,Y=WAYS.indexOf(i.k?wayOf(i.k):'stream');gl.uniform1f(u.Y,Y);gl.uniform1f(u.N,Math.max(3,Math.round(i.len/w*1.5)));gl.uniform1f(u.W,w*(1+1.5*(l.wv||0)));gl.uniform1f(u.S,.9/i.len*w);gl.uniform1f(u.E,E*(1+1.8*(l.wv||0)));gl.uniform1f(u.U,l.u);gl.drawArrays(gl.POINTS,0,Math.min(2600,Math.round((90+i.len/w*75)*(Y===3||!Y?1:Y===1?3.4:2.4)*(1+5*(l.wv||0)))))}}
  label()}
-function label(){const used=[];
+function label(){const used=[],list=$('foot').className==='big'&&!sel;
  for(const {n,s} of Object.values(N).map(n=>({n,s:proj(anchor(n))})).sort((a,b)=>(b.n.id===sel)-(a.n.id===sel)||b.n.r-a.n.r)){
   if(n.a<.4&&words[n.id]){words[n.id].style.opacity=0;words[n.id].style.visibility='hidden';n.lx=null;continue}
   let e=words[n.id];if(!e){e=words[n.id]=document.createElement('button');e.addEventListener('click',ev=>{byKey=ev.detail===0;tap(n.id);byKey=false});$('words').append(e)}
-  const nm=tr(n.o.n)+(FADE[n.o.st]?' · '+tr(n.o.st):'')+(n.num?' · '+Math.round(n.num.a+(n.num.b-n.num.a)*n.num.u)+' '+tr(n.num.unit):'');const say=nm+(n.o.in&&up1(n.id)===inn?', '+tr('opens'):'');if(e.textContent!==nm){e.textContent=nm;n.lw=0}if(e.ariaLabel!==say)e.ariaLabel=say;n.lw||=e.offsetWidth;
-  const rad=n.o.k==='shell'?0:n.r*F*H/2/s[2]*.78,x=Math.max(6,Math.min(W-n.lw-6,s[0]-n.lw/2));let y=s[1]+rad+3;
-  for(let g=0;g<9&&used.some(b=>Math.abs(b[1]-y)<17&&x<b[0]+b[2]+6&&b[0]<x+n.lw+6);g++)y+=17;
-  used.push([x,y,n.lw]);n.lx=[x,y];
+  const st=FADE[n.o.st]&&!list?tr(n.o.st):'',nm=tr(n.o.n)+(n.num?' · '+Math.round(n.num.a+(n.num.b-n.num.a)*n.num.u)+' '+tr(n.num.unit):'');const say=nm+(st?' · '+st:'')+(n.o.in&&up1(n.id)===inn?', '+tr('opens'):'');const text=nm+(st?'\n'+st:'');if(e.textContent!==text){e.textContent=text;n.lw=0}if(e.ariaLabel!==say)e.ariaLabel=say;if(!n.lw){n.lw=e.offsetWidth;n.lh=st?36:18}
+  const rad=n.o.k==='shell'?0:n.r*F*H/2/s[2]*.78,x=Math.max(6,Math.min(W-n.lw-6,s[0]-n.lw/2));let y=s[1]+rad+3;const y0=y;
+  for(let g=0,b;g<9&&(b=used.find(b=>y<b[1]+b[3]&&b[1]<y+n.lh&&x<b[0]+b[2]+6&&b[0]<x+n.lw+6));g++)y=b[1]+b[3];
+  /* above a list the scene is small: a name too far from its cloud is left out */
+  const far=list&&y-y0>20&&n.id!==sel;if(!far)used.push([x,y,n.lw,n.lh]);n.lx=far?null:[x,y];
   e.className=(n.id===sel?'on':'')+(n.o.in&&up1(n.id)===inn?' deep':'');e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-  const seen=(showNames||n.id===sel||document.activeElement===e?1:0)*(1-n.b)*(n.a<.4?0:1);e.style.visibility=!n.dead&&n.a>=.4&&n.b<.6?'visible':'hidden';e.style.opacity=seen*Math.max(.75,Math.min(1,1.6-s[2]/70))}}
+  const seen=(far?0:1)*(showNames||n.id===sel||document.activeElement===e?1:0)*(1-n.b)*(n.a<.4?0:1);e.style.visibility=!far&&!n.dead&&n.a>=.4&&n.b<.6?'visible':'hidden';e.style.opacity=seen*Math.max(.75,Math.min(1,1.6-s[2]/70))}}
 
 /* ---------- Touch ---------- */
 const zoomBy=(f,x,y)=>{if(f<1&&(!cam.near||zoom>.9)){let b=null,m=1e9;for(const id in N){const n=N[id];if(up1(id)!==inn||n.dead||n.o.k==='shell')continue;const s=proj(n.x),d=Math.hypot(s[0]-x,s[1]-y)*(n.o.in?.7:1);if(d<m){m=d;b=id}}cam.near=b}
@@ -448,7 +449,7 @@ addEventListener('hashchange',()=>{const l=location.hash.slice(1);if(l in LANGS)
 $('pause').onclick=()=>pausing(!paused);
 $('names').onclick=()=>{showNames=!showNames;$('names').setAttribute('aria-pressed',showNames)};
 /* What the viewer's own agent needs to know: the place, what is there, what is real and where to look. English for the agent. */
-function brief(){const I=inn&&inOf(inn),at=I?inn.split('/').map((_,i,a)=>obj(a.slice(0,i+1).join('/')).n).join(' > '):SC[cur].name,own=o=>({PR:'only in a pull request',branch:'only in a branch',prototype:'only a prototype',measured:'only measured in an experiment',master:'on master',plan:'planned, not written yet'}[o.st]||'');
+function brief(){const I=inn&&inOf(inn),at=I?inn.split('/').map((_,i,a)=>obj(a.slice(0,i+1).join('/')).n).join(' > '):SC[cur].name,own=o=>({PR:'only in a pull request',branch:'only in a branch',trial:'only a prototype',measured:'only measured in an experiment',master:'on master',plan:'planned, not written yet'}[o.st]||'');
  const parts=I?Object.values(I.nodes):[...Object.keys(S.nodes).filter(k=>BASE.nodes[k]).map(k=>BASE.nodes[k]),...Object.values(DATA.extra)],tries=on.flatMap(l=>LAYERS[l].tries||[]);
  return['I am exploring FreeUnit, an open-source application server in C: https://github.com/freeunitorg/freeunit','I am looking at a 3D scene of how it works, and I want to try something at this place: '+at+'.','','What is here:',...parts.map(o=>'- '+o.n+(own(o)?' ['+own(o)+(o.u?', '+o.u:'')+']':'')+': '+o.d+(o.doc?' Documentation: '+o.doc:'')),
   ...(cases().length?['','Examples (state, place):',...cases().map(c=>'- '+c.n+' ['+(own(c)||'ready')+']: '+c.d+' '+c.u)]:[]),

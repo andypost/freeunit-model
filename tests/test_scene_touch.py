@@ -360,7 +360,7 @@ def test_an_experiment_opens_from_the_list(visit):
     v = visit()
     v.page.tap("#layers [data-l=exp]")
     v.run()
-    assert v.label("encryption in the kernel · measured")
+    assert v.label("encryption in the kernel\nmeasured")
     v.tab("tries")
     v.page.tap("#stages [data-w=PR]")
     v.page.locator("#tries button").first.tap()

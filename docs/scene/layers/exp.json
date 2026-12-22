@@ -12,7 +12,7 @@
     -5.4
    ],
    "d": "The idea: OpenSSL leaves the core and is loaded like a language module. Come closer to see what is done and what is not.",
-   "st": "prototype",
+   "st": "trial",
    "in": "xtls",
    "u": "https://github.com/freeunitorg/freeunit-exp/issues/42"
   },
@@ -106,7 +106,7 @@
       0.8
      ],
      "d": "A prototype showed that TLS can be loaded as a separate file and chosen through the table.",
-     "st": "prototype",
+     "st": "trial",
      "u": "https://github.com/freeunitorg/freeunit-exp/pull/23"
     },
     "v2": {
@@ -515,7 +515,7 @@
       -0.6
      ],
      "d": "A small CMS as one component: a list, an article, a form and JSON.",
-     "st": "prototype",
+     "st": "trial",
      "u": "https://github.com/freeunitorg/freeunit-exp/pull/174"
     },
     "keys": {
@@ -720,7 +720,7 @@
   {
    "n": "TLS from a separate file",
    "d": "A prototype loads OpenSSL as a module and picks it through the table.",
-   "st": "prototype",
+   "st": "trial",
    "u": "https://github.com/freeunitorg/freeunit-exp/pull/23",
    "go": "xtls/mod"
   },
@@ -776,7 +776,7 @@
   {
    "n": "a site of components",
    "d": "A small CMS that runs on FreeUnit as a component.",
-   "st": "prototype",
+   "st": "trial",
    "u": "https://github.com/freeunitorg/freeunit-exp/pull/174",
    "go": "xwasm/cms"
   },

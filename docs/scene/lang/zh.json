@@ -47,7 +47,6 @@
  "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "此浏览器不允许 3D（WebGL），因此无法显示场景。",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "包裹一切的外壳。唯一有特权的进程：它启动其他进程、打开端口并把配置写入磁盘。它不参与请求处理。",
  "clients": "客户端",
- "The world outside. Only the router touches it.": "外面的世界。只有路由器与它接触。",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "交汇处。它接受连接、解析 HTTP，并决定下一步去哪里：应用、文件还是另一台服务器。它有多个线程，每个线程都有自己的事件循环。",
  "shared memory": "共享内存",
  "Where the router and the workers meet. Requests and responses lie here, and only short messages about them go through the queue.": "路由器与工作进程相会的地方。请求和响应放在这里，队列中只传递关于它们的短消息。",
@@ -391,7 +390,6 @@
  "The bridge can be full. The worker tells the router and waits. When blocks are free again, the router rings back.": "桥可能会满。工作进程告诉路由器并等待。有块空出来时，路由器再回铃。",
  "A signal is something else: it comes from the kernel. A worker dies, and its parent, the prototype, gets SIGCHLD.": "信号是另一回事：它来自内核。工作进程死去，它的父进程即原型进程收到 SIGCHLD。",
  "You stop FreeUnit: SIGTERM comes to main. It tells the others to quit with messages, not with signals.": "你停止 FreeUnit：SIGTERM 到达 main。它用消息而不是信号让其他进程退出。",
- "C module": "C 模块",
  "A Wasm module made with libunit-wasm. It lives as long as its worker.": "用 libunit-wasm 制作的 Wasm 模块。它与工作进程同生共死。",
  "window of 32 MB": "32 MB 窗口",
  "A part of the memory of the module. The worker writes the request here, and the module writes the response here.": "模块内存的一部分。工作进程把请求写在这里，模块把响应也写在这里。",
@@ -1039,5 +1037,8 @@
  "Later the last old connection goes, and the old map goes with it.": "之后最后一条旧连接结束，旧地图随之消失。",
  "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.": "新连接已按新地图走。main 把配置写入磁盘，之后才返回 200。",
  "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.": "worker 是 fork：同一进程的副本。模块准备过一次的内容，每个副本都有。Go 和 Node.js 则启动自己的程序。",
- "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "分裂之前的应用。语言模块在这里载入并准备一次，每个 worker 都是此进程的 fork。Go 和 Node.js 没有模块，每个 fork 自行启动程序。"
+ "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "分裂之前的应用。语言模块在这里载入并准备一次，每个 worker 都是此进程的 fork。Go 和 Node.js 没有模块，每个 fork 自行启动程序。",
+ "trial": "试验",
+ "older Wasm module": "旧的 Wasm 模块",
+ "The world outside. Their requests reach only the router.": "外面的世界。它们的请求只到达 router。"
 }

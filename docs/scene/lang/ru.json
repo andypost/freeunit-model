@@ -47,7 +47,6 @@
  "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "Браузер не дал включить 3D (WebGL), поэтому сцены не видно.",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "Оболочка вокруг всего. Единственный процесс с привилегиями: рождает остальных, открывает порты, пишет настройку на диск. В запросах не участвует.",
  "clients": "клиенты",
- "The world outside. Only the router touches it.": "Мир снаружи. К нему прикасается только роутер.",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "Развязка. Принимает соединения, разбирает HTTP и решает, куда дальше: в приложение, в файл, на другой сервер. Внутри несколько потоков, у каждого свой цикл событий.",
  "shared memory": "общая память",
  "Where the router and the workers meet. Requests and responses lie here, and only short messages about them go through the queue.": "Место встречи роутера и воркеров. Здесь лежат запросы и ответы, а через очередь идут только короткие сообщения о них.",
@@ -391,7 +390,6 @@
  "The bridge can be full. The worker tells the router and waits. When blocks are free again, the router rings back.": "Мост может заполниться. Воркер говорит об этом роутеру и ждёт. Когда блоки освободятся, роутер звонит в ответ.",
  "A signal is something else: it comes from the kernel. A worker dies, and its parent, the prototype, gets SIGCHLD.": "Сигнал — совсем другое: он приходит от ядра. Воркер умирает, и его родитель, прототип, получает SIGCHLD.",
  "You stop FreeUnit: SIGTERM comes to main. It tells the others to quit with messages, not with signals.": "Вы останавливаете FreeUnit: SIGTERM приходит в main. Остальным он говорит о выходе сообщениями, а не сигналами.",
- "C module": "модуль на C",
  "A Wasm module made with libunit-wasm. It lives as long as its worker.": "Модуль Wasm на libunit-wasm. Он живёт столько же, сколько его воркер.",
  "window of 32 MB": "окно 32 МБ",
  "A part of the memory of the module. The worker writes the request here, and the module writes the response here.": "Часть памяти модуля. Сюда воркер пишет запрос, и сюда же модуль пишет ответ.",
@@ -1036,5 +1034,8 @@
  "Later the last old connection goes, and the old map goes with it.": "Позже уходит последнее старое соединение, а с ним и старая карта.",
  "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.": "Новые соединения уже идут по новой карте. main пишет конфигурацию на диск, и только потом приходит ответ 200.",
  "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.": "Воркер это форк: тот же процесс, скопированный. Что модуль подготовил один раз, готово в каждой копии. Go и Node.js вместо этого запускают свою программу.",
- "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "Приложение до разделения. Языковой модуль загружается и готовится здесь один раз, и каждый воркер это форк этого процесса. Для Go и Node.js модуля нет, и каждый форк сам запускает программу."
+ "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "Приложение до разделения. Языковой модуль загружается и готовится здесь один раз, и каждый воркер это форк этого процесса. Для Go и Node.js модуля нет, и каждый форк сам запускает программу.",
+ "trial": "проба",
+ "older Wasm module": "старый модуль Wasm",
+ "The world outside. Their requests reach only the router.": "Мир снаружи. Их запросы попадают только в роутер."
 }

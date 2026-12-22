@@ -97,3 +97,9 @@ for another project. Add a line when something surprised you.
   rights of the processes and the logs were missing, and nobody had noticed.
 - When the documentation and the source disagree, follow the source, and report
   the page. Do not copy the older statement into a caption.
+- Ask two readers who do not see each other. Both missed the way in, both found
+  the shapes unexplained; only one checked the captions against the source line
+  by line, and that one found three mistakes.
+- A label with its state on a second line collides much less on a phone. Above
+  a list, leave out a name that would land far from its cloud.
+- One word, one meaning: "prototype" was a process and a stage at once.

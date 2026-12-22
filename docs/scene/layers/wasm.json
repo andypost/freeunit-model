@@ -2152,7 +2152,7 @@
        "spawn",
        "cm",
        {
-        "n": "C module",
+        "n": "older Wasm module",
         "k": "compute",
         "r": 1.15,
         "p": [

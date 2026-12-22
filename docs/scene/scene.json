@@ -27,7 +27,7 @@
     0.4,
     0.6
    ],
-   "d": "The world outside. Only the router touches it."
+   "d": "The world outside. Their requests reach only the router."
   },
   "router": {
    "n": "router",
@@ -2516,7 +2516,7 @@
      "doc": "https://docs.freeunit.org/webassembly/"
     },
     "cwasm": {
-     "n": "C module",
+     "n": "older Wasm module",
      "k": "compute",
      "r": 0.65,
      "p": [
