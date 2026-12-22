@@ -144,7 +144,8 @@ def test_a_tap_opens_a_cloud_however_long_it_is(visit, ms, shake):
 def test_every_cloud_answers_a_tap_on_its_label(visit):
     v = visit()
     inside = {"router": "router", "shared memory": "shm",
-              "prototype": "proto"}
+              "prototype": "proto", "files": "files",
+              "controller": "ctl"}
     for name in ["router", "shared memory", "prototype", "files",
                  "controller", "configuration", "clients", "another server",
                  "Control API", "main"]:
@@ -162,7 +163,7 @@ def test_every_cloud_answers_a_tap_on_its_label(visit):
 def test_a_tap_on_a_cloud_takes_the_nearest_one(visit):
     v = visit()
     v.page.click("#names")  # a label over a cloud would take the tap
-    for key, name in [("ctl", "controller"), ("files", "files"),
+    for key, name in [("up", "another server"), ("ops", "Control API"),
                       ("conf", "configuration")]:
         spot = v.page.evaluate("key => scene.where(key)", key)
         v.finger(spot)
@@ -183,8 +184,8 @@ def test_a_double_tap_goes_one_level_only(visit):
 
 def test_quick_taps_at_different_spots_both_count(visit):
     v = visit()
-    v.finger(v.label("files"), 30)
-    assert v.sheet == "files"
+    v.finger(v.label("configuration"), 30)
+    assert v.sheet == "configuration"
     v.finger(v.label("router"), 30)
     assert (v.place, v.sheet) == ("router", None)
 
@@ -279,7 +280,7 @@ def test_the_panel_leads_inside(visit):
 def test_a_folded_panel_stays_folded(visit):
     v = visit()
     v.tab("play")
-    v.finger(v.label("files"))
+    v.finger(v.label("configuration"))
     assert v.panel == "card"
     v.page.tap("#done")
     assert v.panel == ""
@@ -326,7 +327,7 @@ def test_a_scenario_plays_from_inside(visit):
 
 def test_only_edit_changes_the_picture(visit):
     v = visit()
-    v.finger(v.label("files"))
+    v.finger(v.label("configuration"))
     assert v.page.is_hidden("#acts") and v.page.is_hidden("#kinds")
     v.page.tap("#done")
     v.run()
@@ -343,3 +344,73 @@ def test_only_edit_changes_the_picture(visit):
     v.page.tap("#done")
     v.page.tap("#reset")
     assert v.page.evaluate(size) == before
+
+
+def test_an_experiment_opens_from_the_list(visit):
+    v = visit()
+    v.page.tap("#layers [data-l=exp]")
+    v.run()
+    assert v.label("encryption in the kernel · measured")
+    v.tab("tries")
+    v.page.tap("#stages [data-w=PR]")
+    v.page.locator("#tries button").first.tap()
+    v.run()
+    assert (v.place, v.sheet) == ("xktls", "straight from the file")
+    assert v.page.get_attribute("#url", "href").endswith("/pull/924")
+    v.page.tap("#done")
+    assert v.panel == "tries"
+
+
+def test_clouds_of_a_layer_stay_out_of_the_saved_picture(visit):
+    v = visit("#xtls+exp")
+    assert v.place == "xtls"
+    v.page.tap("#layers [data-l=exp]")
+    v.run()
+    assert v.place is None
+    assert not v.page.evaluate("'xtls' in scene.N")
+    v.page.tap("#layers [data-l=exp]")
+    v.run()
+    v.tab("edit")
+    v.finger(v.label("router"))
+    v.page.tap("#more")
+    saved = v.page.evaluate("localStorage.getItem('freeunit-volume-1')")
+    assert "router" in saved and "xtls" not in saved
+
+
+def test_a_fix_opens_from_the_list_at_any_depth(visit):
+    v = visit("#router+release")
+    v.tab("fixes")
+    v.page.tap("#spots [data-w=ctl]")
+    v.page.locator("#fixes button").first.tap()
+    v.run()
+    assert (v.place, v.panel, v.sheet) == (None, "card", "controller")
+    assert "/commit/" in v.page.get_attribute("#url", "href")
+    v.page.tap("#done")
+    assert v.panel == "fixes"
+
+
+def test_a_language_leads_to_its_documentation(visit):
+    v = visit("#w1-code")
+    v.finger(v.label("PHP"))
+    assert v.sheet == "PHP"
+    assert v.page.get_attribute("#doc", "href").endswith("-php")
+    assert v.page.is_hidden("#url")
+
+
+def test_an_old_link_into_a_component_still_works(visit):
+    v = visit("#w1-code-front+wasm")
+    assert v.place == "w1/code/wasm/front"
+
+
+@pytest.mark.parametrize("code, name, layer",
+                         [("ru", "router", "Эксперименты"),
+                          ("es", "router", "Experimentos"),
+                          ("zh", "路由器", "实验")])
+def test_the_language_changes_everywhere(visit, code, name, layer):
+    v = visit()
+    v.page.select_option("#lang", code)
+    v.page.wait_for_function(
+        "c => document.documentElement.lang.startsWith(c)", arg=code)
+    v.run()
+    assert v.label(name)
+    assert v.page.inner_text("#layers [data-l=exp]") == layer

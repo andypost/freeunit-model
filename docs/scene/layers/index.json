@@ -1,4 +1,6 @@
 [
  "tla",
- "wasm"
+ "wasm",
+ "exp",
+ "release"
 ]

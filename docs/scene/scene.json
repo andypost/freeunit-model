@@ -62,7 +62,8 @@
     -4.8
    ],
    "d": "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process.",
-   "in": "proto"
+   "in": "proto",
+   "doc": "https://docs.freeunit.org/configuration/#process-management"
   },
   "w1": {
    "n": "worker",
@@ -97,7 +98,8 @@
     7,
     4.6
    ],
-   "d": "New configuration arrives from here."
+   "d": "New configuration arrives from here.",
+   "doc": "https://docs.freeunit.org/controlapi/"
   },
   "ctl": {
    "n": "controller",
@@ -108,7 +110,9 @@
     5,
     3.4
    ],
-   "d": "Checks the configuration and passes it to the router. It never sees traffic."
+   "d": "Checks the configuration and passes it to the router. It never sees traffic.",
+   "in": "control",
+   "doc": "https://docs.freeunit.org/controlapi/"
   },
   "conf": {
    "n": "configuration",
@@ -130,7 +134,9 @@
     -6,
     4.8
    ],
-   "d": "Static files. The router serves them itself, without workers."
+   "d": "Static files. The router serves them itself, without workers.",
+   "in": "content",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-static"
   },
   "up": {
    "n": "another server",
@@ -190,7 +196,8 @@
       1.4,
       1.56
      ],
-     "d": "An accepted client connection. With TLS, the handshake comes first."
+     "d": "An accepted client connection. With TLS, the handshake comes first.",
+     "doc": "https://docs.freeunit.org/configuration/#listeners"
     },
     "parse": {
      "n": "HTTP parser",
@@ -213,7 +220,8 @@
       0.0
      ],
      "d": "A chain of actions. Each one takes the request or hands it to the next, for at most 255 hops.",
-     "in": "routes"
+     "in": "routes",
+     "doc": "https://docs.freeunit.org/configuration/#routes"
     },
     "app": {
      "n": "to an application",
@@ -225,7 +233,8 @@
       1.56
      ],
      "d": "pass: the request goes to the workers through shared memory.",
-     "in": "dispatch"
+     "in": "dispatch",
+     "doc": "https://docs.freeunit.org/configuration/#applications"
     },
     "file": {
      "n": "file",
@@ -237,7 +246,8 @@
       -2.08
      ],
      "d": "share: the router reads the file itself.",
-     "in": "static"
+     "in": "static",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-static"
     },
     "prox": {
      "n": "proxy",
@@ -248,7 +258,8 @@
       -1.4,
       1.82
      ],
-     "d": "proxy: the request goes to another server."
+     "d": "proxy: the request goes to another server.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proxy"
     },
     "ret": {
      "n": "direct reply",
@@ -259,7 +270,8 @@
       -3,
       -1.56
      ],
-     "d": "return: a ready status code, with no trip anywhere."
+     "d": "return: a ready status code, with no trip anywhere.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-return"
     },
     "send": {
      "n": "response",
@@ -583,7 +595,8 @@
       0.4,
       0.0
      ],
-     "d": "The library on the application side. It reads the queue, assembles the request and writes the response."
+     "d": "The library on the application side. It reads the queue, assembles the request and writes the response.",
+     "in": "libunit"
     },
     "mod": {
      "n": "language module",
@@ -594,7 +607,8 @@
       1.5,
       1.56
      ],
-     "d": "Translates the request for the application: SAPI, WSGI, ASGI, Rack."
+     "d": "Translates the request for the application: SAPI, WSGI, ASGI, Rack.",
+     "in": "langs"
     },
     "code": {
      "n": "your code",
@@ -605,7 +619,8 @@
       0.2,
       -0.78
      ],
-     "d": "The application itself. The router knows nothing about it. Turn on the Wasm layer to look inside a component."
+     "d": "The application itself. The router knows nothing about it. Come closer: what you write depends on the language.",
+     "in": "apps"
     },
     "mem": {
      "n": "process memory",
@@ -725,7 +740,8 @@
       2.6,
       -1.2
      ],
-     "d": "A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router."
+     "d": "A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router.",
+     "in": "langs"
     },
     "env": {
      "n": "surroundings",
@@ -1277,7 +1293,8 @@
       0.8,
       0.8
      ],
-     "d": "The router reads it itself. No worker is involved."
+     "d": "The router reads it itself. No worker is involved.",
+     "in": "content"
     },
     "fall": {
      "n": "spare way",
@@ -1635,6 +1652,1095 @@
        "glow",
        "tree",
        1.5
+      ]
+     ]
+    }
+   ]
+  },
+  "control": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_controller.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_conf_validation.c"
+   ],
+   "nodes": {
+    "door": {
+     "n": "who may enter",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      -4.6,
+      0.2,
+      0.4
+     ],
+     "d": "On a Unix socket the controller asks the kernel who is calling. It lets in root, the user FreeUnit runs as, and the user or group that you named at the start.",
+     "doc": "https://docs.freeunit.org/howto/security/#secure-socket-and-state"
+    },
+    "line": {
+     "n": "one at a time",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -2.9,
+      -1.7,
+      -1.2
+     ],
+     "d": "Changes go one after another. While one is being applied or written to disk, the next one waits here."
+    },
+    "json": {
+     "n": "JSON",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -1.7,
+      0.7,
+      1
+     ],
+     "d": "Reads the text. If it is broken, the answer names the line and the column."
+    },
+    "copy": {
+     "n": "changed copy",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      0.3,
+      -1,
+      -0.6
+     ],
+     "d": "You can send only a part. The controller copies the whole configuration and changes that part in the copy."
+    },
+    "check": {
+     "n": "check",
+     "k": "grid",
+     "r": 1,
+     "p": [
+      1.9,
+      1.3,
+      0.2
+     ],
+     "d": "The whole new configuration is checked, not only the changed part. An error names the exact place and can suggest what you meant."
+    },
+    "rt": {
+     "n": "router",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      3.9,
+      2.7,
+      -1
+     ],
+     "d": "It builds the new configuration next to the old one. If it cannot, the old one stays at work."
+    },
+    "mem": {
+     "n": "current configuration",
+     "k": "store",
+     "r": 1.05,
+     "p": [
+      4,
+      -0.6,
+      1.2
+     ],
+     "d": "The copy that is in force now. GET is answered from here, and the router is not disturbed."
+    },
+    "disk": {
+     "n": "to disk",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      4.4,
+      -3,
+      -0.6
+     ],
+     "d": "main writes the configuration through a short-lived child process and reports back."
+    },
+    "ans": {
+     "n": "answer",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      1.6,
+      -3,
+      1.4
+     ],
+     "d": "200 comes only after the configuration is on disk."
+    },
+    "stat": {
+     "n": "status and restart",
+     "k": "route",
+     "r": 0.7,
+     "p": [
+      -1.2,
+      3,
+      -1.4
+     ],
+     "d": "For counters, or to restart one application, the controller asks the router.",
+     "doc": "https://docs.freeunit.org/statusapi/"
+    },
+    "certs": {
+     "n": "certificates and scripts",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -2.7,
+      -3.4,
+      1.4
+     ],
+     "d": "TLS certificates and JavaScript modules are kept apart from the configuration. It refers to them by name.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    }
+   },
+   "links": [
+    "door>line",
+    "line>json",
+    "json>copy",
+    "mem>copy",
+    "copy>check",
+    "check>rt",
+    "rt>mem",
+    "mem>disk",
+    "disk>ans",
+    "check>ans",
+    "door>stat",
+    "stat>rt",
+    "door>certs"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the controller. First it finds out who is calling.",
+     "do": [
+      [
+       0,
+       "glow",
+       "door",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Changes wait in line: only one is in progress at a time.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "door>line"
+      ],
+      [
+       1.6,
+       "pulse",
+       "line>json"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The change is made in a copy. The configuration in force is not touched.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "json>copy"
+      ],
+      [
+       0.6,
+       "pulse",
+       "mem>copy"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The whole copy is checked. If something is wrong, the answer goes back at once and nothing has changed.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "copy>check"
+      ],
+      [
+       2,
+       "pulse",
+       "check>ans"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If it is right, the router builds it. Only then does it become the current one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "check>rt"
+      ],
+      [
+       2,
+       "pulse",
+       "rt>mem"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "It is written to disk, and the caller gets the answer.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mem>disk"
+      ],
+      [
+       1.8,
+       "pulse",
+       "disk>ans"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Counters, restarts and certificates have ways of their own.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "door>stat"
+      ],
+      [
+       1.4,
+       "pulse",
+       "stat>rt"
+      ],
+      [
+       2,
+       "pulse",
+       "door>certs"
+      ]
+     ]
+    }
+   ]
+  },
+  "content": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_static.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_compression.c"
+   ],
+   "nodes": {
+    "tree": {
+     "n": "folders",
+     "k": "store",
+     "r": 1.2,
+     "p": [
+      -4.4,
+      0.6,
+      0
+     ],
+     "d": "Your files as they lie on disk. If the address ends with a slash, the router looks for index.html or the name you set in \"index\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-static"
+    },
+    "open": {
+     "n": "opening",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      -2.4,
+      -1,
+      1
+     ],
+     "d": "On Linux the kernel can keep the opening inside one folder, and refuse symbolic links and other mount points if you ask for that."
+    },
+    "info": {
+     "n": "size and time",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -1,
+      1.4,
+      -0.8
+     ],
+     "d": "From the size and the time of the last change the router makes the ETag and Last-Modified headers."
+    },
+    "type": {
+     "n": "file type",
+     "k": "store",
+     "r": 0.6,
+     "p": [
+      -1.4,
+      3.2,
+      0.8
+     ],
+     "d": "Found by the extension in a table. You can add your own types to it.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "cond": {
+     "n": "has it changed?",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      0.7,
+      -0.4,
+      0.6
+     ],
+     "d": "If the browser already has this version, the answer is 304 with no body, and the file is not read."
+    },
+    "part": {
+     "n": "a part of the file",
+     "k": "grid",
+     "r": 0.7,
+     "p": [
+      2,
+      2.5,
+      -0.4
+     ],
+     "d": "A client can ask for a range of bytes, for example to go on with a download. The answer is 206."
+    },
+    "zip": {
+     "n": "compressed copy",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      2,
+      -2.8,
+      -0.6
+     ],
+     "d": "If you turned compression on and the client accepts it, the whole file is compressed into a temporary file first.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-compression"
+    },
+    "bufs": {
+     "n": "two buffers",
+     "k": "grid",
+     "r": 0.9,
+     "p": [
+      3.4,
+      0.2,
+      0.4
+     ],
+     "d": "The file goes through memory in pieces of 128 KB, two at a time. A big file never lies in memory as a whole."
+    },
+    "out": {
+     "n": "to the client",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      5,
+      -1.6,
+      -0.4
+     ],
+     "d": "The next pieces are read only after the client has taken the earlier ones."
+    }
+   },
+   "links": [
+    "tree>open",
+    "open>info",
+    "info>cond",
+    "type>cond",
+    "cond>part",
+    "part>bufs",
+    "cond>zip",
+    "zip>bufs",
+    "cond>bufs",
+    "bufs>out",
+    "cond>out"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the files. The router opens a file itself, and the kernel watches the borders.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tree>open"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The size, the time and the type become headers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "open>info"
+      ],
+      [
+       1.6,
+       "pulse",
+       "info>cond"
+      ],
+      [
+       1.8,
+       "pulse",
+       "type>cond"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The browser already has this version: a short 304 goes out, and the file is not read.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>out"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It does not: the file goes through two buffers, piece by piece.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>bufs"
+      ],
+      [
+       1.6,
+       "pulse",
+       "bufs>out"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Only a part was asked for: just these bytes are read.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>part"
+      ],
+      [
+       1.6,
+       "pulse",
+       "part>bufs"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "With compression the router first makes a compressed copy, then sends the copy.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>zip"
+      ],
+      [
+       1.6,
+       "pulse",
+       "zip>bufs"
+      ],
+      [
+       3,
+       "pulse",
+       "bufs>out"
+      ]
+     ]
+    }
+   ]
+  },
+  "libunit": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.h",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.c"
+   ],
+   "nodes": {
+    "wait": {
+     "n": "waiting for work",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      -4.3,
+      0.4,
+      0
+     ],
+     "d": "nxt_unit_run: the worker looks into the shared queue, and sleeps when it is empty. The function returns when FreeUnit says to quit."
+    },
+    "req": {
+     "n": "request",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      -2,
+      1.6,
+      0.6
+     ],
+     "d": "The method, the address and the headers are read in place, in shared memory."
+    },
+    "call": {
+     "n": "handlers",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      0.4,
+      0.3,
+      -0.4
+     ],
+     "d": "Functions that the module gives to libunit. Only one is required, the one for a request. Others are for a body in parts, WebSocket, a closed connection and quitting."
+    },
+    "body": {
+     "n": "body in parts",
+     "k": "grid",
+     "r": 0.8,
+     "p": [
+      -0.4,
+      3.1,
+      -1
+     ],
+     "d": "The application reads as much as it wants, or line by line."
+    },
+    "resp": {
+     "n": "response",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      2.8,
+      -1.2,
+      0.6
+     ],
+     "d": "Status, headers and body are written straight into shared memory. If there is no free space, libunit waits until the router frees some."
+    },
+    "ws": {
+     "n": "WebSocket",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      3,
+      2.2,
+      0.8
+     ],
+     "d": "After the switch to WebSocket, messages go both ways through the same memory."
+    },
+    "thr": {
+     "n": "threads",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      -1.6,
+      -2.4,
+      0.8
+     ],
+     "d": "Each thread of an application gets its own context, and all of them take requests from one queue. Python, Java, Perl and Ruby can use this."
+    },
+    "own": {
+     "n": "a loop of its own",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      1.4,
+      -3.2,
+      -0.8
+     ],
+     "d": "asyncio in Python and Node.js already have an event loop. libunit gives them its socket, and they call it when something arrives."
+    }
+   },
+   "links": [
+    "wait>req",
+    "req>call",
+    "body>call",
+    "call>resp",
+    "call>ws",
+    "ws>call",
+    "resp>wait",
+    "thr>wait",
+    "own>wait"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside libunit, a small C library. Every language module and every Go or Node.js application is built on it.",
+     "do": [
+      [
+       0,
+       "glow",
+       "wait",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It takes a message from the queue and finds the request in shared memory.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wait>req"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It calls the handler that the module gave it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "req>call"
+      ],
+      [
+       1.8,
+       "pulse",
+       "body>call"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The response goes into shared memory, and the worker is free again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "call>resp"
+      ],
+      [
+       1.8,
+       "pulse",
+       "resp>wait"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "There can be several threads, or an event loop that belongs to the language.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "thr>wait"
+      ],
+      [
+       1.4,
+       "pulse",
+       "own>wait"
+      ]
+     ]
+    }
+   ]
+  },
+  "langs": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/tree/master/src/python",
+    "https://github.com/freeunitorg/freeunit/tree/master/src/perl",
+    "https://github.com/freeunitorg/freeunit/tree/master/src/ruby",
+    "https://github.com/freeunitorg/freeunit/tree/master/src/java",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_php_sapi.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs"
+   ],
+   "nodes": {
+    "lib": {
+     "n": "libunit",
+     "k": "route",
+     "r": 1.05,
+     "p": [
+      -0.3,
+      0,
+      0
+     ],
+     "d": "Gives each module the request and takes the response back."
+    },
+    "php": {
+     "n": "PHP",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      -1.6,
+      3,
+      0.6
+     ],
+     "d": "The module is a PHP SAPI: PHP itself runs inside the worker, and OPcache stays in memory between requests.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-php"
+    },
+    "python": {
+     "n": "Python",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      1.6,
+      3.1,
+      -0.6
+     ],
+     "d": "Speaks WSGI and ASGI. It finds out by itself which of them your application needs, or you say it in \"protocol\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-python"
+    },
+    "ruby": {
+     "n": "Ruby",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      3.7,
+      1.5,
+      0.6
+     ],
+     "d": "Speaks Rack. Hooks can run your code when a worker starts and stops.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-ruby"
+    },
+    "perl": {
+     "n": "Perl",
+     "k": "compute",
+     "r": 0.7,
+     "p": [
+      4.2,
+      -0.7,
+      -0.6
+     ],
+     "d": "Speaks PSGI, including delayed and streaming responses.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-perl"
+    },
+    "java": {
+     "n": "Java",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      2.8,
+      -2.8,
+      0.6
+     ],
+     "d": "A Servlet container of its own: the module starts a JVM in the worker and loads a .war.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-java"
+    },
+    "wasm": {
+     "n": "Wasm component",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -0.2,
+      -3.4,
+      -0.4
+     ],
+     "d": "Wasmtime with the wasi:http interface. The recommended way for WebAssembly.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "cwasm": {
+     "n": "C module",
+     "k": "compute",
+     "r": 0.65,
+     "p": [
+      -2.6,
+      -2.9,
+      0.6
+     ],
+     "d": "The older Wasm interface with libunit-wasm. The documentation calls it deprecated.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-wasm"
+    },
+    "go": {
+     "n": "Go: no module",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      -3.4,
+      2,
+      -0.6
+     ],
+     "d": "A Go application is a program of its own. It carries libunit inside through the unit.nginx.org/go package.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-go"
+    },
+    "node": {
+     "n": "Node.js: no module",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      -3.6,
+      -1.2,
+      -1
+     ],
+     "d": "Node.js runs as a program of its own too. The unit-http package connects it to libunit.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-nodejs"
+    }
+   },
+   "links": [
+    "lib>php",
+    "lib>python",
+    "lib>ruby",
+    "lib>perl",
+    "lib>java",
+    "lib>wasm",
+    "lib>cwasm",
+    "lib>go",
+    "lib>node",
+    "php>lib",
+    "python>lib",
+    "wasm>lib"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the language modules. The set is fixed, and a worker loads just one of them.",
+     "do": [
+      [
+       0,
+       "glow",
+       "lib",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Each one speaks the interface its language is used to: SAPI, WSGI, ASGI, Rack, PSGI, Servlet.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>php"
+      ],
+      [
+       0.7,
+       "pulse",
+       "lib>python"
+      ],
+      [
+       1.4,
+       "pulse",
+       "lib>ruby"
+      ],
+      [
+       2.1,
+       "pulse",
+       "lib>perl"
+      ],
+      [
+       2.8,
+       "pulse",
+       "lib>java"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "WebAssembly has two ways: components, and the older C interface.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>wasm"
+      ],
+      [
+       1.2,
+       "pulse",
+       "lib>cwasm"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Go and Node.js need no module: the application itself talks to libunit.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>go"
+      ],
+      [
+       1.2,
+       "pulse",
+       "lib>node"
+      ]
+     ]
+    }
+   ]
+  },
+  "apps": {
+   "size": 5,
+   "sources": [
+    "https://docs.freeunit.org/configuration/#applications",
+    "https://docs.freeunit.org/howto/samples/",
+    "https://github.com/freeunitorg/freeunit/tree/master/test"
+   ],
+   "nodes": {
+    "all": {
+     "n": "common settings",
+     "k": "store",
+     "r": 1,
+     "p": [
+      0,
+      0.2,
+      0
+     ],
+     "d": "The same for every language: the user, the working directory, environment variables, the number of processes and limits.",
+     "doc": "https://docs.freeunit.org/configuration/#process-management"
+    },
+    "php": {
+     "n": "PHP",
+     "k": "compute",
+     "r": 1,
+     "p": [
+      -3.2,
+      2.6,
+      0.6
+     ],
+     "d": "Your .php files stay as they are. \"root\" is the folder, \"script\" sends every request to one file, as frameworks like it.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-php"
+    },
+    "python": {
+     "n": "Python",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      0,
+      3.2,
+      -0.6
+     ],
+     "d": "You name a module and the object in it that answers, \"application\" by default. A virtual environment goes into \"home\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-python"
+    },
+    "ruby": {
+     "n": "Ruby",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      3.2,
+      2.4,
+      0.6
+     ],
+     "d": "\"script\" points to your config.ru, as with any Rack server.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-ruby"
+    },
+    "perl": {
+     "n": "Perl",
+     "k": "compute",
+     "r": 0.7,
+     "p": [
+      4.4,
+      0.2,
+      -0.8
+     ],
+     "d": "\"script\" points to a .psgi file.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-perl"
+    },
+    "java": {
+     "n": "Java",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      3.2,
+      -2.2,
+      0.6
+     ],
+     "d": "\"webapp\" points to a .war, packed or unpacked. JVM options go into \"options\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-java"
+    },
+    "wasm": {
+     "n": "Wasm component",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      0.6,
+      -3.2,
+      -0.4
+     ],
+     "d": "One .wasm file in \"component\". Turn on the Wasm layer to look inside it.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "go": {
+     "n": "Go",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      -2.4,
+      -2.6,
+      0.8
+     ],
+     "d": "Replace http.ListenAndServe with unit.ListenAndServe and build again. Your handlers do not change.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-go"
+    },
+    "node": {
+     "n": "Node.js",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      -4.4,
+      -0.2,
+      -0.6
+     ],
+     "d": "With the loader from unit-http the code stays as it is: \"http\" is replaced while the program starts.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-nodejs-loader"
+    }
+   },
+   "links": [
+    "all>php",
+    "all>python",
+    "all>ruby",
+    "all>perl",
+    "all>java",
+    "all>wasm",
+    "all>go",
+    "all>node"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Your code. What you write depends on the language, and most of it is what you would write anyway.",
+     "do": [
+      [
+       0,
+       "glow",
+       "all",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "PHP, Python, Ruby, Perl and Java: the usual files. FreeUnit only needs to know where they are.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>php"
+      ],
+      [
+       0.6,
+       "pulse",
+       "all>python"
+      ],
+      [
+       1.2,
+       "pulse",
+       "all>ruby"
+      ],
+      [
+       1.8,
+       "pulse",
+       "all>perl"
+      ],
+      [
+       2.4,
+       "pulse",
+       "all>java"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Go and Node.js: a small change or a loader, and the program works with FreeUnit.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>go"
+      ],
+      [
+       1.2,
+       "pulse",
+       "all>node"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Wasm: any language that compiles to a component.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>wasm"
       ]
      ]
     }

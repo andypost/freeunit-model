@@ -24,6 +24,9 @@ def composed():
         assert not set(layer.get("inside", {})) & set(data["inside"])
         data["inside"].update(layer.get("inside", {}))
         data["scenarios"] += layer.get("scenarios", [])
+        assert not set(layer.get("nodes", {})) & set(data["nodes"])
+        data["nodes"].update(layer.get("nodes", {}))
+        data["links"] += layer.get("links", [])
         for place, fields in layer.get("set", {}).items():
             inside, _, cloud = place.rpartition("/")
             nodes = data["inside"][inside]["nodes"] if inside else data["nodes"]
@@ -82,7 +85,7 @@ def test_links_name_known_clouds():
         known = set(inside["nodes"])
         check(inside["links"], known)
         pulses = [op[2] for s in inside["steps"] for op in s["do"]
-                  if op[1] == "pulse"]
+                  if op[1] in ("pulse", "carry")]
         assert set(pulses) <= set(inside["links"])
     for scenario in data["scenarios"]:
         links = set(data["links"])
@@ -121,6 +124,39 @@ def test_insides_exist_and_never_loop():
     assert reached == set(insides)
 
 
+def test_experiments_lead_to_their_cloud():
+    """Each experiment names a cloud, and both tell the same stage."""
+    data = composed()
+    for path in (SCENE / "layers").glob("*.json"):
+        if path.name == "index.json":
+            continue
+        for item in load(path).get("tries", []):
+            place, _, name = item["go"].partition("/")
+            cloud = data["inside"][data["nodes"][place]["in"]]["nodes"][name]
+            assert item["st"] == cloud.get("st", "master"), item["n"]
+            assert item["u"].startswith("https://github.com/"), item["n"]
+
+
+def test_fixes_have_a_place_and_a_commit():
+    core = load(SCENE / "scene.json")
+    known = set(core["nodes"]) | set(core["links"])
+    release = load(SCENE / "layers" / "release.json")
+    ids = [f["id"] for f in release["fixes"]]
+    assert len(ids) == len(set(ids))
+    for fix in release["fixes"]:
+        assert fix["at"] in known, fix["id"]
+        assert fix["u"] == ("https://github.com/freeunitorg/freeunit/commit/"
+                            + fix["id"])
+
+
+def test_documentation_links():
+    data = composed()
+    groups = [data["nodes"]] + [i["nodes"] for i in data["inside"].values()]
+    links = [n["doc"] for g in groups for n in g.values() if "doc" in n]
+    assert links
+    assert all(u.startswith("https://docs.freeunit.org/") for u in links)
+
+
 def test_examples_play_a_scenario_of_their_layer():
     for path in (SCENE / "layers").glob("*.json"):
         if path.name == "index.json":
@@ -140,11 +176,18 @@ def test_every_text_is_translated():
     layers = [load(p) for p in (SCENE / "layers").glob("*.json")
               if p.name != "index.json"]
     wanted = texts(load(SCENE / "scene.json")) | texts(composed()) | page
-    wanted |= {layer["about"] for layer in layers}
-    wanted |= {c[k] for layer in layers for c in layer.get("cases", [])
+    wanted |= {layer[k] for layer in layers for k in ("name", "about")}
+    wanted |= {c[k] for layer in layers
+               for c in layer.get("cases", []) + layer.get("tries", [])
                for k in ("n", "d")}
+    wanted |= {f["d"] for layer in layers for f in layer.get("fixes", [])}
+    wanted |= {op for table in ("TABS", "NOTE")
+               for op in re.findall(r":'([^']+)'", re.search(
+                   table + r"=\{(.*?)\}", html).group(1))}
     same = {"main", "router", "controller", "Control API", "libunit",
-            "TLS", "regex", "epoll"}
+            "TLS", "regex", "epoll", "TLA+", "Wasm", "JSON", "OpenSSL",
+            "HTTP/2", "WebSocket", "PHP", "Python", "Ruby", "Perl", "Java",
+            "Go", "Node.js"}
     for code in load(SCENE / "lang" / "index.json"):
         if code == "en":
             continue

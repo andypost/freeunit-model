@@ -1,0 +1,791 @@
+{
+ "name": "Experiments",
+ "about": "Ideas that somebody already tries: TLS, encryption in the kernel, Wasm.",
+ "nodes": {
+  "xtls": {
+   "n": "TLS as a module",
+   "k": "route",
+   "r": 1.35,
+   "p": [
+    -6.2,
+    2.6,
+    -5.4
+   ],
+   "d": "The idea: OpenSSL leaves the core and is loaded like a language module. Come closer to see what is done and what is not.",
+   "st": "prototype",
+   "in": "xtls",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/42"
+  },
+  "xktls": {
+   "n": "encryption in the kernel",
+   "k": "compute",
+   "r": 1.35,
+   "p": [
+    -3.6,
+    -6.4,
+    5.2
+   ],
+   "d": "kTLS: the kernel encrypts instead of the router. The experiments ask when this really helps.",
+   "st": "measured",
+   "in": "xktls",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/102"
+  },
+  "xwasm": {
+   "n": "a fast start for Wasm",
+   "k": "compute",
+   "r": 1.3,
+   "p": [
+    7.1,
+    -0.7,
+    0.6
+   ],
+   "d": "A component is compiled when the worker starts. The experiments look for a way to do this work once.",
+   "st": "measured",
+   "in": "xwasm",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/155"
+  }
+ },
+ "links": [
+  "router>xtls",
+  "xtls>router",
+  "files>xktls",
+  "xktls>router",
+  "xwasm>w1"
+ ],
+ "inside": {
+  "xtls": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit-exp/issues/42",
+    "https://github.com/freeunitorg/freeunit-exp/issues/167",
+    "https://github.com/freeunitorg/freeunit-exp/issues/82",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_tls.h"
+   ],
+   "nodes": {
+    "core": {
+     "n": "the core of the router",
+     "k": "route",
+     "r": 1.1,
+     "p": [
+      -3.8,
+      0.2,
+      0
+     ],
+     "d": "It should know that a connection is encrypted, but not how."
+    },
+    "table": {
+     "n": "table of functions",
+     "k": "grid",
+     "r": 1,
+     "p": [
+      -1,
+      0.4,
+      0.4
+     ],
+     "d": "The core calls TLS through this table. Since December 2026 a new connection goes this way too.",
+     "u": "https://github.com/freeunitorg/freeunit/pull/1019"
+    },
+    "now": {
+     "n": "OpenSSL today",
+     "k": "compute",
+     "r": 1,
+     "p": [
+      1.6,
+      2.4,
+      -0.6
+     ],
+     "d": "It is linked into the server binary. Another version of OpenSSL means another build of the server."
+    },
+    "mod": {
+     "n": "loadable module",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      1.8,
+      -1.4,
+      0.8
+     ],
+     "d": "A prototype showed that TLS can be loaded as a separate file and chosen through the table.",
+     "st": "prototype",
+     "u": "https://github.com/freeunitorg/freeunit-exp/pull/23"
+    },
+    "v2": {
+     "n": "the next version of the table",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      -1.2,
+      -2.7,
+      -0.8
+     ],
+     "d": "It adds a word about what a module can do and a way to send a file straight to an encrypted connection.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit-exp/issues/167"
+    },
+    "three": {
+     "n": "one module for each OpenSSL",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      4.3,
+      -0.6,
+      -1
+     ],
+     "d": "OpenSSL 1.1.1, 3 and 4 would each get a module of their own. The server loads the one that fits the system.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit-exp/issues/42"
+    },
+    "h2": {
+     "n": "HTTP/2",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      3.7,
+      -3.1,
+      1
+     ],
+     "d": "Client and server agree on HTTP/2 during the TLS handshake, so this choice has to move into the module too.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/463"
+    }
+   },
+   "links": [
+    "core>table",
+    "table>core",
+    "table>now",
+    "now>table",
+    "table>mod",
+    "mod>table",
+    "v2>table",
+    "mod>three",
+    "h2>mod"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "TLS as a module. Today OpenSSL is built into the server.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "core>table"
+      ],
+      [
+       1.6,
+       "pulse",
+       "table>now"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The first step is on master: the core reaches a connection only through the table.",
+     "do": [
+      [
+       0,
+       "glow",
+       "table",
+       1.8
+      ],
+      [
+       1,
+       "pulse",
+       "table>core"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The prototype: the same table, but a loaded file answers instead of the built-in code.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "table>mod"
+      ],
+      [
+       1.8,
+       "pulse",
+       "mod>table"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "What is left: the next version of the table, a module for each OpenSSL, and HTTP/2. The goal is version 1.39.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "v2>table"
+      ],
+      [
+       1.2,
+       "pulse",
+       "mod>three"
+      ],
+      [
+       2.4,
+       "pulse",
+       "h2>mod"
+      ]
+     ]
+    }
+   ]
+  },
+  "xktls": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit-exp/issues/102",
+    "https://github.com/freeunitorg/freeunit-exp/issues/141",
+    "https://github.com/freeunitorg/freeunit-exp/issues/84",
+    "https://github.com/freeunitorg/freeunit/pull/924",
+    "https://github.com/freeunitorg/freeunit/issues/862"
+   ],
+   "nodes": {
+    "file": {
+     "n": "file",
+     "k": "store",
+     "r": 1,
+     "p": [
+      -4.2,
+      0.4,
+      0
+     ],
+     "d": "A static file, as it lies on disk."
+    },
+    "bufs": {
+     "n": "two buffers",
+     "k": "grid",
+     "r": 0.85,
+     "p": [
+      -1.5,
+      2.3,
+      0.4
+     ],
+     "d": "Today a file is copied through the memory of the router, in pieces of 128 KB."
+    },
+    "lib": {
+     "n": "OpenSSL",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      1.3,
+      2.4,
+      -0.6
+     ],
+     "d": "Encrypts in the router and hands the result to the kernel. With kTLS it gives the kernel the keys after the handshake."
+    },
+    "kern": {
+     "n": "the kernel encrypts",
+     "k": "compute",
+     "r": 1.1,
+     "p": [
+      0.2,
+      -1.3,
+      0.8
+     ],
+     "d": "In one test with a 1 MB proxied response the router spent about 9% more instructions this way. Why is not settled yet, so kTLS is not on by default.",
+     "st": "measured",
+     "u": "https://github.com/freeunitorg/freeunit-exp/issues/141"
+    },
+    "send": {
+     "n": "straight from the file",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      -2.2,
+      -2.4,
+      -0.4
+     ],
+     "d": "SSL_sendfile: the kernel takes the file, encrypts and sends it. The data does not pass through the router.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/924"
+    },
+    "where": {
+     "n": "where does it win?",
+     "k": "mist",
+     "r": 0.85,
+     "p": [
+      2.3,
+      -3.2,
+      -0.8
+     ],
+     "d": "The next question: measure several kernels, with files and without them, and find the border.",
+     "st": "plan",
+     "u": "https://github.com/freeunitorg/freeunit-exp/issues/84"
+    },
+    "sock": {
+     "n": "to the client",
+     "k": "mist",
+     "r": 0.9,
+     "p": [
+      4.4,
+      0.2,
+      0.2
+     ],
+     "d": "The client sees no difference: the same TLS on the wire."
+    }
+   },
+   "links": [
+    "file>bufs",
+    "bufs>lib",
+    "lib>sock",
+    "lib>kern",
+    "file>send",
+    "send>kern",
+    "kern>sock",
+    "where>kern"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Encryption in the kernel. Today: file, two buffers, OpenSSL, network.",
+     "do": [
+      [
+       0,
+       "carry",
+       "file>bufs"
+      ],
+      [
+       1.5,
+       "carry",
+       "bufs>lib"
+      ],
+      [
+       3,
+       "carry",
+       "lib>sock"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "With kTLS OpenSSL still makes the handshake, then gives the keys to the kernel.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>kern"
+      ],
+      [
+       1.8,
+       "flash",
+       "kern",
+       "signal"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "On its own this did not pay off in the first measurements: the data still goes through the router.",
+     "do": [
+      [
+       0,
+       "carry",
+       "file>bufs"
+      ],
+      [
+       1.4,
+       "carry",
+       "bufs>lib"
+      ],
+      [
+       2.8,
+       "carry",
+       "lib>kern"
+      ],
+      [
+       4,
+       "carry",
+       "kern>sock"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "The pull request adds the missing half: the kernel takes the file itself.",
+     "do": [
+      [
+       0,
+       "carry",
+       "file>send"
+      ],
+      [
+       1.5,
+       "carry",
+       "send>kern"
+      ],
+      [
+       3,
+       "carry",
+       "kern>sock"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Open question: on which kernels and for which answers does it win?",
+     "do": [
+      [
+       0,
+       "pulse",
+       "where>kern"
+      ]
+     ]
+    }
+   ]
+  },
+  "xwasm": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit-exp/issues/155",
+    "https://github.com/freeunitorg/freeunit/pull/911",
+    "https://github.com/freeunitorg/freeunit-exp/issues/173",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs"
+   ],
+   "nodes": {
+    "comp": {
+     "n": "component file",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      -4.2,
+      0.2,
+      0
+     ],
+     "d": "A .wasm file: one for all systems and processors, so it has to be compiled for this one."
+    },
+    "jit": {
+     "n": "compile at every start",
+     "k": "compute",
+     "r": 1.05,
+     "p": [
+      -1.4,
+      2.3,
+      0.4
+     ],
+     "d": "Today. A 938 KB example took 797 ms on one thread and 142 ms on several. One machine, one series of runs.",
+     "u": "https://github.com/freeunitorg/freeunit/pull/911"
+    },
+    "cache": {
+     "n": "cache of compiled code",
+     "k": "store",
+     "r": 0.9,
+     "p": [
+      -1,
+      -0.2,
+      -0.8
+     ],
+     "d": "Compile once and keep the result. The same example started in about 8 ms.",
+     "st": "measured",
+     "u": "https://github.com/freeunitorg/freeunit/issues/902"
+    },
+    "aot": {
+     "n": "compiled beforehand",
+     "k": "store",
+     "r": 0.85,
+     "p": [
+      -1.3,
+      -2.8,
+      0.6
+     ],
+     "d": "Compile before the start, for example when you build the image. The same example started in under 1 ms.",
+     "st": "measured",
+     "u": "https://github.com/freeunitorg/freeunit/issues/904"
+    },
+    "work": {
+     "n": "worker",
+     "k": "compute",
+     "r": 1.1,
+     "p": [
+      1.7,
+      0,
+      0.2
+     ],
+     "d": "Ready to answer. Every request gets a new instance of the component."
+    },
+    "cms": {
+     "n": "a site of components",
+     "k": "store",
+     "r": 0.85,
+     "p": [
+      4.2,
+      1.9,
+      -0.6
+     ],
+     "d": "A small CMS as one component: a list, an article, a form and JSON.",
+     "st": "prototype",
+     "u": "https://github.com/freeunitorg/freeunit-exp/pull/174"
+    },
+    "keys": {
+     "n": "memory between requests",
+     "k": "grid",
+     "r": 0.8,
+     "p": [
+      4,
+      -1.9,
+      0.8
+     ],
+     "d": "A key-value store inside a worker, so a component can remember something.",
+     "st": "PR",
+     "u": "https://github.com/freeunitorg/freeunit/pull/1087"
+    }
+   },
+   "links": [
+    "comp>jit",
+    "jit>work",
+    "comp>cache",
+    "jit>cache",
+    "cache>work",
+    "comp>aot",
+    "aot>work",
+    "work>cms",
+    "cms>work",
+    "work>keys",
+    "keys>work"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "A fast start for Wasm. Today every start compiles the component again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "comp>jit"
+      ],
+      [
+       2.4,
+       "pulse",
+       "jit>work"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "With a cache only the first start compiles. The next ones take the result.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "jit>cache"
+      ],
+      [
+       2.4,
+       "pulse",
+       "cache>work"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Or it is compiled beforehand, and the worker only loads it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "comp>aot"
+      ],
+      [
+       1.2,
+       "pulse",
+       "aot>work"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "What this is for: a whole site of components, with memory between requests.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "work>cms"
+      ],
+      [
+       1,
+       "pulse",
+       "work>keys"
+      ],
+      [
+       2.4,
+       "pulse",
+       "keys>work"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "scenarios": [
+  {
+   "name": "What is being tried",
+   "steps": [
+    {
+     "t": 5.4,
+     "say": "Three experiments beside the places they would change. The denser a cloud, the closer it is to FreeUnit.",
+     "do": [
+      [
+       0,
+       "glow",
+       "xtls",
+       1.6
+      ],
+      [
+       0.6,
+       "glow",
+       "xktls",
+       1.6
+      ],
+      [
+       1.2,
+       "glow",
+       "xwasm",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "TLS leaves the router and becomes a module of its own.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>xtls"
+      ],
+      [
+       1.8,
+       "pulse",
+       "xtls>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The kernel encrypts a file on its way to the client.",
+     "do": [
+      [
+       0,
+       "carry",
+       "files>xktls"
+      ],
+      [
+       1.6,
+       "carry",
+       "xktls>router"
+      ],
+      [
+       3.2,
+       "carry",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A Wasm component starts without compiling every time.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "xwasm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Touch an experiment to look inside, or open the list of experiments below.",
+     "do": [
+      [
+       0,
+       "glow",
+       "xktls",
+       1.2
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "tries": [
+  {
+   "n": "New connections through the table",
+   "d": "The first step to TLS as a module. It is already on master.",
+   "st": "master",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1019",
+   "go": "xtls/table"
+  },
+  {
+   "n": "TLS from a separate file",
+   "d": "A prototype loads OpenSSL as a module and picks it through the table.",
+   "st": "prototype",
+   "u": "https://github.com/freeunitorg/freeunit-exp/pull/23",
+   "go": "xtls/mod"
+  },
+  {
+   "n": "one module for each OpenSSL",
+   "d": "Versions 1.1.1, 3 and 4 side by side, without a new build of the server.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/42",
+   "go": "xtls/three"
+  },
+  {
+   "n": "the next version of the table",
+   "d": "The table learns to say what a module can do.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/167",
+   "go": "xtls/v2"
+  },
+  {
+   "n": "the kernel encrypts",
+   "d": "kTLS without sendfile. The first measurements show a cost, not a gain.",
+   "st": "measured",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/141",
+   "go": "xktls/kern"
+  },
+  {
+   "n": "straight from the file",
+   "d": "Static files go to an encrypted connection without passing through the router.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/924",
+   "go": "xktls/send"
+  },
+  {
+   "n": "where does it win?",
+   "d": "Needs machines with several kernels. A good place to help with a measurement.",
+   "st": "plan",
+   "u": "https://github.com/freeunitorg/freeunit-exp/issues/84",
+   "go": "xktls/where"
+  },
+  {
+   "n": "cache of compiled code",
+   "d": "About 8 ms instead of hundreds in one test.",
+   "st": "measured",
+   "u": "https://github.com/freeunitorg/freeunit/issues/902",
+   "go": "xwasm/cache"
+  },
+  {
+   "n": "compiled beforehand",
+   "d": "Under 1 ms in the same test, but the file fits only one kind of processor.",
+   "st": "measured",
+   "u": "https://github.com/freeunitorg/freeunit/issues/904",
+   "go": "xwasm/aot"
+  },
+  {
+   "n": "a site of components",
+   "d": "A small CMS that runs on FreeUnit as a component.",
+   "st": "prototype",
+   "u": "https://github.com/freeunitorg/freeunit-exp/pull/174",
+   "go": "xwasm/cms"
+  },
+  {
+   "n": "memory between requests",
+   "d": "Keys inside one worker first, shared between workers later.",
+   "st": "PR",
+   "u": "https://github.com/freeunitorg/freeunit/pull/1087",
+   "go": "xwasm/keys"
+  }
+ ]
+}

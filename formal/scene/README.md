@@ -53,7 +53,8 @@ processes of FreeUnit, not for the variables of the model.
 
 The tabs at the bottom open and fold the panel. "Scenarios", "What is here",
 "For my agent" and "Edit" are always there. A layer brings its own: `checks`
-adds "Invariants", `cases` adds "Examples". Only "Edit" changes the picture.
+adds "Invariants", `tries` adds "Experiments", `fixes` adds "Fixes", `cases` adds
+"Examples". Only "Edit" changes the picture.
 
 ## Add a layer
 
@@ -69,6 +70,9 @@ viewer turns it on. A layer is one file in `docs/scene/layers/`, listed in
 | `set` | New fields for clouds of the core, by `cloud` or `inside/cloud` |
 | `cases` | Examples for the list: name, text, `u` link, `st` state, `play` scenario |
 | `checks` | `true` shows the beads of `checks.json` |
+| `nodes`, `links` | Clouds beside the core. They are never saved in the viewer's picture |
+| `tries` | Experiments for the list: name, text, `u` link, `st` stage, `go` the cloud (`cloud/part`) |
+| `fixes`, `tracker` | Fixes of a release as beads: commit, place, text, link; and the issue that tracks the rest |
 
 A link to a place that only a layer has turns that layer on.
 
@@ -77,12 +81,20 @@ A link to a place that only a layer has turns that layer on.
 An inside is an entry of `inside` in `scene.json` or in a layer: its clouds, links, steps and
 `sources`. A cloud opens it when its `in` names the entry. A cloud of an inside
 can have `in` too, so the scene goes as deep as the data does. The address keeps
-the place: `scene/#w1-code-front+wasm` opens the main component of the code of a
+the place: `scene/#w1-code-wasm-front+wasm` opens the main component of the code of a
 worker with the Wasm layer on. "For my agent" writes the place, the state of each part and the
 `sources` into a prompt.
 
-`st` on a cloud says what is not on master: `PR`, `branch` or `plan`. Without
-it the part exists on master.
+`st` on a cloud says what is not on master: `plan`, `prototype`, `measured`,
+`branch` or `PR`. The further it is, the denser the cloud. Without `st` the part
+exists on master. `doc` is a link to the documentation, shown on the card.
+
+## Update the release layer
+
+`layers/release.json` holds the fixes that `docs/bug-statistics/` of
+freeunit-harness counts for the release: one commit on master is one fix, and
+the place follows its component. The texts are written by hand, in neutral
+words. Only fixes on master are listed; open pull requests stay in the tracker.
 
 What we learned on the way is in [LESSONS.md](LESSONS.md).
 

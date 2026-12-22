@@ -51,6 +51,12 @@ for another project. Add a line when something surprised you.
   result is up to date. Captions stay handwritten, so check them against the
   module.
 
+- An experiment that did not pay off is worth showing, with the number and with
+  what is not known yet. "Measured" does not mean "better".
+- The documentation and the source can disagree. The security guide says that
+  the controller writes the configuration to disk; in the source it asks main to
+  do it. The scene follows the source.
+
 ## The agent
 
 - Give an agent the place, the state of each part and the links to the source.
@@ -68,5 +74,9 @@ for another project. Add a line when something surprised you.
 - The English text is the key of a translation, so a missing one still reads.
 - The page keeps the viewer's own changes. A new field of a cloud must be copied
   into a saved scene, or a returning viewer does not get it.
+- A cloud of a layer must not enter the viewer's saved picture: it would stay
+  there after the layer is off.
+- Each new language and each new layer makes the first row longer. Let it scroll
+  in one line; a second line covers the clouds on a phone.
 - Weak random numbers show up as bands and lumps in a cloud of points.
 - Test nested zoom by address as well as by gesture, and test the way back.

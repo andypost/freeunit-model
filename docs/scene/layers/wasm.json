@@ -2,9 +2,9 @@
  "name": "Wasm",
  "about": "Components inside a worker: what Unit does and what a component does.",
  "set": {
-  "worker/code": {
+  "apps/wasm": {
    "in": "wasm",
-   "d": "The application itself. The router knows nothing about it. If it is Wasm, come closer: it has an inside of its own."
+   "d": "One .wasm file in \"component\". Come closer: it has an inside of its own."
   }
  },
  "inside": {
