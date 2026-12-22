@@ -278,7 +278,7 @@ const tint=n=>[0,1,2].map(j=>KINDS.reduce((s,k,i)=>s+n.w[i]*pal[k][j],0));
 /* ---------- Camera ---------- */
 const cam={y:-.42,p:.24,ty:-.42,c:[0,0,0],D:0,near:null};let W=1,H=1,dpr=1,q=1,V=[],F=2.1,shift=0,room=1;
 function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2)*q;cv.width=W*dpr;cv.height=H*dpr;port=W<H;measure()}
-function measure(){const f=$('foot').offsetHeight;shift=(f-(inn?118:96))/H;room=1-(f-(inn?-20:46))/H}
+function measure(){const f=$('foot').offsetHeight;shift=(f-(inn?98:96))/H;room=1-(f-(inn?-58:46))/H}
 const fit=()=>{const hv=room*.94;return port?Math.max(F*12/hv,F*9.6*H/W):Math.max(F*11/hv,F*13*H/W)};
 let zoom=1;
 const goal=()=>{const c=port?[0,0,0]:[-.9,0,0];const o=inn&&N[inn]?.x||c,n=N[cam.near],k=n?Math.max(0,Math.min(1,(.95-zoom)/.4)):0;return{c:o.map((v,i)=>v+((n?n.x[i]:v)-v)*k),D:fit()*unit(inn)*zoom}};
@@ -412,9 +412,9 @@ function trying(){const rows=on.flatMap(l=>LAYERS[l].tries||[]);if(!rows.some(c=
 /* To a cloud inside another one, from anywhere */
 function go(path,key){const up=up1(path).split('/');while(inn)leave(true);cam.near=null;zoom=1;before='tries';for(let i=0;i<up.length;i++)enter(up.slice(0,i+1).join('/'));tab='tries';pick(path);come(path);if(key)$('done').focus()}
 const where=c=>c.at.split('>').map(k=>tr(BASE.nodes[k].n)).join(' › ');
-function fixing(){const rows=BEADS.filter(b=>b.l&&on.includes(b.l)),main=b=>b.c.at.split('>').find(k=>k!=='world'&&k!=='shm'&&k!=='files'&&k!=='up')||'shm';if(!rows.some(b=>main(b)===spot))spot='all';
- $('todo').href=LAYERS[on.find(l=>LAYERS[l].fixes)].tracker;sift('spots',rows,main,spot,k=>{spot=k;fixing()},k=>tr(BASE.nodes[k].n)+(k==='w2'?' 2':''));
- $('fixes').replaceChildren(...rows.filter(b=>spot==='all'||main(b)===spot).map(({c,id})=>row(id,c.id+' · '+where(c),c.d,'fixes')))}
+function fixing(){const rows=BEADS.filter(b=>b.l&&on.includes(b.l)),main=b=>b.c.at.split('>').find(k=>k!=='world'&&k!=='shm'&&k!=='files'&&k!=='up')||'shm',one=b=>main(b)==='w2'?'w1':main(b);if(!rows.some(b=>one(b)===spot))spot='all';
+ $('todo').href=LAYERS[on.find(l=>LAYERS[l].fixes)].tracker;sift('spots',rows,one,spot,k=>{spot=k;fixing()},k=>tr(BASE.nodes[k].n));
+ $('fixes').replaceChildren(...rows.filter(b=>spot==='all'||one(b)===spot).map(({c,id})=>row(id,c.id+' · '+where(c),c.d,'fixes')))}
 function row(id,top,text,t){const b=document.createElement('button'),m=document.createElement('small'),p=document.createElement('p');m.textContent=top;p.textContent=tr(text);b.append(m,p);b.dataset.c=id.slice(id.indexOf(':')+1);
  b.onclick=e=>{while(inn)leave(true);tab=t;pick(id);come(id);if(e.detail===0)$('done').focus()};return b}
 function rowing(){sift('which',CH.rows,c=>c.status,only,k=>{only=k;rowing()});$('rows').replaceChildren(...CH.rows.filter(c=>only==='all'||c.status===only).map(c=>row('check:'+c.id,c.id+' · '+tr(c.status),c.property,'checks')))}

@@ -132,7 +132,6 @@
  "A new map of routes forms next to the old one. The old one lives on with its connections.": "新的路由图在旧图旁边形成。旧图带着它的连接继续存在。",
  "new map": "新图",
  "A new generation of the configuration inside the router.": "路由器内部的新一代配置。",
- "The last old connection has gone. The new map has taken the place of the old one.": "最后一个旧连接离开了。新图取代了旧图。",
  "main writes the configuration to disk.": "main 把配置写入磁盘。",
  "Worker crash": "工作进程崩溃",
  "Both workers are busy.": "两个工作进程都在忙。",
@@ -273,7 +272,6 @@
  "The code works in its own memory, which is empty at the start of every request.": "代码在自己的内存中工作，每个请求开始时它都是空的。",
  "Everything from outside goes through requests to the host. There is no other door.": "外部的一切都要通过向宿主的请求。没有别的门。",
  "The response leaves the same way, and the instance disappears.": "响应沿原路离开，实例随之消失。",
- "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process.": "分裂之前的应用。语言模块在这里加载并准备一次，每个工作进程都是这个进程的 fork。",
  "request for a process": "请求一个进程",
  "START_PROCESS from the router: the application needs one more worker.": "来自路由器的 START_PROCESS：应用还需要一个工作进程。",
  "A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router.": "供 PHP、Python、Ruby、Wasm 等使用的共享库。它在这里加载，而不是在路由器中。",
@@ -286,7 +284,6 @@
  "Inside the prototype. First it loads the language module and lets it prepare.": "原型进程内部。首先它加载语言模块，让其做好准备。",
  "Then the surroundings: variables, the root directory, the working directory.": "然后是环境：变量、根目录、工作目录。",
  "Now it waits. The router asks for a worker.": "现在它在等待。路由器请求一个工作进程。",
- "The worker is a fork: the same process, copied. What was prepared once is ready in every copy.": "工作进程是一个 fork：同一个进程的副本。准备过一次的东西，在每个副本中都已就绪。",
  "After the fork the copies go their own ways. Some languages load the application code only now, in each worker.": "fork 之后各走各路。有些语言到这时才在每个工作进程中加载应用代码。",
  "work queues": "工作队列",
  "Small pieces of work that are ready to run. The thread empties them before it sleeps.": "随时可运行的小块工作。线程在休眠之前会清空它们。",
@@ -386,7 +383,6 @@
  "But nobody may be silent for ever. For every wait the router sets a timer.": "但谁也不能永远沉默。路由器为每次等待都设置定时器。",
  "The nearest timer tells epoll how long to sleep.": "最近的定时器告诉 epoll 睡多久。",
  "A client began a request and went silent. After 30 seconds by default the timer fires, and the client gets 408.": "客户端开始了一个请求却没了声音。默认 30 秒后定时器触发，客户端得到 408。",
- "A spare worker has no work. After 15 seconds by default its timer fires, and the worker goes.": "多余的工作进程没有事做。默认 15 秒后它的定时器触发，进程离开。",
  "Signals and shared memory": "信号与共享内存",
  "Shared memory is a bridge: the router and the worker see the same pages.": "共享内存是一座桥：路由器和工作进程看到的是同样的内存页。",
  "The request crosses it in blocks of 16 KB. Nobody sends them through a socket.": "请求以 16 KB 的块过桥。没人通过套接字发送它们。",
@@ -1038,5 +1034,10 @@
  "Your monitoring asks the Control API for the status.": "你的监控向 Control API 询问状态。",
  "The controller asks the router, because only the router sees the traffic.": "controller 询问 router，因为只有它看得到流量。",
  "The router adds up connections, requests and the workers of every application.": "router 汇总连接、请求和每个应用的 worker。",
- "At the same time it writes a line for each request to the access log, if you turned it on.": "同时，若你启用了访问日志，它为每个请求写一行。"
+ "At the same time it writes a line for each request to the access log, if you turned it on.": "同时，若你启用了访问日志，它为每个请求写一行。",
+ "There are more idle workers than \"spare\" asks for. After 15 seconds by default the timer fires, and the extra one goes.": "空闲 worker 多于 \"spare\" 的要求。默认 15 秒后定时器触发，多余的那个退出。",
+ "Later the last old connection goes, and the old map goes with it.": "之后最后一条旧连接结束，旧地图随之消失。",
+ "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.": "新连接已按新地图走。main 把配置写入磁盘，之后才返回 200。",
+ "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.": "worker 是 fork：同一进程的副本。模块准备过一次的内容，每个副本都有。Go 和 Node.js 则启动自己的程序。",
+ "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "分裂之前的应用。语言模块在这里载入并准备一次，每个 worker 都是此进程的 fork。Go 和 Node.js 没有模块，每个 fork 自行启动程序。"
 }

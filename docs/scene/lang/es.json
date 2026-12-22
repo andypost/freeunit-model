@@ -132,7 +132,6 @@
  "A new map of routes forms next to the old one. The old one lives on with its connections.": "Un nuevo mapa de rutas se forma junto al viejo. El viejo sigue vivo con sus conexiones.",
  "new map": "mapa nuevo",
  "A new generation of the configuration inside the router.": "Una nueva generación de la configuración dentro del router.",
- "The last old connection has gone. The new map has taken the place of the old one.": "La última conexión vieja se ha ido. El mapa nuevo ha ocupado el lugar del viejo.",
  "main writes the configuration to disk.": "main escribe la configuración en disco.",
  "Worker crash": "Caída de un worker",
  "Both workers are busy.": "Los dos workers están ocupados.",
@@ -273,7 +272,6 @@
  "The code works in its own memory, which is empty at the start of every request.": "El código trabaja en su propia memoria, que está vacía al empezar cada petición.",
  "Everything from outside goes through requests to the host. There is no other door.": "Todo lo de fuera pasa por peticiones al anfitrión. No hay otra puerta.",
  "The response leaves the same way, and the instance disappears.": "La respuesta sale por el mismo camino y la instancia desaparece.",
- "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process.": "La aplicación antes de dividirse. Aquí se carga y prepara una vez el módulo de lenguaje, y cada worker es un fork de este proceso.",
  "request for a process": "petición de un proceso",
  "START_PROCESS from the router: the application needs one more worker.": "START_PROCESS del router: la aplicación necesita un worker más.",
  "A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router.": "Una biblioteca compartida para PHP, Python, Ruby, Wasm y otros. Se carga aquí, no en el router.",
@@ -286,7 +284,6 @@
  "Inside the prototype. First it loads the language module and lets it prepare.": "Dentro del prototipo. Primero carga el módulo de lenguaje y lo deja prepararse.",
  "Then the surroundings: variables, the root directory, the working directory.": "Luego el entorno: variables, directorio raíz, directorio de trabajo.",
  "Now it waits. The router asks for a worker.": "Ahora espera. El router pide un worker.",
- "The worker is a fork: the same process, copied. What was prepared once is ready in every copy.": "El worker es un fork: el mismo proceso, copiado. Lo que se preparó una vez está listo en cada copia.",
  "After the fork the copies go their own ways. Some languages load the application code only now, in each worker.": "Tras el fork, cada copia sigue su camino. Algunos lenguajes cargan el código de la aplicación solo ahora, en cada worker.",
  "work queues": "colas de trabajo",
  "Small pieces of work that are ready to run. The thread empties them before it sleeps.": "Pequeños trozos de trabajo listos para ejecutarse. El hilo las vacía antes de dormir.",
@@ -386,7 +383,6 @@
  "But nobody may be silent for ever. For every wait the router sets a timer.": "Pero nadie puede callar para siempre. Para cada espera el router pone un temporizador.",
  "The nearest timer tells epoll how long to sleep.": "El temporizador más cercano dice a epoll cuánto dormir.",
  "A client began a request and went silent. After 30 seconds by default the timer fires, and the client gets 408.": "Un cliente empezó una petición y calló. A los 30 segundos, por defecto, salta el temporizador y el cliente recibe 408.",
- "A spare worker has no work. After 15 seconds by default its timer fires, and the worker goes.": "Un worker sobrante no tiene trabajo. A los 15 segundos, por defecto, salta su temporizador y el worker se va.",
  "Signals and shared memory": "Señales y memoria compartida",
  "Shared memory is a bridge: the router and the worker see the same pages.": "La memoria compartida es un puente: el router y el worker ven las mismas páginas.",
  "The request crosses it in blocks of 16 KB. Nobody sends them through a socket.": "La petición lo cruza en bloques de 16 KB. Nadie los envía por un socket.",
@@ -1037,5 +1033,10 @@
  "Your monitoring asks the Control API for the status.": "Tu monitorización pide el estado a la Control API.",
  "The controller asks the router, because only the router sees the traffic.": "El controller pregunta al router, porque solo él ve el tráfico.",
  "The router adds up connections, requests and the workers of every application.": "El router suma conexiones, peticiones y los workers de cada aplicación.",
- "At the same time it writes a line for each request to the access log, if you turned it on.": "A la vez escribe una línea por petición en el registro de accesos, si lo activaste."
+ "At the same time it writes a line for each request to the access log, if you turned it on.": "A la vez escribe una línea por petición en el registro de accesos, si lo activaste.",
+ "There are more idle workers than \"spare\" asks for. After 15 seconds by default the timer fires, and the extra one goes.": "Hay más workers libres de los que pide \"spare\". Tras 15 segundos por defecto salta el temporizador y el sobrante se va.",
+ "Later the last old connection goes, and the old map goes with it.": "Más tarde se va la última conexión antigua, y con ella el mapa antiguo.",
+ "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.": "Las conexiones nuevas ya siguen el mapa nuevo. main escribe la configuración en disco y solo entonces llega el 200.",
+ "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.": "El worker es un fork: el mismo proceso, copiado. Lo que un módulo preparó una vez está listo en cada copia. Go y Node.js arrancan en cambio su propio programa.",
+ "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "La aplicación antes de dividirse. El módulo de lenguaje se carga y prepara aquí una vez, y cada worker es un fork de este proceso. Para Go y Node.js no hay módulo, y cada fork arranca el programa."
 }

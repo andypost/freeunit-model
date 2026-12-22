@@ -132,7 +132,6 @@
  "A new map of routes forms next to the old one. The old one lives on with its connections.": "Рядом со старой картой путей собирается новая. Старая доживает со своими соединениями.",
  "new map": "новая карта",
  "A new generation of the configuration inside the router.": "Новое поколение настройки внутри роутера.",
- "The last old connection has gone. The new map has taken the place of the old one.": "Последнее старое соединение ушло. Новая карта заняла место прежней.",
  "main writes the configuration to disk.": "main записывает настройку на диск.",
  "Worker crash": "Воркер упал",
  "Both workers are busy.": "Оба воркера заняты.",
@@ -273,7 +272,6 @@
  "The code works in its own memory, which is empty at the start of every request.": "Код работает в своей памяти, и в начале каждого запроса она пуста.",
  "Everything from outside goes through requests to the host. There is no other door.": "Всё внешнее идёт через просьбы к хосту. Другой двери нет.",
  "The response leaves the same way, and the instance disappears.": "Ответ уходит тем же путём, и экземпляр исчезает.",
- "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process.": "Приложение до разделения. Модуль языка загружается и готовится здесь один раз, а каждый воркер — форк этого процесса.",
  "request for a process": "просьба о процессе",
  "START_PROCESS from the router: the application needs one more worker.": "START_PROCESS от роутера: приложению нужен ещё один воркер.",
  "A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router.": "Разделяемая библиотека для PHP, Python, Ruby, Wasm и других. Загружается здесь, а не в роутере.",
@@ -286,7 +284,6 @@
  "Inside the prototype. First it loads the language module and lets it prepare.": "Внутри прототипа. Сначала он загружает модуль языка и даёт ему подготовиться.",
  "Then the surroundings: variables, the root directory, the working directory.": "Потом окружение: переменные, корневой каталог, рабочий каталог.",
  "Now it waits. The router asks for a worker.": "Теперь он ждёт. Роутер просит воркера.",
- "The worker is a fork: the same process, copied. What was prepared once is ready in every copy.": "Воркер — это форк: тот же процесс, но копия. Подготовленное один раз готово в каждой копии.",
  "After the fork the copies go their own ways. Some languages load the application code only now, in each worker.": "После форка копии живут каждая сама. Некоторые языки загружают код приложения только теперь, в каждом воркере.",
  "work queues": "очереди работы",
  "Small pieces of work that are ready to run. The thread empties them before it sleeps.": "Небольшие куски работы, готовые к выполнению. Поток опустошает их перед сном.",
@@ -386,7 +383,6 @@
  "But nobody may be silent for ever. For every wait the router sets a timer.": "Но вечно молчать нельзя никому. На каждое ожидание роутер ставит таймер.",
  "The nearest timer tells epoll how long to sleep.": "Ближайший таймер говорит epoll, сколько спать.",
  "A client began a request and went silent. After 30 seconds by default the timer fires, and the client gets 408.": "Клиент начал запрос и замолчал. По умолчанию через 30 секунд срабатывает таймер, и клиент получает 408.",
- "A spare worker has no work. After 15 seconds by default its timer fires, and the worker goes.": "У лишнего воркера нет работы. По умолчанию через 15 секунд срабатывает его таймер, и воркер уходит.",
  "Signals and shared memory": "Сигналы и общая память",
  "Shared memory is a bridge: the router and the worker see the same pages.": "Общая память — это мост: роутер и воркер видят одни и те же страницы.",
  "The request crosses it in blocks of 16 KB. Nobody sends them through a socket.": "Запрос идёт по нему блоками по 16 КБ. Через сокет их никто не шлёт.",
@@ -1035,5 +1031,10 @@
  "Your monitoring asks the Control API for the status.": "Ваш мониторинг спрашивает состояние у Control API.",
  "The controller asks the router, because only the router sees the traffic.": "Контроллер спрашивает роутер, потому что трафик видит только он.",
  "The router adds up connections, requests and the workers of every application.": "Роутер складывает соединения, запросы и воркеры каждого приложения.",
- "At the same time it writes a line for each request to the access log, if you turned it on.": "При этом он пишет строку о каждом запросе в журнал запросов, если вы его включили."
+ "At the same time it writes a line for each request to the access log, if you turned it on.": "При этом он пишет строку о каждом запросе в журнал запросов, если вы его включили.",
+ "There are more idle workers than \"spare\" asks for. After 15 seconds by default the timer fires, and the extra one goes.": "Свободных воркеров больше, чем просит \"spare\". Через 15 секунд по умолчанию срабатывает таймер, и лишний уходит.",
+ "Later the last old connection goes, and the old map goes with it.": "Позже уходит последнее старое соединение, а с ним и старая карта.",
+ "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.": "Новые соединения уже идут по новой карте. main пишет конфигурацию на диск, и только потом приходит ответ 200.",
+ "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.": "Воркер это форк: тот же процесс, скопированный. Что модуль подготовил один раз, готово в каждой копии. Go и Node.js вместо этого запускают свою программу.",
+ "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "Приложение до разделения. Языковой модуль загружается и готовится здесь один раз, и каждый воркер это форк этого процесса. Для Go и Node.js модуля нет, и каждый форк сам запускает программу."
 }
