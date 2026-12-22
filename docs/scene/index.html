@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeUnit in 3D</title>
+<meta name="claude:search" content="A live 3D scene of the FreeUnit application server: clouds of particles instead of boxes, where the shape shows the role. Stores lie in layers, computation spins, the router spreads in rays, shared memory is a lattice. Scenarios play a request, a new configuration, a crash, a surge and a bug trace from TLA+. Zoom in to open a cloud; move, link and change clouds. English and Russian. Like an architecture map or 3D graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1013);--ink:light-dark(#14161b,#f3f2ee);--mute:light-dark(#5d6068,#a3a6ae);--line:light-dark(#d9dade,#33363d);--hot:light-dark(#d93409,#ff7650)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:fixed;top:0;left:0;right:0;padding:10px 16px 0;pointer-events:none;display:flex;gap:12px;align-items:center;justify-content:space-between}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:0 12px;pointer-events:auto;cursor:pointer}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.05;font-weight:700;margin:0}
+#words{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#words button{position:absolute;left:0;top:0;border:0;background:none;padding:0;min-height:0;font:500 14px/1.1 "Golos Text",system-ui,sans-serif;color:var(--ink);white-space:nowrap;pointer-events:none;text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg)}
+#words button.deep{text-decoration:underline dotted 1.5px;text-underline-offset:4px}
+#words button.on{color:var(--hot);font-weight:700}
+#foot{background:linear-gradient(transparent,var(--bg) 42%);padding-top:28px!important;position:fixed;left:0;right:0;bottom:0;padding:0 16px max(12px,env(safe-area-inset-bottom))}
+#foot>div{max-width:760px;margin:0 auto}
+#say{font-size:17px;min-height:4.2em;display:flex;align-items:flex-end;margin:0 0 10px;text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg);max-width:56ch}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:2px 16px}
+.row::-webkit-scrollbar{display:none}
+button,input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px}
+button{flex:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools a{flex:none;align-self:center;color:var(--mute);padding:10px}
+.tools button{background:none;border-color:transparent;padding:0 10px;color:var(--mute)}
+.tools button[aria-pressed=true]{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#sheet{background:var(--bg);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px 8px}
+#sheet a{color:var(--ink)}
+#sheet p{margin:8px 0 10px;color:var(--mute);font-size:15px}
+#back{align-items:center}
+.name{display:flex;gap:8px}.name input{flex:1;font-weight:700;user-select:text;-webkit-user-select:text}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" data-a="3D scene: the clouds of FreeUnit and the flows between them"></canvas>
+<div id="words"></div>
+<header><h1 data-t>FreeUnit in 3D</h1><select id="lang" data-a="Language"></select></header>
+<div id="foot">
+<div id="view">
+<p id="say" aria-live="polite"></p>
+<div class="row" id="scen"></div>
+<div class="row" id="back" hidden><button id="out" data-t>Back out</button><span><span data-t>Inside:</span> <b id="where"></b></span></div>
+<div class="row tools">
+<button id="pause" aria-pressed="false" data-t>Pause</button>
+<button id="names" aria-pressed="true" data-t>Words</button>
+<button id="add" data-t>New cloud</button>
+<button id="undo" data-t>Undo</button>
+<button id="reset" data-t>Start over</button>
+<button id="copy" data-t>Copy my picture</button>
+<a href="https://andypost.github.io/freeunit-model/" data-t>About the model</a>
+</div>
+</div>
+<div id="sheet" hidden>
+<div class="name"><input id="nm" data-a="Name of the cloud" maxlength="28" autocomplete="off"><button id="done" data-t>Done</button></div>
+<p id="about"></p>
+<p id="more-about" hidden></p>
+<p id="src" hidden><a id="url" target="_blank" rel="noopener"></a></p>
+<div class="row" id="deep"><button id="into" data-t>Look inside</button></div>
+<div class="row" id="kinds"></div>
+<div class="row" id="acts"><button id="less" data-t>Smaller</button><button id="more" data-t>Bigger</button><button id="tie" aria-pressed="false" data-t>Link</button><button id="kill" data-t>Remove</button></div>
+</div>
+</div>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- What is in the picture ---------- */
+/* k: form. store = layers, compute = vortex, route = rays, grid = shared cells, shell = envelope, mist = outside world */
+const KINDS=['store','compute','route','grid','shell','mist'];
+const KNAME={store:'Stores',compute:'Computes',route:'Routes',grid:'Exchanges',mist:'Outside'};
+/* Texts: the English string is the key. lang/<code>.json maps it to another language and lang/index.json lists them. A missing text stays English. */
+let LANGS={en:'English'},lang='en',dict={};const LKEY='freeunit-volume-lang';
+const tr=s=>Object.hasOwn(dict,s)?dict[s]:s;
+const wanted=()=>{const h=location.hash.slice(1);let k;try{k=localStorage.getItem(LKEY)}catch(e){}return[h,k,...(navigator.languages||[navigator.language]).map(l=>String(l).toLowerCase().split('-')[0]),'en'].find(l=>l&&Object.hasOwn(LANGS,l))};
+async function load(l){let d={};if(l!=='en')try{const r=await fetch('lang/'+l+'.json');if(!r.ok)throw 0;d=await r.json()}catch(e){l='en'}
+ dict=d;lang=l;document.documentElement.lang=l;document.title=tr('FreeUnit in 3D');$('lang').value=l;
+ document.querySelectorAll('[data-t]').forEach(e=>{e.dataset.t||=e.textContent;e.textContent=tr(e.dataset.t)});
+ document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.a)))}
+/* ---------- State the viewer can change ---------- */
+/* scene.json is the only place that knows about FreeUnit. A step is {t: seconds, say: caption, do: [[delay, op, ...args]]}.
+   Ops: pulse link | glow node value | spawn id node from | link a>b | unlink a>b | fade id | hide id | show id. A TLC trace becomes steps with trace2scene.py. */
+let DATA;try{const r=await fetch('scene.json');if(!r.ok)throw 0;DATA=await r.json()}catch(e){$('say').textContent='Could not load scene.json. Reload the page.';return}
+/* checks.json is made from formal/MANIFEST.md; the status of a row is copied, not judged */
+let CH={rows:[]};try{const r=await fetch('checks.json');if(r.ok)CH=await r.json()}catch(e){}
+try{const r=await fetch('lang/index.json');if(r.ok)LANGS=await r.json()}catch(e){}
+for(const l in LANGS){const o=document.createElement('option');o.value=l;o.textContent=LANGS[l];$('lang').append(o)}
+await load(wanted());
+const BASE={nodes:DATA.nodes,links:DATA.links},SC=Object.fromEntries(DATA.scenarios.map(s=>[s.name,s]));
+const NEWD='Nothing yet. Name it, choose what it does, link it and drag it into place.';
+const KEY='freeunit-volume-1',copyOf=o=>JSON.parse(JSON.stringify(o));
+let S=copyOf(BASE),hist=[];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.nodes&&s.links)S=s;
+ /* the layout became round on 2026-12-22: clouds the viewer never moved take their new place */
+ const was={"main":[0,0,0],"world":[-13.4,0.4,0],"router":[-3.6,0,0],"shm":[2.6,-0.6,0.6],"proto":[6.6,3.7,-2],"w1":[8.3,0.6,1.8],"w2":[7.2,-3.6,-1],"ops":[-5.4,9.6,2.5],"ctl":[-1.8,5.6,1.2],"conf":[3.2,6.6,-1.4],"files":[-0.6,-6.2,1.4],"up":[-8.4,-8,-1.6]};
+ for(const k in was){const o=S.nodes[k],b=BASE.nodes[k];if(o&&b&&String(o.p)===String(was[k])){o.p=[...b.p];if(k==='main'){o.at=b.at;if(o.r===10.5)o.r=b.r}}}
+ /* names saved before the texts moved to lang/ were Russian */
+ const ru={"world":"клиенты","shm":"общая память","proto":"прототип","w1":"воркер","w2":"воркер","conf":"настройка","files":"файлы","up":"другой сервер"};
+ for(const k in S.nodes){const o=S.nodes[k],b=BASE.nodes[k];if(b){o.d=b.d;if(ru[k]&&o.n===ru[k])o.n=b.n}else o.d=NEWD}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const edit=f=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();f();save();sync()};
+
+/* ---------- Live objects ---------- */
+const N={},L={};let port=innerWidth<innerHeight,sel=null,tying=false,showNames=true,timers=[];
+const place=b=>port?[b[1],-b[0],b[2]]:[b[0],b[1],b[2]];
+const unplace=p=>port?[-p[1],p[0],p[2]]:[...p];
+const wt=k=>KINDS.map(x=>x===k?1:0);
+function mk(id,o,from){const h=place(o.p);N[id]={id,o,x:from&&N[from]?[...N[from].x]:h.slice(),w:wt(o.k),r:o.r,b:calm?0:1,tb:0,g:0,a:1,s:Math.random()*50}}
+function sync(){if(inn&&!S.nodes[inn])leave();for(const id in S.nodes){if(!N[id])mk(id,S.nodes[id]);else{N[id].o=S.nodes[id];if(N[id].dead){N[id].dead=0;N[id].tb=0}}}
+ for(const id in N)if(!S.nodes[id]&&!N[id].o.tmp){N[id].tb=1;N[id].dead=1}
+ for(const l of S.links){L[l]??={v:0,u:-1};L[l].on=1}
+ for(const l in L)if(!L[l].tmp&&!S.links.includes(l))L[l].on=0;
+ $('undo').disabled=!hist.length}
+const later=(t,f)=>timers.push({t,f});
+const glow=(id,v)=>{if(N[id])N[id].g=v};
+const pulse=k=>{const l=L[k];if(l&&l.on){l.u=0;const a=k.split('>')[0];glow(a,1)}};
+const spawn=(id,o,from)=>mk(id,{...o,tmp:1},from);
+const tlink=k=>{L[k]={v:0,u:-1,on:1,tmp:1}};
+const unlink=k=>{if(L[k])L[k].on=0};
+const fade=id=>{if(N[id]){N[id].tb=1;N[id].dead=1}};
+const hide=id=>{if(N[id])N[id].tb=1},show=id=>{if(N[id]&&!N[id].dead)N[id].tb=0};
+let mark='all';const checks=v=>{mark=v};
+const OPS={checks,pulse,glow,spawn,link:tlink,unlink,fade,hide,show};
+let cur=DATA.scenarios[0].name,steps=[],said='',st=0,left=0,paused=false,inn=null;
+const sub=(id,k)=>inn&&DATA.inside[S.nodes[inn]?.in]?.nodes[k]?inn+'/'+k:k;
+function clean(){timers=[];for(const id in N){if(N[id].o.sub)continue;if(N[id].o.tmp)fade(id);else if(!N[id].dead)N[id].tb=0}for(const k in L){L[k].u=-1;if(L[k].tmp&&!L[k].sub)L[k].on=0}}
+const fix=v=>typeof v==='string'?v.split('>').map(k=>sub(0,k)).join('>'):v;
+const tally=s=>CH.rows.filter(r=>r.status===s).length;
+const fill=s=>tr(s).replace('{closed}',tally('closed')).replace('{open}',tally('open')).replace('{code}',CH.code||'');
+function step(){const s=steps[st];if(!s)return;if(!st)clean();left=s.t;said=s.say;$('say').textContent=fill(said);
+ for(const [d,op,...a] of s.do){const f=()=>OPS[op]?.(fix(a[0]),...a.slice(1));d?later(d,f):f()}st=(st+1)%steps.length}
+function run(s){steps=s;st=0;step()}
+function play(k){cur=k;mark='all';if(sel?.startsWith('check:'))pick(null);document.querySelectorAll('#scen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));run(SC[k].steps)}
+/* Semantic zoom: a cloud with an inside opens when the camera is close and folds back when it leaves */
+function enter(id){const I=DATA.inside[S.nodes[id]?.in];if(!I||inn)return;const D=cam.D;clean();pick(null);inn=id;const c=S.nodes[id].p;
+ for(const k in I.nodes){const o=I.nodes[k];mk(id+'/'+k,{...o,p:o.p.map((v,i)=>v+c[i]),tmp:1,sub:1},id)}
+ for(const l of I.links){L[l.split('>').map(k=>id+'/'+k).join('>')]={v:0,u:-1,on:1,tmp:1,sub:1}}
+ zoom=Math.min(1,D/(fit()*I.size/15));$('scen').hidden=true;$('back').hidden=false;$('where').textContent=tr(S.nodes[id].n);run(I.steps)}
+function leave(far){if(!inn)return;const id=inn,D=cam.D;for(const k in N)if(N[k].o.sub)fade(k);for(const l in L)if(L[l].sub)L[l].on=0;
+ inn=null;cam.near=id;zoom=far===true?1:Math.max(.62,Math.min(.95,D/fit()));if(sel?.includes('/'))pick(null);$('scen').hidden=false;$('back').hidden=true;play(cur)}
+const mayEnter=()=>{if(inn){if(zoom>1.75)leave()}else if(zoom<.42&&cam.near&&S.nodes[cam.near]?.in)enter(cam.near)};
+
+/* ---------- WebGL ---------- */
+const cv=$('c'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
+const COM='precision highp float;attribute vec4 a;uniform mat4 V;uniform float px,T;varying vec4 c;\n#define P 6.28318\nvec3 sph(float u,float v){float z=2.*u-1.,q=sqrt(1.-z*z);return vec3(q*cos(P*v),z,q*sin(P*v));}\nfloat h1(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.71)))*43758.5);}\n';
+const VC=COM+`uniform vec3 C,col;uniform float R,B,G,O;uniform vec4 K;uniform vec2 K2;
+void main(){vec3 p=vec3(0.);float al=0.,li=0.,sz=1.;
+ float e=fract(a.x*97.13+a.z*31.7);
+ if(K.x>.002){float n=floor(a.x*6.),r=sqrt(a.y)*(.78+.22*sin(n*2.3+1.)),t=a.z*P+T*.07*(mod(n,2.)*2.-1.);
+  p+=K.x*vec3(r*cos(t),(n-2.5)*.27+(a.w-.5)*.055+.025*sin(T*.9+r*6.+n),r*sin(t));al+=K.x*.62;}
+ if(K.y>.002){float r=pow(a.x,.62),m=floor(a.y*3.),t=m*2.0944+r*5.2+(a.z-.5)*(.55+.5*a.w)-T*.75;
+  vec3 q=vec3(r*cos(t),(fract(a.w*13.7)-.5)*(1.*pow(1.-r,1.3)+.16),r*sin(t));q.yz=mat2(.76,-.65,.65,.76)*q.yz;
+  p+=K.y*q;al+=K.y*(.42+.3*(1.-r));}
+ if(K.z>.002){float n=floor(a.x*16.),s=fract(a.y+T*.10*(mod(n,2.)*2.-1.));vec3 d=sph((n+.5)/16.,n*.618);
+  float w=s*1.5;d.xz=mat2(cos(w),-sin(w),sin(w),cos(w))*d.xz;
+  vec3 q=d*s+sph(a.z,a.w)*(.03+.09*s);float o=step(.72,e);q=mix(q,sph(a.z,a.w)*.2*pow(a.y,.4),o);
+  p+=K.z*q;al+=K.z*mix(.62*(1.-s*.75),.5,o);}
+ if(K.w>.002){vec3 f=floor(a.xyz*4.),q=(f-1.5)*.46+(fract(a.xyz*4.)-.5)*.27;
+  float on=step(.66,h1(f+floor(T*.8+h1(f)*3.)));p+=K.w*q;al+=K.w*(.26+.55*on);li+=K.w*on*.5;}
+ if(K2.x>.002){vec3 q=sph(a.x,a.y);p+=K2.x*q*(1.+.012*sin(T*.5+a.z*P));
+  al+=K2.x*(.2+.5*smoothstep(.35,1.,sin(q.y*5.+q.x*3.+T*.12)*sin(q.z*4.-T*.09)));}
+ if(K2.y>.002){vec3 q=sph(a.x,a.y)*pow(a.z,.55);q+=.16*vec3(sin(T*.3+a.w*P+q.y*3.),sin(T*.23+a.w*P*3.),cos(T*.27+a.y*P));
+  p+=K2.y*q;al+=K2.y*.34*(1.1-length(q)*.7);sz+=K2.y*.8;}
+ p=p*R*(1.+.03*sin(T*.6+R*3.))+sph(a.z,a.x)*B*(.6+a.w*3.2)*(.6+R*.35);
+ vec4 v=V*vec4(C+p,1.);
+ float big=step(.988,e)*(1.-K2.x);
+ sz*=mix(.06+.05*a.w,1.1,big);al*=mix(1.,.13,big)*(1.-B);al*=1.+G*.7;sz*=1.+G*.22*(1.-big)+li*.4;
+ float fog=clamp((v.w-16.)/34.,0.,.72);
+ gl_Position=v;gl_PointSize=clamp(sz*px/v.w,1.3,150.);
+ c=vec4(col,min(al,1.)*O*(1.-fog)*smoothstep(1.,4.,v.w));}`;
+const VL=COM+`uniform vec3 A,M,Z,ca,cb;uniform float S,E,U;
+void main(){float t=fract(a.x+T*S*(.7+.6*a.w));
+ float d=(t-U)*7.,k=U<0.?0.:exp(-d*d);
+ vec3 p=mix(mix(A,M,t),mix(M,Z,t),t)+sph(a.y,a.z)*pow(a.w,.6)*(.07+.42*sin(t*3.1416)*(.55+k*.5));
+ vec4 v=V*vec4(p,1.);float fog=clamp((v.w-16.)/34.,0.,.72);
+ gl_Position=v;gl_PointSize=clamp((.068+.13*k)*px/v.w,1.2,40.);
+ c=vec4(mix(ca,cb,t),E*smoothstep(0.,.16,t)*smoothstep(1.,.84,t)*(.42+.58*k)*(1.-fog)*smoothstep(1.,4.,v.w));}`;
+const FS='precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.,q=c.a*smoothstep(1.,.25,d);gl_FragColor=vec4(c.rgb*q,q);}';
+let PC,PL;const MAX=6500;
+function prog(v,names){const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,FS]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});
+ gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};names.split(' ').forEach(n=>u[n]=gl.getUniformLocation(p,n));return{p,u}}
+function init(){PC=prog(VC,'V px T C col R B G O K K2');PL=prog(VL,'V px T A M Z ca cb S E U');
+ const d=new Float32Array(MAX*4);let s=7;for(let i=0;i<d.length;i++){s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;d[i]=((t^t>>>14)>>>0)/4294967296}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST)}
+
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const DAY={store:'#2136d9',compute:'#f2410f',route:'#14161b',grid:'#00918f',shell:'#8a7f9c',mist:'#80848e',bead:'#8a16c9',bg:'#ffffff'};
+const NIGHT={store:'#8093ff',compute:'#ff6a3d',route:'#f3f2ee',grid:'#35cfc8',shell:'#8d84a3',mist:'#9a9eab',bead:'#e07bff',bg:'#0f1013'};
+let pal={};const mq=matchMedia('(prefers-color-scheme:dark)');
+function theme(){const t=document.documentElement.dataset.theme,n=t?t==='dark':mq.matches;for(const k in DAY)pal[k]=hex((n?NIGHT:DAY)[k])}
+theme();mq.addEventListener('change',theme);const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const tint=n=>[0,1,2].map(j=>KINDS.reduce((s,k,i)=>s+n.w[i]*pal[k][j],0));
+
+/* ---------- Camera ---------- */
+const cam={y:-.42,p:.24,ty:-.42,c:[0,0,0],D:0,near:null};let W=1,H=1,dpr=1,q=1,V=[],F=2.1,shift=0;
+function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2)*q;cv.width=W*dpr;cv.height=H*dpr;port=W<H;measure()}
+function measure(){const f=$('foot').offsetHeight;shift=(f-46)/H}
+const fit=()=>{const hv=(1-shift)*.94;return port?Math.max(F*12/hv,F*9.6*H/W):Math.max(F*11/hv,F*13*H/W)};
+let zoom=1;
+const goal=()=>{const c=port?[0,0,0]:[-.9,0,0];if(inn)return{c:N[inn]?.x||c,D:fit()*DATA.inside[S.nodes[inn].in].size/15*zoom};
+ const n=N[cam.near],k=n?Math.max(0,Math.min(1,(.95-zoom)/.4)):0;return{c:c.map((v,i)=>v+((n?n.x[i]:v)-v)*k),D:fit()*zoom}};
+function aim(e){const g=goal();cam.D=cam.D?cam.D*Math.pow(g.D/cam.D,e):g.D;for(let i=0;i<3;i++)cam.c[i]+=(g.c[i]-cam.c[i])*e}
+function view(){const cy=Math.cos(cam.y),sy=Math.sin(cam.y),cp=Math.cos(cam.p),sp=Math.sin(cam.p),as=W/H;
+ const R=[[cy,0,sy],[sy*sp,cp,-cy*sp],[-sy*cp,sp,cy*cp]];
+ const t=R.map(r=>-(r[0]*cam.c[0]+r[1]*cam.c[1]+r[2]*cam.c[2]));t[2]-=cam.D;
+ V=new Float32Array(16);for(let i=0;i<4;i++){const c=i<3?[R[0][i],R[1][i],R[2][i]]:t,w=-c[2];V[i*4]=c[0]*F/as;V[i*4+1]=c[1]*F+w*shift;V[i*4+2]=0;V[i*4+3]=w}
+ cam.R=R}
+const proj=p=>{const o=[0,1,3].map(r=>V[r]*p[0]+V[4+r]*p[1]+V[8+r]*p[2]+V[12+r]);return[(o[0]/o[2]*.5+.5)*W,(.5-o[1]/o[2]*.5)*H,o[2]]};
+
+/* ---------- Frame ---------- */
+let grain=1;const words={};let T=20,drag=null;
+const anchor=n=>n.o.at&&n.o.k==='shell'?place(n.o.at):n.x;
+/* The less real a cloud is, the paler it is */
+const FADE={PR:.8,branch:.7,plan:.5},NOTE={PR:'Exists only in a pull request.',branch:'Exists only in a branch.',plan:'Planned, not written yet.'};
+/* Beads: one for each row of the manifest, on the cloud or the link it is about */
+const checking=()=>!inn&&!!SC[cur].checks,BEADS=CH.rows.map(c=>({c,id:'check:'+c.id,o:{k:'mist',n:c.id},x:[0,0,0],w:wt(c.status==='closed'?'mist':'shell'),r:c.status==='closed'?.34:.42,b:1,g:0,a:0,s:0}));
+const curve=(a,b)=>{const A=anchor(a),Z=anchor(b),d=Z.map((v,i)=>v-A[i]),m=A.map((v,i)=>(v+Z[i])/2),len=Math.hypot(...d)||1,s=[d[1],-d[0],len*.35],sl=Math.hypot(...s)||1;return{A,Z,len,m,M:m.map((v,i)=>v+s[i]/sl*len*.24)}};
+function beads(e){const on=checking(),seen={};for(const b of BEADS){const at=b.c.at,k=seen[at]=(seen[at]||0)+1,all=BEADS.filter(x=>x.c.at===at).length,[p,q]=at.split('>').map(i=>N[i]);
+ const ok=on&&p&&(q||!at.includes('>'));b.b+=((ok?0:1)-b.b)*e;const dim=mark==='all'||mark===b.c.status||sel===b.id;b.a+=((dim?1:.22)-b.a)*e;b.g=sel===b.id?1.4:0;
+ if(!ok)continue;if(q){const c=curve(p,q),t=.24+.56*(all>1?(k-1)/(all-1):.5);b.x=c.A.map((v,i)=>(1-t)*(1-t)*v+2*t*(1-t)*c.M[i]+t*t*c.Z[i])}
+ else{const f=k/all*6.283+T*.12,R=p.r*.62+.55;b.x=[p.x[0]+R*Math.cos(f),p.x[1]+R*.55*Math.sin(f*1.0+.8),p.x[2]+R*Math.sin(f)]}}}
+function tick(dt){
+ if(!paused){left-=dt;for(const x of timers.slice()){x.t-=dt;if(x.t<=0){timers.splice(timers.indexOf(x),1);x.f()}}if(left<=0)step()}
+ const e=calm?1:1-Math.exp(-dt*2.6);
+ if(!calm)T+=dt;
+ if(!drag&&!sel&&!calm)cam.ty+=dt*.045;
+ cam.y+=(cam.ty-cam.y)*Math.min(1,dt*9);
+ grain+=((inn?.55:1)-grain)*e;aim(calm?1:1-Math.exp(-dt*5));
+ for(const id in N){const n=N[id],h=place(n.o.p),t=T*.35+n.s,m=n.o.k==='shell'||calm?0:.16;
+  const aim=[h[0]+m*Math.sin(t),h[1]+m*Math.sin(t*.8+1),h[2]+m*Math.cos(t*.7)];
+  for(let i=0;i<3;i++)n.x[i]+=(aim[i]-n.x[i])*(drag&&drag.id===id?1:e*.8);
+  const w=wt(n.o.k);for(let i=0;i<6;i++)n.w[i]+=(w[i]-n.w[i])*e*.8;
+  const rr=id===inn?DATA.inside[S.nodes[inn].in].size*1.15:n.o.r;n.r+=(rr-n.r)*e;n.b+=(n.tb-n.b)*(calm?1:1-Math.exp(-dt*1.7));n.g*=Math.exp(-dt*1.1);
+  if(n.dead&&n.b>.985){delete N[id];words[id]?.remove();delete words[id];if(sel===id)pick(null);continue}
+  const al=!inn?(checking()?.42:FADE[n.o.st]||1):n.o.sub?1:id===inn?.3:.13;n.a+=(al-n.a)*e;}
+ for(const k in L){const l=L[k],[a,b]=k.split('>');const ok=l.on&&N[a]&&N[b];
+  l.v+=((ok?1:0)-l.v)*e;if(l.u>=0){if(calm)l.u=.5;else if(!paused)l.u+=dt*.72;if(l.u>1.05){l.u=-1;if(N[b])glow(b,1.3)}}
+  if(!ok&&(l.v<.02||!N[a]||!N[b]))delete L[k]}
+ beads(e);
+}
+function draw(){view();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...pal.bg,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ const items=[];
+ for(const id in N){const n=N[id],sh=n.o.k==='shell';items.push({n,z:sh?1e9:proj(n.x)[2]});
+  if(sh&&n.o.at){const x=anchor(n);items.push({n:{...n,o:{k:'knot'},id:'',x,r:.95,w:[0,1,0,0,0,0]},c:pal.shell,z:proj(x)[2]})}}
+ for(const k in L){const l=L[k],[a,b]=k.split('>').map(i=>N[i]);if(!a||!b)continue;const {A,Z,M,m,len}=curve(a,b);
+  items.push({l,A,Z,M,a,b,len,z:proj(m)[2]})}
+ for(const b of BEADS)if(b.b<.98)items.push({n:b,c:pal.bead,k:b.c.status==='closed'?620:460,z:proj(b.x)[2]-1});
+ items.sort((p,r)=>r.z-p.z);let last=null;const px=F*cv.height/2*grain;
+ for(const i of items){const P=i.n?PC:PL,u=P.u;if(P!==last){gl.useProgram(P.p);gl.uniformMatrix4fv(u.V,false,V);gl.uniform1f(u.px,px);gl.uniform1f(u.T,T%2000);last=P}
+  if(i.n){const n=i.n,w=n.w;gl.uniform3fv(u.C,n.x);gl.uniform3fv(u.col,i.c||tint(n));gl.uniform1f(u.R,n.r);gl.uniform1f(u.B,n.b);gl.uniform1f(u.O,n.a);gl.uniform1f(u.G,Math.min(n.g+(sel===n.id?.7:0),1.6));
+   gl.uniform4f(u.K,w[0],w[1],w[2],w[3]);gl.uniform2f(u.K2,w[4],w[5]);
+   gl.drawArrays(gl.POINTS,0,i.k||Math.min(MAX,Math.round(n.o.k==='shell'?5200:900+n.r*1350)))}
+  else{const l=i.l,E=l.v*(1-i.a.b)*(1-i.b.b)*Math.min(i.a.a,i.b.a);gl.uniform3fv(u.A,i.A);gl.uniform3fv(u.M,i.M);gl.uniform3fv(u.Z,i.Z);gl.uniform3fv(u.ca,tint(i.a));gl.uniform3fv(u.cb,tint(i.b));
+   gl.uniform1f(u.S,.9/i.len);gl.uniform1f(u.E,E);gl.uniform1f(u.U,l.u);gl.drawArrays(gl.POINTS,0,Math.min(1100,Math.round(90+i.len*75)))}}
+ label()}
+function label(){const used=[];
+ for(const {n,s} of Object.values(N).map(n=>({n,s:proj(anchor(n))})).sort((a,b)=>(b.n.id===sel)-(a.n.id===sel)||b.n.r-a.n.r)){
+  if(n.a<.4&&words[n.id]){words[n.id].style.opacity=0;n.lx=null;continue}
+  let e=words[n.id];if(!e){e=words[n.id]=document.createElement('button');e.addEventListener('click',()=>tap(n.id));$('words').append(e)}
+  const nm=tr(n.o.n)+(FADE[n.o.st]?' · '+tr(n.o.st):'');if(e.textContent!==nm){e.textContent=nm;n.lw=0}n.lw||=e.offsetWidth;
+  const rad=n.o.k==='shell'?0:n.r*F*H/2/s[2]*.78,x=Math.max(6,Math.min(W-n.lw-6,s[0]-n.lw/2));let y=s[1]+rad+3;
+  for(let g=0;g<9&&used.some(b=>Math.abs(b[1]-y)<17&&x<b[0]+b[2]+6&&b[0]<x+n.lw+6);g++)y+=17;
+  used.push([x,y,n.lw]);n.lx=[x,y];
+  e.className=(n.id===sel?'on':'')+(n.o.in&&!inn?' deep':'');e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  e.style.opacity=(showNames||n.id===sel?1:0)*(1-n.b)*(n.a<.4?0:1)*Math.max(.5,Math.min(1,1.6-s[2]/70))}}
+
+/* ---------- Touch ---------- */
+const zoomBy=(f,x,y)=>{if(!inn&&f<1&&(!cam.near||zoom>.9)){let b=null,m=1e9;for(const id in S.nodes){const n=N[id];if(!n||n.o.k==='shell')continue;const s=proj(n.x),d=Math.hypot(s[0]-x,s[1]-y)*(n.o.in?.7:1);if(d<m){m=d;b=id}}cam.near=b}
+ zoom=Math.max(inn?.35:.3,Math.min(inn?2:1.8,zoom*f));mayEnter()};
+const pts=new Map();let start=null,pinch=0;
+function hit(x,y){let best=null,bz=1e9;if(checking()&&!tying){for(const b of BEADS){if(b.b>.5)continue;const s=proj(b.x),m=Math.hypot(s[0]-x,s[1]-y);if(m<22&&m<bz){bz=m;best=b.id}}if(best)return best;bz=1e9}for(const id in N){const n=N[id];if(n.dead||n.tb||n.a<.4)continue;const s=proj(n.x),rad=Math.max(24,n.r*F*H/2/s[2]*.85);
+  const onW=showNames&&n.lx&&x>n.lx[0]-8&&x<n.lx[0]+n.lw+8&&y>n.lx[1]-8&&y<n.lx[1]+24;
+  if((onW||(n.o.k!=='shell'&&Math.hypot(s[0]-x,s[1]-y)<rad))&&(onW?0:s[2])<bz){bz=onW?0:s[2];best=id}}return best}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);document.activeElement?.blur?.();
+ if(pts.size===1){start=[e.clientX,e.clientY];const h=hit(e.clientX,e.clientY);if(sel&&h===sel&&!tying&&N[sel]&&N[sel].o.k!=='shell')drag={id:sel,was:JSON.stringify(S)}}
+ else{start=null;drag=null;pinch=0}});
+cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomBy(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;return}
+ if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>9)start=null;if(start)return;
+ if(drag){const n=N[drag.id],z=proj(n.x)[2],s=2*z/(F*H),R=cam.R,h=place(n.o.p);n.o.p=unplace(h.map((v,i)=>v+(R[0][i]*dx-R[1][i]*dy)*s));drag.moved=1}
+ else{cam.ty+=dx*.0075;cam.y=cam.ty;cam.p=Math.max(-1.35,Math.min(1.35,cam.p+dy*.006))}});
+const up=e=>{if(!pts.delete(e.pointerId))return;pinch=0;if(drag&&drag.moved&&!N[drag.id].o.tmp){hist.push(drag.was);save();sync()}
+ if(start&&e.type==='pointerup')tap(hit(...start));start=null;drag=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(e.deltaY*.0012),e.clientX,e.clientY)},{passive:false});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){cam.ty+=k[0];cam.p=Math.max(-1.35,Math.min(1.35,cam.p+k[1]))}if(e.key==='Escape')sel?pick(null):leave();if(e.key==='+'||e.key==='=')zoomBy(.85,W/2,H/2);if(e.key==='-')zoomBy(1.18,W/2,H/2)});
+
+/* ---------- Panel ---------- */
+function tap(id){if(tying&&sel&&id&&id!==sel){const f=sel+'>'+id,b=id+'>'+sel,has=S.links.includes(f)||S.links.includes(b);
+  if(S.nodes[id])edit(()=>{S.links=S.links.filter(l=>l!==f&&l!==b);if(!has)S.links.push(f,b)});
+  $('about').textContent=tr(has?'Link removed: ':'Link added: ')+tr(N[id].o.n)+tr('. You can touch the next cloud.');if(!has&&L[f])L[f].u=0;return}
+ pick(id)}
+function pick(id){sel=id;tying=false;$('tie').setAttribute('aria-pressed',false);$('sheet').hidden=!id;$('view').hidden=!!id;
+ const bead=id&&BEADS.find(b=>b.id===id),o=bead?null:id&&N[id].o,u=bead?'https://github.com/andypost/freeunit-model/blob/main/formal/MANIFEST.md':o?.u;
+ $('src').hidden=!u;if(u){$('url').href=u;$('url').textContent=tr(bead?'Row in the manifest':'Open on GitHub')}
+ $('more-about').hidden=!bead&&!NOTE[o?.st];
+ if(bead){const c=bead.c;$('nm').value=c.id;$('nm').readOnly=true;$('about').textContent=tr(c.property);
+  $('more-about').textContent=tr({closed:'Closed in the model: a deliberately broken version fails this check.',open:'Open: no broken version has been caught by this check yet.'}[c.status]||'Unknown: the binding or the result is not established.')+' '+tr('Invariants: ')+c.invariant+'. '+tr('Model bound to FreeUnit ')+c.code+tr('; the current code can differ.');
+  for(const x of['deep','kinds','acts'])$(x).hidden=true}
+ else if(id){if(NOTE[o.st])$('more-about').textContent=tr(NOTE[o.st]);const t=!!o.tmp;$('nm').value=tr(o.n);$('nm').readOnly=t;$('about').textContent=tr(o.d);$('acts').hidden=t;$('deep').hidden=!o.in||!!inn;$('kinds').hidden=t||o.k==='shell';kinds()}measure()}
+function kinds(){if(!S.nodes[sel])return;$('kinds').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===N[sel].o.k))}
+const chips=()=>{$('kinds').innerHTML=Object.entries(KNAME).map(([k,n])=>`<button data-k="${k}"></button>`).join('');$('kinds').querySelectorAll('button').forEach(b=>b.textContent=tr(KNAME[b.dataset.k]));
+ $('scen').replaceChildren(...Object.keys(SC).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=tr(k);b.setAttribute('aria-pressed',k===cur);return b}))};chips();
+$('kinds').addEventListener('click',e=>{const k=e.target.dataset.k;if(k&&sel){edit(()=>S.nodes[sel].k=k);kinds()}});
+$('scen').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){pausing(false);play(e.target.dataset.k)}});
+const pausing=v=>{paused=v;$('pause').setAttribute('aria-pressed',v);$('pause').dataset.t=v?'Resume':'Pause';$('pause').textContent=tr($('pause').dataset.t)};
+const speak=async l=>{await load(l);chips();$('say').textContent=fill(said);if(inn)$('where').textContent=tr(S.nodes[inn].n);if(sel)pick(sel);size()};
+$('lang').addEventListener('change',e=>{const l=e.target.value;try{localStorage.setItem(LKEY,l)}catch(x){}if(location.hash.slice(1)in LANGS)location.hash=l;speak(l)});
+addEventListener('hashchange',()=>{const l=location.hash.slice(1);if(l in LANGS&&l!==lang)speak(l)});
+$('pause').onclick=()=>pausing(!paused);
+$('names').onclick=()=>{showNames=!showNames;$('names').setAttribute('aria-pressed',showNames)};
+$('into').onclick=()=>enter(sel);$('out').onclick=()=>leave(true);
+$('done').onclick=()=>pick(null);
+$('nm').addEventListener('change',()=>{const v=$('nm').value.trim();if(sel&&S.nodes[sel]&&v&&v!==tr(S.nodes[sel].n))edit(()=>S.nodes[sel].n=v)});
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+const grow=f=>()=>sel&&edit(()=>{const o=S.nodes[sel];o.r=Math.max(.5,Math.min(o.k==='shell'?16:6,o.r*f))});
+$('more').onclick=grow(1.25);$('less').onclick=grow(.8);
+$('tie').onclick=()=>{tying=!tying;$('tie').setAttribute('aria-pressed',tying);$('about').textContent=tr(tying?'Touch another cloud to add or remove a link.':N[sel].o.d)};
+$('kill').onclick=()=>{const id=sel;pick(null);edit(()=>{delete S.nodes[id];S.links=S.links.filter(l=>!l.split('>').includes(id))})};
+$('add').onclick=()=>{const id='u'+Date.now().toString(36),R=cam.R;edit(()=>S.nodes[id]={n:'new cloud',k:'mist',r:1.5,p:unplace([0,1,2].map(i=>R[2][i]*6+R[0][i]*1.5)),d:NEWD});pick(id)};
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();sync()}};
+$('reset').onclick=()=>edit(()=>S=copyOf(BASE));
+$('copy').onclick=async()=>{const name=i=>tr(S.nodes[i]?.n||BASE.nodes[i]?.n||i),out=[tr('My picture of FreeUnit')];
+ for(const [i,o] of Object.entries(S.nodes)){const b=BASE.nodes[i],w=[];if(!b)w.push(tr('added'));else{if(b.n!==o.n)w.push(tr('was')+' "'+tr(b.n)+'"');if(b.k!==o.k)w.push(tr('role changed'));if(Math.abs(b.r-o.r)>.01)w.push(tr('size')+' ×'+(o.r/b.r).toFixed(2));if(b.p.some((v,j)=>Math.abs(v-o.p[j])>.05))w.push(tr('moved'))}
+  out.push(`- ${tr(o.n)}: ${tr(KNAME[o.k]||'Encloses').toLowerCase()}, ${tr('place')} ${o.p.map(v=>v.toFixed(1)).join(' ')}${w.length?' ('+w.join(', ')+')':''}`)}
+ for(const i in BASE.nodes)if(!S.nodes[i])out.push('- '+tr('removed')+': '+tr(BASE.nodes[i].n));
+ const d=(a,b)=>a.filter(l=>!b.includes(l)).map(l=>l.split('>').map(name).join(' → ')).join(', ')||tr('none');
+ out.push(tr('New links')+': '+d(S.links,BASE.links),tr('Removed links')+': '+d(BASE.links,S.links));
+ const b=$('copy');try{await navigator.clipboard.writeText(out.join('\n'));b.textContent=tr('Copied')}catch(e){b.textContent=tr('Could not copy')}setTimeout(()=>b.textContent=tr('Copy my picture'),2200)};
+
+/* ---------- Run ---------- */
+$('scen').addEventListener('click',()=>{cam.near=null;zoom=1});
+if(!gl){$('say').textContent=tr('This browser did not allow 3D (WebGL), so the scene cannot be shown.')}
+else{init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
+ size();sync();play(cur);const footWatch=new ResizeObserver(size);footWatch.observe($('foot'));footWatch.observe(document.documentElement);document.fonts?.ready.then(()=>{for(const i in N)N[i].lw=0});
+ let was=0,slow=0,live=true;
+ const loop=t=>{if(!live)return;const raw=(t-was)/1000||.016,dt=Math.min(.05,raw);was=t;tick(dt);draw();
+  if(raw<.3){slow=slow*.96+raw*.04;if(slow>.036&&q>.55){q*=.82;slow=.02;size()}}requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+ window.scene={stop(){live=false},go(s){for(let i=0;i<s*30;i++){tick(1/30);view()}draw()},play,pick,enter,leave,cam,N,L,BEADS}}
+})();
+</script>
+</body>
+</html>

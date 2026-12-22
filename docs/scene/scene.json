@@ -1,0 +1,2000 @@
+{
+ "version": 1,
+ "nodes": {
+  "main": {
+   "n": "main",
+   "k": "shell",
+   "r": 9.3,
+   "p": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    3.2,
+    5.6,
+    -6.7
+   ],
+   "d": "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests."
+  },
+  "world": {
+   "n": "clients",
+   "k": "mist",
+   "r": 2.9,
+   "p": [
+    -9.4,
+    0.4,
+    0.6
+   ],
+   "d": "The world outside. Only the router touches it."
+  },
+  "router": {
+   "n": "router",
+   "k": "route",
+   "r": 3.7,
+   "p": [
+    -3,
+    0,
+    0.2
+   ],
+   "d": "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.",
+   "in": "router"
+  },
+  "shm": {
+   "n": "shared memory",
+   "k": "grid",
+   "r": 1.9,
+   "p": [
+    2.3,
+    -0.5,
+    0.5
+   ],
+   "d": "Where the router and the workers meet. Requests and responses lie here, and only short messages about them go through the queue.",
+   "in": "shm"
+  },
+  "proto": {
+   "n": "prototype",
+   "k": "compute",
+   "r": 0.85,
+   "p": [
+    5,
+    3.1,
+    -4.8
+   ],
+   "d": "The template of the application. Ready workers split off from it."
+  },
+  "w1": {
+   "n": "worker",
+   "k": "compute",
+   "r": 1.75,
+   "p": [
+    6.4,
+    3.2,
+    4.6
+   ],
+   "d": "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.",
+   "in": "worker"
+  },
+  "w2": {
+   "n": "worker",
+   "k": "compute",
+   "r": 1.55,
+   "p": [
+    6.2,
+    -4.6,
+    -2.6
+   ],
+   "d": "A worker like the first one. When it is free, it takes the next request from the shared queue.",
+   "in": "worker"
+  },
+  "ops": {
+   "n": "Control API",
+   "k": "mist",
+   "r": 1.3,
+   "p": [
+    -6,
+    7,
+    4.6
+   ],
+   "d": "New configuration arrives from here."
+  },
+  "ctl": {
+   "n": "controller",
+   "k": "compute",
+   "r": 1.35,
+   "p": [
+    -1.6,
+    5,
+    3.4
+   ],
+   "d": "Checks the configuration and passes it to the router. It never sees traffic."
+  },
+  "conf": {
+   "n": "configuration",
+   "k": "store",
+   "r": 1.45,
+   "p": [
+    0.6,
+    7.4,
+    -2.2
+   ],
+   "d": "The configuration on disk. It survives a restart."
+  },
+  "files": {
+   "n": "files",
+   "k": "store",
+   "r": 1.75,
+   "p": [
+    1.2,
+    -6,
+    4.8
+   ],
+   "d": "Static files. The router serves them itself, without workers."
+  },
+  "up": {
+   "n": "another server",
+   "k": "mist",
+   "r": 1.5,
+   "p": [
+    -5.6,
+    -6.6,
+    -3.6
+   ],
+   "d": "Upstream: the router proxies requests here."
+  }
+ },
+ "links": [
+  "world>router",
+  "router>world",
+  "router>shm",
+  "shm>router",
+  "shm>w1",
+  "w1>shm",
+  "shm>w2",
+  "w2>shm",
+  "main>proto",
+  "proto>w1",
+  "proto>w2",
+  "ops>ctl",
+  "ctl>router",
+  "ctl>main",
+  "main>conf",
+  "router>files",
+  "files>router",
+  "router>up",
+  "up>router"
+ ],
+ "inside": {
+  "router": {
+   "size": 7.4,
+   "nodes": {
+    "loop": {
+     "n": "event loop",
+     "k": "compute",
+     "r": 1.0,
+     "p": [
+      -3.6,
+      -2.2,
+      -2.6
+     ],
+     "d": "A router thread sleeps until the kernel reports an event. There are usually as many threads as CPU cores."
+    },
+    "acc": {
+     "n": "connection",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.6,
+      1.4,
+      1.56
+     ],
+     "d": "An accepted client connection. With TLS, the handshake comes first."
+    },
+    "parse": {
+     "n": "HTTP parser",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -2.2,
+      2,
+      2.08
+     ],
+     "d": "The request line and the headers become a request structure."
+    },
+    "rt": {
+     "n": "routes",
+     "k": "route",
+     "r": 1.35,
+     "p": [
+      0.3,
+      0.9,
+      0.0
+     ],
+     "d": "A chain of actions. Each one takes the request or hands it to the next, for at most 255 hops."
+    },
+    "app": {
+     "n": "to an application",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      3.7,
+      3.1,
+      1.56
+     ],
+     "d": "pass: the request goes to the workers through shared memory."
+    },
+    "file": {
+     "n": "file",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      4.4,
+      0.9,
+      -2.08
+     ],
+     "d": "share: the router reads the file itself."
+    },
+    "prox": {
+     "n": "proxy",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      4,
+      -1.4,
+      1.82
+     ],
+     "d": "proxy: the request goes to another server."
+    },
+    "ret": {
+     "n": "direct reply",
+     "k": "compute",
+     "r": 0.55,
+     "p": [
+      2.4,
+      -3,
+      -1.56
+     ],
+     "d": "return: a ready status code, with no trip anywhere."
+    },
+    "send": {
+     "n": "response",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      -0.9,
+      -3.3,
+      1.56
+     ],
+     "d": "Headers and body are written to the client. A live connection goes back to wait for the next request."
+    }
+   },
+   "links": [
+    "loop>acc",
+    "acc>parse",
+    "parse>rt",
+    "rt>app",
+    "rt>file",
+    "rt>prox",
+    "rt>ret",
+    "app>send",
+    "file>send",
+    "prox>send",
+    "ret>send",
+    "send>loop"
+   ],
+   "steps": [
+    {
+     "t": 3.4,
+     "say": "Inside the router. The thread sleeps while nothing happens on the connection.",
+     "do": [
+      [
+       0,
+       "glow",
+       "loop",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "An event: bytes have arrived. The connection wakes up.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "loop>acc"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The bytes become a request: request line, headers, host.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "acc>parse"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The routes look for a match and choose an action.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "parse>rt"
+      ]
+     ]
+    },
+    {
+     "t": 4.2,
+     "say": "The action is one of four: application, file, proxy or a ready reply.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rt>app"
+      ],
+      [
+       0.5,
+       "pulse",
+       "rt>file"
+      ],
+      [
+       1,
+       "pulse",
+       "rt>prox"
+      ],
+      [
+       1.5,
+       "pulse",
+       "rt>ret"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "Every path meets in one place, the response.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "app>send"
+      ],
+      [
+       0,
+       "pulse",
+       "file>send"
+      ],
+      [
+       0,
+       "pulse",
+       "prox>send"
+      ],
+      [
+       0,
+       "pulse",
+       "ret>send"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The connection stays alive and waits in the loop again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "send>loop"
+      ]
+     ]
+    }
+   ]
+  },
+  "shm": {
+   "size": 6,
+   "nodes": {
+    "wr": {
+     "n": "writer",
+     "k": "route",
+     "r": 0.9,
+     "p": [
+      -3.7,
+      0.6,
+      0.0
+     ],
+     "d": "The side that hands data over: the router with a request or a worker with a response."
+    },
+    "chunk": {
+     "n": "16 KB chunks",
+     "k": "grid",
+     "r": 1.55,
+     "p": [
+      0,
+      1.7,
+      0.0
+     ],
+     "d": "The body lies here. A 10 MB data segment is cut into 16 KB chunks."
+    },
+    "map": {
+     "n": "free map",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -1.6,
+      -1.6,
+      3.64
+     ],
+     "d": "Marks which chunks are taken."
+    },
+    "queue": {
+     "n": "queue",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      0.6,
+      -2.6,
+      -1.04
+     ],
+     "d": "Short messages: where a request lies and how big it is."
+    },
+    "bell": {
+     "n": "doorbell",
+     "k": "compute",
+     "r": 0.5,
+     "p": [
+      2.6,
+      -1.3,
+      2.6
+     ],
+     "d": "A signal through the socket. Needed only if the reader may have fallen asleep."
+    },
+    "rd": {
+     "n": "reader",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      3.8,
+      0.7,
+      0.0
+     ],
+     "d": "The side that takes the data."
+    }
+   },
+   "links": [
+    "wr>map",
+    "map>chunk",
+    "wr>chunk",
+    "wr>queue",
+    "queue>rd",
+    "queue>bell",
+    "bell>rd",
+    "chunk>rd",
+    "rd>map"
+   ],
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "Inside shared memory. First, free chunks are found.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wr>map"
+      ],
+      [
+       1.3,
+       "pulse",
+       "map>chunk"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "Data is written straight into the chunks and is not copied through a socket.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wr>chunk"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "A short message goes into the queue: where to look.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wr>queue"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The doorbell wakes the reader only if it may have fallen asleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "queue>bell"
+      ],
+      [
+       1.2,
+       "pulse",
+       "bell>rd"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The reader takes the message and reads the data in place.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "queue>rd"
+      ],
+      [
+       0.9,
+       "pulse",
+       "chunk>rd"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The chunks are free again. If none are free, the writer waits.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rd>map"
+      ]
+     ]
+    }
+   ]
+  },
+  "worker": {
+   "size": 5.4,
+   "nodes": {
+    "lib": {
+     "n": "libunit",
+     "k": "route",
+     "r": 1.05,
+     "p": [
+      -2.7,
+      0.4,
+      0.0
+     ],
+     "d": "The library on the application side. It reads the queue, assembles the request and writes the response."
+    },
+    "mod": {
+     "n": "language module",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      0.1,
+      1.5,
+      1.56
+     ],
+     "d": "Translates the request for the application: SAPI, WSGI, ASGI, Rack."
+    },
+    "code": {
+     "n": "your code",
+     "k": "compute",
+     "r": 1.3,
+     "p": [
+      2.9,
+      0.2,
+      -0.78
+     ],
+     "d": "The application itself. The router knows nothing about it."
+    },
+    "mem": {
+     "n": "process memory",
+     "k": "store",
+     "r": 0.85,
+     "p": [
+      0.6,
+      -2.4,
+      0.78
+     ],
+     "d": "Each worker has its own. It disappears together with the worker."
+    }
+   },
+   "links": [
+    "lib>mod",
+    "mod>code",
+    "code>mem",
+    "mem>code",
+    "code>mod",
+    "mod>lib"
+   ],
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "Inside a worker. libunit takes a request from shared memory.",
+     "do": [
+      [
+       0,
+       "glow",
+       "lib",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The module translates it for the application's language.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>mod"
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "Your code runs. Everything it holds lies in the memory of this process.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mod>code"
+      ],
+      [
+       1.3,
+       "pulse",
+       "code>mem"
+      ],
+      [
+       2.5,
+       "pulse",
+       "mem>code"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The response goes back the same way.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "code>mod"
+      ],
+      [
+       1.3,
+       "pulse",
+       "mod>lib"
+      ]
+     ]
+    },
+    {
+     "t": 3.2,
+     "say": "The worker is free and waits for the next request.",
+     "do": []
+    }
+   ]
+  }
+ },
+ "scenarios": [
+  {
+   "name": "Request",
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "A client has come. The router accepts the connection and parses the headers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The request is put into shared memory. Only a short message about it goes into the queue.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>shm"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "A free worker picks it up and computes.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The response comes back through the same memory.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       1.3,
+       "pulse",
+       "shm>router"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The router answers. The client and the application never saw each other.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "For a file, the router goes itself. The workers stay asleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>files"
+      ],
+      [
+       1.5,
+       "pulse",
+       "files>router"
+      ],
+      [
+       2.9,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 4.2,
+     "say": "Or the request goes on, to another server.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>up"
+      ],
+      [
+       1.6,
+       "pulse",
+       "up>router"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "New configuration",
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "New configuration arrives through the Control API.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ops>ctl"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The controller checks all of it. A mistake here hurts nobody.",
+     "do": [
+      [
+       0,
+       "glow",
+       "ctl",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The checked configuration goes to the router.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A new map of routes forms next to the old one. The old one lives on with its connections.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "gen",
+       {
+        "n": "new map",
+        "k": "route",
+        "r": 3.1,
+        "p": [
+         -2.2,
+         1.2,
+         2.6
+        ],
+        "d": "A new generation of the configuration inside the router."
+       }
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The last old connection has gone. The new map has taken the place of the old one.",
+     "do": [
+      [
+       0,
+       "fade",
+       "gen"
+      ],
+      [
+       0.4,
+       "glow",
+       "router",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "main writes the configuration to disk.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>main"
+      ],
+      [
+       1.4,
+       "pulse",
+       "main>conf"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Worker crash",
+   "steps": [
+    {
+     "t": 3,
+     "say": "Both workers are busy.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>w2"
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "One crashes. The rest stands: processes do not share their own memory.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The prototype notices the loss, and the router drops the worker from its links.",
+     "do": [
+      [
+       0,
+       "glow",
+       "proto",
+       2
+      ],
+      [
+       1,
+       "glow",
+       "router",
+       1.5
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "If a replacement is needed, the prototype splits off a new copy.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "proto>w2"
+      ],
+      [
+       0.9,
+       "show",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "t": 3.2,
+     "say": "The links are the same, but the element is a different one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Traffic surge",
+   "steps": [
+    {
+     "t": 3.4,
+     "say": "There are more requests than hands.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ],
+      [
+       0.5,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       1,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If the application may grow, the router asks for more workers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "proto>w1"
+      ],
+      [
+       0.5,
+       "spawn",
+       "t0",
+       {
+        "n": "worker",
+        "k": "compute",
+        "r": 1.3,
+        "p": [
+         3.4,
+         7.2,
+         2.2
+        ],
+        "d": "A temporary worker. It appeared under load."
+       }
+      ],
+      [
+       0.5,
+       "link",
+       "proto>t0"
+      ],
+      [
+       0.5,
+       "link",
+       "shm>t0"
+      ],
+      [
+       0.5,
+       "link",
+       "t0>shm"
+      ],
+      [
+       1.1,
+       "spawn",
+       "t1",
+       {
+        "n": "worker",
+        "k": "compute",
+        "r": 1.3,
+        "p": [
+         8.4,
+         -0.6,
+         0.6
+        ],
+        "d": "A temporary worker. It appeared under load."
+       }
+      ],
+      [
+       1.1,
+       "link",
+       "proto>t1"
+      ],
+      [
+       1.1,
+       "link",
+       "shm>t1"
+      ],
+      [
+       1.1,
+       "link",
+       "t1>shm"
+      ],
+      [
+       1.7,
+       "spawn",
+       "t2",
+       {
+        "n": "worker",
+        "k": "compute",
+        "r": 1.3,
+        "p": [
+         4.6,
+         -7.4,
+         1.2
+        ],
+        "d": "A temporary worker. It appeared under load."
+       }
+      ],
+      [
+       1.7,
+       "link",
+       "proto>t2"
+      ],
+      [
+       1.7,
+       "link",
+       "shm>t2"
+      ],
+      [
+       1.7,
+       "link",
+       "t2>shm"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "All of them drain the queue at once.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>w2"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>t0"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>t1"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>t2"
+      ],
+      [
+       1.8,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "w2>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "t0>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "t1>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "t2>shm"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "The surge is over. The extra workers fall idle and disappear.",
+     "do": [
+      [
+       0.0,
+       "fade",
+       "t0"
+      ],
+      [
+       0.6,
+       "fade",
+       "t1"
+      ],
+      [
+       1.2,
+       "fade",
+       "t2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "A bug from TLA+",
+   "source": "FreeUnitIdle.tla, FreeUnit 944a356d5",
+   "steps": [
+    {
+     "t": 4,
+     "say": "TLC found this path in the FreeUnitIdle model of the code of 13 December 2026. The router keeps a list of free workers.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "idle",
+       {
+        "n": "free workers",
+        "k": "store",
+        "r": 1.1,
+        "p": [
+         0.2,
+         -3.2,
+         -5
+        ],
+        "d": "The router's list of idle workers. A timer stops the surplus ones."
+       },
+       "router"
+      ],
+      [
+       0,
+       "link",
+       "router>idle"
+      ],
+      [
+       0.3,
+       "link",
+       "idle>w1"
+      ],
+      [
+       0.3,
+       "link",
+       "idle>w2"
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "A worker takes a request from the shared queue.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ]
+     ],
+     "model": "Claim"
+    },
+    {
+     "t": 4,
+     "say": "It confirms to the router that it has the request.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ]
+     ],
+     "model": "SendAck"
+    },
+    {
+     "t": 4,
+     "say": "And it sends the first part of the response right away.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ]
+     ],
+     "model": "SendMid"
+    },
+    {
+     "t": 4,
+     "say": "The router reads the confirmation and takes the worker off the free list.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>router"
+      ],
+      [
+       1.2,
+       "unlink",
+       "idle>w1"
+      ]
+     ],
+     "model": "Recv"
+    },
+    {
+     "t": 4,
+     "say": "The first part of the response goes to the client.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>router"
+      ],
+      [
+       1.2,
+       "pulse",
+       "router>world"
+      ]
+     ],
+     "model": "Recv"
+    },
+    {
+     "t": 4,
+     "say": "The client closes the connection before the end.",
+     "do": [
+      [
+       0,
+       "hide",
+       "world"
+      ]
+     ],
+     "model": "ClientClose"
+    },
+    {
+     "t": 4,
+     "say": "For the router, the request is over.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       1.6
+      ]
+     ],
+     "model": "RequestDone"
+    },
+    {
+     "t": 4,
+     "say": "It puts the worker back on the free list. But the worker is still computing.",
+     "do": [
+      [
+       0,
+       "glow",
+       "w1",
+       1.6
+      ],
+      [
+       0.5,
+       "link",
+       "idle>w1"
+      ],
+      [
+       0.6,
+       "pulse",
+       "idle>w1"
+      ]
+     ],
+     "model": "Unlink"
+    },
+    {
+     "t": 6,
+     "say": "The idle timer tells the working worker to quit. The invariant NoReapWhileRunning is violated.",
+     "do": [
+      [
+       0,
+       "glow",
+       "idle",
+       1.6
+      ],
+      [
+       0.4,
+       "pulse",
+       "idle>w1"
+      ],
+      [
+       1.8,
+       "glow",
+       "w1",
+       3
+      ]
+     ],
+     "model": "Reap"
+    }
+   ]
+  },
+  {
+   "name": "What is checked",
+   "checks": true,
+   "steps": [
+    {
+     "t": 7,
+     "say": "Each bead is a property from the TLA+ models. Solid: {closed}. Hollow: {open}. Touch one to read it.",
+     "do": [
+      [
+       0,
+       "checks",
+       "all"
+      ]
+     ]
+    },
+    {
+     "t": 7,
+     "say": "Solid: the model catches a deliberately broken version, so this check is known to work.",
+     "do": [
+      [
+       0,
+       "checks",
+       "closed"
+      ]
+     ]
+    },
+    {
+     "t": 7,
+     "say": "Hollow: no broken version has been caught yet, so the row stays open. That alone does not mean there is a bug.",
+     "do": [
+      [
+       0,
+       "checks",
+       "open"
+      ]
+     ]
+    },
+    {
+     "t": 7,
+     "say": "All of this is about the models, bound to FreeUnit {code}. It is not a statement about the current code.",
+     "do": [
+      [
+       0,
+       "checks",
+       "all"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wasm: shared keys",
+   "steps": [
+    {
+     "t": 5,
+     "say": "On master, a Wasm worker makes a new instance of the component for every request. Its memory is gone after the response.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ],
+      [
+       1.2,
+       "spawn",
+       "i1",
+       {
+        "n": "instance",
+        "k": "compute",
+        "r": 0.8,
+        "p": [
+         8.6,
+         2.2,
+         6
+        ],
+        "d": "One instance of a component for one request.",
+        "st": "master"
+       },
+       "w1"
+      ],
+      [
+       3.4,
+       "fade",
+       "i1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "In a pull request: each worker gets its own key-value store (freeunit#1087).",
+     "do": [
+      [
+       0,
+       "spawn",
+       "k1",
+       {
+        "n": "own keys",
+        "k": "store",
+        "r": 0.9,
+        "p": [
+         8.9,
+         4.6,
+         2
+        ],
+        "d": "An in-memory wasi:keyvalue store that belongs to one worker process.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit/pull/1087"
+       },
+       "w1"
+      ],
+      [
+       0,
+       "link",
+       "w1>k1"
+      ],
+      [
+       0.6,
+       "spawn",
+       "k2",
+       {
+        "n": "own keys",
+        "k": "store",
+        "r": 0.9,
+        "p": [
+         8.6,
+         -5.6,
+         0.4
+        ],
+        "d": "An in-memory wasi:keyvalue store that belongs to one worker process.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit/pull/1087"
+       },
+       "w2"
+      ],
+      [
+       0.6,
+       "link",
+       "w2>k2"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "One worker writes a key. The other one does not see it, because its store is a different one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>k1"
+      ],
+      [
+       2,
+       "pulse",
+       "w2>k2"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "In a branch, with no pull request yet: one store in shared memory for all workers of the application.",
+     "do": [
+      [
+       0,
+       "fade",
+       "k1"
+      ],
+      [
+       0,
+       "fade",
+       "k2"
+      ],
+      [
+       0.8,
+       "spawn",
+       "kh",
+       {
+        "n": "shared keys",
+        "k": "grid",
+        "r": 1.3,
+        "p": [
+         8.8,
+         -0.8,
+         1.6
+        ],
+        "d": "One wasi:keyvalue store for all workers of an application. The prototype maps the memory before it starts the workers.",
+        "st": "branch",
+        "u": "https://github.com/freeunitorg/freeunit/commit/89b94bb0ec02437096d9dac2ab2b96a15e0fbe80"
+       },
+       "proto"
+      ],
+      [
+       0.9,
+       "link",
+       "w1>kh"
+      ],
+      [
+       0.9,
+       "link",
+       "kh>w1"
+      ],
+      [
+       0.9,
+       "link",
+       "w2>kh"
+      ],
+      [
+       0.9,
+       "link",
+       "kh>w2"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Now one worker writes a key, and the other one reads it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>kh"
+      ],
+      [
+       2,
+       "pulse",
+       "kh>w2"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "A worker can die and the data stays. Only a death in the middle of a write empties the store.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w2"
+      ],
+      [
+       1.2,
+       "glow",
+       "kh",
+       2
+      ],
+      [
+       3,
+       "show",
+       "w2"
+      ],
+      [
+       4.2,
+       "pulse",
+       "kh>w2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wasm: a CMS",
+   "steps": [
+    {
+     "t": 5,
+     "say": "The research: a small CMS as one wasi:http component (freeunit-exp#173).",
+     "do": [
+      [
+       0,
+       "spawn",
+       "cms",
+       {
+        "n": "CMS component",
+        "k": "compute",
+        "r": 1.25,
+        "p": [
+         8.8,
+         0.8,
+         6
+        ],
+        "d": "Routes, templates and pages in one Wasm component. A prototype.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit-exp/pull/174"
+       },
+       "w1"
+      ],
+      [
+       0.4,
+       "link",
+       "w1>cms"
+      ],
+      [
+       0.4,
+       "link",
+       "cms>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A request for a page goes the usual way to a worker.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ],
+      [
+       1.4,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       2.8,
+       "pulse",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The worker makes a new instance of the component for this request. Master already does this.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>cms"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "In the prototype, the articles lie in a file, and every request reads it again (freeunit-exp#174).",
+     "do": [
+      [
+       0,
+       "spawn",
+       "art",
+       {
+        "n": "articles",
+        "k": "store",
+        "r": 1,
+        "p": [
+         8,
+         -4.2,
+         5.6
+        ],
+        "d": "The content of the site: a file in a directory that the host opens for the component.",
+        "st": "PR",
+        "u": "https://github.com/freeunitorg/freeunit-exp/pull/174"
+       },
+       "cms"
+      ],
+      [
+       0,
+       "link",
+       "cms>art"
+      ],
+      [
+       0,
+       "link",
+       "art>cms"
+      ],
+      [
+       0.8,
+       "pulse",
+       "cms>art"
+      ],
+      [
+       2.4,
+       "pulse",
+       "art>cms"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The plan: ask a cache in wasi:keyvalue first.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "kv",
+       {
+        "n": "page cache",
+        "k": "grid",
+        "r": 1.1,
+        "p": [
+         9,
+         -1.2,
+         1.8
+        ],
+        "d": "Ready pages between requests. The CMS does not use wasi:keyvalue yet.",
+        "st": "plan",
+        "u": "https://github.com/freeunitorg/freeunit-exp/issues/173"
+       },
+       "cms"
+      ],
+      [
+       0,
+       "link",
+       "cms>kv"
+      ],
+      [
+       0,
+       "link",
+       "kv>cms"
+      ],
+      [
+       1,
+       "pulse",
+       "cms>kv"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "A hit: the page is ready, and nobody reads the articles.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "kv>cms"
+      ],
+      [
+       1.4,
+       "pulse",
+       "cms>w1"
+      ],
+      [
+       2.6,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       3.8,
+       "pulse",
+       "shm>router"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "A miss: read the articles, build the page and put it into the cache for the next request.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cms>art"
+      ],
+      [
+       1.5,
+       "pulse",
+       "art>cms"
+      ],
+      [
+       3,
+       "pulse",
+       "cms>kv"
+      ],
+      [
+       4.2,
+       "pulse",
+       "cms>w1"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "The core splits",
+   "steps": [
+    {
+     "t": 3.4,
+     "say": "Today a lot is fused into the router.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 5.5,
+     "say": "The plan: move TLS into a separate module.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "m0",
+       {
+        "n": "TLS",
+        "k": "compute",
+        "r": 1,
+        "p": [
+         -6,
+         3.6,
+         -3.6
+        ],
+        "d": "Encryption. It is planned to become a loadable module."
+       },
+       "router"
+      ],
+      [
+       0,
+       "link",
+       "m0>router"
+      ],
+      [
+       0,
+       "link",
+       "router>m0"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "Other candidates: compression, regex, access log, telemetry.",
+     "do": [
+      [
+       0.0,
+       "spawn",
+       "m1",
+       {
+        "n": "compression",
+        "k": "compute",
+        "r": 0.95,
+        "p": [
+         -0.8,
+         -3.4,
+         -4.6
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       0.0,
+       "link",
+       "m1>router"
+      ],
+      [
+       0.5,
+       "spawn",
+       "m2",
+       {
+        "n": "regex",
+        "k": "route",
+        "r": 0.95,
+        "p": [
+         -6,
+         -3.8,
+         3.8
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       0.5,
+       "link",
+       "m2>router"
+      ],
+      [
+       1.0,
+       "spawn",
+       "m3",
+       {
+        "n": "access log",
+        "k": "store",
+        "r": 0.95,
+        "p": [
+         -2.6,
+         3.4,
+         -5.4
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       1.0,
+       "link",
+       "m3>router"
+      ],
+      [
+       1.5,
+       "spawn",
+       "m4",
+       {
+        "n": "telemetry",
+        "k": "mist",
+        "r": 0.95,
+        "p": [
+         -2.4,
+         -6.8,
+         0.4
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       1.5,
+       "link",
+       "m4>router"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "The router stays a pure junction. This is an idea; the code is not like this yet.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "m0>router"
+      ],
+      [
+       0,
+       "pulse",
+       "m1>router"
+      ],
+      [
+       0,
+       "pulse",
+       "m2>router"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Silence",
+   "steps": [
+    {
+     "t": 9,
+     "say": "No requests. All clouds are in place, and the links are barely visible.",
+     "do": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "A bug from TLA+",
+ "source": "FreeUnitIdle.tla, FreeUnit 944a356d5",
+ "at": 4,
+ "t": 4,
+ "intro": "TLC found this path in the FreeUnitIdle model of the code of 13 December 2026. The router keeps a list of free workers.",
+ "setup": [
+  [0, "spawn", "idle", {"n": "free workers", "k": "store", "r": 1.1, "p": [0.2, -3.2, -5], "d": "The router's list of idle workers. A timer stops the surplus ones."}, "router"],
+  [0, "link", "router>idle"], [0.3, "link", "idle>w1"], [0.3, "link", "idle>w2"]
+ ],
+ "rules": [
+  {"action": "Claim", "say": "A worker takes a request from the shared queue.", "do": [[0, "pulse", "shm>w1"]]},
+  {"action": "SendAck", "say": "It confirms to the router that it has the request.", "do": [[0, "pulse", "w1>shm"]]},
+  {"action": "SendMid", "say": "And it sends the first part of the response right away.", "do": [[0, "pulse", "w1>shm"]]},
+  {"action": "Recv", "before": "chan=\\(r1:><<\"ack\"", "say": "The router reads the confirmation and takes the worker off the free list.", "do": [[0, "pulse", "shm>router"], [1.2, "unlink", "idle>w1"]]},
+  {"action": "Recv", "before": "chan=\\(r1:><<\"mid\"", "say": "The first part of the response goes to the client.", "do": [[0, "pulse", "shm>router"], [1.2, "pulse", "router>world"]]},
+  {"action": "ClientClose", "say": "The client closes the connection before the end.", "do": [[0, "hide", "world"]]},
+  {"action": "RequestDone", "say": "For the router, the request is over.", "do": [[0, "glow", "router", 1.6]]},
+  {"action": "Unlink", "say": "It puts the worker back on the free list. But the worker is still computing.", "do": [[0, "glow", "w1", 1.6], [0.5, "link", "idle>w1"], [0.6, "pulse", "idle>w1"]]},
+  {"action": "Reap", "t": 6, "say": "The idle timer tells the working worker to quit. The invariant NoReapWhileRunning is violated.", "do": [[0, "glow", "idle", 1.6], [0.4, "pulse", "idle>w1"], [1.8, "glow", "w1", 3]]}
+ ]
+}

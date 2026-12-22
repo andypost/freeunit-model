@@ -158,6 +158,12 @@ fails frees the slot. When that worker died between its dequeue and its
 claim, nobody frees the slot: `fix_kill_leak` shows the trace. How to
 recover that slot is an open question for the design.
 
+## Trace in the 3D scene
+
+[scene/](scene/README.md) turns a TLC error trace into a scenario of the
+[3D scene](https://andypost.github.io/freeunit-model/scene/). The first one is
+an idle worker race of FreeUnitIdle.
+
 ## Manifest
 
 [MANIFEST.md](MANIFEST.md) lists each property of the models, the C
