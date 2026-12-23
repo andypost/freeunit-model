@@ -11,9 +11,9 @@ The specifications cite FreeUnit master
 (2026-12-23). File and line references in the module comments are at that
 commit.
 
-FreeUnitAppRef, FreeUnitPortMark and FreeUnitIdle still cite the earlier
-pin `944a356d5` (2026-12-13). Master changed the code that these three
-describe, so each of them moves to the new pin in its own change.
+FreeUnitPortMark and FreeUnitIdle still cite the earlier pin `944a356d5`
+(2026-12-13). Master changed the code that these two describe, so each of
+them moves to the new pin in its own change.
 
 ## Run the checks
 
