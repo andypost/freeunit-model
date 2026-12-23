@@ -59,6 +59,12 @@ class Visitor:
     def run(self, seconds=3):
         self.page.evaluate("s => scene.go(s)", seconds)
 
+    def layer(self, name):
+        """Turn a layer on or off; the row of layers is folded at first."""
+        if self.page.get_attribute("#all", "aria-expanded") == "false":
+            self.page.click("#all")
+        self.page.click(f"#layers [data-l={name}]")
+
     def label(self, name):
         """The middle of a visible label."""
         spot = self.page.evaluate("""name => {
@@ -243,7 +249,7 @@ def test_the_keyboard_walks_the_same_way(visit):
 
 def test_a_layer_and_its_example(visit):
     v = visit()
-    v.page.click("#layers [data-l=wasm]")
+    v.layer("wasm")
     v.run()
     v.tab("cases")
     v.page.locator("#cases button").first.click()
@@ -294,11 +300,11 @@ def test_each_layer_brings_its_own_tab(visit):
     tabs = "[...document.querySelectorAll('#tabs button')]" \
            ".map(b => b.dataset.tab).join()"
     assert v.page.evaluate(tabs) == "play,here,agent,edit"
-    v.page.tap("#layers [data-l=tla]")
-    v.page.tap("#layers [data-l=wasm]")
+    v.layer("tla")
+    v.layer("wasm")
     assert v.page.evaluate(tabs) == "play,here,checks,tries,cases,agent,edit"
     v.tab("cases")
-    v.page.tap("#layers [data-l=wasm]")
+    v.layer("wasm")
     assert v.panel == "play"
     assert v.page.evaluate(tabs) == "play,here,checks,agent,edit"
 
@@ -335,6 +341,32 @@ def test_a_scenario_plays_from_inside(visit):
     assert v.page.inner_text("#say") == "Both workers are busy."
 
 
+def test_a_scenario_counts_its_steps_and_says_that_it_is_over(visit):
+    v = visit()
+    say = "#say"
+    v.page.tap("#scen [data-k='Traffic surge']")
+    assert v.page.get_attribute(say, "data-n") == "1/4"
+    for _ in range(90):
+        if v.page.inner_text(say).startswith("That is the whole scenario."):
+            break
+        v.run(1)
+    assert v.page.inner_text(say).startswith("That is the whole scenario.")
+    assert v.page.get_attribute(say, "data-n") is None
+    v.run(10)
+    assert v.page.inner_text(say) == "There are more requests than hands."
+    v.page.tap("#next")
+    assert v.page.inner_text("#scen [aria-pressed=true]") == "The core splits"
+
+
+def test_the_layers_are_folded_until_asked_for(visit):
+    v = visit()
+    assert v.page.is_hidden("#layers [data-l=tla]")
+    v.layer("tla")
+    v.page.tap("#all")
+    assert v.page.is_visible("#layers [data-l=tla]")
+    assert v.page.is_hidden("#layers [data-l=wasm]")
+
+
 def test_only_edit_changes_the_picture(visit):
     v = visit()
     v.finger(v.label("configuration"))
@@ -358,7 +390,7 @@ def test_only_edit_changes_the_picture(visit):
 
 def test_an_experiment_opens_from_the_list(visit):
     v = visit()
-    v.page.tap("#layers [data-l=exp]")
+    v.layer("exp")
     v.run()
     assert v.label("encryption in the kernel\nmeasured")
     v.tab("tries")
@@ -390,11 +422,11 @@ def test_a_new_core_cloud_joins_a_saved_picture(visit, core, there):
 def test_clouds_of_a_layer_stay_out_of_the_saved_picture(visit):
     v = visit("#xtls+exp")
     assert v.place == "xtls"
-    v.page.tap("#layers [data-l=exp]")
+    v.layer("exp")
     v.run()
     assert v.place is None
     assert not v.page.evaluate("'xtls' in scene.N")
-    v.page.tap("#layers [data-l=exp]")
+    v.layer("exp")
     v.run()
     v.tab("edit")
     v.finger(v.label("router"))

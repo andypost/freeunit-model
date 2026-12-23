@@ -54,7 +54,6 @@
  "worker": "воркер",
  "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.": "Здесь выполняется код приложения: PHP, Python, Ruby, Go и другие. Живёт отдельно, поэтому его падение не роняет сервер.",
  "A worker like the first one. When it is free, it takes the next request from the shared queue.": "Такой же воркер. Берёт из общей очереди следующий запрос, когда свободен.",
- "New configuration arrives from here.": "Отсюда приходит новая настройка.",
  "Checks the configuration and passes it to the router. It never sees traffic.": "Проверяет настройку и передаёт её роутеру. Трафика не видит.",
  "configuration": "настройка",
  "The configuration on disk. It survives a restart.": "Настройка на диске. Переживает перезапуск.",
@@ -375,7 +374,6 @@
  "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.": "Если таймер сдвигается на 50 миллисекунд или меньше, он остаётся на месте. На живом соединении это экономит работу с деревом.",
  "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more.": "Здесь поток роутера спит, пока что-нибудь не случится. Подробнее: внутри роутера, в цикле событий.",
  "Every wait has a limit. Look inside the router, then into the event loop, to see more.": "У каждого ожидания есть предел. Подробнее: внутри роутера, в цикле событий.",
- "Epoll and timers": "Epoll и таймеры",
  "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.": "Роутер не обходит всех по очереди. Каждый его поток спит в epoll, пока что-нибудь не случится.",
  "Clients, other servers and workers all wake it at the same place.": "Клиенты, другие серверы и воркеры будят его в одном и том же месте.",
  "It wakes up, does all the ready work and goes back to sleep.": "Он просыпается, делает всю готовую работу и снова засыпает.",
@@ -1037,5 +1035,12 @@
  "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "Приложение до разделения. Языковой модуль загружается и готовится здесь один раз, и каждый воркер это форк этого процесса. Для Go и Node.js модуля нет, и каждый форк сам запускает программу.",
  "trial": "проба",
  "older Wasm module": "старый модуль Wasm",
- "The world outside. Their requests reach only the router.": "Мир снаружи. Их запросы попадают только в роутер."
+ "The world outside. Their requests reach only the router.": "Мир снаружи. Их запросы попадают только в роутер.",
+ "Map of the city": "Карта города",
+ "More layers": "Ещё слои",
+ "This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.": "Это FreeUnit, программа, которая отвечает на запросы к сайтам. Нажмите на облако, чтобы подойти ближе. Потяните, чтобы повернуть.",
+ "Next scenario": "Следующий сценарий",
+ "That is the whole scenario. It starts again soon, or take the next one.": "Это весь сценарий. Скоро он начнётся снова, или выберите следующий.",
+ "Waiting and timers": "Ожидание и таймеры",
+ "The door for the administrator: new configuration arrives here.": "Дверь для администратора: сюда приходит новая настройка."
 }

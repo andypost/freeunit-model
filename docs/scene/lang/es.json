@@ -54,7 +54,6 @@
  "worker": "worker",
  "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.": "Aquí corre el código de la aplicación: PHP, Python, Ruby, Go y otros. Vive aparte, así que si se cae no arrastra al servidor.",
  "A worker like the first one. When it is free, it takes the next request from the shared queue.": "Un worker como el primero. Cuando está libre, toma la siguiente petición de la cola compartida.",
- "New configuration arrives from here.": "De aquí llega la configuración nueva.",
  "Checks the configuration and passes it to the router. It never sees traffic.": "Comprueba la configuración y la pasa al router. Nunca ve el tráfico.",
  "configuration": "configuración",
  "The configuration on disk. It survives a restart.": "La configuración en disco. Sobrevive a un reinicio.",
@@ -375,7 +374,6 @@
  "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.": "Un temporizador que se mueve 50 milisegundos o menos se queda donde está. En una conexión activa esto ahorra trabajo en el árbol.",
  "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more.": "Aquí un hilo del router duerme hasta que pasa algo. Mira dentro del router y luego en el bucle de eventos para ver más.",
  "Every wait has a limit. Look inside the router, then into the event loop, to see more.": "Toda espera tiene un límite. Mira dentro del router y luego en el bucle de eventos para ver más.",
- "Epoll and timers": "Epoll y temporizadores",
  "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.": "El router no pregunta a todos por turno. Cada uno de sus hilos duerme en epoll hasta que pasa algo.",
  "Clients, other servers and workers all wake it at the same place.": "Clientes, otros servidores y workers lo despiertan en el mismo lugar.",
  "It wakes up, does all the ready work and goes back to sleep.": "Despierta, hace todo el trabajo listo y vuelve a dormir.",
@@ -1039,5 +1037,12 @@
  "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "La aplicación antes de dividirse. El módulo de lenguaje se carga y prepara aquí una vez, y cada worker es un fork de este proceso. Para Go y Node.js no hay módulo, y cada fork arranca el programa.",
  "trial": "ensayo",
  "older Wasm module": "módulo Wasm antiguo",
- "The world outside. Their requests reach only the router.": "El mundo exterior. Sus peticiones llegan solo al router."
+ "The world outside. Their requests reach only the router.": "El mundo exterior. Sus peticiones llegan solo al router.",
+ "Map of the city": "Mapa de la ciudad",
+ "More layers": "Más capas",
+ "This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.": "Esto es FreeUnit, un programa que responde a las peticiones a sitios web. Toca una nube para acercarte y arrastra para girar.",
+ "Next scenario": "Siguiente escenario",
+ "That is the whole scenario. It starts again soon, or take the next one.": "Ese es todo el escenario. Pronto empezará de nuevo, o pasa al siguiente.",
+ "Waiting and timers": "Esperas y temporizadores",
+ "The door for the administrator: new configuration arrives here.": "La puerta para administrar: aquí llega la nueva configuración."
 }

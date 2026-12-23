@@ -54,7 +54,6 @@
  "worker": "воркер",
  "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.": "Тут працює код застосунку: PHP, Python, Ruby, Go та інші. Він живе окремо, тому його падіння не валить сервер.",
  "A worker like the first one. When it is free, it takes the next request from the shared queue.": "Воркер, як і перший. Коли він вільний, то бере наступний запит зі спільної черги.",
- "New configuration arrives from here.": "Звідси приходить нова конфігурація.",
  "Checks the configuration and passes it to the router. It never sees traffic.": "Перевіряє конфігурацію й передає її роутеру. Трафіку він ніколи не бачить.",
  "configuration": "конфігурація",
  "The configuration on disk. It survives a restart.": "Конфігурація на диску. Вона переживає перезапуск.",
@@ -375,7 +374,6 @@
  "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.": "Таймер, який зсувається на 50 мілісекунд або менше, лишається на місці. На жвавому з’єднанні це заощаджує роботу в дереві.",
  "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more.": "Тут потік роутера спить, доки щось не станеться. Зазирніть у роутер, а тоді в цикл подій, щоб побачити більше.",
  "Every wait has a limit. Look inside the router, then into the event loop, to see more.": "У кожного очікування є межа. Зазирніть у роутер, а тоді в цикл подій, щоб побачити більше.",
- "Epoll and timers": "Epoll і таймери",
  "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.": "Роутер не питає всіх по черзі. Кожен його потік спить в epoll, доки щось не станеться.",
  "Clients, other servers and workers all wake it at the same place.": "Клієнти, інші сервери й воркери будять його в одному й тому самому місці.",
  "It wakes up, does all the ready work and goes back to sleep.": "Він прокидається, робить усю готову роботу й знову засинає.",
@@ -1041,5 +1039,12 @@
  "controller": "контролер",
  "regex": "регулярні вирази",
  "router": "роутер",
- "isolation": "ізоляція"
+ "isolation": "ізоляція",
+ "Map of the city": "Мапа міста",
+ "More layers": "Ще шари",
+ "This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.": "Це FreeUnit, програма, яка відповідає на запити до сайтів. Натисніть на хмару, щоб підійти ближче. Потягніть, щоб повернути.",
+ "Next scenario": "Наступний сценарій",
+ "That is the whole scenario. It starts again soon, or take the next one.": "Це весь сценарій. Незабаром він почнеться знову, або виберіть наступний.",
+ "Waiting and timers": "Очікування і таймери",
+ "The door for the administrator: new configuration arrives here.": "Двері для адміністратора: сюди надходить нова конфігурація."
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FreeUnit in 3D</title>
-<meta name="claude:search" content="A live 3D scene of the FreeUnit application server: clouds of particles instead of boxes, where the shape shows the role. Stores lie in layers, computation spins, the router spreads in rays, shared memory is a lattice. Scenarios play a request, a new configuration, a crash, a surge and a bug trace from TLA+. Zoom in to open a cloud; move, link and change clouds. English, Russian, Spanish and Chinese. Like an architecture map or 3D graph.">
+<meta name="claude:search" content="A live 3D scene of the FreeUnit application server: clouds of particles instead of boxes, where the shape shows the role. Stores lie in layers, computation spins, the router spreads in rays, shared memory is a lattice. Scenarios play a request, a new configuration, a crash, a surge and a bug trace from TLA+. Zoom in to open a cloud; move, link and change clouds. Seven languages. Like an architecture map or 3D graph.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@ h1{font-size:clamp(24px,4vw,38px);line-height:1.05;font-weight:700;margin:0}
 #layers{position:fixed;top:56px;left:0;right:0;padding:4px 16px;display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;align-items:center;pointer-events:none;color:var(--mute);font-size:15px}#layers::-webkit-scrollbar{display:none}
 #layers *{flex:none;pointer-events:auto}#layers button::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid currentColor;border-radius:50%}#layers button[aria-pressed=true]::before{background:currentColor}
 #back .plain{min-height:0;border:0;padding:6px 0;font-weight:700;text-align:left;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
-#layers .plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 6px}#layers .plain::before{display:none}
+#layers .plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 6px}#layers .plain::before{display:none}#layers:not(.all) [data-l][aria-pressed=false]{display:none}#layers a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:4px;margin-right:8px}
 .list{max-height:min(40vh,380px);overflow-y:auto;overscroll-behavior:contain;margin-bottom:8px}.list>*{padding:10px 0;border-top:1.5px solid var(--line)}.list p{margin:2px 0 6px;color:var(--mute);font-size:15px}.list small{color:var(--mute);font-size:14px}.list a{display:inline-block;padding:10px 16px 10px 0;color:var(--ink)}.list>button{display:block;width:100%;text-align:left;border-width:1.5px 0 0;border-radius:0}
 #words{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #words button{position:absolute;left:0;top:0;border:0;background:none;padding:0;min-height:0;font:500 14px/1.1 "Golos Text",system-ui,sans-serif;color:var(--ink);white-space:pre;text-align:center;pointer-events:none;text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg)}
@@ -30,9 +30,11 @@ h1{font-size:clamp(24px,4vw,38px);line-height:1.05;font-weight:700;margin:0}
 #foot.big{--fade:26px}
 #foot>div{max-width:760px;margin:0 auto}
 #foot>.row{max-width:792px;margin:0 max(-16px,calc(50% - 396px)) 8px}
-#say{font-size:17px;min-height:4.2em;display:flex;align-items:flex-end;margin:0 auto 10px;text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg);max-width:760px;text-wrap:pretty}#ways{white-space:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:0 16px}#ways:empty{display:none}
+#say{font-size:17px;min-height:4.2em;align-content:end;margin:0 auto 10px;text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg);max-width:760px;text-wrap:pretty}#ways{white-space:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:0 16px}#ways:empty{display:none}
 .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:2px 16px}
 .row::-webkit-scrollbar{display:none}
+#say[data-n]::before{content:attr(data-n);margin-right:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#scen{padding-right:64px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
 button,input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px}
 button{flex:none;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -57,13 +59,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <canvas id="c" role="img" data-a="3D scene: the clouds of FreeUnit and the flows between them"></canvas>
 <div id="words" role="group" data-a="Clouds. Enter comes closer."></div>
 <header><h1 data-t>FreeUnit in 3D</h1><select id="lang" data-a="Language"></select></header>
-<div id="layers" role="group" data-a="Layers"><span data-t>Layers</span></div>
+<div id="layers" role="group" data-a="Layers"><a href="https://claude.ai/artifact/SsctSW2zTyuQwVaiyrH7az" target="_blank" rel="noopener" data-t>Map of the city</a><button id="all" class="plain" aria-expanded="false" data-t>More layers</button></div>
 <div id="foot">
 <p id="say" aria-live="polite"></p>
 <div class="row" id="back" hidden><button id="out" data-t>Back out</button><span><span data-t>Inside:</span> <button id="where" class="plain"></button></span></div>
 <div id="panel">
-<div data-p="play" hidden><div class="row" id="scen"></div>
-<div class="row tools"><button id="pause" aria-pressed="false" data-t>Pause</button><button id="names" aria-pressed="true" data-t>Words</button><a href="https://andypost.github.io/freeunit-model/" data-t>About the model</a></div></div>
+<div data-p="play" hidden><p class="note" id="hint" data-t>This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.</p><div class="row" id="scen"></div>
+<div class="row tools"><button id="next" data-t>Next scenario</button><button id="pause" aria-pressed="false" data-t>Pause</button><button id="names" aria-pressed="true" data-t>Words</button><a href="https://andypost.github.io/freeunit-model/" data-t>About the model</a></div></div>
 <div data-p="here" hidden><div class="row" id="near"></div><p class="note" id="ways"></p></div>
 <div data-p="checks" hidden><div class="row" id="which"></div><div class="list" id="rows"></div></div>
 <div data-p="tries" hidden><p class="note" data-t>From an idea to FreeUnit. The denser the cloud, the closer it is.</p><div class="row" id="stages"></div><div class="list" id="tries"></div></div>
@@ -172,7 +174,7 @@ let FX=[];const carry=k=>{if(L[k])FX.push({k,u:0,t:1.6})},flash=(id,c)=>{if(N[id
 const turn=(k,w)=>{if(L[k]){L[k].way=w;L[k].v*=.15}},build=(id,s)=>{const n=N[id];if(n){n.b=calm?0:1;n.slow=s}},bud=(id,o,from)=>{mk(id,{...o,tmp:1},from);if(!calm){N[id].b=0;N[id].r=.15}glow(from,1)};
 const count=(id,a,b,s,unit)=>{if(N[id])N[id].num={a,b,s:calm?.001:s,u:0,unit}};
 const OPS={turn,build,bud,count,carry,flash,wide,checks,pulse,glow,spawn,link:tlink,unlink,fade,hide,show};
-let cur=DATA.scenarios[0].name,steps=[],said='',st=0,left=0,paused=false,inn=null;
+let cur=DATA.scenarios[0].name,steps=[],said='',st=0,over=false,left=0,paused=false,inn=null;
 /* A place is a path: w1/code/front. Each level down is drawn at 0.3 of the scale of the one above */
 const up1=id=>id.includes('/')?id.slice(0,id.lastIndexOf('/')):null,obj=id=>S.nodes[id]||N[id]?.o,inOf=id=>DATA.inside[obj(id)?.in];
 const scale=id=>id?.3**(id.split('/').length-1):1,unit=id=>id?inOf(id).size*scale(id)/15:1,holds=id=>!!inn&&(inn===id||inn.startsWith(id+'/'));
@@ -181,9 +183,13 @@ function clean(){timers=[];FX=[];for(const id in N){if(N[id].o.sub)continue;if(N
 const fix=v=>typeof v==='string'?v.split('>').map(k=>sub(0,k)).join('>'):v;
 const tally=s=>CH.rows.filter(r=>r.status===s).length;
 const fill=s=>tr(s).replace('{closed}',tally('closed')).replace('{open}',tally('open')).replace('{code}',CH.code||'').replace('{fixes}',BEADS.filter(b=>b.l&&on.includes(b.l)).length);
-function step(){const s=steps[st];if(!s)return;if(!st)clean();left=s.t;said=s.say;$('say').textContent=fill(said);
+/* A scenario has an end: it says so and rests, then starts again. The insides just go round */
+const END='That is the whole scenario. It starts again soon, or take the next one.';
+function step(){const s=steps[st];if(!s)return;
+ if(!st&&over&&!inn&&steps.length>1){over=false;left=9;said=END;$('say').textContent=tr(END);$('say').removeAttribute('data-n');return}
+ if(!st)clean();over=st===steps.length-1;left=s.t;said=s.say;$('say').textContent=fill(said);if(inn||steps.length<2)$('say').removeAttribute('data-n');else $('say').dataset.n=(st+1)+'/'+steps.length;
  for(const [d,op,...a] of s.do){const f=()=>OPS[op]?.(fix(a[0]),...a.slice(1));d?later(d,f):f()}st=(st+1)%steps.length}
-function run(s){steps=s;st=0;step()}
+function run(s){steps=s;st=0;over=false;step()}
 function play(k){cur=k;mark='all';if(beadTab(sel))pick(null);document.querySelectorAll('#scen button').forEach(b=>{const y=!inn&&b.dataset.k===k;b.setAttribute('aria-pressed',y);if(y)b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-60});run(SC[k].steps)}
 /* Semantic zoom: a cloud with an inside opens when the camera is close and folds back when it leaves */
 function enter(id){const I=inOf(id);if(!I||up1(id)!==inn)return;const D=cam.D,s=scale(id);clean();pick(null);const c=obj(id).p;inn=id;if(tab==='play'||tab==='edit')tab='here';
@@ -362,7 +368,7 @@ function hit(x,y){let best=null,bz=1e9;if(beading()&&!tying){for(const b of BEAD
  let onLabel=false;for(const id in N){const n=N[id];if(n.dead||n.tb||n.a<.4)continue;const s=proj(n.x),shell=n.o.k==='shell',rad=Math.max(28,Math.min(110,n.r*F*H/2/s[2]*.85));
   if(showNames&&n.lx&&x>n.lx[0]-8&&x<n.lx[0]+n.lw+8&&y>n.lx[1]-8&&y<n.lx[1]+24){const m=Math.abs(y-n.lx[1]-8);if(!onLabel||m<bz){bz=m;best=id;onLabel=true}continue}
   const m=Math.hypot(s[0]-x,s[1]-y);if(!onLabel&&!shell&&m<rad&&m<bz){bz=m;best=id}}return best}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);document.activeElement?.blur?.();
+cv.addEventListener('pointerdown',e=>{$('hint').hidden=true;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);document.activeElement?.blur?.();
  if(pts.size===1){start=[e.clientX,e.clientY];const h=hit(e.clientX,e.clientY);down=h;if(tab==='edit'&&sel&&h===sel&&!tying&&N[sel]&&!N[sel].o.tmp&&N[sel].o.k!=='shell')drag={id:sel,was:JSON.stringify(S)}}
  else{start=null;drag=null;pinch=0}});
 cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
@@ -442,6 +448,9 @@ for(const l in LAYERS){const b=document.createElement('button');b.dataset.l=l;b.
 tabbing();
 $('kinds').addEventListener('click',e=>{const k=e.target.dataset.k;if(k&&sel){edit(()=>S.nodes[sel].k=k);kinds()}});
 $('scen').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){const k=e.target.dataset.k;pausing(false);while(inn)leave(true);cam.near=null;zoom=1;tab='play';play(k);shown()}});
+$('next').onclick=()=>{const all=Object.keys(SC);$('scen').querySelector(`[data-k="${all[(all.indexOf(cur)+1)%all.length]}"]`).click()};
+$('scen').addEventListener('wheel',e=>{if(!e.deltaX&&$('scen').scrollWidth>$('scen').clientWidth){e.preventDefault();$('scen').scrollLeft+=e.deltaY}},{passive:false});
+$('all').onclick=()=>$('all').setAttribute('aria-expanded',$('layers').classList.toggle('all'));
 const pausing=v=>{paused=v;$('pause').setAttribute('aria-pressed',v);$('pause').dataset.t=v?'Resume':'Pause';$('pause').textContent=tr($('pause').dataset.t)};
 const speak=async l=>{await load(l);document.querySelectorAll('#layers [data-l]').forEach(b=>{b.textContent=tr(LAYERS[b.dataset.l].name);b.title=tr(LAYERS[b.dataset.l].about)});chips();tabbing();$('say').textContent=fill(said);here();if(sel)pick(sel);size()};
 $('lang').addEventListener('change',e=>{const l=e.target.value;try{localStorage.setItem(LKEY,l)}catch(x){}if(location.hash.slice(1)in LANGS)location.hash=l;speak(l)});

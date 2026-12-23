@@ -54,7 +54,6 @@
  "worker": "worker",
  "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.": "Le code de l’application tourne ici : PHP, Python, Ruby, Go et d’autres. Il vit à part, son plantage ne fait donc pas tomber le serveur.",
  "A worker like the first one. When it is free, it takes the next request from the shared queue.": "Un worker comme le premier. Quand il est libre, il prend la requête suivante dans la file commune.",
- "New configuration arrives from here.": "La nouvelle configuration arrive d’ici.",
  "Checks the configuration and passes it to the router. It never sees traffic.": "Vérifie la configuration et la passe au routeur. Il ne voit jamais le trafic.",
  "configuration": "configuration",
  "The configuration on disk. It survives a restart.": "La configuration sur le disque. Elle survit à un redémarrage.",
@@ -375,7 +374,6 @@
  "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.": "Une minuterie qui bouge de 50 millisecondes ou moins reste où elle est. Sur une connexion active, cela épargne du travail dans l’arbre.",
  "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more.": "Ici, un thread du routeur dort jusqu’à ce que quelque chose se passe. Regardez dans le routeur, puis dans la boucle d’événements, pour en voir plus.",
  "Every wait has a limit. Look inside the router, then into the event loop, to see more.": "Toute attente a une limite. Regardez dans le routeur, puis dans la boucle d’événements, pour en voir plus.",
- "Epoll and timers": "Epoll et minuteries",
  "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.": "Le routeur n’interroge pas chacun à son tour. Chacun de ses threads dort dans epoll jusqu’à ce que quelque chose se passe.",
  "Clients, other servers and workers all wake it at the same place.": "Clients, autres serveurs et workers le réveillent tous au même endroit.",
  "It wakes up, does all the ready work and goes back to sleep.": "Il se réveille, fait tout le travail prêt et se rendort.",
@@ -1040,5 +1038,12 @@
  "The world outside. Their requests reach only the router.": "Le monde du dehors. Ses requêtes n’atteignent que le routeur.",
  "controller": "contrôleur",
  "regex": "expressions régulières",
- "router": "routeur"
+ "router": "routeur",
+ "Map of the city": "Plan de la ville",
+ "More layers": "Plus de couches",
+ "This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.": "Voici FreeUnit, un programme qui répond aux requêtes envoyées aux sites web. Touchez un nuage pour vous approcher, faites glisser pour tourner.",
+ "Next scenario": "Scénario suivant",
+ "That is the whole scenario. It starts again soon, or take the next one.": "Voilà tout le scénario. Il va bientôt recommencer, ou passez au suivant.",
+ "Waiting and timers": "Attente et minuteries",
+ "The door for the administrator: new configuration arrives here.": "La porte de l'administrateur : la nouvelle configuration arrive ici."
 }

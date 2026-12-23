@@ -99,7 +99,7 @@
     7,
     4.6
    ],
-   "d": "New configuration arrives from here.",
+   "d": "The door for the administrator: new configuration arrives here.",
    "doc": "https://docs.freeunit.org/controlapi/"
   },
   "ctl": {
@@ -5180,7 +5180,7 @@
    ]
   },
   {
-   "name": "Epoll and timers",
+   "name": "Waiting and timers",
    "steps": [
     {
      "t": 5.4,

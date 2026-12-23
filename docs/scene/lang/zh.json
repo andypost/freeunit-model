@@ -54,7 +54,6 @@
  "worker": "工作进程",
  "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.": "应用代码在这里运行：PHP、Python、Ruby、Go 等。它单独存在，因此崩溃不会拖垮服务器。",
  "A worker like the first one. When it is free, it takes the next request from the shared queue.": "与第一个相同的工作进程。空闲时从共享队列取下一个请求。",
- "New configuration arrives from here.": "新配置从这里到来。",
  "Checks the configuration and passes it to the router. It never sees traffic.": "检查配置并交给路由器。它从不接触流量。",
  "configuration": "配置",
  "The configuration on disk. It survives a restart.": "磁盘上的配置。重启后依然存在。",
@@ -375,7 +374,6 @@
  "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.": "移动不超过 50 毫秒的定时器留在原处。在繁忙的连接上，这省去了树中的操作。",
  "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more.": "路由器线程在这里休眠，直到有事发生。想了解更多，请进入路由器，再进入事件循环。",
  "Every wait has a limit. Look inside the router, then into the event loop, to see more.": "每次等待都有上限。想了解更多，请进入路由器，再进入事件循环。",
- "Epoll and timers": "Epoll 与定时器",
  "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.": "路由器并不逐个询问。它的每个线程都在 epoll 中休眠，直到有事发生。",
  "Clients, other servers and workers all wake it at the same place.": "客户端、其他服务器和工作进程都在同一处唤醒它。",
  "It wakes up, does all the ready work and goes back to sleep.": "它醒来，做完所有就绪的工作，再回去休眠。",
@@ -1040,5 +1038,12 @@
  "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.": "分裂之前的应用。语言模块在这里载入并准备一次，每个 worker 都是此进程的 fork。Go 和 Node.js 没有模块，每个 fork 自行启动程序。",
  "trial": "试验",
  "older Wasm module": "旧的 Wasm 模块",
- "The world outside. Their requests reach only the router.": "外面的世界。它们的请求只到达 router。"
+ "The world outside. Their requests reach only the router.": "外面的世界。它们的请求只到达 router。",
+ "Map of the city": "城市地图",
+ "More layers": "更多图层",
+ "This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.": "这是 FreeUnit，一个响应网站请求的程序。点按云团可靠近，拖动可旋转。",
+ "Next scenario": "下一个情景",
+ "That is the whole scenario. It starts again soon, or take the next one.": "整个情景到此结束。它很快会重新开始，你也可以看下一个。",
+ "Waiting and timers": "等待与定时器",
+ "The door for the administrator: new configuration arrives here.": "管理员的入口：新配置从这里进来。"
 }
