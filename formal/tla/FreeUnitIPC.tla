@@ -1,7 +1,7 @@
 ---------------------------- MODULE FreeUnitIPC ----------------------------
 (***************************************************************************)
 (* The router -> application queue of FreeUnit master                      *)
-(* 944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a, src/nxt_app_queue.h.          *)
+(* f4c3d9de91e0657464e5ea6eb2fbcd3986386738, src/nxt_app_queue.h.          *)
 (*                                                                         *)
 (* The producer decides the doorbell (nxt_app_queue_send_bound,            *)
 (* src/nxt_app_queue.h:82-144): with one reader the READ_QUEUE datagram    *)
@@ -14,11 +14,11 @@
 (* ring another worker: a worker-side "baton pass" is a proposal, not      *)
 (* master, and it is not in this specification.                            *)
 (*                                                                         *)
-(* Since the previous pin (42251f7c) master added nxt_app_queue_queued()   *)
-(* and nxt_app_queue_recv_claim() (the claim CAS before the slot is        *)
-(* freed).  The lines cited above did not change.  This specification has  *)
-(* no tracking word, so it has no claim or cancel; FreeUnitRoundTrip.tla   *)
-(* models them.                                                            *)
+(* Master added nxt_app_queue_queued() and nxt_app_queue_recv_claim() (the *)
+(* claim CAS before the slot is freed) after 42251f7c.  The lines cited    *)
+(* above did not change, and src/nxt_app_queue.h is the same at 944a356d5  *)
+(* and at this pin.  This specification has no tracking word, so it has no *)
+(* claim or cancel; FreeUnitRoundTrip.tla models them.                     *)
 (***************************************************************************)
 EXTENDS Integers, Sequences, FiniteSets
 
@@ -69,7 +69,7 @@ Init ==
 Notify(pos) == pos < 0 \/ pos < MaxWorkers
 
 \* The router enqueues a request (nxt_router_app_prepare_request,
-\* src/nxt_router.c:9391-9438) and rings according to the producer rule.
+\* src/nxt_router.c:10348-10395) and rings according to the producer rule.
 EnqueueRequest ==
     /\ reqEnqueued < MaxRequests
     /\ QueueDepth < QueueSize

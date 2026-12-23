@@ -3,27 +3,29 @@
 (* The removal of an application process that exits right after its last  *)
 (* response, in the FreeUnit router.                                       *)
 (*                                                                         *)
-(* Pin: master 944a356d5.  Pull request:                                   *)
+(* Pin: master f4c3d9de9.  Pull request:                                   *)
 (*   https://github.com/freeunitorg/freeunit/pull/1051                     *)
 (*   head ef98e37f931aa3cd196a6f0bd75fa66939ac3b3b.                        *)
 (* A plain line number is a line of the pin.  "at ef98e37f9" marks a line  *)
-(* of the pull request head.                                               *)
+(* of the pull request head.  The pull request is open.  Its head is now   *)
+(* 35cec2c34, on a newer base.  It makes the same change, and it adds a    *)
+(* check of the REMOVE_PID message (nxt_router_remove_pid_msg()).          *)
 (*                                                                         *)
 (* The problem.  A worker sends REQ_HEADERS_ACK and the response of a      *)
 (* request to the port of the router worker engine that owns the request.  *)
 (* Then it exits.  The main process sends REMOVE_PID to the port of the    *)
 (* router main engine.  Nothing orders the two.  On master the main engine *)
 (* removes the process at once (nxt_router_remove_pid_handler(),          *)
-(* src/nxt_router.c:2521).  nxt_port_close() takes the port out of         *)
-(* app->port_hash (src/nxt_port.c:157, nxt_router_app_port_close()).  A    *)
+(* src/nxt_router.c:2592).  nxt_port_close() takes the port out of         *)
+(* app->port_hash (src/nxt_port.c:158, nxt_router_app_port_close()).  A    *)
 (* later ACK finds no port and gets 500                                    *)
-(* (nxt_router_req_headers_ack_handler(), src/nxt_router.c:6942).  A later *)
+(* (nxt_router_req_headers_ack_handler(), src/nxt_router.c:7250).  A later *)
 (* response finds no process and so no shared memory                       *)
 (* (nxt_port_get_port_incoming_mmap(), src/nxt_port_memory.c:651).  Then   *)
 (* the main engine posts nxt_router_app_process_remove_pid() to each       *)
 (* engine in nxt_router->engines.  It fails each request that already has  *)
 (* its ACK with 503 (nxt_port_rpc_remove_peer(), src/nxt_port_rpc.c:495,   *)
-(* nxt_router_response_error_handler(), src/nxt_router.c:7085).            *)
+(* nxt_router_response_error_handler(), src/nxt_router.c:7398).            *)
 (*                                                                         *)
 (* The pull request.  For a REMOVE_PID with no stream of an application    *)
 (* process, the main engine posts nxt_router_remove_pid_read() to each     *)
@@ -92,7 +94,7 @@ CONSTANTS
                         \*   "after": only after the main engine took the
                         \*            REMOVE_PID, so after the read posts;
                         \*   "any":   at any moment the main engine is idle
-    \* The switch.  FALSE is master 944a356d5, TRUE is the pull request.
+    \* The switch.  FALSE is master f4c3d9de9, TRUE is the pull request.
     ReadBeforeRemove,   \* each engine reads its port before the main
                         \*   engine removes the process
     \* Mutations, only to check that the properties can fail.
@@ -218,7 +220,7 @@ W_Exit ==
 (***************************************************************************)
 
 \* The main engine reads REMOVE_PID (nxt_router_remove_pid_handler()).
-\* Master: src/nxt_router.c:2521, the removal starts at once.
+\* Master: src/nxt_router.c:2592, the removal starts at once.
 \* Pull request: src/nxt_router.c:2543 at ef98e37f9, "rp->pending = 1",
 \* then the walk over nxt_router->engines.  engine->port is never NULL here.
 M_TakeRemovePid ==
@@ -268,7 +270,7 @@ M_RunFinish ==
     /\ UNCHANGED <<wpc, sent, rpid, walkTodo, rpTodo, pending, inList, wq,
                    port, epc, shut, portKnown, procKnown, removals, res>>
 
-\* The removal: nxt_port_remove_pid() (src/nxt_port.c:1369; at ef98e37f9
+\* The removal: nxt_port_remove_pid() (src/nxt_port.c:1424; at ef98e37f9
 \* src/nxt_port.c:1375).  nxt_process_close_ports() closes the port, and
 \* nxt_router_app_port_close() takes it out of app->port_hash.
 M_RemovePort ==
@@ -281,7 +283,7 @@ M_RemovePort ==
                    epc, shut, procKnown, res>>
 
 \* The rest of the removal posts nxt_router_app_process_remove_pid() to each
-\* engine in nxt_router->engines, one post per step (src/nxt_router.c:2521;
+\* engine in nxt_router->engines, one post per step (src/nxt_router.c:2592;
 \* nxt_router_remove_pid(), src/nxt_router.c:2629 at ef98e37f9).
 M_PostRemovePeer(e) ==
     /\ mpc = "rmpost"
@@ -300,7 +302,7 @@ M_RemoveDone ==
 
 \* A new configuration with fewer threads, applied on the main engine:
 \* nxt_router_engines_post() takes the engine out of nxt_router->engines
-\* and posts its QUIT in the same call (src/nxt_router.c:5611; at ef98e37f9
+\* and posts its QUIT in the same call (src/nxt_router.c:5885; at ef98e37f9
 \* src/nxt_router.c:5773).
 ConfOK == CASE ConfRemoval = "none"  -> FALSE
           []   ConfRemoval = "after" -> rpid = "taken"
@@ -332,7 +334,7 @@ ProcFree ==
 (***************************************************************************)
 
 \* The handling of one message from the port of the worker.
-\* ACK: nxt_router_req_headers_ack_handler(), src/nxt_router.c:6942.  No
+\* ACK: nxt_router_req_headers_ack_handler(), src/nxt_router.c:7250.  No
 \*   port in app->port_hash gives 500.
 \* Response: the buffer comes from the incoming shared memory of the
 \*   process (nxt_port_get_port_incoming_mmap(),
@@ -358,7 +360,7 @@ E_Read(e) ==
 
 \* The engine runs the oldest posted work.
 \*   READ: nxt_router_remove_pid_read(), src/nxt_router.c:2657 at ef98e37f9.
-\*   RP:   nxt_router_app_process_remove_pid(), src/nxt_router.c:2506.  It
+\*   RP:   nxt_router_app_process_remove_pid(), src/nxt_router.c:2577.  It
 \*         fails the request that has its ACK with 503.
 \*   QUIT: nxt_router_worker_thread_quit(), src/nxt_router.c:6149 at
 \*         ef98e37f9.
