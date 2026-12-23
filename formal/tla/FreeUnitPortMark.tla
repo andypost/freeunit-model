@@ -2,12 +2,14 @@
 (***************************************************************************)
 (* The READ_SOCKET mark of a port with a shared queue.  The sender side    *)
 (* is nxt_port_socket_send() in src/nxt_port_socket.c.  The model compares *)
-(* master 944a356d5 with pull request                                      *)
-(* https://github.com/freeunitorg/freeunit/pull/1042 at head               *)
-(* 1e4b7712bdd4ec33996874ffd36000a527ad1beb.  The pull request is based on *)
-(* the pin: src/nxt_port_socket.c is blob a1620b178 in both.  A line       *)
-(* number of the pin is written plain.  A line number of the pull request *)
-(* head is written "at 1e4b7712b".                                         *)
+(* master f4c3d9de9 with pull request                                      *)
+(* https://github.com/freeunitorg/freeunit/pull/1042, which is open.  A    *)
+(* line number of master f4c3d9de9 is written plain.  A line number        *)
+(* written "at 1e4b7712b" is of head                                       *)
+(* 1e4b7712bdd4ec33996874ffd36000a527ad1beb of the pull request, on the    *)
+(* earlier pin 944a356d5.  The head is now d4eec8af0, on a newer base.     *)
+(* Its change of src/nxt_port_socket.c is the same but for a comment, and  *)
+(* its line numbers are not these.                                         *)
 (*                                                                         *)
 (* A port with a shared queue has two channels to its reader.              *)
 (*   - The ring (nxt_port_queue_t, src/nxt_port_queue.h).  A small message *)
@@ -15,9 +17,9 @@
 (*   - The socket (a datagram socket pair).  A message with a descriptor,  *)
 (*     or one that does not fit the ring, goes to the socket.  A one-byte  *)
 (*     READ_SOCKET mark in the ring keeps its place.                       *)
-(* The reader is nxt_port_queue_read_handler() in the router (2066, and    *)
-(* 2258 at 1e4b7712b) or nxt_unit_ctx_port_recv() in libunit               *)
-(* (src/nxt_unit.c:9206, the same at 1e4b7712b).  When it takes a mark it  *)
+(* The reader is nxt_port_queue_read_handler() in the router (2100; 2258   *)
+(* at 1e4b7712b) or nxt_unit_ctx_port_recv() in libunit                    *)
+(* (src/nxt_unit.c:9372; 9206 at 1e4b7712b).  When it takes a mark it      *)
 (* adds 1 to "from_socket".  While from_socket > 0 it takes nothing from   *)
 (* the ring.  It reads one datagram for each mark.                         *)
 (*                                                                         *)
@@ -67,7 +69,7 @@
 (*   - nxt_port_socket_cancel(), the announce counter, port reference      *)
 (*     counts and the quit path are not in the model.                      *)
 (*   - The error handler runs as one step under write_mutex.  It goes to   *)
-(*     the work queue of the thread that raised it (1512; 1672 at          *)
+(*     the work queue of the thread that raised it (1530; 1672 at          *)
 (*     1e4b7712b).  One that the write handler raised runs on the port     *)
 (*     engine before its next write pass (errEng).  One that an inline     *)
 (*     sender raised runs on the engine of that sender, at any moment.     *)
@@ -88,18 +90,37 @@
 (*   - Known gap in master and in the pull request alike: the order of the *)
 (*     messages of one sender (_order.cfg).                                *)
 (*                                                                         *)
-(* The reader's drops (freeunit#1122).  A peer that sends datagrams ahead  *)
-(* of their marks (kinds "R" and "M"), and a failed allocation of the      *)
-(* suspended message (MaxSuspFail), make the reader drop a datagram whose  *)
-(* mark comes later.  Switch ReaderFix selects the answer:                 *)
-(*   - "base" (ba6ded07): the mark still counts, and the reader waits on   *)
-(*     the socket for ever (deadlock, _toomany_base and _suspfail_base).   *)
-(*   - "neg" (e878fdc9): a drop takes 1 from from_socket.  No stall, but   *)
+(* The reader and a datagram ahead of its mark.  A peer that sends         *)
+(* datagrams ahead of their marks (kinds "R" and "M"), and a failed        *)
+(* allocation of the suspended message (MaxSuspFail), give the reader a    *)
+(* datagram whose mark comes later.  The reader holds one such datagram    *)
+(* back (the suspended message).  Master changed what the router does      *)
+(* with a second one, and with one that it cannot hold back, in            *)
+(* freeunit#1122 and in freeunit#1141 (commit f759688f).  Switch ReaderFix *)
+(* selects it:                                                             *)
+(*   - "base" (ba6ded07, a state of the review of freeunit#1122): the      *)
+(*     datagram is dropped, its mark still counts, and the reader waits    *)
+(*     on the socket for ever (deadlock, _toomany_base and                 *)
+(*     _suspfail_base).                                                    *)
+(*   - "neg" (76ae5872): a drop takes 1 from from_socket.  No stall, but   *)
 (*     a drop behind a suspended datagram swallows the mark of the         *)
 (*     suspended one, and a later ring message overtakes it (MarkOrder,    *)
 (*     _toomany_neg).                                                      *)
-(*   - "ordered" (cb64e8de): a drop behind a suspended datagram counts on  *)
-(*     it (dropped_after) and only once it is used.  No error.             *)
+(*   - "ordered" (b9a6ea0c): a drop behind a suspended datagram counts on  *)
+(*     it (dropped_after) and only once it is used.  The order holds, but  *)
+(*     the second datagram is lost (NoneLost, _toomany_lost).              *)
+(*   - "handle" (f759688f, master f4c3d9de9): the reader drops no second   *)
+(*     datagram.  It handles the suspended one at once, as if its mark     *)
+(*     came, and holds the new one back.  from_socket counts the older     *)
+(*     one, so its late mark only brings the count back to 0.  The order   *)
+(*     holds and nothing is lost (_toomany).  A datagram that cannot be    *)
+(*     held back is still dropped, with 1 taken from from_socket           *)
+(*     (nxt_port_drop_ahead() 2084; _suspfail).                            *)
+(* The model has every datagram of kind "R" followed by its mark.  A       *)
+(* datagram whose mark never comes is not in the model.  A datagram that   *)
+(* the reader refuses for its control data is not in the model either.     *)
+(* nxt_unit_ctx_port_recv() did not change: on a second datagram ahead of  *)
+(* its mark it answers NXT_UNIT_ERROR (src/nxt_unit.c:9501-9504).          *)
 (***************************************************************************)
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
@@ -110,19 +131,22 @@ CONSTANTS
     MaxFd,          \* NXT_PORT_MAX_FD_MSGS (128 in src/nxt_port.h:397)
     MaxAllocFail,   \* allocation or dup failures the environment injects
     PeerCanDie,     \* TRUE: the peer can die, and sends then fail outright
-    \* Switch.  FALSE is master at the pin; TRUE is the pull request head.
+    \* Switch.  FALSE is master f4c3d9de9; TRUE is the pull request head.
     PrepareFirst,   \* reserve, allocate and dup before the mark is published
-    \* The reader's answer to a datagram it drops before its mark
-    \* (freeunit#1122): "base" keeps from_socket as it is (ba6ded07),
-    \* "neg" takes 1 from it (e878fdc9), "ordered" counts a drop behind a
-    \* suspended datagram on that datagram (cb64e8de).
+    \* The reader's answer to a datagram that comes before its mark and
+    \* that it cannot hold back: "base" drops it and keeps from_socket as it
+    \* is (ba6ded07), "neg" takes 1 from it (76ae5872), "ordered" counts a
+    \* drop behind a suspended datagram on that datagram (b9a6ea0c),
+    \* "handle" handles the suspended datagram at once and holds the new
+    \* one back (f759688f, master f4c3d9de9).
     ReaderFix,
     MaxSuspFail     \* failures to allocate the suspended message
 
 ASSUME RingCap \in Nat \ {0} /\ SockCap \in Nat \ {0} /\ MaxFd \in Nat \ {0}
 ASSUME MaxAllocFail \in Nat
 ASSUME PeerCanDie \in BOOLEAN /\ PrepareFirst \in BOOLEAN
-ASSUME ReaderFix \in {"base", "neg", "ordered"} /\ MaxSuspFail \in Nat
+ASSUME ReaderFix \in {"base", "neg", "ordered", "handle"}
+ASSUME MaxSuspFail \in Nat
 
 Threads == 1..Len(Plan)
 Ids == UNION {{<<t, i>> : i \in 1..Len(Plan[t])} : t \in Threads}
@@ -153,7 +177,7 @@ VARIABLES
     refused,     \* sends that the caller got back (NXT_ERROR or NXT_AGAIN)
     delivered,   \* the messages the reader processed, in order
     dropped,     \* accepted messages that the error handler dropped
-    lost,        \* datagrams the reader dropped ("too many suspend")
+    lost,        \* datagrams the reader dropped
     tooMany      \* the reader met a second datagram with no mark
 
 portV == <<pmsgs, fdMsgs, resv, wready>>
@@ -195,7 +219,7 @@ Init ==
 (* Sender threads.                                                         *)
 (***************************************************************************)
 
-\* A small message goes into the ring: nxt_port_queue_send() at 401 (409 at
+\* A small message goes into the ring: nxt_port_queue_send() at 419 (409 at
 \* 1e4b7712b).  A full ring answers NXT_AGAIN to the caller.
 SendQ(t) ==
     /\ sp[t].pc = "next"
@@ -213,7 +237,7 @@ SendQ(t) ==
     /\ UNCHANGED <<sock, portV, wh, rd, errPending, errEng, errRan, dead, allocFails,
                    delivered, dropped, lost, tooMany>>
 
-\* A message for the socket starts.  Master goes to the mark at once (441).
+\* A message for the socket starts.  Master goes to the mark at once (459).
 \* The pull request calls nxt_port_msg_prepare() first (468 at 1e4b7712b).
 \* For a message with a descriptor, that takes a place under the bound
 \* under write_mutex (257-281 at 1e4b7712b), or refuses the message.
@@ -256,8 +280,8 @@ Prep(t) ==
     /\ UNCHANGED <<ring, sock, pmsgs, wready, wh, rd, errPending, errEng, errRan, dead,
                    accepted, delivered, dropped, lost, tooMany>>
 
-\* The READ_SOCKET mark: nxt_port_queue_send() at 443 (475 at 1e4b7712b).
-\* A full ring answers NXT_AGAIN.  Master returns (453).  The pull request
+\* The READ_SOCKET mark: nxt_port_queue_send() at 461 (475 at 1e4b7712b).
+\* A full ring answers NXT_AGAIN.  Master returns (471).  The pull request
 \* releases the prepared copy and its place first (481-490 at 1e4b7712b).
 Mark(t) ==
     /\ sp[t].pc = "mark"
@@ -274,9 +298,9 @@ Mark(t) ==
     /\ UNCHANGED <<sock, pmsgs, wready, wh, rd, errPending, errEng, errRan, dead,
                    allocFails, accepted, delivered, dropped, lost, tooMany>>
 
-\* nxt_port_msg_chk_insert(), one write_mutex section (583; 634 at
+\* nxt_port_msg_chk_insert(), one write_mutex section (601; 634 at
 \* 1e4b7712b).  Inline when the socket is writable and port->messages is
-\* empty.  Otherwise master tests the bound (604) and allocates (621), and
+\* empty.  Otherwise master tests the bound (622) and allocates (639), and
 \* can refuse with its mark already in the ring.  The pull request queues
 \* the prepared copy as it is: no bound test, no allocation, no second
 \* count (654, 674, nxt_port_msg_fd_count_locked() 1891 at 1e4b7712b).
@@ -314,8 +338,8 @@ Chk(t) ==
                    delivered, dropped, lost, tooMany>>
 
 \* The inline sendmsg(): nxt_port_write_msgs() with data != NULL, the call
-\* at 468 (514 at 1e4b7712b), the send at 1249 (1396 at 1e4b7712b).
-\*   - Fails outright (1389; 1549 at 1e4b7712b): the error handler is queued
+\* at 486 (514 at 1e4b7712b), the send at 1267 (1396 at 1e4b7712b).
+\*   - Fails outright (1407; 1549 at 1e4b7712b): the error handler is queued
 \*     and the caller gets NXT_ERROR.  The pull request then releases the
 \*     prepared copy (517 at 1e4b7712b): step ErrU.
 \*   - Sent: master is done.  The pull request still holds the place of the
@@ -343,9 +367,9 @@ Inline(t) ==
     /\ UNCHANGED <<errEng, ring, pmsgs, fdMsgs, resv, wh, rd, errRan, dead, allocFails,
                    delivered, dropped, lost, tooMany>>
 
-\* After EAGAIN: nxt_port_msg_insert_tail() (call 1425, function 1838; 1585
+\* After EAGAIN: nxt_port_msg_insert_tail() (call 1443, function 1856; 1585
 \* and 2029 at 1e4b7712b), one write_mutex section.  Master tests the bound
-\* again (1846) and allocates (1863), and a refusal returns NXT_ERROR with
+\* again (1864) and allocates (1881), and a refusal returns NXT_ERROR with
 \* the mark in the ring.  The pull request skips the bound test for a copy
 \* with fd_reserved (2037 at 1e4b7712b) and does not allocate (2055).
 Again(t) ==
@@ -440,7 +464,7 @@ SendM(t) ==
 (***************************************************************************)
 
 \* nxt_port_write_handler() -> nxt_port_write_msgs() with data == NULL:
-\* nxt_port_msg_first() under write_mutex (1193; 1340 at 1e4b7712b).
+\* nxt_port_msg_first() under write_mutex (1211; 1340 at 1e4b7712b).
 WhPick ==
     /\ wh.pc = "idle"
     /\ wready
@@ -451,9 +475,9 @@ WhPick ==
                    allocFails, accepted, refused, delivered, dropped, lost,
                    tooMany>>
 
-\* The sendmsg() of the write handler (1249; 1396 at 1e4b7712b).  A failed
+\* The sendmsg() of the write handler (1267; 1396 at 1e4b7712b).  A failed
 \* send leaves the message in port->messages and queues the error handler
-\* (1389-1401, "fail:" 1512; 1549-1561, 1672 at 1e4b7712b).
+\* (1407-1419, "fail:" 1530; 1549-1561, 1672 at 1e4b7712b).
 WhSend ==
     /\ wh.pc = "picked"
     /\ IF dead
@@ -472,7 +496,7 @@ WhSend ==
                    accepted, refused, delivered, dropped, lost, tooMany>>
 
 \* nxt_port_msg_fd_uncount() and nxt_port_msg_close_fd() after the send
-\* (1274; 1434-1436 at 1e4b7712b).
+\* (1292; 1434-1436 at 1e4b7712b).
 WhUncount ==
     /\ wh.pc = "sent"
     /\ LET hit == {k \in DOMAIN pmsgs : pmsgs[k].id = wh.id /\ pmsgs[k].fd} IN
@@ -485,7 +509,7 @@ WhUncount ==
                    allocFails, accepted, refused, delivered, dropped, lost,
                    tooMany>>
 
-\* nxt_queue_remove() under write_mutex (1357; 1517 at 1e4b7712b).
+\* nxt_queue_remove() under write_mutex (1375; 1517 at 1e4b7712b).
 WhRemove ==
     /\ wh.pc = "unc"
     /\ pmsgs' = RemoveId(pmsgs, wh.id)
@@ -504,7 +528,7 @@ Poller ==
                    errRan, dead, allocFails, accepted, refused, delivered,
                    dropped, lost, tooMany>>
 
-\* nxt_port_error_handler() (2998; 3190 at 1e4b7712b): under write_mutex
+\* nxt_port_error_handler() (3074; 3190 at 1e4b7712b): under write_mutex
 \* it uncounts and drops every entry of port->messages.  It does not touch
 \* the ring, the reservations of other threads or a message in flight.
 ErrHandler ==
@@ -534,12 +558,13 @@ PeerDies ==
 rdOther == <<sp, wh, portV, errPending, errEng, errRan, dead, allocFails, accepted,
              refused, dropped>>
 
-\* from_socket == 0: read the ring (2104-2128; 2296-2322 at 1e4b7712b,
-\* nxt_unit.c:9245).  A mark adds 1 to from_socket.  An empty ring sends
-\* the reader to the socket; read_ready can be set even when the socket
-\* is empty.
-\* No mark pending: from_socket is 0, or below 0 with ReaderFix "neg" or
-\* "ordered" (marks of dropped datagrams are next).
+\* The line numbers of the reader are of master f4c3d9de9 only.
+\* from_socket <= 0: read the ring (2138-2168, nxt_unit.c:9411).  A mark
+\* adds 1 to from_socket (2159).  An empty ring sends the reader to the
+\* socket; read_ready can be set even when the socket is empty.
+\* No mark pending: from_socket is 0, or below 0 when the marks of
+\* datagrams that were dropped or handled early are next (every ReaderFix
+\* but "base").
 NoMarkPending == IF ReaderFix = "base" THEN rd.fs = 0 ELSE rd.fs <= 0
 
 RdRing ==
@@ -557,8 +582,8 @@ RdRing ==
                         /\ rd' = rd
     /\ UNCHANGED <<sock, lost, tooMany, rdOther>>
 
-\* from_socket > 0 and a suspended datagram: use it (2133-2152;
-\* 2325-2345 at 1e4b7712b, nxt_unit.c:9220-9242).
+\* from_socket > 0 and a suspended datagram: use it (2173-2197,
+\* nxt_unit.c:9386-9408).
 RdSusp ==
     /\ ~dead
     /\ rd.fs > 0
@@ -568,12 +593,14 @@ RdSusp ==
                          !.susp = NoMsg, !.da = 0]
     /\ UNCHANGED <<ring, sock, lost, tooMany, rdOther>>
 
-\* recvmsg() on the socket (2203; 2395 at 1e4b7712b, nxt_unit.c:9277).
-\*   - from_socket > 0: the datagram answers the oldest mark (2328; 2520).
-\*   - from_socket == 0: the datagram came before its mark.  It is
-\*     suspended (2278-2325; 2470-2517).  A second one is dropped with the
-\*     alert "too many suspend messages" (2304; 2496), and libunit answers
-\*     NXT_UNIT_ERROR (nxt_unit.c:9335).
+\* recvmsg() on the socket (2248, nxt_unit.c:9443).
+\*   - from_socket > 0: the datagram answers the oldest mark (2404).
+\*   - from_socket <= 0: the datagram came before its mark.  It is
+\*     suspended (2332-2401).  When one is suspended already, master
+\*     handles that older one now and holds the new one back (2366-2399,
+\*     "handle").  Before f759688f the router dropped the new one with the
+\*     alert "too many suspend messages" ("base", "neg", "ordered").
+\*     libunit answers NXT_UNIT_ERROR (nxt_unit.c:9501).
 RdSock ==
     /\ ~dead
     /\ sock # <<>>
@@ -586,14 +613,21 @@ RdSock ==
           /\ rd.pc = "sock"
           /\ IF rd.susp = NoMsg
                THEN \/ /\ rd' = [rd EXCEPT !.susp = Head(sock), !.pc = "ring"]
-                       /\ UNCHANGED <<lost, tooMany>>
-                    \* The suspended message cannot be allocated (2296).
+                       /\ UNCHANGED <<lost, tooMany, delivered>>
+                    \* The suspended message cannot be allocated (2341-2361).
                     \/ /\ rd.sf < MaxSuspFail
                        /\ rd' = [rd EXCEPT !.pc = "ring", !.sf = rd.sf + 1,
                                             !.fs = IF ReaderFix = "base"
                                                    THEN rd.fs ELSE rd.fs - 1]
                        /\ lost' = lost \cup {Head(sock)}
                        /\ tooMany' = tooMany
+                       /\ delivered' = delivered
+               ELSE IF ReaderFix = "handle"
+               THEN /\ delivered' = Append(delivered, rd.susp)
+                    /\ rd' = [rd EXCEPT !.pc = "ring", !.susp = Head(sock),
+                                         !.fs = rd.fs - 1 - rd.da, !.da = 0]
+                    /\ lost' = lost
+                    /\ tooMany' = TRUE
                ELSE /\ rd' = [rd EXCEPT !.pc = "ring",
                                 !.fs = IF ReaderFix = "neg" THEN rd.fs - 1
                                        ELSE rd.fs,
@@ -601,7 +635,7 @@ RdSock ==
                                        ELSE rd.da]
                     /\ lost' = lost \cup {Head(sock)}
                     /\ tooMany' = TRUE
-          /\ delivered' = delivered
+                    /\ delivered' = delivered
     /\ sock' = Tail(sock)
     /\ UNCHANGED <<ring, rdOther>>
 
@@ -665,7 +699,8 @@ PlanFFQ == << <<"F", "Q">>, <<"F", "F">> >>
 PlanOrder == << <<"S">>, <<"Q", "S">> >>
 \* One peer sends two datagrams ahead of their marks, then the first
 \* mark, a small message and the second mark.  The reader suspends the
-\* first datagram and drops the second ("too many suspend messages").
+\* first datagram.  On master it handles the first when the second comes.
+\* Before f759688f it dropped the second ("too many suspend messages").
 PlanTooMany == << <<"R", "R", "M", "Q", "M">> >>
 \* One datagram ahead of its mark, then the mark and a small message.  The
 \* reader can fail to allocate the suspended message and drop it.
@@ -724,6 +759,9 @@ NoReservationLeft == Quiescent => resv = {}
 
 \* The reader never meets a second datagram with no mark.
 OneSuspended == ~tooMany
+
+\* The reader drops no datagram.
+NoneLost == lost = {}
 
 \* No message is processed twice.
 NoDupDelivery ==
