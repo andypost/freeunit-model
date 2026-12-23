@@ -65,7 +65,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="row" id="back" hidden><button id="out" data-t>Back out</button><span><span data-t>Inside:</span> <button id="where" class="plain"></button></span></div>
 <div id="panel">
 <div data-p="play" hidden><p class="note" id="hint" data-t>This is FreeUnit, a program that answers requests to websites. Press a cloud to come closer, drag to turn.</p><div class="row" id="scen"></div>
-<div class="row tools"><button id="next" data-t>Next scenario</button><button id="pause" aria-pressed="false" data-t>Pause</button><button id="names" aria-pressed="true" data-t>Words</button><a href="https://andypost.github.io/freeunit-model/" data-t>About the model</a></div></div>
+<div class="row tools"><button id="next" data-t>Next scenario</button><button id="pause" aria-pressed="false" data-t>Pause</button><button id="names" aria-pressed="true" data-t>Names</button><a href="https://andypost.github.io/freeunit-model/" data-t>About the model</a></div></div>
 <div data-p="here" hidden><div class="row" id="near"></div><p class="note" id="ways"></p></div>
 <div data-p="checks" hidden><div class="row" id="which"></div><div class="list" id="rows"></div></div>
 <div data-p="tries" hidden><p class="note" data-t>From an idea to FreeUnit. The denser the cloud, the closer it is.</p><div class="row" id="stages"></div><div class="list" id="tries"></div></div>
@@ -187,7 +187,7 @@ const fill=s=>tr(s).replace('{closed}',tally('closed')).replace('{open}',tally('
 const END='That is the whole scenario. It starts again soon, or take the next one.';
 function step(){const s=steps[st];if(!s)return;
  if(!st&&over&&!inn&&steps.length>1){over=false;left=9;said=END;$('say').textContent=tr(END);$('say').removeAttribute('data-n');return}
- if(!st)clean();over=st===steps.length-1;left=s.t;said=s.say;$('say').textContent=fill(said);if(inn||steps.length<2)$('say').removeAttribute('data-n');else $('say').dataset.n=(st+1)+'/'+steps.length;
+ if(!st)clean();over=st===steps.length-1;left=s.t;said=s.say;$('say').textContent=fill(said);if(inn||steps.length<2)$('say').removeAttribute('data-n');else $('say').dataset.n=(st+1)+'/'+steps.length;sayWords();
  for(const [d,op,...a] of s.do){const f=()=>OPS[op]?.(fix(a[0]),...a.slice(1));d?later(d,f):f()}st=(st+1)%steps.length}
 function run(s){steps=s;st=0;over=false;step()}
 function play(k){cur=k;mark='all';if(beadTab(sel))pick(null);document.querySelectorAll('#scen button').forEach(b=>{const y=!inn&&b.dataset.k===k;b.setAttribute('aria-pressed',y);if(y)b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-60});run(SC[k].steps)}
@@ -284,7 +284,9 @@ const tint=n=>[0,1,2].map(j=>KINDS.reduce((s,k,i)=>s+n.w[i]*pal[k][j],0));
 /* ---------- Camera ---------- */
 const cam={y:-.42,p:.24,ty:-.42,c:[0,0,0],D:0,near:null};let W=1,H=1,dpr=1,q=1,V=[],F=2.1,shift=0,room=1;
 function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2)*q;cv.width=W*dpr;cv.height=H*dpr;port=W<H;measure()}
-function measure(){const f=$('foot').offsetHeight;shift=(f-(inn?98:96))/H;room=1-(f-(inn?-58:46))/H}
+/* where the words of the caption begin: they stand at the bottom of their box */
+let sayTop=1e9;const sayWords=()=>{const r=document.createRange();r.selectNodeContents($('say'));sayTop=$('say').hidden?1e9:r.getBoundingClientRect().top||1e9};
+function measure(){const f=$('foot').offsetHeight;sayWords();shift=(f-(inn?98:96))/H;room=1-(f-(inn?-58:46))/H}
 const fit=()=>{const hv=room*.94;return port?Math.max(F*12/hv,F*9.6*H/W):Math.max(F*11/hv,F*13*H/W)};
 let zoom=1;
 const goal=()=>{const c=port?[0,0,0]:[-.9,0,0];const o=inn&&N[inn]?.x||c,n=N[cam.near],k=n?Math.max(0,Math.min(1,(.95-zoom)/.4)):0;return{c:o.map((v,i)=>v+((n?n.x[i]:v)-v)*k),D:fit()*unit(inn)*zoom}};
@@ -354,8 +356,8 @@ function label(){const used=[],list=$('foot').className==='big'&&!sel;
   const st=FADE[n.o.st]&&!list?tr(n.o.st):'',nm=tr(n.o.n)+(n.num?' · '+Math.round(n.num.a+(n.num.b-n.num.a)*n.num.u)+' '+tr(n.num.unit):'');const say=nm+(st?' · '+st:'')+(n.o.in&&up1(n.id)===inn?', '+tr('opens'):'');const text=nm+(st?'\n'+st:'');if(e.textContent!==text){e.textContent=text;n.lw=0}if(e.ariaLabel!==say)e.ariaLabel=say;if(!n.lw){n.lw=e.offsetWidth;n.lh=st?36:18}
   const rad=n.o.k==='shell'?0:n.r*F*H/2/s[2]*.78,x=Math.max(6,Math.min(W-n.lw-6,s[0]-n.lw/2));let y=s[1]+rad+3;const y0=y;
   for(let g=0,b;g<9&&(b=used.find(b=>y<b[1]+b[3]&&b[1]<y+n.lh&&x<b[0]+b[2]+6&&b[0]<x+n.lw+6));g++)y=b[1]+b[3];
-  /* above a list the scene is small: a name too far from its cloud is left out */
-  const far=list&&y-y0>20&&n.id!==sel;if(!far)used.push([x,y,n.lw,n.lh]);n.lx=far?null:[x,y];
+  /* above a list the scene is small: a name too far from its cloud is left out, and so is one that would lie on the caption */
+  const far=n.id!==sel&&(list&&y-y0>20||y+n.lh>sayTop&&document.activeElement!==e);if(!far)used.push([x,y,n.lw,n.lh]);n.lx=far?null:[x,y];
   e.className=(n.id===sel?'on':'')+(n.o.in&&up1(n.id)===inn?' deep':'');e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   const seen=(far?0:1)*(showNames||n.id===sel||document.activeElement===e?1:0)*(1-n.b)*(n.a<.4?0:1);e.style.visibility=!far&&!n.dead&&n.a>=.4&&n.b<.6?'visible':'hidden';e.style.opacity=seen*Math.max(.75,Math.min(1,1.6-s[2]/70))}}
 
@@ -408,7 +410,7 @@ function shown(){const big=['checks','tries','fixes','cases','agent'].includes(t
 /* What is here: go in or come near without touching the scene */
 function near(){const I=inn&&inOf(inn),all=I?Object.keys(I.nodes).map(k=>[inn+'/'+k,I.nodes[k]]):[...Object.entries(S.nodes),...Object.entries(DATA.extra)];
  $('near').replaceChildren(...all.sort((a,b)=>!!b[1].in-!!a[1].in).map(([id,o])=>{const b=document.createElement('button');b.textContent=tr(o.n);b.dataset.id=id;if(o.in){b.className='deep';b.ariaLabel=tr(o.n)+', '+tr('opens')}b.onclick=e=>{byKey=e.detail===0;tap(id);byKey=false};return b}));
- const have=new Set(I?I.links.map(l=>I.ways?.[l]||'stream'):[...S.links,...DATA.tied].map(l=>DATA.ways[l]||'stream'));$('ways').textContent=have.size>1?tr('Links')+': '+WAYS.filter(w=>have.has(w)).map(w=>tr(WNAME[w])).join(', ')+'.':''}
+ const have=new Set(I?I.links.map(l=>I.ways?.[l]||'stream'):[...S.links,...DATA.tied].map(l=>DATA.ways[l]||'stream'));$('ways').textContent=have.size>1?tr('Links')+': '+WAYS.filter(w=>have.has(w)).map(w=>tr(WNAME[w]).replace(/\s*[:：]\s*(.+)/,' ($1)')).join(', ')+'.':''}
 let only='all';
 /* Chips with counts, for the lists */
 const sift=(box,rows,key,now,set,name=k=>tr(k))=>{const n={all:rows.length};for(const c of rows)n[key(c)]=(n[key(c)]||0)+1;
