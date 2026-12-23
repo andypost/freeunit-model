@@ -3,9 +3,9 @@
 `freeunit-model` serves as an architectural testbed for prototyping performance improvements before proposing them to the FreeUnit C codebase.
 
 !!! warning "What is in master and what is a proposal"
-    Checked against FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3d`:
+    Checked against FreeUnit master `f4c3d9de91e0657464e5ea6eb2fbcd3986386738`:
 
-    - **In master**: the producer-side doorbell rule of `nxt_app_queue_send_bound()` (`src/nxt_app_queue.h:82-144`): one reader rings on the `0 -> 1` transition of `notified`; more readers ring when the item lands below `depth_bound` (`nxt_app_queue_notify_decision`, `:72-76`; the bound is `processes * threads` or the number of registered readers, `src/nxt_router.c:8725-8746`). The signalfd `EAGAIN` classification (PR 776) is in master.
+    - **In master**: the producer-side doorbell rule of `nxt_app_queue_send_bound()` (`src/nxt_app_queue.h:82-144`): one reader rings on the `0 -> 1` transition of `notified`; more readers ring when the item lands below `depth_bound` (`nxt_app_queue_notify_decision`, `:72-76`; the bound is `processes * threads` or the number of registered readers, `src/nxt_router.c:10330-10351`). The signalfd `EAGAIN` classification (PR 776) is in master.
     - **Proposals, not in master**: the worker-side *baton pass* of K1, and K2 single-buffer response framing (`NXT_PHP_RESPONSE_ROOM` does not exist in master). The sections below describe them as proposals.
 
 ---
@@ -61,8 +61,8 @@ Run `uv run unit-model benchmark-optimizations`:
 ## K2: Single-Buffer Response Framing (proposal, not in master)
 
 ### What master does
-`libunit` sends one port message per application write (`nxt_unit_response_write_nb`, `src/nxt_unit.c:3849-3936`):
-1. The header buffer is at least `NXT_UNIT_RESPONSE_PLAIN_ALLOC` = 1008 bytes (`src/nxt_unit.c:2949-2951`). The first write rides in it as piggyback content when it fits the room left behind the fields; if the buffer is plain-sized (<= 1024 bytes) and the write does not fit, the header goes alone (`:3873-3900`). The message carries no last flag.
+`libunit` sends one port message per application write (`nxt_unit_response_write_nb`, `src/nxt_unit.c:3920-4007`):
+1. The header buffer is at least `NXT_UNIT_RESPONSE_PLAIN_ALLOC` = 1008 bytes (`src/nxt_unit.c:3012-3014`). The first write rides in it as piggyback content when it fits the room left behind the fields; if the buffer is plain-sized (<= 1024 bytes) and the write does not fit, the header goes alone (`:3873-3900`). The message carries no last flag.
 2. Every later write is one more `DATA` message: plain memory up to 15 bytes, shared memory when a chunk is free, plain fallback up to 1024 bytes, a wait for `SHM_ACK` above that (`nxt_unit_get_outgoing_buf`, `:5805-5912`).
 3. `nxt_unit_request_done()` ends the stream with an empty `DATA` message with the last flag, or sends a never-sent header with the last flag (`:4980-5033`).
 
@@ -73,7 +73,7 @@ K2 would raise the piggyback reserve (`buf_size + reserve`, e.g. 8 KiB) and send
 - Small responses are packed into the same buffer immediately trailing the response headers and complete in **one** message.
 - The router parses headers and body content in a single pass.
 
-Open question: a response that completes in its header message bypasses the compressor's streaming path only if the router handles piggyback content through `nxt_http_comp_compress_app_response` as it does today (`src/nxt_router.c:6589-6610`).
+Open question: a response that completes in its header message bypasses the compressor's streaming path only if the router handles piggyback content through `nxt_http_comp_compress_app_response` as it does today (`src/nxt_router.c:7089-7112`).
 
 ```mermaid
 flowchart LR

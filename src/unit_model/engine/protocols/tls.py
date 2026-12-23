@@ -1,7 +1,7 @@
 """TLS 1.3 handshake, session resumption and shutdown.
 
 FreeUnit's TLS code is src/nxt_openssl.c and src/nxt_tls.h (there is no
-nxt_conn_tls.c).  Read at FreeUnit master 944a356d5:
+nxt_conn_tls.c).  Read at FreeUnit master f4c3d9de9:
 
 - Full TLS 1.3 handshake (1.5 RTT).
 - Session ticket resumption (1.0 RTT).  With "tickets" configured the keys
@@ -189,7 +189,7 @@ def tls_shutdown_action(
 ) -> str:
     """What nxt_openssl_conn_io_shutdown() does when a TLS connection closes.
 
-    src/nxt_openssl.c:1459-1517 at FreeUnit master 944a356d5:
+    src/nxt_openssl.c:1459-1517 at FreeUnit master f4c3d9de9:
 
     - "close": no session, or the handshake never completed; SSL_shutdown()
       is not called (:1483-1486).

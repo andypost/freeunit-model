@@ -1,11 +1,11 @@
 """The last process dies: requeue and the acknowledgement deadline.
 
-FreeUnit master 944a356d5:
-- d7b8e49, nxt_router_app_port_close() (src/nxt_router.c:8387-8445): when
+FreeUnit master f4c3d9de9:
+- d7b8e49, nxt_router_app_port_close() (src/nxt_router.c:8872-8930): when
   the last process dies the router reserves a replacement, retracts each
   request still waiting for an acknowledgement, parks the ones it won in
   app->requeue_req and sends them again once the replacement registers.
-- cea341c, nxt_router_app_timeout() (src/nxt_router.c:9880-9990) with
+- cea341c, nxt_router_app_timeout() (src/nxt_router.c:10837-10985) with
   NXT_APP_ACK_TIMEOUT 5000 ms (src/nxt_router.h:160): a request still in
   the queue waits; one a worker took and did not acknowledge gets an alert
   at the first expiry and 503 at the second.
@@ -137,7 +137,7 @@ def test_queued_request_waits_past_the_deadline():
 
 def test_acknowledgement_disarms_the_deadline():
     # nxt_router_req_headers_ack_handler() disables r->timer when "timeout"
-    # is 0 (src/nxt_router.c:7049-7056): a served request leaves no timer,
+    # is 0 (src/nxt_router.c:7362-7369): a served request leaves no timer,
     # so the clock does not run to the 5 s deadline.
     loop, shm, listener, router = _setup()
     _add_worker(loop, shm, router, 1)

@@ -50,7 +50,7 @@ class Connection:
     # One request at a time (h1p->request on master).  A request that
     # arrives while one is in progress waits here, in arrival order, as
     # pipelined bytes wait in c->read until nxt_h1p_keepalive() starts the
-    # next request (src/nxt_h1proto.c:2814-2830 at master f87172a9f).
+    # next request (src/nxt_h1proto.c:2838-2854 at master f4c3d9de9).
     request_in_progress: bool = False
     pipelined: Deque[Callable[[], None]] = field(default_factory=deque)
 
@@ -160,7 +160,7 @@ class Listener:
         stream: int = 0,
     ) -> None:
         """nxt_http_request_header_send: the status line and fields go out
-        once, before any body byte (src/nxt_router.c:6618)."""
+        once, before any body byte (src/nxt_router.c:7130)."""
         if conn.closing:
             self.loop.record_trace(
                 f"engine_{conn.engine_id}",
@@ -280,8 +280,8 @@ class Listener:
         """A pipelined request waits until the request in progress ends.
 
         On master the next request starts only from nxt_h1p_keepalive(),
-        after the request before it closed (src/nxt_h1proto.c:2658, 2822-2829
-        at master f87172a9f).
+        after the request before it closed (src/nxt_h1proto.c:2682, 2846-2853
+        at master f4c3d9de9).
         """
         conn.pipelined.append(start)
         self.loop.record_trace(
@@ -294,10 +294,10 @@ class Listener:
     def _start_next_request(self, conn: Connection) -> None:
         """The request ends when its last buffer is written:
         nxt_http_request_done() calls nxt_http_request_close_handler()
-        (src/nxt_http_request.c:1206-1214), which calls nxt_h1p_request_close()
-        (src/nxt_http_request.c:1289).  With keep-alive, nxt_h1p_keepalive()
+        (src/nxt_http_request.c:1231-1239), which calls nxt_h1p_request_close()
+        (src/nxt_http_request.c:1314).  With keep-alive, nxt_h1p_keepalive()
         starts the next request if the input buffer holds one, "h1p
-        pipelining" (src/nxt_h1proto.c:2658, 2814-2830 at master f87172a9f).
+        pipelining" (src/nxt_h1proto.c:2682, 2838-2854 at master f4c3d9de9).
         """
         conn.request_in_progress = False
         if not conn.pipelined:
@@ -338,7 +338,7 @@ class Listener:
         conn.request_in_progress = False
         # Pipelined bytes in c->read go with the connection: without
         # keep-alive nxt_h1p_request_close() shuts it down
-        # (src/nxt_h1proto.c:2660-2663 at master f87172a9f).
+        # (src/nxt_h1proto.c:2684-2687 at master f4c3d9de9).
         dropped = len(conn.pipelined)
         conn.pipelined.clear()
         if conn.conn_id in self.connections:

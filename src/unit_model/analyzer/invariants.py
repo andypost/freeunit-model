@@ -1,18 +1,18 @@
 """FreeUnit Invariant Verification Engine (Model B).
 
-The invariants describe FreeUnit master 42251f7c9e366df31a2e70a5da3679a2fa855b3d:
+The invariants describe FreeUnit master f4c3d9de91e0657464e5ea6eb2fbcd3986386738:
 1. INV-1-HEADER-ONCE: a response header goes to the client exactly once and
    before any body byte (nxt_router_response_ready_handler parses the header
    on the first message and sends it before the body parts,
-   src/nxt_router.c:6543-6618; later messages take the r->header_sent branch,
-   src/nxt_router.c:6512-6540).  The FIFO order of a stream's parts is the
+   src/nxt_router.c:7036-7130; later messages take the r->header_sent branch,
+   src/nxt_router.c:7008-7035).  The FIFO order of a stream's parts is the
    same property: body parts are delivered in message order.
 2. INV-2-NO-UAF: process teardown leaves no dangling port references
    (issue #195); asserted by the chaos tests, not by this trace walk.
 3. INV-3-NO-LEAK: every shared memory chunk is released once the system is
-   quiescent.  The worker releases request chunks (src/nxt_unit.c:2621-2627),
+   quiescent.  The worker releases request chunks (src/nxt_unit.c:2684-2690),
    the router releases response chunks after the client write
-   (nxt_port_mmap_buf_completion, src/nxt_port_memory.c:167-240).
+   (nxt_port_mmap_buf_completion, src/nxt_port_memory.c:167-275).
 4. INV-4-PROGRESS: every dispatched stream completes (last message) or fails
    with an error status.
 5. INV-5-CONN-FSM: no write to a connection after it closed.

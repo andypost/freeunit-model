@@ -1,6 +1,6 @@
 """Verification Test: Request Path Limits (FreeUnit issue 923, 1.37.2).
 
-Two limits that FreeUnit master has, read at master f87172a9f:
+Two limits that FreeUnit master has, read at master f4c3d9de9:
 
 - A header name is at most 255 bytes on both sides of the port boundary.
   nxt_unit_field_t.name_length is a uint8_t (src/nxt_unit_field.h:27).
@@ -11,7 +11,7 @@ Two limits that FreeUnit master has, read at master f87172a9f:
   docs/verification/request-path-limits.md).
 - A pass to a target that the application does not have is declined, and
   the request gets 404 (nxt_router_application_init(),
-  src/nxt_router.c:4508-4515; nxt_http_pass_query(),
+  src/nxt_router.c:4658-4665; nxt_http_pass_query(),
   src/nxt_http_route.c:1488-1493).
 
 Each test also checks with the invariant checker that the stream ends and
@@ -182,7 +182,7 @@ def test_response_header_name_by_module(module, status, mechanism, length):
     worker_inits = [r.details["status"] for r in loop.get_trace() if r.action == "response_init"]
     if mechanism == "rpc_error":
         # The module ends the request with an error; the router answers 503
-        # (nxt_router_response_error_handler, src/nxt_router.c:7085).
+        # (nxt_router_response_error_handler, src/nxt_router.c:7398).
         assert failed == [503]
         assert worker_inits == []
         assert "rpc_error_sent" in acts
@@ -269,9 +269,9 @@ def test_default_single_target():
 # On master an error answer that the router makes with the header unsent
 # keeps the connection in keep-alive: nxt_http_request_error() does not
 # clear h1p->keepalive and sets a Content-Length (src/nxt_http_error.c:36-76,
-# src/nxt_http_request.c:919-938 at master f87172a9f).  The request then
+# src/nxt_http_request.c:936-955 at master f4c3d9de9).  The request then
 # closes through nxt_h1p_request_close(), and nxt_h1p_keepalive() starts the
-# pipelined request (src/nxt_h1proto.c:2657-2658, 2819-2829).  So the request
+# pipelined request (src/nxt_h1proto.c:2681-2682, 2843-2853).  So the request
 # behind a 404 or a 503 is served on the same connection.  The 500 of the PHP
 # module and the 200 of Go are responses of the application.  They keep the
 # connection as any response does.

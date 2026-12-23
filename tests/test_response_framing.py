@@ -1,14 +1,14 @@
 """Response framing as libunit does it in FreeUnit master.
 
-Checked against master 42251f7c9e366df31a2e70a5da3679a2fa855b3d:
-- nxt_unit_response_write_nb(), src/nxt_unit.c:3849-3936: the first write
+Checked against master f4c3d9de91e0657464e5ea6eb2fbcd3986386738:
+- nxt_unit_response_write_nb(), src/nxt_unit.c:3920-4007: the first write
   rides in the header buffer as piggyback content when it fits the room
   left; with a plain-sized header buffer (<= 1024 bytes) a write that does
   not fit sends the header alone.  Each later write is a message of its own.
-- nxt_unit_request_done(), src/nxt_unit.c:4980-5033: a header that was
+- nxt_unit_request_done(), src/nxt_unit.c:5089-5142: a header that was
   never sent goes with the last flag; otherwise an empty DATA message with
   the last flag ends the stream.
-- nxt_unit_get_outgoing_buf(), src/nxt_unit.c:5805-5912: up to 15 bytes, or
+- nxt_unit_get_outgoing_buf(), src/nxt_unit.c:5937-6061: up to 15 bytes, or
   any plain-sized buffer on the socket, is plain; up to 1024 bytes probes
   shared memory and falls back to plain; more than 1024 bytes waits for a
   shared memory ack.
@@ -273,12 +273,12 @@ def test_header_only_last_message_completes_client_response():
     """A response with no body ends with the header message alone.
 
     The worker sends the header with the last flag (nxt_unit_request_done(),
-    src/nxt_unit.c:5050-5056 at master f87172a9f).  In
+    src/nxt_unit.c:5121-5127 at master f4c3d9de9).  In
     nxt_router_response_ready_handler() the last flag chains
-    nxt_http_buf_last(r) behind the message buffer (src/nxt_router.c:6626-6636).
+    nxt_http_buf_last(r) behind the message buffer (src/nxt_router.c:6936-6946).
     After the header parse the empty header buffer is completed
-    (src/nxt_router.c:6732-6744) and the last buffer goes to the client with
-    the header (src/nxt_router.c:6820).  So the client response
+    (src/nxt_router.c:7042-7054) and the last buffer goes to the client with
+    the header (src/nxt_router.c:7130).  So the client response
     completes and the connection returns to keep-alive.
     """
     from unit_model.analyzer import InvariantChecker
@@ -315,10 +315,10 @@ def test_large_write_takes_a_shorter_run_down_to_min_size():
     """A large write under shared memory pressure takes what is free.
 
     nxt_unit_response_write_nb() asks for at least one chunk per part
-    (src/nxt_unit.c:3880, 3943-3945 at master f87172a9f).  nxt_unit_mmap_get()
+    (src/nxt_unit.c:3913, 3976-3978 at master f4c3d9de9).  nxt_unit_mmap_get()
     takes the first free run of at least min_n chunks, up to n
-    (src/nxt_unit.c:5298-5326), and nxt_unit_get_outgoing_buf() sizes the
-    buffer to the chunks it got (src/nxt_unit.c:5889-5897, 5926-5927).  The write
+    (src/nxt_unit.c:5357-5400), and nxt_unit_get_outgoing_buf() sizes the
+    buffer to the chunks it got (src/nxt_unit.c:5982-5990, 6019-6020).  The write
     goes out in parts that fit, and the response completes.
     """
     from unit_model.analyzer import InvariantChecker

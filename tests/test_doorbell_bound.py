@@ -1,11 +1,11 @@
 """The router's doorbell bound and the worker's flag clear, as in master.
 
-FreeUnit master 944a356d5:
+FreeUnit master f4c3d9de9:
 - nxt_router_app_prepare_request() passes
   max(processes * threads, port_hash_count) to nxt_app_queue_send_bound()
-  (src/nxt_router.c:9365-9394), not depth_bound 1.
+  (src/nxt_router.c:10322-10351), not depth_bound 1.
 - libunit clears "notified" when it reads a READ_QUEUE datagram and then
-  reads the queue again (src/nxt_unit.c:9410-9416).  Draining the queue
+  reads the queue again (src/nxt_unit.c:9576-9582).  Draining the queue
   also clears it (src/nxt_app_queue.h:266-279).
 """
 
