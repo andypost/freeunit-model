@@ -62,7 +62,7 @@ function buildFolk(world, city) {
       bots.forEach(({id}, k) => { const x = boardAt(k); m.box(1.95, .3, .08, SIGN[id], x, 3.36, -1.14, {b: .02}); for (let q = 0; q < 3; q++) m.box(.52, .5, .05, C.cream, x - .62 + q * .62, 1.98 - (q % 2) * .05, -1.13, {rz: (q - 1) * .06, b: .01}); m.ball(.05, C.red, x, 3.12, -1.06); m.box(.14, .5, .14, C.wood3, x, 4.05, -1.25); badge(m, id, x, 4.75, -1.1, .68); });
     });
     const sheets = new Mesher(); bots.forEach((_, k) => sheets.box(1.5, .62, .06, 0xffd873, boardAt(k), 2.78, -1.12, {rz: .02, b: .01})); f.body.add(new T3.Mesh(sheets.build(matStatic).geometry, new T3.MeshBasicMaterial({vertexColors: true})));
-    bots.forEach((x, k) => { x.o = put(f.body, BODY[x.id], boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tag = new T3.Object3D(); x.tag.position.set(boardAt(k), 3.36, -1.08); f.body.add(x.tag); });
+    bots.forEach((x, k) => { x.o = put(f.body, BODY[x.id], boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tags = [[3.36, -1.08], [2.78, -1.06], [-.32, 1.5]].map(([y, z]) => { const t = new T3.Object3D(); t.position.set(boardAt(k), y, z); f.body.add(t); return t; }); });
     const h = halo(0xffc45a, 9, .5); h.position.set(0, 1, -.4); g.add(h);
   }
   const folk = {}, hit = [], hot = [];
@@ -156,7 +156,7 @@ function buildFolk(world, city) {
   const poke = id => { folk[id].touched = clockNow; };
   function light(seen, found, all) { for (const id in lamps) { const on = seen.has(id), l = lamps[id]; l.ball.material = on ? lit : dark; l.glow.visible = on; } hang(found); crown.visible = all; }
   const place = new T3.Vector3();
-  return {draw, path, poke, light, bots: () => bots.map(x => { const q = x.tag.getWorldPosition(place); return [q.x, q.y, q.z]; }), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
+  return {draw, path, poke, light, bots: () => [0, 1, 2].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
     /* the id of a resident, 'toy:<number>', 'tree' or null */
     pick: (x, y) => { ray.setFromCamera({x, y}, world.camera); const h = ray.intersectObjects([...hit, ...toys.map(t => t.grip), trunk]).map(h => h.object.userData.id); return h.find(id => id !== 'tree') || h[0] || null; }};
 }

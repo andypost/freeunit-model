@@ -88,6 +88,7 @@
       const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
       s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); }); box.append(d);
     }
+    box.append(el('p', 'small', T('The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.')));
     if (I18N.code !== 'ru') box.append(el('p', 'small', T('The titles of the jobs are in Russian.')));
     box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
   }
@@ -95,18 +96,21 @@
   const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
   function board() {
     const box = document.querySelector('.crew'); if (!box) return;
-    box.querySelector('.fault').textContent = askedAt && crew.some(c => jobs[c.id] === null) ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
+    box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
     for (const c of crew) {
       const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
-      now.replaceChildren(...(!j ? [] : j.title ? [el('i', '', T('Now:') + ' '), title(j)] : [T('No job right now')])); work.replaceChildren();
+      const w = word(c.id); now.replaceChildren(...(w ? [el('i', w === 'none' ? 'none' : '', T(WORDS[w]))] : []), ...(j && j.title ? [w === 'none' ? '. ' + T('Last seen:') + ' ' : ': ', title(j)] : [])); work.replaceChildren();
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
       if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
     }
   }
+  /* what lies on the table of a bot, in words. Whether it works at this moment nobody can see from here, and the board does not pretend to know. */
+  const WORDS = {job: 'Job', again: 'Once more', free: 'Free', none: 'No data'};
+  function word(id) { const j = jobs[id]; return j === undefined ? '' : !j || j.old ? 'none' : !j.title ? 'free' : j.done.some(x => x.state !== 'accepted' && x.title === j.title) ? 'again' : 'job'; }
   async function ask() {
     board(); if (chosen !== 'bots' || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
-    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); jobs[c.id] = {title: j.job && j.title, next: list(j.next).slice(0, 3), done: list(j.done).slice(0, 5)}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] || null; } }));
-    board();
+    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); jobs[c.id] = {title: j.job && j.title, next: list(j.next).slice(0, 3), done: list(j.done).slice(0, 5)}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }));
+    board(); redraw();
   }
   if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', ask); }
 
@@ -258,7 +262,8 @@
   function redraw() { dirty = true; if (flat()) queueMicrotask(names); }
   try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
   catch (e) { console.warn(e); world = folk = null; }
-  const tags = crew.map(c => { const s = el('span', 'tag', c.name.split(' ')[0]); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return s; });   /* the names on the board, when one stands in front of it */
+  /* on the board, when one stands in front of it: the name, the state in a word, and what the bot is good at; the card says the same to a reader aloud */
+  const tags = ['name', 'word', 'role'].flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, text: () => k === 'name' ? c.name : k === 'role' ? T(c.role) : WORDS[word(c.id)] ? T(WORDS[word(c.id)]) : ''}; }));
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === chosen ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
@@ -314,7 +319,7 @@
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const read = chosen === 'bots' && !flat() ? folk.bots().map(q => world.project(q)) : []; tags.forEach((s, k) => { const q = read[k]; s.hidden = !q; if (q) s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-50%)`; });
+    const read = chosen === 'bots' && !flat() ? folk.bots().map(q => world.project(q)) : []; tags.forEach(({s, text}, k) => { const q = read[k]; s.hidden = !q; if (q) s.textContent = text(); if (q) s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-50%)`; });
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
