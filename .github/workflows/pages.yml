@@ -4,10 +4,11 @@ on:
   push:
     branches: [ "main" ]
   # The state page changes when other repositories change, so it is read again on a
-  # timer. GitHub can delay or drop a run, and it turns the timer off after 60 days with
-  # no activity here; the page then says that it is out of date.
+  # timer. GitHub delays and drops such runs: of the first seven hourly ones, one ran. So
+  # the timer asks three times an hour, to lose less. GitHub turns it off after 60 days
+  # with no activity here. In both cases the page says that it is out of date.
   schedule:
-    - cron: '23 * * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
 
 permissions:
