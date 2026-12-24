@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Первое заклинание</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="A small playable page for newcomers to FreeUnit, in English, Russian, Spanish, German, French and Ukrainian. The player makes a personal seal in the browser, signs a letter to a shared message bus, then casts a spell: a small AI agent loop with adjustable effort, memory, steps and budget. A spend ledger keeps the cost of every model call. Winter forge look with a wax seal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#8fc3cf,#0a2b2a);--bg:light-dark(#fffaf2,#0e2b2a);--deep:light-dark(#f3e6cf,#153936);--ink:light-dark(#1d3138,#eaf4ee);--soft:light-dark(#4b636a,#a9c5bd);--line:light-dark(#cbb893,#35645d);--wax:#a93a2b;--act:light-dark(#a93a2b,#f0a063);--acti:light-dark(#fff,#1c0f06);--paper:light-dark(#fffdf7,#f1e6d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:600;line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:16px;margin:0 0 6px}p{margin:0 0 12px;max-width:66ch}
+section,header{padding:clamp(24px,4vw,52px) max(5vw,16px)}section>div,header>div{max-width:1160px;margin:auto}
+header{background:var(--sky)}#spell{background:var(--bg)}#book{background:var(--deep)}
+.lang{display:flex;justify-content:flex-end}.lang select{width:auto;margin:0 0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,52px);align-items:center}
+#spell .two{align-items:start}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input:not([type=range],[type=checkbox]),textarea{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:500}button.go{background:var(--act);border-color:var(--act);color:var(--acti)}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 -4px 0 var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+label{display:block;font-weight:500;margin-bottom:12px}label input:not([type=range],[type=checkbox]),textarea,select{display:block;width:100%;margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.letter{position:relative;background:var(--paper);color:#1d3138;padding:26px 24px 120px;box-shadow:0 14px 0 -6px rgba(0,30,40,.18);transform:rotate(-.6deg);font-size:18px;min-height:320px}
+.letter p{white-space:pre-wrap;overflow-wrap:anywhere}.letter small{font-size:13px;color:#52646a;display:block;overflow-wrap:anywhere}
+.letter svg{position:absolute;right:22px;bottom:14px;width:112px;height:112px}.crack{display:none}.broken .crack{display:block}.broken svg{transform:rotate(8deg)}
+.state{font-weight:600}.small{font-size:14px;color:var(--soft)}
+.knob{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;margin-bottom:12px}.knob input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--act);margin:0}.knob b{font-variant-numeric:tabular-nums}
+.knob label{margin:0}.knob [type=checkbox]{width:22px;height:22px;vertical-align:-5px;margin:0 6px 0 0;accent-color:var(--act)}
+.notice{padding:10px 14px;border-radius:12px;background:var(--deep);font-size:15px;overflow-wrap:anywhere}
+.price{font-size:20px;font-weight:600;margin:4px 0 14px}
+.bar{height:16px;background:var(--deep);border-radius:8px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;width:0;background:var(--act)}
+ol,ul{list-style:none;margin:0;padding:0}#log li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#log li span{display:block;font-size:14px;color:var(--soft)}
+#bus li{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#bus b{color:var(--act)}
+.big{display:flex;flex-wrap:wrap;gap:12px 48px;margin:0 0 18px}.big strong{display:block;font:600 clamp(26px,4vw,38px)/1.1 Unbounded,sans-serif}
+table{width:100%;border-collapse:collapse;margin-bottom:16px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap;padding-right:0;padding-left:10px;font-variant-numeric:tabular-nums}
+details{margin-top:18px}#limits{margin:0 0 14px}#limits summary{border:2px solid var(--line);border-radius:12px;padding:10px 14px}#limits[open] summary{margin-bottom:12px}#sealbox{margin:0 0 12px}#sealbox .small{color:inherit}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}
+#more{margin:0}#more>summary{display:block;padding:clamp(20px,3vw,36px) max(5vw,16px);border-top:2px solid var(--line)}#more>summary h2{display:list-item;margin:0 0 6px 1.1em;list-style:disclosure-closed inside;margin-left:0}#more[open]>summary h2{list-style-type:disclosure-open}#more>summary span{display:block;max-width:66ch;color:var(--soft)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
+</style></head><body>
+<header><div class="lang"><select id="lang" aria-label="Language" hidden></select></div><div class="two">
+<div>
+ <h1>The first spell</h1>
+ <p>Make your own seal and sign a letter to the Lamplighter. The seal shows at once if somebody changes even one letter.</p>
+ <div id="noseal">
+  <label>Your name in the town <input id="name" maxlength="24" autocomplete="off" placeholder="for example, snow-smith"></label>
+  <button class="go" id="make">Make a seal</button>
+  <p class="small" style="margin-top:12px">The seal is a key in your browser. It can sign, but it cannot be copied. If you clear the data of the browser, the seal is gone.</p>
+ </div>
+ <div id="hasseal" hidden>
+  <p>Your seal: <b id="who"></b></p>
+  <details id="sealbox"><summary>Details</summary>
+   <p class="small">This is the fingerprint of your key, a short number by which others recognize your seal. It is not a secret.<br><code id="fp" style="overflow-wrap:anywhere"></code></p>
+   <p class="small">The key has two halves. The public half goes along with every letter, so that anyone can check the seal. The secret half stays in the browser, and even this page cannot read it.</p>
+   <p class="small">The seal covers the whole line: the time, the name, the number of the letter and the text. Change one letter, and the seal breaks.</p>
+   <p class="small">The name is not protected, anyone can take the same one. Trust the fingerprint, not the name.</p>
+   <p class="small">The key is Ed25519, and the signature has the format of ssh-keygen, so a letter can be checked without this page too.</p>
+  </details>
+  <label>Letter to the Lamplighter <textarea id="text" rows="3" maxlength="400">Please check my practice server: it does not find my page.</textarea></label>
+  <div class="row"><button class="go" id="send">Sign and send the letter</button></div>
+  <div class="row" id="play" hidden><button id="tamper" aria-pressed="false">Change one letter</button><button id="again">Send the same letter again</button><button id="picture">Save the letter as a picture</button></div>
+ </div>
+ <p class="state" id="say" role="status"></p>
+</div>
+<div class="letter" id="letter"><small id="meta">No letter yet</small><p id="body">Your letter will appear here. The pattern on the seal is drawn from your key, everyone has their own.</p>
+ <svg viewBox="0 0 100 100" role="img" aria-label="Wax seal"><path fill="#7f281c" d="M52 5c10-4 17 5 25 8s16 8 15 18 6 16 4 25-10 13-13 21-11 14-20 13-15 7-24 4-12-9-20-13S5 69 7 59 2 41 7 32s13-10 19-17S42 8 52 5"/><circle cx="50" cy="49" r="34" fill="#a93a2b"/><path d="M22 34a34 34 0 0 1 42-16" fill="none" stroke="#e08a78" stroke-width="3" stroke-linecap="round"/><g id="mark" fill="#e9b7a8"></g><path class="crack" d="M58 2 47 27l13 13-19 17 10 16-9 25" fill="none" stroke="#fffdf7" stroke-width="5"/></svg>
+</div></div></header>
+
+<details id="more"><summary><h2>More: a helper with limits</h2><span>Here a model looks for the cause of the trouble, and you decide how much it may spend: steps, tokens, money. Nobody has to do this for the walk.</span></summary>
+<section id="spell"><div>
+<h2>The spell “Find the cause”</h2>
+<p>The model decides where to look, but it has only three actions: read the settings, look into a folder, open a page. The server in this game is not a real one.</p>
+<div class="two"><div>
+ <div class="row" id="presets"></div>
+ <p class="small">Tokens are the small pieces of text that a model reads and writes.</p>
+ <details id="limits"><summary id="mainnums"></summary>
+  <div id="effortbox"><h3>Concentration</h3><p class="small">How long the model thinks before it acts.</p><div class="row" id="efforts"></div></div>
+  <div id="knobs"></div>
+  <h3>Budget: whatever runs out first stops the spell</h3>
+  <div id="budget"></div>
+  <p class="price" id="worst"></p>
+ </details>
+ <div class="row"><button class="go" id="cast">Cast</button><button id="stop" disabled>Interrupt</button></div>
+ <div class="row"><button id="quick">Cast with only 2 steps</button></div>
+ <label>School of magic (model) <select id="model"></select></label>
+ <p class="notice" id="who-answers"></p>
+</div><div>
+ <h3 id="castsay" role="status">Ready to cast</h3>
+ <button id="raise" class="go" hidden style="margin-bottom:14px"></button>
+ <button id="back" hidden style="margin-bottom:14px">Back to the old limits</button>
+ <div id="bars"></div>
+ <ol id="log"></ol>
+ <div id="result" hidden style="margin-top:16px"><label>The finding, you will sign it <textarea id="finding" rows="3" maxlength="480"></textarea></label><div class="row" style="align-items:center"><button class="go" id="post">Sign and send the finding</button><span class="state" id="posted" role="status"></span></div></div>
+</div></div>
+</div></section>
+
+<section id="book"><div>
+<h2>Book of expenses</h2>
+<div class="big" id="sums"></div>
+<div class="scroll" style="overflow-x:auto"><table><thead><tr><th>Model</th><th>Calls</th><th>Tokens</th><th>Price</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="keysay"></p>
+<div class="row"><button id="connect">Connect your OpenRouter</button><button id="check" hidden>Compare with OpenRouter</button><button id="copy">Copy the records</button><button id="clear">Clear the book</button></div>
+<p class="small">The book is kept only in this browser and is not sent anywhere. The OpenRouter key does not get into it, the key lives in the memory of the open tab.</p>
+<details id="busbox"><summary>Log of letters</summary><ul id="bus"></ul></details>
+</div></section>
+</details>
+<script src="../shared/i18n.js"></script><script>I18N.start('The first spell');</script>
+<script src="../shared/store.js"></script><script src="engine.js"></script><script src="page.js"></script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body></html>

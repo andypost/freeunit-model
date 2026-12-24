@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Weighmaster</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="The Weighmaster (Весовщик): an evening winter 3D town with big balance scales. He judges a finished A/B benchmark run again inside the browser: is there a difference or only noise. Pick a real run, the Changeling's prank or load your own results.tsv. A benchmark significance checker as a small game, in six languages.">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;--teal:#3fe0bd;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--panel)}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 400px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(60% 34% at 28% 10%,rgba(80,235,170,.25),transparent 70%),radial-gradient(50% 26% at 72% 17%,rgba(70,205,215,.2),transparent 70%),linear-gradient(#06201f,#0f3b38 55%,#1c5a55)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.label{position:absolute;left:0;top:0;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;text-align:center;max-width:min(260px,70vw);background:rgba(14,43,42,.94);border:2px solid var(--line);visibility:hidden}
+.label.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.label.bad{border-color:var(--ember);color:var(--ember)}
+aside{overflow:auto;background:var(--panel);border-left:2px solid var(--line)}
+.top{padding:14px 18px 12px;border-bottom:2px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+h1{font:700 26px/1.1 Unbounded,"Golos Text",sans-serif;margin:0}
+h2{font:500 16px/1.3 Unbounded,"Golos Text",sans-serif;margin:0 0 6px}
+p{margin:0}
+label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+select,.btn,input,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px;font-weight:500}
+textarea{height:110px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+#lang{width:auto;min-height:44px;flex:none}
+.btn{margin-top:8px}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:12px 0 6px}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#now{font-size:14px;color:var(--soft);min-height:1.45em}
+.small{font-size:14px;color:var(--soft)}
+#error{color:var(--ember);margin-top:8px;overflow-wrap:anywhere}
+#result{padding:0 18px}
+.card{padding:14px 0;border-bottom:2px solid var(--line)}
+.verdict{font:700 19px/1.3 Unbounded,"Golos Text",sans-serif;color:var(--soft)}
+.verdict.claim{color:var(--gold)}.verdict.bad{color:var(--ember)}
+.plain{margin:6px 0 10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+svg{display:block;width:100%;height:auto;margin:10px 0 2px}
+svg text{fill:var(--ink);font:12px "Golos Text",system-ui,sans-serif}
+.note{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--ember);font-size:15px}
+.note p+p{margin-top:6px}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';color:var(--gold)}[open]>summary::before{content:'▾'}
+.row{padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.row code{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}
+#slip{margin:16px 18px 24px;padding:14px;border-radius:12px;background:#f3ead9;color:#2b2013}
+#slip h2{font-size:14px}
+#slip strong{display:block;font:600 19px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#slip p{font-size:14px;margin-top:6px}
+@media(max-width:760px){
+  #app{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}
+  aside{border-left:0;border-top:2px solid var(--line)}
+  .top{padding:10px 16px}h1{font-size:20px}
+  #hello{font-size:15px}
+  .label{font-size:12px;padding:1px 7px}
+}
+.journal{margin:12px 18px 24px}.journal ol{list-style:none;margin:0 0 8px;padding:0}.journal li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.journal time{color:var(--soft)}.journal code{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}.journal p{font-size:14px;color:var(--soft);margin:6px 0}.journal textarea{height:110px;margin-top:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="view" data-a="A winter town with big balance scales by a timber store. Everything the scales show is also written in the panel."></canvas><div id="labels"></div></div>
+  <aside>
+    <div class="top">
+      <div class="head"><h1 data-t>The Weighmaster</h1><select id="lang" data-a="Language"></select></div>
+      <p id="hello" data-t>Judges a finished speed comparison: is there a difference between A and B, or is it just the noise of the scales?</p>
+      <p class="small" data-t>Measuring needs a quiet machine and does not happen in the browser: here a finished run is only judged again.</p>
+      <label for="choice" data-t>Which run to weigh</label>
+      <select id="choice"></select>
+      <p id="about" class="small"></p>
+      <div id="own" hidden>
+        <label for="text" data-t>Paste your results.tsv. It does not leave this page.</label>
+        <textarea id="text" spellcheck="false" autocomplete="off"></textarea>
+        <button type="button" class="btn" id="pick" data-t>Or choose a file</button>
+        <input type="file" id="file" accept=".tsv,.txt,text/tab-separated-values" hidden>
+        <label for="primary" data-t>Primary measure</label>
+        <select id="primary"></select>
+        <label for="limit" data-t>Limit for the noise band, %</label>
+        <input type="number" id="limit" value="5" min="0" step="0.5" inputmode="decimal">
+      </div>
+      <button class="btn main" id="weigh" data-t>Weigh this run</button>
+      <button class="btn" id="check" data-t>Check the scales</button>
+      <button class="btn" id="skip" data-t hidden>Show at once</button>
+      <p id="error" role="alert"></p>
+      <div id="bar" role="progressbar" data-a="Weighing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p id="now" aria-live="polite"></p>
+    </div>
+    <div id="result"></div>
+    <section id="slip" hidden><h2 data-t>Check record</h2><strong id="number"></strong><p id="proof"></p><p data-t>Paste this record into a comment: anyone who repeats the check gets the same number. It does not prove who did the check.</p><button class="btn" id="copy" style="background:none;border-color:#b79f76" data-t>Copy the check record</button></section>
+    <div id="journal"></div>
+  </aside>
+</div>
+<script src="../shared/three.min.js"></script>
+<script src="../shared/story.js"></script>
+<script src="../shared/world.js"></script>
+<script src="scales.js"></script>
+<script src="../shared/store.js"></script>
+<script src="page.js"></script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

@@ -1,0 +1,215 @@
+{
+ "format": "fu-doubt/1",
+ "at": "2026-12-23T14:08:21Z",
+ "claims": [
+  {
+   "id": "renamed-dockerfile",
+   "group": "build",
+   "model": "a model",
+   "claim": "Builder mode looks for local/Dockerfile.php-8.5, but that file was not renamed, so it silently uses the ordinary build.",
+   "where": "pkg/docker/build-local.sh",
+   "commit": "000c16e4889afef7e88548382445dab45c178143",
+   "link": "https://github.com/freeunitorg/freeunit/pull/77#discussion_r3410147698",
+   "check": {
+    "how": "Listed the files at that commit and at the later fix, and read the test in the script.",
+    "cmd": "git ls-tree --name-only 000c16e4 pkg/docker/local/ | grep php; git ls-tree --name-only f2cd42e2 pkg/docker/local/ | grep php; git show 000c16e4:pkg/docker/build-local.sh | grep -o '\\[\\[ -f .*VARIANT}\" \\]\\]'",
+    "out": [
+     "pkg/docker/local/Dockerfile.php8.5",
+     "pkg/docker/local/Dockerfile.php-8.5",
+     "[[ -f \"${SCRIPT_DIR}/local/Dockerfile.${VARIANT}\" ]]"
+    ],
+    "holds": true
+   },
+   "verdict": "right",
+   "lesson": "A file name built from a variable is worth listing: the script does not complain when it is missing."
+  },
+  {
+   "id": "empty-for-loop",
+   "group": "build",
+   "model": "a model",
+   "claim": "A shell loop \"for v in ; do ... done\" with an empty list is a syntax error, so the Makefile breaks for some modules.",
+   "where": "pkg/docker/Makefile",
+   "commit": "4ea18ec05f73190c4972faf5fa47f93d18d61ac5",
+   "link": "https://github.com/freeunitorg/freeunit/pull/78#discussion_r3410346614",
+   "check": {
+    "how": "Ran the empty loop in bash and in dash.",
+    "cmd": "for s in bash dash; do $s -c 'for v in ; do echo x; done'; echo \"$s exit=$?\"; done",
+    "out": [
+     "bash exit=0",
+     "dash exit=0"
+    ],
+    "holds": false
+   },
+   "verdict": "wrong",
+   "lesson": "A claim that takes seconds to run should be run before anyone believes it."
+  },
+  {
+   "id": "lint-shebang-space",
+   "group": "build",
+   "model": "DeepSeek",
+   "claim": "The new shell lint silently skips scripts that start with \"#! /bin/sh\" or \"#!/usr/bin/env -S bash -e\".",
+   "where": ".github/scripts/lint-shell.sh",
+   "commit": "fd915d05bf3db814546991fc4f47608f01e962a0",
+   "link": "https://github.com/freeunitorg/freeunit/pull/759#issuecomment-6235975393",
+   "check": {
+    "how": "Ran the lint under review and the one released later on four tiny scripts, with \"true\" standing in for shellcheck.",
+    "cmd": "d=$(mktemp -d); git show fd915d05:.github/scripts/lint-shell.sh >$d/reviewed; git show 1.37.3:.github/scripts/lint-shell.sh >$d/1.37.3; git init -q $d/r; cd $d/r; printf '#!/bin/sh\\n' >a; printf '#! /bin/sh\\n' >b; printf '#!/bin/bash\\n' >c; printf '#!/usr/bin/env -S bash -e\\n' >e; git add .; for v in reviewed 1.37.3; do echo \"$v: $(sh ../$v true)\"; done",
+    "out": [
+     "reviewed: Checked 1 sh and 1 bash files.",
+     "1.37.3: Checked 2 sh and 2 bash files."
+    ],
+    "holds": true
+   },
+   "verdict": "right",
+   "lesson": "A green check says nothing about the files it never opened."
+  },
+  {
+   "id": "jar-tool-path",
+   "group": "build",
+   "model": "DeepSeek",
+   "claim": "It is only an assumption that every supported Java kit has its jar tool at the path the build script uses.",
+   "where": "auto/modules/java",
+   "commit": "b8796ec7f3f4049a14469d75fccdbf42de347487",
+   "link": "https://github.com/freeunitorg/freeunit/pull/626#issuecomment-6184866579",
+   "check": {
+    "how": "Searched the configure script: it checks javac exists, only probes jar for --date, and no test covers all kits.",
+    "cmd": "git grep -n -e '! -x \"$NXT_JAVAC\"' -e 'bin/jar\" --help' 1.37.3 -- auto/modules/java",
+    "out": [
+     "1.37.3:auto/modules/java:132:if [ ! -x \"$NXT_JAVAC\" ]; then",
+     "1.37.3:auto/modules/java:212:if \"$NXT_JAVA_HOME/bin/jar\" --help 2>&1 | grep -q -e '--date'; then"
+    ],
+    "holds": null
+   },
+   "verdict": "open",
+   "lesson": "\"Probably fine\" and \"proven\" are different things; an honest report says which one it has."
+  },
+  {
+   "id": "push-branch-name",
+   "group": "build",
+   "model": "a model",
+   "claim": "The main branch of this repository is \"main\", so a workflow that runs on pushes to \"master\" will miss them.",
+   "where": ".github/workflows/sanitize.yml",
+   "commit": "1e98593d3a9e50c7fab4b6cbb7e5883277d0137f",
+   "link": "https://github.com/freeunitorg/freeunit/pull/137#discussion_r3598235289",
+   "check": {
+    "how": "Asked GitHub for the branches and read the push filter of an existing workflow.",
+    "cmd": "git ls-remote --heads https://github.com/freeunitorg/freeunit main master; git show 1e98593d:.github/workflows/build-test.yml | grep -A1 '^  push:'",
+    "out": [
+     "0ae73b761a21c3f2fb2d778ce8764e4cac8734ae refs/heads/master",
+     "  push:",
+     "    branches: master"
+    ],
+    "holds": false
+   },
+   "verdict": "wrong",
+   "lesson": "A model can state a fact about your project that it only guessed."
+  },
+  {
+   "id": "header-resolved-twice",
+   "group": "config",
+   "model": "a model",
+   "claim": "A Content-Encoding value set by a JavaScript template is computed twice, so the compression check and the header can differ.",
+   "where": "src/nxt_http_set_headers.c",
+   "commit": "98c7a0b740f89fc0296c6e5a0f1262602521187b",
+   "link": "https://github.com/freeunitorg/freeunit/pull/561#discussion_r4178140758",
+   "check": {
+    "how": "Traced the calls: the compression check and the send path each compute the value again.",
+    "cmd": "git grep -n -E '(set_headers_value\\(r, |field_op\\(r, \")' 98c7a0b7 -- 'src/*.c' | cut -d: -f2-",
+    "out": [
+     "src/nxt_http_compression.c:1322:    conf_op = nxt_http_set_headers_field_op(r, \"Content-Encoding\",",
+     "src/nxt_http_set_headers.c:132:        ret = nxt_http_set_headers_value(r, &header[i], &value);",
+     "src/nxt_http_set_headers.c:346:        ret = nxt_http_set_headers_value(r, hv, &value[i]);"
+    ],
+    "holds": true
+   },
+   "verdict": "right",
+   "lesson": "When one value is computed in two places, ask whether both must get the same answer."
+  },
+  {
+   "id": "port-option-assert",
+   "group": "tests",
+   "model": "DeepSeek",
+   "claim": "One test compares the saved config with port 8080 as written, so it fails when the suite runs with another --port.",
+   "where": "test/test_state_store.py",
+   "commit": "504d774af0ef5e05f61b6a72a6c13b60afbc32ba",
+   "link": "https://github.com/freeunitorg/freeunit/pull/406#issuecomment-6090105686",
+   "check": {
+    "how": "Ran the suite's own port mapping at base 18080 and compared the result with the raw config.",
+    "cmd": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=test python3 -c 'from unit import port as p; p.set_base(18080); c={\"listeners\":{\"*:8080\":{}}}; print(\"raw:\",c); print(\"mapped:\",p.expected(c)); print(\"equal:\",c==p.expected(c))'; grep -n 'assert conf == last' test/test_state_store.py",
+    "out": [
+     "raw: {'listeners': {'*:8080': {}}}",
+     "mapped: {'listeners': {'*:18080': {}}}",
+     "equal: False",
+     "335:        assert conf == last, 'conf.json is the last configuration'"
+    ],
+    "holds": true
+   },
+   "verdict": "right",
+   "lesson": "A test that passes with the default settings may fail as soon as one setting changes."
+  },
+  {
+   "id": "readme-java-versions",
+   "group": "tests",
+   "model": "a model",
+   "claim": "The test README has a typo: it lists Java 17/18/20, but after the image rename it should say 17/18/21.",
+   "where": "test/README.md",
+   "commit": "000c16e4889afef7e88548382445dab45c178143",
+   "link": "https://github.com/freeunitorg/freeunit/pull/77#discussion_r3410147700",
+   "check": {
+    "how": "Compared the README line with the Java versions in the CI test matrix at the same commit.",
+    "cmd": "git grep -h 'Java 17' 000c16e4 -- test/README.md; git show 000c16e4:.github/workflows/build-test.yml | grep 'build: java'",
+    "out": [
+     "Go 1.25–1.26, Node.js 20/22/24, Java 17/18/20, Ruby 3.3/3.4, WASM, WASI).",
+     "          - build: java-17",
+     "          - build: java-18",
+     "          - build: java-20"
+    ],
+    "holds": false
+   },
+   "verdict": "wrong",
+   "lesson": "Two lists that look alike can describe different things; check what each one describes."
+  },
+  {
+   "id": "wasi-crate-root",
+   "group": "languages",
+   "model": "a model",
+   "claim": "In wasmtime-wasi 36 the function add_to_linker_async is available at the top level of the library.",
+   "where": "src/wasm-wasi-component/src/lib.rs",
+   "commit": "4afe7bc0203fa78a0df54fc8959a4f04c6179efe",
+   "link": "https://github.com/freeunitorg/freeunit/pull/87#discussion_r3537763035",
+   "check": {
+    "how": "Downloaded the exact library version from the lock file and listed its top-level exports.",
+    "cmd": "curl -sL https://static.crates.io/crates/wasmtime-wasi/wasmtime-wasi-36.0.12.crate | tar xzO wasmtime-wasi-36.0.12/src/lib.rs | grep -E '^pub use self::(ctx|filesystem|view)'; curl -sL https://static.crates.io/crates/wasmtime-wasi/wasmtime-wasi-36.0.12.crate | tar xzO wasmtime-wasi-36.0.12/src/lib.rs | grep -c '^pub use.*add_to_linker'",
+    "out": [
+     "pub use self::ctx::{WasiCtx, WasiCtxBuilder};",
+     "pub use self::filesystem::{DirPerms, FilePerms, OpenMode};",
+     "pub use self::view::{WasiCtxView, WasiView};",
+     "0"
+    ],
+    "holds": false
+   },
+   "verdict": "wrong",
+   "lesson": "A model may remember a different version of a library from the one you use."
+  },
+  {
+   "id": "logger-changes-errno",
+   "group": "languages",
+   "model": "DeepSeek",
+   "claim": "In a PHP debug build, writing a log line can change the error code, so a \"403 forbidden\" may turn into \"404 not found\".",
+   "where": "src/nxt_php_sapi.c",
+   "commit": "954fbc86587947be33b7bae823d0efe10cff0615",
+   "link": "https://github.com/freeunitorg/freeunit/pull/707#issuecomment-6157207494",
+   "check": {
+    "how": "Ran a small C program: the time zone lookup used by the logger replaces the error code when no zone is found.",
+    "cmd": "printf '%s\\n' '#include <errno.h>' '#include <stdio.h>' '#include <time.h>' 'int main(void){time_t t=0; struct tm m; errno=EACCES; localtime_r(&t,&m); puts(errno==EACCES?\"EACCES kept\":errno==ENOENT?\"now ENOENT\":\"other\");}' >/tmp/e.c && cc -o /tmp/e /tmp/e.c && /tmp/e && TZ=:/nonexistent /tmp/e",
+    "out": [
+     "EACCES kept",
+     "now ENOENT"
+    ],
+    "holds": true
+   },
+   "verdict": "right",
+   "lesson": "Measuring can overturn a first opinion, even the reviewer's own."
+  }
+ ]
+}

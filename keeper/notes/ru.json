@@ -1,0 +1,19 @@
+{
+ "Moved by hand: a new line can break the build.": "Переносим вручную: новая линейка может сломать сборку.",
+ "CI tool only. The two red jobs came from Wasmtime advisories that master has since fixed (48.0.12).": "Это только инструмент CI. Две красные проверки вызваны предупреждениями о Wasmtime, в master они уже исправлены (48.0.12).",
+ "#1107 and #1108 remove hyper-rustls. Take it only if those two do not go into 1.38. Red jobs: the old Wasmtime advisories.": "#1107 и #1108 убирают hyper-rustls. Брать, только если они не войдут в 1.38. Красные проверки: старые предупреждения о Wasmtime.",
+ "#1108 removes bollard. The extra red test is a failed Maven download, not the update. walkdir 3 can be taken alone.": "#1108 убирает bollard. Ещё один красный тест: не скачался файл Maven, обновление ни при чём. walkdir 3 можно взять отдельно.",
+ "4.8.201 is a small step, 6.0 is a new line. Together with the Java jars.": "4.8.201 это небольшой шаг, а 6.0 новая линейка. Обновлять вместе с остальными библиотеками Java.",
+ "9.4 has had no support since August 2025. Needs a decision: 12 or a replacement.": "У 9.4 нет поддержки с августа 2025. Нужно решить: перейти на 12 или заменить.",
+ "In #1156. Security releases of OpenSSL from December 1, 2026. FreeUnit does not ship OpenSSL.": "Уже в #1156. Выпуски безопасности OpenSSL от 1 декабря 2026 года. Сам FreeUnit OpenSSL не поставляет.",
+ "In #1156. One fix matters for servers on OpenSSL 4.0 and 4.1: memory growth from repeated ClientHello messages (CVE-2026-123780). It comes from the distribution.": "Уже в #1156. Для серверов на OpenSSL 4.0 и 4.1 важно одно исправление: рост памяти от повторных сообщений ClientHello (CVE-2026-123780). Его приносит дистрибутив.",
+ "1.95 is the minimum of the Wasm module. Raise both together.": "1.95 это минимум для модуля Wasm. Поднимать вместе.",
+ "For 1.38: 9.0.125 is the current 9.0 release.": "Для 1.38: 9.0.125 это текущий выпуск линейки 9.0.",
+ "Build tool of the Wasm examples, no hurry.": "Инструмент сборки примеров Wasm, спешки нет.",
+ "We stay on the 48 LTS line, supported until August 2028. 48.0.12 is its newest release.": "Остаёмся на линейке 48 с долгой поддержкой, до августа 2028. 48.0.12 её последний выпуск.",
+ "For 1.38: many fixes, most in the nginx modules and QuickJS, which FreeUnit does not use. Needs the archive in the packages mirror first.": "Для 1.38: исправлений много, но почти все в модулях nginx и в QuickJS, а FreeUnit их не использует. Сначала нужен архив в зеркале пакетов.",
+ "For 1.38, together with the Rust version.": "Для 1.38, вместе с версией Rust.",
+ "For 1.38: mark it as out of upstream support. FreeUnit keeps it until November 2029.": "Для 1.38: отметить, что авторы её больше не поддерживают. FreeUnit держит её до ноября 2029.",
+ "For 1.38: released on December 3, 2026.": "Для 1.38: вышла 3 декабря 2026.",
+ "#1001 removes the image.": "#1001 убирает этот образ."
+}

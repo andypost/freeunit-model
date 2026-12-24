@@ -1,0 +1,202 @@
+{
+ "format": "fu-guest/1",
+ "at": "2026-12-23T13:19:02+00:00",
+ "ref": "0ae73b761a21c3f2fb2d778ce8764e4cac8734ae",
+ "image": "ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+ "container": true,
+ "steps": [
+  {
+   "id": "clone",
+   "group": "source",
+   "cmd": "git clone https://github.com/freeunitorg/freeunit",
+   "exit": 127,
+   "seconds": 0.1,
+   "out": [
+    "bash: line 1: git: command not found"
+   ],
+   "needs": "git",
+   "fixes": ""
+  },
+  {
+   "id": "install-git",
+   "group": "source",
+   "cmd": "apt-get update && apt-get install -y git ca-certificates && git clone https://github.com/freeunitorg/freeunit",
+   "exit": 0,
+   "seconds": 16.5,
+   "out": [
+    "Setting up git (1:2.43.0-1ubuntu7.5) ...",
+    "Cloning into 'freeunit'..."
+   ],
+   "needs": "",
+   "fixes": "clone"
+  },
+  {
+   "id": "configure",
+   "group": "build",
+   "cmd": "./configure --openssl --otel",
+   "exit": 1,
+   "seconds": 0.2,
+   "out": [
+    "checking for C compiler: cc",
+    "./configure: error: cc not found."
+   ],
+   "needs": "a C compiler and make (build-essential)",
+   "fixes": ""
+  },
+  {
+   "id": "install-compiler",
+   "group": "build",
+   "cmd": "apt-get install -y build-essential && ./configure --openssl --otel",
+   "exit": 1,
+   "seconds": 15.4,
+   "out": [
+    "checking for OpenSSL library ... not found",
+    "./configure: error: no OpenSSL library found."
+   ],
+   "needs": "OpenSSL headers (libssl-dev)",
+   "fixes": "configure"
+  },
+  {
+   "id": "install-openssl",
+   "group": "build",
+   "cmd": "apt-get install -y libssl-dev && ./configure --openssl --otel",
+   "exit": 1,
+   "seconds": 9.7,
+   "out": [
+    "checking for OpenSSL version ... \"OpenSSL 3.0.13 30 Jan 2024\"",
+    "./configure: error: no PCRE library found."
+   ],
+   "needs": "PCRE2 headers (libpcre2-dev)",
+   "fixes": "install-compiler"
+  },
+  {
+   "id": "install-pcre",
+   "group": "build",
+   "cmd": "apt-get install -y libpcre2-dev && ./configure --openssl --otel",
+   "exit": 1,
+   "seconds": 10.7,
+   "out": [
+    "checking for OTEL requirements:",
+    "- checking for rust compiler ... not found"
+   ],
+   "needs": "a Rust compiler and cargo, for --otel",
+   "fixes": "install-openssl"
+  },
+  {
+   "id": "install-rust",
+   "group": "build",
+   "cmd": "apt-get install -y rustc cargo && ./configure --openssl --otel",
+   "exit": 0,
+   "seconds": 20.3,
+   "out": [
+    "otel support: .............. YES"
+   ],
+   "needs": "",
+   "fixes": "install-pcre"
+  },
+  {
+   "id": "make-otel",
+   "group": "build",
+   "cmd": "make -j4",
+   "exit": 2,
+   "seconds": 6.2,
+   "out": [
+    "error: failed to parse lock file at: src/otel/Cargo.lock",
+    "lock file version 4 requires `-Znext-lockfile-bump`"
+   ],
+   "needs": "a newer Rust: 1.88, while Ubuntu has 1.75",
+   "fixes": ""
+  },
+  {
+   "id": "make-without-otel",
+   "group": "build",
+   "cmd": "./configure --openssl && make -j4 && make unitd-install",
+   "exit": 0,
+   "seconds": 14.3,
+   "out": [
+    "otel support: .............. NO",
+    "LD     build/sbin/unitd",
+    "install -p build/sbin/unitd /usr/local/sbin/"
+   ],
+   "needs": "",
+   "fixes": "make-otel"
+  },
+  {
+   "id": "configure-python",
+   "group": "language",
+   "cmd": "apt-get install -y python3-dev && ./configure python",
+   "exit": 1,
+   "seconds": 8.0,
+   "out": [
+    "checking for Python ... not found",
+    "./configure: error: no Python found."
+   ],
+   "needs": "Python headers (python3-dev) and the name python3-config",
+   "fixes": ""
+  },
+  {
+   "id": "python-module",
+   "group": "language",
+   "cmd": "./configure python --config=python3-config && make -j4 python3 && make python3-install",
+   "exit": 0,
+   "seconds": 2.5,
+   "out": [
+    "+ Python module: python3.unit.so",
+    "LD     build/lib/unit/modules/python3.unit.so"
+   ],
+   "needs": "",
+   "fixes": "configure-python"
+  },
+  {
+   "id": "start-unitd",
+   "group": "start",
+   "cmd": "unitd && sleep 1 && cat /usr/local/var/log/unit/unit.log",
+   "exit": 0,
+   "seconds": 1.1,
+   "out": [
+    "2026/12/23 13:18:36 [info] 15371#15371 unit 1.37.3 started",
+    "2026/12/23 13:18:36 [notice] 15375#15375 module: python 3.12.3 \"/usr/local/lib/unit/modules/python3.unit.so\""
+   ],
+   "needs": "",
+   "fixes": ""
+  },
+  {
+   "id": "put-config",
+   "group": "start",
+   "cmd": "curl -X PUT --data-binary @config.json --unix-socket /usr/local/var/run/unit/control.unit.sock http://localhost/config",
+   "exit": 127,
+   "seconds": 0.1,
+   "out": [
+    "bash: line 1: curl: command not found"
+   ],
+   "needs": "curl",
+   "fixes": ""
+  },
+  {
+   "id": "install-curl",
+   "group": "start",
+   "cmd": "apt-get install -y curl >/dev/null && curl -sS -X PUT --data-binary @config.json --unix-socket /usr/local/var/run/unit/control.unit.sock http://localhost/config",
+   "exit": 0,
+   "seconds": 2.8,
+   "out": [
+    "\"success\": \"Reconfiguration done.\""
+   ],
+   "needs": "",
+   "fixes": "put-config"
+  },
+  {
+   "id": "get-page",
+   "group": "start",
+   "cmd": "curl -sS -i http://127.0.0.1:8300/",
+   "exit": 0,
+   "seconds": 0.1,
+   "out": [
+    "HTTP/1.1 200 OK",
+    "Server: Unit/1.37.3",
+    "Hello from FreeUnit"
+   ],
+   "needs": "",
+   "fixes": ""
+  }
+ ]
+}

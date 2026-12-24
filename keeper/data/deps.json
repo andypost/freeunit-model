@@ -1,0 +1,847 @@
+{
+ "format": "fu-deps/1",
+ "at": "2026-12-23T06:38:02Z",
+ "master": "0ae73b761a21c3f2fb2d778ce8764e4cac8734ae",
+ "failed": [],
+ "libraries": [
+  {
+   "name": "OpenSSL 3.5 (CI)",
+   "group": "c",
+   "source": "https://github.com/openssl/openssl",
+   "newest": "4.1.1",
+   "pinned": "3.5.9",
+   "line_newest": "3.5.10",
+   "state": "update"
+  },
+  {
+   "name": "OpenSSL 4.0 (nightly)",
+   "group": "c",
+   "source": "https://github.com/openssl/openssl",
+   "newest": "4.1.1",
+   "pinned": "4.0.3",
+   "line_newest": "4.0.4",
+   "state": "update"
+  },
+  {
+   "name": "PCRE2",
+   "group": "c",
+   "source": "https://github.com/PCRE2Project/pcre2",
+   "newest": "10.50",
+   "pinned": null,
+   "state": "distro"
+  },
+  {
+   "name": "zlib",
+   "group": "c",
+   "source": "https://github.com/madler/zlib",
+   "newest": "1.4",
+   "pinned": null,
+   "state": "distro"
+  },
+  {
+   "name": "zstd",
+   "group": "c",
+   "source": "https://github.com/facebook/zstd",
+   "newest": "1.6.0",
+   "pinned": null,
+   "state": "distro"
+  },
+  {
+   "name": "brotli",
+   "group": "c",
+   "source": "https://github.com/google/brotli",
+   "newest": "1.2.1",
+   "pinned": null,
+   "state": "distro"
+  },
+  {
+   "name": "njs",
+   "group": "c",
+   "source": "https://github.com/nginx/njs",
+   "newest": "1.0.3",
+   "pinned": "1.0.2",
+   "line_newest": "1.0.3",
+   "state": "update"
+  },
+  {
+   "name": "Wasmtime (C API)",
+   "group": "wasm",
+   "source": "https://github.com/bytecodealliance/wasmtime",
+   "newest": "52.0.1",
+   "pinned": "48.0.12",
+   "line_newest": "48.0.12",
+   "state": "newer_line"
+  },
+  {
+   "name": "Wasmtime (crate)",
+   "group": "wasm",
+   "source": "https://github.com/bytecodealliance/wasmtime",
+   "newest": "52.0.1",
+   "pinned": "48.0.12",
+   "line_newest": "48.0.12",
+   "state": "newer_line"
+  },
+  {
+   "name": "WASI sysroot",
+   "group": "wasm",
+   "source": "https://github.com/WebAssembly/wasi-sdk",
+   "newest": "35",
+   "pinned": "27",
+   "line_newest": "35",
+   "state": "update"
+  },
+  {
+   "name": "Rust in Docker",
+   "group": "rust",
+   "source": "https://github.com/rust-lang/rust",
+   "newest": "1.100.1",
+   "pinned": "1.95.0",
+   "line_newest": "1.100.1",
+   "state": "update"
+  },
+  {
+   "name": "rustup-init in Docker",
+   "group": "rust",
+   "source": "https://github.com/rust-lang/rustup",
+   "newest": "1.29.4",
+   "pinned": "1.27.1",
+   "line_newest": "1.29.4",
+   "state": "update"
+  },
+  {
+   "name": "Tomcat jars",
+   "group": "java",
+   "source": "https://github.com/apache/tomcat",
+   "newest": "11.0.30",
+   "pinned": "9.0.122",
+   "line_newest": "9.0.125",
+   "state": "update"
+  },
+  {
+   "name": "ClassGraph",
+   "group": "java",
+   "source": "https://github.com/classgraph/classgraph",
+   "newest": "6.0.3",
+   "pinned": "4.8.186",
+   "line_newest": "4.8.201",
+   "state": "update"
+  },
+  {
+   "name": "Jetty jars",
+   "group": "java",
+   "source": "https://github.com/jetty/jetty.project",
+   "newest": "12.1.16",
+   "pinned": "9.4.58",
+   "line_newest": "9.4.58",
+   "state": "newer_line"
+  }
+ ],
+ "support": [
+  {
+   "name": "go 1.25",
+   "kind": "runtimes",
+   "state": "grace",
+   "eol": "2026-08",
+   "latest": "1.25.14",
+   "marked": true
+  },
+  {
+   "name": "go 1.26",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-02",
+   "latest": "1.26.12",
+   "marked": false
+  },
+  {
+   "name": "go 1.27",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-08",
+   "latest": "1.27.5",
+   "marked": false
+  },
+  {
+   "name": "java 17",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2029-01",
+   "latest": "17.0.21.1+2",
+   "marked": false
+  },
+  {
+   "name": "java 21",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2031-09",
+   "latest": "21.0.13.1+2",
+   "marked": false
+  },
+  {
+   "name": "java 25",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2033-09",
+   "latest": "25.0.5.1+2",
+   "marked": false
+  },
+  {
+   "name": "java 26",
+   "kind": "runtimes",
+   "state": "grace",
+   "eol": "2026-09",
+   "latest": "26.0.2.1+1",
+   "marked": true
+  },
+  {
+   "name": "java 27",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-03",
+   "latest": "27.0.1.1+4",
+   "marked": false
+  },
+  {
+   "name": "node 22",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-04",
+   "latest": "22.24.0",
+   "marked": false
+  },
+  {
+   "name": "node 24",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2028-04",
+   "latest": "24.24.0",
+   "marked": false
+  },
+  {
+   "name": "node 26",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2029-04",
+   "latest": "26.15.1",
+   "marked": false
+  },
+  {
+   "name": "perl 5.38",
+   "kind": "runtimes",
+   "state": "grace",
+   "eol": "2026-07",
+   "latest": "5.38.5",
+   "marked": true
+  },
+  {
+   "name": "perl 5.40",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-06",
+   "latest": "5.40.5",
+   "marked": false
+  },
+  {
+   "name": "perl 5.42",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2028-07",
+   "latest": "5.42.3",
+   "marked": false
+  },
+  {
+   "name": "perl 5.44",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2029-07",
+   "latest": "5.44.0",
+   "marked": false
+  },
+  {
+   "name": "php 8.3",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-12",
+   "latest": "8.3.38",
+   "marked": false
+  },
+  {
+   "name": "php 8.4",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2028-12",
+   "latest": "8.4.29",
+   "marked": false
+  },
+  {
+   "name": "php 8.5",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2029-12",
+   "latest": "8.5.14",
+   "marked": false
+  },
+  {
+   "name": "php 8.6",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2030-12",
+   "latest": "8.6.1",
+   "marked": false
+  },
+  {
+   "name": "python 3.12",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2028-10",
+   "latest": "3.12.16",
+   "marked": false
+  },
+  {
+   "name": "python 3.13",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2029-10",
+   "latest": "3.13.18",
+   "marked": false
+  },
+  {
+   "name": "python 3.14",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2030-10",
+   "latest": "3.14.11",
+   "marked": false
+  },
+  {
+   "name": "python 3.15",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2031-10",
+   "latest": "3.15.3",
+   "marked": false
+  },
+  {
+   "name": "ruby 3.3",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2027-03",
+   "latest": "3.3.14",
+   "marked": false
+  },
+  {
+   "name": "ruby 3.4",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2028-03",
+   "latest": "3.4.13",
+   "marked": false
+  },
+  {
+   "name": "ruby 4.0",
+   "kind": "runtimes",
+   "state": "supported",
+   "eol": "2029-03",
+   "latest": "4.0.10",
+   "marked": false
+  },
+  {
+   "name": "fedora 40",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2025-05",
+   "latest": "40",
+   "marked": true
+  },
+  {
+   "name": "fedora 41",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2025-12",
+   "latest": "41",
+   "marked": true
+  },
+  {
+   "name": "fedora 42",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2026-05",
+   "latest": "42",
+   "marked": true
+  },
+  {
+   "name": "fedora 43",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2026-12",
+   "latest": "43",
+   "marked": false
+  },
+  {
+   "name": "fedora 44",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2027-06",
+   "latest": "44",
+   "marked": false
+  },
+  {
+   "name": "fedora 45",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2027-12",
+   "latest": "45",
+   "marked": false
+  },
+  {
+   "name": "centos_stream 9",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2027-05",
+   "latest": "",
+   "marked": false
+  },
+  {
+   "name": "centos_stream 10",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2030-05",
+   "latest": "",
+   "marked": false
+  },
+  {
+   "name": "amazonlinux 2",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2026-06",
+   "latest": "2.0.20261217.0",
+   "marked": true
+  },
+  {
+   "name": "amazonlinux 2023",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2029-06",
+   "latest": "2023.12.20261217.0",
+   "marked": false
+  },
+  {
+   "name": "ubuntu 22.04",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2027-06",
+   "latest": "22.04.5",
+   "marked": false
+  },
+  {
+   "name": "ubuntu 24.04",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2029-05",
+   "latest": "24.04.5",
+   "marked": false
+  },
+  {
+   "name": "ubuntu 26.04",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2031-05",
+   "latest": "26.04.1",
+   "marked": false
+  },
+  {
+   "name": "debian 11",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2024-08",
+   "latest": "11.11",
+   "marked": true
+  },
+  {
+   "name": "debian 12",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2026-07",
+   "latest": "12.15",
+   "marked": true
+  },
+  {
+   "name": "debian 13",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2028-08",
+   "latest": "13.8",
+   "marked": false
+  },
+  {
+   "name": "rhel 8",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2029-05",
+   "latest": "8.10",
+   "marked": false
+  },
+  {
+   "name": "rhel 9",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2032-05",
+   "latest": "9.9",
+   "marked": false
+  },
+  {
+   "name": "rhel 10",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2035-05",
+   "latest": "10.3",
+   "marked": false
+  },
+  {
+   "name": "alpine 3.20",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2026-04",
+   "latest": "3.20.10",
+   "marked": true
+  },
+  {
+   "name": "alpine 3.21",
+   "kind": "os",
+   "state": "grace",
+   "eol": "2026-11",
+   "latest": "3.21.10",
+   "marked": false
+  },
+  {
+   "name": "alpine 3.22",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2027-05",
+   "latest": "3.22.8",
+   "marked": false
+  },
+  {
+   "name": "alpine 3.23",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2027-11",
+   "latest": "3.23.8",
+   "marked": false
+  },
+  {
+   "name": "alpine 3.24",
+   "kind": "os",
+   "state": "supported",
+   "eol": "2028-06",
+   "latest": "3.24.4",
+   "marked": false
+  },
+  {
+   "name": "alpine 3.25",
+   "kind": "os",
+   "state": "missing",
+   "eol": "2028-11-01",
+   "latest": "3.25.1",
+   "marked": false
+  }
+ ],
+ "locks": [
+  {
+   "lock": "pkg/eol/Cargo.lock",
+   "crates": 11,
+   "direct": 1,
+   "behind": []
+  },
+  {
+   "lock": "src/otel/Cargo.lock",
+   "crates": 134,
+   "direct": 6,
+   "behind": [
+    {
+     "name": "tokio",
+     "pinned": "1.54.2",
+     "newest": "1.55.0",
+     "step": "minor",
+     "published": "2026-12-20"
+    },
+    {
+     "name": "tonic",
+     "pinned": "0.14.10",
+     "newest": "0.14.11",
+     "step": "minor",
+     "published": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "lock": "src/wasm-wasi-component/Cargo.lock",
+   "crates": 228,
+   "direct": 14,
+   "behind": [
+    {
+     "name": "bindgen",
+     "pinned": "0.72.1",
+     "newest": "0.73.2",
+     "step": "major",
+     "published": "2026-09-08"
+    },
+    {
+     "name": "cc",
+     "pinned": "1.14.0",
+     "newest": "1.15.0",
+     "step": "minor",
+     "published": "2026-12-18"
+    },
+    {
+     "name": "tokio",
+     "pinned": "1.54.2",
+     "newest": "1.55.0",
+     "step": "minor",
+     "published": "2026-12-20"
+    },
+    {
+     "name": "wasmtime",
+     "pinned": "48.0.12",
+     "newest": "52.0.1",
+     "step": "major",
+     "published": "2026-12-22"
+    },
+    {
+     "name": "wasmtime-wasi",
+     "pinned": "48.0.12",
+     "newest": "52.0.1",
+     "step": "major",
+     "published": "2026-12-22"
+    },
+    {
+     "name": "wasmtime-wasi-http",
+     "pinned": "48.0.12",
+     "newest": "52.0.1",
+     "step": "major",
+     "published": "2026-12-22"
+    }
+   ]
+  },
+  {
+   "lock": "test/fake_otlp/Cargo.lock",
+   "crates": 93,
+   "direct": 4,
+   "behind": [
+    {
+     "name": "tokio",
+     "pinned": "1.54.2",
+     "newest": "1.55.0",
+     "step": "minor",
+     "published": "2026-12-20"
+    },
+    {
+     "name": "tonic",
+     "pinned": "0.14.10",
+     "newest": "0.14.11",
+     "step": "minor",
+     "published": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "lock": "test/fake_upstream/Cargo.lock",
+   "crates": 0,
+   "direct": 0,
+   "behind": []
+  },
+  {
+   "lock": "test/wasm_component/hello_world/Cargo.lock",
+   "crates": 5,
+   "direct": 3,
+   "behind": []
+  },
+  {
+   "lock": "test/wasm_component/spin_loop/Cargo.lock",
+   "crates": 5,
+   "direct": 3,
+   "behind": []
+  },
+  {
+   "lock": "tools/unitctl/Cargo.lock",
+   "crates": 198,
+   "direct": 28,
+   "behind": [
+    {
+     "name": "bollard",
+     "pinned": "0.21.1",
+     "newest": "0.22.0",
+     "step": "major",
+     "published": "2026-11-30"
+    },
+    {
+     "name": "hyper-rustls",
+     "pinned": "0.27.10",
+     "newest": "0.27.11",
+     "step": "minor",
+     "published": "2026-12-15"
+    },
+    {
+     "name": "tokio",
+     "pinned": "1.54.2",
+     "newest": "1.55.0",
+     "step": "minor",
+     "published": "2026-12-20"
+    },
+    {
+     "name": "walkdir",
+     "pinned": "2.5.0",
+     "newest": "3.1.1",
+     "step": "major",
+     "published": "2026-12-12"
+    }
+   ]
+  }
+ ],
+ "dependabot": [
+  {
+   "number": 1118,
+   "title": "build(deps): Bump the major group across 1 directory with 2 updates",
+   "days": 5,
+   "behind_master": 37,
+   "running": 0,
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins",
+    "test (linux-x86_64, ubuntu-26.04, x86_64-unknown-linux-gnu)"
+   ]
+  },
+  {
+   "number": 1117,
+   "title": "build(deps): Bump hyper-rustls from 0.27.10 to 0.27.11 in /tools/unitctl in the minor-and-patch group across 1 directory",
+   "days": 5,
+   "behind_master": 37,
+   "running": 0,
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins"
+   ]
+  },
+  {
+   "number": 1116,
+   "title": "build(deps): Bump taiki-e/install-action from 2.90.12 to 2.91.2",
+   "days": 5,
+   "behind_master": 37,
+   "running": 0,
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins"
+   ]
+  }
+ ],
+ "verdicts": [
+  {
+   "of": "crate bindgen in src/wasm-wasi-component/Cargo.lock",
+   "verdict": "known",
+   "why": "Moved by hand: a new line can break the build.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "dependabot #1116",
+   "verdict": "take",
+   "why": "CI tool only. The two red jobs came from Wasmtime advisories that master has since fixed (48.0.12).",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "dependabot #1117",
+   "verdict": "wait",
+   "why": "#1107 and #1108 remove hyper-rustls. Take it only if those two do not go into 1.38. Red jobs: the old Wasmtime advisories.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "dependabot #1118",
+   "verdict": "wait",
+   "why": "#1108 removes bollard. The extra red test is a failed Maven download, not the update. walkdir 3 can be taken alone.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library ClassGraph",
+   "verdict": "wait",
+   "why": "4.8.201 is a small step, 6.0 is a new line. Together with the Java jars.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library Jetty jars",
+   "verdict": "known",
+   "why": "9.4 has had no support since August 2025. Needs a decision: 12 or a replacement.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library OpenSSL 3.5 (CI)",
+   "verdict": "take",
+   "why": "In #1156. Security releases of OpenSSL from December 1, 2026. FreeUnit does not ship OpenSSL.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library OpenSSL 4.0 (nightly)",
+   "verdict": "take",
+   "why": "In #1156. One fix matters for servers on OpenSSL 4.0 and 4.1: memory growth from repeated ClientHello messages (CVE-2026-123780). It comes from the distribution.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library Rust in Docker",
+   "verdict": "wait",
+   "why": "1.95 is the minimum of the Wasm module. Raise both together.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library Tomcat jars",
+   "verdict": "take",
+   "why": "For 1.38: 9.0.125 is the current 9.0 release.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library WASI sysroot",
+   "verdict": "known",
+   "why": "Build tool of the Wasm examples, no hurry.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library Wasmtime (C API)",
+   "verdict": "known",
+   "why": "We stay on the 48 LTS line, supported until August 2028. 48.0.12 is its newest release.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library Wasmtime (crate)",
+   "verdict": "known",
+   "why": "We stay on the 48 LTS line, supported until August 2028. 48.0.12 is its newest release.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library njs",
+   "verdict": "take",
+   "why": "For 1.38: many fixes, most in the nginx modules and QuickJS, which FreeUnit does not use. Needs the archive in the packages mirror first.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "library rustup-init in Docker",
+   "verdict": "take",
+   "why": "For 1.38, together with the Rust version.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "support alpine 3.21",
+   "verdict": "take",
+   "why": "For 1.38: mark it as out of upstream support. FreeUnit keeps it until November 2029.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "support alpine 3.25",
+   "verdict": "take",
+   "why": "For 1.38: released on December 3, 2026.",
+   "at": "2026-12-22"
+  },
+  {
+   "of": "support java 26",
+   "verdict": "take",
+   "why": "#1001 removes the image.",
+   "at": "2026-12-22"
+  }
+ ]
+}

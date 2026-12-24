@@ -1,0 +1,184 @@
+{
+ "format": "fu-bugs/1",
+ "at": "2026-12-23T13:22:56+00:00",
+ "ref": "0ae73b761a21c3f2fb2d778ce8764e4cac8734ae",
+ "bugs": [
+  {
+   "id": "chunk-border",
+   "what": "A valid chunked upload got 400 Bad Request when a network read happened to end right after the data of a chunk.",
+   "commit": "c8b33ba885884244bd39dba977d7c1db1d36b6ca",
+   "version": "1.37.1",
+   "file": "src/nxt_http_chunk_parse.c",
+   "test": "test/test_chunked.py::test_chunked_read_ends_after_chunk_data",
+   "broken": {
+    "passed": 0,
+    "failed": 1,
+    "line": "HTTP/1.1 400 Bad Request",
+    "seconds": 1.5
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 4.2
+   },
+   "diff": [
+    "+        /*",
+    "+         * The whole chunk data is in the output buffer.  Consume it, so",
+    "+         * that a caller that keeps the bytes after pos for the next read",
+    "+         * does not parse the data again as framing.",
+    "+         */",
+    "+        in->mem.pos = in->mem.free;"
+   ],
+   "group": "http"
+  },
+  {
+   "id": "version-newline",
+   "what": "Unit started with an empty configuration when the state \"version\" file ended with a line break, as most editors write it.",
+   "commit": "a033621e45edd2348004c0a81cd113d22e35189e",
+   "version": "1.37.1",
+   "file": "src/nxt_controller.c",
+   "test": "test/test_state_store.py::test_state_store_version_line_end[lf]",
+   "broken": {
+    "passed": 0,
+    "failed": 1,
+    "line": "AssertionError: stored configuration loaded",
+    "seconds": 1.3
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 1.2
+   },
+   "diff": [
+    "-            num = nxt_int_parse(ver.start, ver.length);",
+    "+            num = nxt_controller_version_parse(&ver);",
+    "+    length = ver->length;",
+    "+",
+    "+    while (length != 0) {",
+    "+        c = ver->start[length - 1];",
+    "+",
+    "+        if (c != '\\n' && c != '\\r' && c != ' ' && c != '\\t') {",
+    "+            break;",
+    "+        }",
+    "+",
+    "+        length--;",
+    "+    }"
+   ],
+   "group": "settings"
+  },
+  {
+   "id": "compress-first-part",
+   "what": "With compression on, an application response with large headers arrived as a broken gzip stream.",
+   "commit": "dc30c8a7e76fe86f8063ce7eafcefc285137629a",
+   "version": "1.37.1",
+   "file": "src/nxt_router.c",
+   "test": "test/test_python_compression.py::test_python_compression_large_header[gzip]",
+   "broken": {
+    "passed": 0,
+    "failed": 1,
+    "line": "AssertionError: not valid gzip: BadGzipFile(\"Not a gzipped file (b'<0')\")",
+    "seconds": 1.2
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 1.3
+   },
+   "diff": [
+    "+            ret = nxt_http_comp_compress_app_response(task, r, &b);",
+    "+            if (ret == NXT_ERROR) {",
+    "+                owned_b = b;",
+    "+                goto fail;",
+    "+            }"
+   ],
+   "group": "http"
+  },
+  {
+   "id": "compression-level",
+   "what": "A huge compression \"level\" was accepted with \"success\", and compression was then silently off for everything.",
+   "commit": "50f2a8f147c396c5497a0365968888f94559ea76",
+   "version": "1.37.1",
+   "file": "src/nxt_conf_validation.c",
+   "test": "test/test_conf_compressors_object.py::test_compressors_level_range[2147483648-error]",
+   "broken": {
+    "passed": 0,
+    "failed": 1,
+    "line": "assert 'error' in {'success': 'Reconfiguration done.'}",
+    "seconds": 1.0
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 0.9
+   },
+   "diff": [
+    "+        .validator  = nxt_conf_vldt_compression_level,",
+    "+    double  num;",
+    "+",
+    "+    num = nxt_conf_get_number(value);",
+    "+",
+    "+    if (num >= -(double) NXT_INT32_T_MAX - 1 && num <= NXT_INT32_T_MAX) {",
+    "+        return NXT_OK;",
+    "+    }"
+   ],
+   "group": "settings"
+  },
+  {
+   "id": "cookie-join",
+   "what": "A Python app misread cookies when a request had two Cookie headers, because they were joined with a comma.",
+   "commit": "d1637892d832006a6f5178acd894fda4445c0ea1",
+   "version": "1.37.1",
+   "file": "src/python/nxt_python_wsgi.c",
+   "test": "test/test_python_application.py::test_python_application_header_dup",
+   "broken": {
+    "passed": 0,
+    "failed": 1,
+    "line": "assert 'a=1, b=2' == 'a=1; b=2'",
+    "seconds": 1.0
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 1.0
+   },
+   "diff": [
+    "+    sep = (field_idx == r->cookie_field) ? \"; \" : \", \";",
+    "-    value = nxt_python_field_value(field, n, vl);",
+    "+    value = nxt_python_field_value(field, n, vl, sep);",
+    "+            p = nxt_cpymem(p, sep, 2);",
+    "+        p = nxt_cpymem(p, sep, 2);"
+   ],
+   "group": "python"
+  },
+  {
+   "id": "accept-ranges",
+   "what": "A compressed response still said \"Accept-Ranges: bytes\", although a compressed body is never served in ranges.",
+   "commit": "bd890d406fefdfb0223322eb265b490cc249e283",
+   "version": "1.37.2",
+   "file": "src/nxt_http_compression.c",
+   "test": "test/test_static_compression.py::test_static_compression_no_accept_ranges[False]",
+   "broken": {
+    "passed": 0,
+    "failed": 1,
+    "line": "AssertionError: coded: no Accept-Ranges",
+    "seconds": 1.0
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 0.9
+   },
+   "diff": [
+    "+void",
+    "+nxt_http_comp_drop_accept_ranges(nxt_http_request_t *r)",
+    "+{",
+    "+    if (nxt_http_comp_wants_compression(r)) {",
+    "+        nxt_http_comp_skip_fields(r, \"Accept-Ranges\",",
+    "+                                  nxt_length(\"Accept-Ranges\"));",
+    "+    }",
+    "+}"
+   ],
+   "group": "http"
+  }
+ ]
+}

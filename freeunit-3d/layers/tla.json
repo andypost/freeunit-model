@@ -1,0 +1,243 @@
+{
+ "name": "TLA+",
+ "about": "What the models check, and a bug they found.",
+ "checks": true,
+ "scenarios": [
+  {
+   "name": "A bug from TLA+",
+   "source": "FreeUnitIdle.tla, FreeUnit 944a356d5",
+   "steps": [
+    {
+     "t": 4,
+     "say": "TLC found this path in the FreeUnitIdle model of the code of 13 December 2026. The router keeps a list of free workers.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "idle",
+       {
+        "n": "free workers",
+        "k": "store",
+        "r": 1.1,
+        "p": [
+         0.2,
+         -3.2,
+         -5
+        ],
+        "d": "The router's list of idle workers. A timer stops the surplus ones."
+       },
+       "router"
+      ],
+      [
+       0,
+       "link",
+       "router>idle"
+      ],
+      [
+       0.3,
+       "link",
+       "idle>w1"
+      ],
+      [
+       0.3,
+       "link",
+       "idle>w2"
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "A worker takes a request from the shared queue.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ]
+     ],
+     "model": "Claim"
+    },
+    {
+     "t": 4,
+     "say": "It confirms to the router that it has the request.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ]
+     ],
+     "model": "SendAck"
+    },
+    {
+     "t": 4,
+     "say": "And it sends the first part of the response right away.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ]
+     ],
+     "model": "SendMid"
+    },
+    {
+     "t": 4,
+     "say": "The router reads the confirmation and takes the worker off the free list.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>router"
+      ],
+      [
+       1.2,
+       "unlink",
+       "idle>w1"
+      ]
+     ],
+     "model": "Recv"
+    },
+    {
+     "t": 4,
+     "say": "The first part of the response goes to the client.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>router"
+      ],
+      [
+       1.2,
+       "pulse",
+       "router>world"
+      ]
+     ],
+     "model": "Recv"
+    },
+    {
+     "t": 4,
+     "say": "The client closes the connection before the end.",
+     "do": [
+      [
+       0,
+       "hide",
+       "world"
+      ]
+     ],
+     "model": "ClientClose"
+    },
+    {
+     "t": 4,
+     "say": "For the router, the request is over.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       1.6
+      ]
+     ],
+     "model": "RequestDone"
+    },
+    {
+     "t": 4,
+     "say": "It puts the worker back on the free list. But the worker is still computing.",
+     "do": [
+      [
+       0,
+       "glow",
+       "w1",
+       1.6
+      ],
+      [
+       0.5,
+       "link",
+       "idle>w1"
+      ],
+      [
+       0.6,
+       "pulse",
+       "idle>w1"
+      ]
+     ],
+     "model": "Unlink"
+    },
+    {
+     "t": 6,
+     "say": "The idle timer tells the working worker to quit. The invariant NoReapWhileRunning is violated.",
+     "do": [
+      [
+       0,
+       "glow",
+       "idle",
+       1.6
+      ],
+      [
+       0.4,
+       "pulse",
+       "idle>w1"
+      ],
+      [
+       1.8,
+       "glow",
+       "w1",
+       3
+      ]
+     ],
+     "model": "Reap"
+    }
+   ]
+  },
+  {
+   "name": "What is checked",
+   "checks": true,
+   "steps": [
+    {
+     "t": 7,
+     "say": "Each bead is a property from the TLA+ models. Solid: {closed}. Hollow: {open}. Touch one to read it.",
+     "do": [
+      [
+       0,
+       "checks",
+       "all"
+      ]
+     ]
+    },
+    {
+     "t": 7,
+     "say": "Solid: the model catches a deliberately broken version, so this check is known to work.",
+     "do": [
+      [
+       0,
+       "checks",
+       "closed"
+      ]
+     ]
+    },
+    {
+     "t": 7,
+     "say": "Hollow: no broken version has been caught yet, so the row stays open. That alone does not mean there is a bug.",
+     "do": [
+      [
+       0,
+       "checks",
+       "open"
+      ]
+     ]
+    },
+    {
+     "t": 7,
+     "say": "All of this is about the models, bound to FreeUnit {code}. It is not a statement about the current code.",
+     "do": [
+      [
+       0,
+       "checks",
+       "all"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1844 @@
+{
+ "format": "fu-watch/1",
+ "at": "2026-12-23T23:35:07Z",
+ "groups": [
+  "1.37.4",
+  "1.38",
+  "1.39"
+ ],
+ "prs": [
+  {
+   "n": 1177,
+   "title": "test: cover the paths of #1169 that no test reached",
+   "draft": true,
+   "milestone": null,
+   "head": "48fd95e2",
+   "checks": {
+    "ok": 0,
+    "failed": 1,
+    "running": 23,
+    "skipped": 1
+   },
+   "failed": [
+    "require a test for a src/ change"
+   ],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "red"
+  },
+  {
+   "n": 1176,
+   "title": "Controller: joined the parts of a large status report",
+   "draft": false,
+   "milestone": "1.37.4",
+   "head": "cde19364",
+   "checks": {
+    "ok": 24,
+    "failed": 1,
+    "running": 4,
+    "skipped": 1
+   },
+   "failed": [
+    "require a test for a src/ change"
+   ],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "red"
+  },
+  {
+   "n": 1175,
+   "title": "http: separate HTTP/1 and its parser from the core (prototype)",
+   "draft": true,
+   "milestone": "1.39",
+   "head": "9fd76fb5",
+   "checks": {
+    "ok": 29,
+    "failed": 0,
+    "running": 16,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1174,
+   "title": "Keep a stored configuration that was refused at start",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "f096641a",
+   "checks": {
+    "ok": 21,
+    "failed": 0,
+    "running": 7,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1173,
+   "title": "main: ignore a second stop signal instead of leaving the children",
+   "draft": false,
+   "milestone": null,
+   "head": "a8aee3db",
+   "checks": {
+    "ok": 27,
+    "failed": 0,
+    "running": 16,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1172,
+   "title": "fix(router): drain client connections on a graceful quit (#1014 rebased)",
+   "draft": true,
+   "milestone": null,
+   "head": "a88a3620",
+   "checks": {
+    "ok": 44,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T23:20:44Z",
+   "light": "green"
+  },
+  {
+   "n": 1171,
+   "title": "Pods: exit when discovery fails, accept the own user of an unprivileged unitd",
+   "draft": true,
+   "milestone": null,
+   "head": "f68bf0ec",
+   "checks": {
+    "ok": 38,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T23:30:32Z",
+   "light": "green"
+  },
+  {
+   "n": 1170,
+   "title": "test(fuzzing): fuzz the HTTP/1 request parser alone",
+   "draft": true,
+   "milestone": null,
+   "head": "d9a5b11c",
+   "checks": {
+    "ok": 25,
+    "failed": 0,
+    "running": 13,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1168,
+   "title": "unitctl: move to freeunitorg/unitctl",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "530622fd",
+   "checks": {
+    "ok": 21,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-12-23T22:06:21Z",
+   "light": "green"
+  },
+  {
+   "n": 1167,
+   "title": "feat(controller): add a read-only status socket with Prometheus metrics",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "eca82cc9",
+   "checks": {
+    "ok": 22,
+    "failed": 0,
+    "running": 6,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1164,
+   "title": "test(perl): check the stack of the worker threads",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "604fee03",
+   "checks": {
+    "ok": 36,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T16:36:32Z",
+   "light": "green"
+  },
+  {
+   "n": 1163,
+   "title": "tls: move the OpenSSL backend out of the core, built in or as a module",
+   "draft": true,
+   "milestone": "1.39",
+   "head": "4727cd85",
+   "checks": {
+    "ok": 30,
+    "failed": 0,
+    "running": 15,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1161,
+   "title": "fix(main): do not alert when a prototype exits before the WHOAMI",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "53fae103",
+   "checks": {
+    "ok": 38,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T14:08:30Z",
+   "light": "green"
+  },
+  {
+   "n": 1160,
+   "title": "node: build and install unit-http with npm 12",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "6bfadfbb",
+   "checks": {
+    "ok": 39,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T14:07:21Z",
+   "light": "green"
+  },
+  {
+   "n": 1159,
+   "title": "libunit: wait 10 seconds for the router to take the queue messages",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "0be2b301",
+   "checks": {
+    "ok": 38,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T14:03:59Z",
+   "light": "green"
+  },
+  {
+   "n": 1158,
+   "title": "feat(http): add a \"max_length\" option to a compressor",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "a11ea266",
+   "checks": {
+    "ok": 47,
+    "failed": 0,
+    "running": 0,
+    "skipped": 5
+   },
+   "failed": [],
+   "last": "2026-12-23T01:00:02Z",
+   "light": "green"
+  },
+  {
+   "n": 1157,
+   "title": "feat(static): serve precompressed files next to the original",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "6205bf27",
+   "checks": {
+    "ok": 47,
+    "failed": 0,
+    "running": 0,
+    "skipped": 5
+   },
+   "failed": [],
+   "last": "2026-12-23T01:01:20Z",
+   "light": "green"
+  },
+  {
+   "n": 1156,
+   "title": "build(deps): refresh OpenSSL in CI and the Rust lock files for 1.38",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "b6c8c780",
+   "checks": {
+    "ok": 61,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T00:02:55Z",
+   "light": "green"
+  },
+  {
+   "n": 1154,
+   "title": "Isolation: refuse a rootfs without a mount namespace, drop the unmount in main",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "bd6bdadf",
+   "checks": {
+    "ok": 38,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T23:09:19Z",
+   "light": "green"
+  },
+  {
+   "n": 1138,
+   "title": "release: 1.37.4 candidate (backport batch + release prep)",
+   "draft": true,
+   "milestone": "1.37.4",
+   "head": "5790cf36",
+   "checks": {
+    "ok": 58,
+    "failed": 0,
+    "running": 20,
+    "skipped": 4
+   },
+   "failed": [],
+   "last": "2026-12-23T23:35:07Z",
+   "light": "running"
+  },
+  {
+   "n": 1130,
+   "title": "wasm-wasi-component: stream large WASI 0.3 request bodies",
+   "draft": true,
+   "milestone": null,
+   "head": "93123073",
+   "checks": {
+    "ok": 38,
+    "failed": 1,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "c-tests-macos"
+   ],
+   "last": "2026-12-21T12:08:09Z",
+   "light": "red"
+  },
+  {
+   "n": 1118,
+   "title": "build(deps): Bump the major group across 1 directory with 2 updates",
+   "draft": false,
+   "milestone": null,
+   "head": "0f83994a",
+   "checks": {
+    "ok": 21,
+    "failed": 4,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins",
+    "require a test for a src/ change",
+    "test (linux-x86_64, ubuntu-26.04, x86_64-unknown-linux-gnu)"
+   ],
+   "last": "2026-12-18T22:56:51Z",
+   "light": "red"
+  },
+  {
+   "n": 1117,
+   "title": "build(deps): Bump hyper-rustls from 0.27.10 to 0.27.11 in /tools/unitctl in the minor-and-patch group across 1 directory",
+   "draft": false,
+   "milestone": null,
+   "head": "7b548df0",
+   "checks": {
+    "ok": 22,
+    "failed": 3,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins",
+    "require a test for a src/ change"
+   ],
+   "last": "2026-12-18T22:56:05Z",
+   "light": "red"
+  },
+  {
+   "n": 1116,
+   "title": "build(deps): Bump taiki-e/install-action from 2.90.12 to 2.91.2",
+   "draft": false,
+   "milestone": null,
+   "head": "116b53fb",
+   "checks": {
+    "ok": 42,
+    "failed": 3,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins",
+    "require a test for a src/ change"
+   ],
+   "last": "2026-12-18T23:06:53Z",
+   "light": "red"
+  },
+  {
+   "n": 1112,
+   "title": "unitctl: bound each status attempt of the wait loop",
+   "draft": true,
+   "milestone": null,
+   "head": "a6c24457",
+   "checks": {
+    "ok": 28,
+    "failed": 0,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [],
+   "last": "2026-12-18T01:03:59Z",
+   "light": "green"
+  },
+  {
+   "n": 1109,
+   "title": "unitctl: run live tests only against a named control socket",
+   "draft": true,
+   "milestone": null,
+   "head": "5a7bb616",
+   "checks": {
+    "ok": 10,
+    "failed": 0,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [],
+   "last": "2026-12-17T23:53:22Z",
+   "light": "green"
+  },
+  {
+   "n": 1108,
+   "title": "unitctl: talk HTTP/1.1 over std sockets, without tokio",
+   "draft": true,
+   "milestone": null,
+   "head": "3d5f99f9",
+   "checks": {
+    "ok": 22,
+    "failed": 2,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins"
+   ],
+   "last": "2026-12-19T16:35:33Z",
+   "light": "red"
+  },
+  {
+   "n": 1107,
+   "title": "unitctl: drop the generated OpenAPI client",
+   "draft": true,
+   "milestone": null,
+   "head": "6e0ed450",
+   "checks": {
+    "ok": 22,
+    "failed": 2,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "pins"
+   ],
+   "last": "2026-12-19T16:35:10Z",
+   "light": "red"
+  },
+  {
+   "n": 1088,
+   "title": "test: switch the SSL_CTX in the SNI callback",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "fb3e20e6",
+   "checks": {
+    "ok": 37,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-16T22:43:55Z",
+   "light": "green"
+  },
+  {
+   "n": 1087,
+   "title": "wasm-wc: add an in-memory wasi:keyvalue store per worker",
+   "draft": true,
+   "milestone": null,
+   "head": "d7369470",
+   "checks": {
+    "ok": 55,
+    "failed": 6,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "audit (pkg/eol/Cargo.lock)",
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "audit (tools/unitctl/Cargo.lock)",
+    "check-whitespace",
+    "pins",
+    "timing (linux/arm/v7)"
+   ],
+   "last": "2026-12-16T22:27:14Z",
+   "light": "red"
+  },
+  {
+   "n": 1075,
+   "title": "php: experimental concurrent PHP via TrueAsync (design + Phase 0)",
+   "draft": true,
+   "milestone": null,
+   "head": "a6946110",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1074,
+   "title": "isolation: share nxt_rootfs_resolves_to_root() through nxt_isolation.h",
+   "draft": true,
+   "milestone": null,
+   "head": "776e05b6",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1071,
+   "title": "log: share the console write of nxt_log_handler() and nxt_log_time_handler()",
+   "draft": true,
+   "milestone": null,
+   "head": "a1b13621",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1070,
+   "title": "sendbuf: let nxt_sendbuf_mem_coalesce0() use nxt_sendbuf_mem_coalesce()",
+   "draft": true,
+   "milestone": null,
+   "head": "468d4d12",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1069,
+   "title": "nncq: instantiate both rings from one template",
+   "draft": true,
+   "milestone": null,
+   "head": "7dbced5e",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1068,
+   "title": "http: move the HTTP/1.1 upstream peer code to nxt_h1proto_upstream.c",
+   "draft": true,
+   "milestone": null,
+   "head": "364283eb",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1067,
+   "title": "cgroup: declare the cgroup functions in nxt_cgroup.h",
+   "draft": true,
+   "milestone": null,
+   "head": "21639f0f",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1063,
+   "title": "perf: simplify router header merge, RPC stream IDs, mmap scan, and pool release",
+   "draft": true,
+   "milestone": null,
+   "head": "3daf256c",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1062,
+   "title": "port: move the READY handler and the NEW_PORT broadcast to nxt_process.c",
+   "draft": true,
+   "milestone": null,
+   "head": "28f5ccc0",
+   "checks": {
+    "ok": 39,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-23T14:06:33Z",
+   "light": "green"
+  },
+  {
+   "n": 1061,
+   "title": "main: one store for certificate bundles and JS modules",
+   "draft": true,
+   "milestone": null,
+   "head": "027d1de4",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1060,
+   "title": "refactor: remove unused subsystems, dead helpers, and orphan declarations",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "7cb939d0",
+   "checks": {
+    "ok": 39,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-18T09:06:06Z",
+   "light": "green"
+  },
+  {
+   "n": 1051,
+   "title": "router: read the engine ports before removing an exited app process",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "35cec2c3",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-16T05:11:39Z",
+   "light": "green"
+  },
+  {
+   "n": 1050,
+   "title": "php: add worker mode",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "7f7c08df",
+   "checks": {
+    "ok": 54,
+    "failed": 0,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [],
+   "last": "2026-12-17T02:15:57Z",
+   "light": "green"
+  },
+  {
+   "n": 1049,
+   "title": "wasm-wc: allow outbound HTTP to origins in \"access\": {\"outbound\"}",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "d152018a",
+   "checks": {
+    "ok": 69,
+    "failed": 4,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [
+    "audit (src/otel/Cargo.lock)",
+    "audit (test/fake_otlp/Cargo.lock)",
+    "audit (tools/unitctl/Cargo.lock)",
+    "pins"
+   ],
+   "last": "2026-12-04T20:49:42Z",
+   "light": "red"
+  },
+  {
+   "n": 1048,
+   "title": "wasm-wc: add the \"wasm\" object with \"max_memory\" and \"max_stack\"",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "e044573f",
+   "checks": {
+    "ok": 59,
+    "failed": 5,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [
+    "audit (src/otel/Cargo.lock)",
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "audit (test/fake_otlp/Cargo.lock)",
+    "audit (tools/unitctl/Cargo.lock)",
+    "pins"
+   ],
+   "last": "2026-12-04T20:25:23Z",
+   "light": "red"
+  },
+  {
+   "n": 1046,
+   "title": "http: proxy to port 80 when \"http://\" names no port",
+   "draft": false,
+   "milestone": null,
+   "head": "7ac4834f",
+   "checks": {
+    "ok": 50,
+    "failed": 1,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [
+    "timing (linux/arm/v7)"
+   ],
+   "last": "2026-12-04T20:06:34Z",
+   "light": "red"
+  },
+  {
+   "n": 1045,
+   "title": "router: add the \"response_timeout\" application limit",
+   "draft": true,
+   "milestone": null,
+   "head": "3a40cc88",
+   "checks": {
+    "ok": 51,
+    "failed": 0,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [],
+   "last": "2026-12-03T22:45:21Z",
+   "light": "green"
+  },
+  {
+   "n": 1044,
+   "title": "conf: wasm: validate the \"access\" \"filesystem\" entries",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "286462a5",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-03T22:25:20Z",
+   "light": "green"
+  },
+  {
+   "n": 1043,
+   "title": "ci: add the build image and the threat model for the OSS Scanner",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "a976de3b",
+   "checks": {
+    "ok": 8,
+    "failed": 0,
+    "running": 0,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-12-03T05:31:42Z",
+   "light": "green"
+  },
+  {
+   "n": 1042,
+   "title": "port: prepare a socket message before its READ_SOCKET mark",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "d4eec8af",
+   "checks": {
+    "ok": 40,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-16T04:11:31Z",
+   "light": "green"
+  },
+  {
+   "n": 1041,
+   "title": "libunit: drop the message of a refused GET_MMAP",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "416b77f6",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-17T16:44:45Z",
+   "light": "green"
+  },
+  {
+   "n": 1040,
+   "title": "router: send a new process its segments before PORT_ACK",
+   "draft": false,
+   "milestone": null,
+   "head": "783871e7",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1028,
+   "title": "Added --malloc=jemalloc|mimalloc to link an allocator into unitd",
+   "draft": false,
+   "milestone": null,
+   "head": "b36b4056",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-28T08:15:46Z",
+   "light": "green"
+  },
+  {
+   "n": 1022,
+   "title": "tls: rotate session ticket keys with \"ticket_lifetime\"",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "a2ac1a0c",
+   "checks": {
+    "ok": 50,
+    "failed": 0,
+    "running": 0,
+    "skipped": 8
+   },
+   "failed": [],
+   "last": "2026-12-17T00:22:37Z",
+   "light": "green"
+  },
+  {
+   "n": 1021,
+   "title": "tls: bind sessions to the certificate with a session id context",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "0ebb267d",
+   "checks": {
+    "ok": 51,
+    "failed": 1,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [
+    "timing (linux/arm/v7)"
+   ],
+   "last": "2026-12-22T04:25:00Z",
+   "light": "red"
+  },
+  {
+   "n": 1020,
+   "title": "tls: validate conf_commands with a dry run of the library",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "665d703b",
+   "checks": {
+    "ok": 52,
+    "failed": 0,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [],
+   "last": "2026-12-22T04:25:02Z",
+   "light": "green"
+  },
+  {
+   "n": 1016,
+   "title": "docker: simplify the PHP 8.6 variant plumbing, correct the reason for the NTS base",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "93d1484a",
+   "checks": {
+    "ok": 64,
+    "failed": 1,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [
+    "test (python-3.15)"
+   ],
+   "last": "2026-11-28T10:32:17Z",
+   "light": "red"
+  },
+  {
+   "n": 1015,
+   "title": "docker: stop Unit gracefully with SIGQUIT",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "ca9697c9",
+   "checks": {
+    "ok": 10,
+    "failed": 0,
+    "running": 0,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-11-21T14:03:58Z",
+   "light": "green"
+  },
+  {
+   "n": 1014,
+   "title": "fix(router): drain client connections on a graceful quit",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "38533dda",
+   "checks": {
+    "ok": 51,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-21T14:21:17Z",
+   "light": "green"
+  },
+  {
+   "n": 1013,
+   "title": "fix(router): keep a busy worker out of idle when its client leaves",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "8931da04",
+   "checks": {
+    "ok": 48,
+    "failed": 0,
+    "running": 0,
+    "skipped": 5
+   },
+   "failed": [],
+   "last": "2026-12-23T20:33:16Z",
+   "light": "green"
+  },
+  {
+   "n": 1005,
+   "title": "contrib: name RUST_LOG in the humantime allow-list reason",
+   "draft": false,
+   "milestone": null,
+   "head": "409a78d7",
+   "checks": {
+    "ok": 39,
+    "failed": 4,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "audit (src/otel/Cargo.lock)",
+    "audit (src/wasm-wasi-component/Cargo.lock)",
+    "audit (tools/unitctl/Cargo.lock)",
+    "pins"
+   ],
+   "last": "2026-11-25T11:26:43Z",
+   "light": "red"
+  },
+  {
+   "n": 1002,
+   "title": "docker: rebuild release images when their base images change",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "2abe9d3b",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1001,
+   "title": "docker: retire EOL java-26 image (unpatched CVE-2026-114938)",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "acae14f5",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 1000,
+   "title": "release: refuse Docker images below a runtime security floor",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "132a7d79",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 998,
+   "title": "docs: add PHP hardening guide and test options.admin limits",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "5317e12a",
+   "checks": {
+    "ok": 38,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-19T17:01:52Z",
+   "light": "green"
+  },
+  {
+   "n": 991,
+   "title": "test: hold the queue-full WebSocket app until the router pauses",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "7a0c3ea2",
+   "checks": {
+    "ok": 36,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-14T02:03:22Z",
+   "light": "green"
+  },
+  {
+   "n": 990,
+   "title": "regex: check a request value for UTF-8 once per request",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "7226c810",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-21T09:45:35Z",
+   "light": "green"
+  },
+  {
+   "n": 984,
+   "title": "schedules: run a command at an interval in the context of an application (1.39, behind --scheduler)",
+   "draft": true,
+   "milestone": "1.39",
+   "head": "d79c3d6b",
+   "checks": {
+    "ok": 40,
+    "failed": 2,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "clang-ast",
+    "shared-memory struct layout"
+   ],
+   "last": "2026-11-14T01:39:37Z",
+   "light": "red"
+  },
+  {
+   "n": 969,
+   "title": "release: prepare 1.38.0",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "ec56697a",
+   "checks": {
+    "ok": 80,
+    "failed": 3,
+    "running": 0,
+    "skipped": 7
+   },
+   "failed": [
+    "c-tests-macos",
+    "shared-memory struct layout",
+    "test (macos-aarch64, macos-latest, aarch64-apple-darwin)"
+   ],
+   "last": "2026-11-10T15:25:25Z",
+   "light": "red"
+  },
+  {
+   "n": 959,
+   "title": "router, h1proto, conf: queue retraction on client close, limits.pending_requests, and timeout diagnostics",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "499b0a72",
+   "checks": {
+    "ok": 58,
+    "failed": 0,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [],
+   "last": "2026-11-09T06:09:37Z",
+   "light": "green"
+  },
+  {
+   "n": 954,
+   "title": "access log: add the log sink interface and the file sink",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "8eeba3c0",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-09T02:55:18Z",
+   "light": "green"
+  },
+  {
+   "n": 940,
+   "title": "refactor(time): share the weekday and month abbreviations",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "d5515881",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-10T14:23:33Z",
+   "light": "green"
+  },
+  {
+   "n": 937,
+   "title": "wasm-wasi-component: prototype of WASI 0.3 (wasi:http@0.3.0) support",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "e29dcfc7",
+   "checks": {
+    "ok": 69,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-10T15:19:10Z",
+   "light": "green"
+  },
+  {
+   "n": 924,
+   "title": "openssl: send static files with SSL_sendfile() over kTLS (S1)",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "e755431f",
+   "checks": {
+    "ok": 50,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-08T21:56:52Z",
+   "light": "green"
+  },
+  {
+   "n": 922,
+   "title": "http: dispatch request fields through a direct-mapped table",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "1c74a35e",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-06T22:31:27Z",
+   "light": "green"
+  },
+  {
+   "n": 921,
+   "title": "perf(http): scan field values a word at a time",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "bbd16b60",
+   "checks": {
+    "ok": 38,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-18T09:01:22Z",
+   "light": "green"
+  },
+  {
+   "n": 919,
+   "title": "router: delay the restart of workers that exit before they answer",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "39b80677",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 913,
+   "title": "docs: propose a wasm block for Wasm app config",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "96cb8a80",
+   "checks": {
+    "ok": 8,
+    "failed": 0,
+    "running": 0,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-11-10T14:35:42Z",
+   "light": "green"
+  },
+  {
+   "n": 911,
+   "title": "test: add wasm-bench, wasm load-time examples and harnesses",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "21ab3747",
+   "checks": {
+    "ok": 58,
+    "failed": 0,
+    "running": 0,
+    "skipped": 6
+   },
+   "failed": [],
+   "last": "2026-11-10T15:08:11Z",
+   "light": "green"
+  },
+  {
+   "n": 896,
+   "title": "ipc: explicit request slot states (design and step 1)",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "c8d6a3e6",
+   "checks": {
+    "ok": 40,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-11-19T00:43:43Z",
+   "light": "green"
+  },
+  {
+   "n": 887,
+   "title": "http: a basic request rate limiter (POC)",
+   "draft": true,
+   "milestone": "1.39",
+   "head": "25739893",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 879,
+   "title": "router: a trusted source list for \"proxy_protocol\"",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "806f2161",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 877,
+   "title": "router: accept the PROXY protocol v1/v2 header on a listener",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "eda567eb",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 871,
+   "title": "http: brotli quality 5 by default, no compression of event streams",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "0537a0d8",
+   "checks": {
+    "ok": 40,
+    "failed": 1,
+    "running": 0,
+    "skipped": 1
+   },
+   "failed": [
+    "test (python-3.14)"
+   ],
+   "last": "2026-11-02T04:55:53Z",
+   "light": "red"
+  },
+  {
+   "n": 869,
+   "title": "libunit: serve the request rung for before a graceful QUIT",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "730315bb",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 6
+   },
+   "failed": [],
+   "last": "2026-12-22T04:24:52Z",
+   "light": "green"
+  },
+  {
+   "n": 859,
+   "title": "http: hold unknown-length application responses for \"min_length\" (hold_timeout)",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "c5eee848",
+   "checks": {
+    "ok": 58,
+    "failed": 0,
+    "running": 0,
+    "skipped": 3
+   },
+   "failed": [],
+   "last": "2026-11-19T00:42:16Z",
+   "light": "green"
+  },
+  {
+   "n": 834,
+   "title": "libunit: wait in poll() when the application has fewer than 4 processes",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "390e27c1",
+   "checks": {
+    "ok": 39,
+    "failed": 2,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "c-tests-macos",
+    "shared-memory struct layout"
+   ],
+   "last": "2026-11-10T15:19:12Z",
+   "light": "red"
+  },
+  {
+   "n": 833,
+   "title": "libunit: wake one idle context for each READ_QUEUE",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "ee73d80f",
+   "checks": {
+    "ok": 41,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-22T04:24:49Z",
+   "light": "green"
+  },
+  {
+   "n": 832,
+   "title": "libunit: wait for a message through one function",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "5a569ac3",
+   "checks": {
+    "ok": 49,
+    "failed": 1,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "shared-memory struct layout"
+   ],
+   "last": "2026-11-10T14:22:52Z",
+   "light": "red"
+  },
+  {
+   "n": 822,
+   "title": "perf(http): cache Accept-Encoding in the request field hash",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "7bf7e03f",
+   "checks": {
+    "ok": 39,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-10-24T22:53:48Z",
+   "light": "green"
+  },
+  {
+   "n": 807,
+   "title": "libunit: gate and reorder the exclusive wait on the shared port",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "f0cfd650",
+   "checks": {
+    "ok": 36,
+    "failed": 2,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [
+    "build-m32",
+    "shared-memory struct layout"
+   ],
+   "last": "2026-10-23T16:41:40Z",
+   "light": "red"
+  },
+  {
+   "n": 805,
+   "title": "libunit: protocol number, frozen init ABI and notes for embedders (1.38)",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "9ada8b17",
+   "checks": {
+    "ok": 42,
+    "failed": 2,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "c-tests-macos",
+    "shared-memory struct layout"
+   ],
+   "last": "2026-11-10T15:17:40Z",
+   "light": "red"
+  },
+  {
+   "n": 792,
+   "title": "access log: bound and configure the JSON record (1.38 draft)",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "960edc2f",
+   "checks": {
+    "ok": 39,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-10-20T23:50:30Z",
+   "light": "green"
+  },
+  {
+   "n": 778,
+   "title": "access log: write a credential header as REDACTED, add \"log_credentials\"",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "aff3a733",
+   "checks": {
+    "ok": 63,
+    "failed": 2,
+    "running": 0,
+    "skipped": 7
+   },
+   "failed": [
+    "build (macos-aarch64, macos-latest, aarch64-apple-darwin)",
+    "build (macos-x86_64, macos-latest, x86_64-apple-darwin)"
+   ],
+   "last": "2026-11-10T15:08:28Z",
+   "light": "red"
+  },
+  {
+   "n": 728,
+   "title": "pkg/selinux: proof-of-concept unitd policy module",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "adce9c59",
+   "checks": {
+    "ok": 4,
+    "failed": 0,
+    "running": 0,
+    "skipped": 6
+   },
+   "failed": [],
+   "last": "2026-10-15T08:59:18Z",
+   "light": "green"
+  },
+  {
+   "n": 484,
+   "title": "build(pkg): enable --h2 where nghttp2 has the flood limits natively",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "982ceeda",
+   "checks": {
+    "ok": 1,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-09-26T14:42:50Z",
+   "light": "green"
+  },
+  {
+   "n": 483,
+   "title": "fix(h2): apply the header limits to request trailers",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "0c788649",
+   "checks": {
+    "ok": 35,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-09-26T16:02:33Z",
+   "light": "green"
+  },
+  {
+   "n": 479,
+   "title": "ci(h2): run h2spec, document tls.http2, add the changelog (stage 4)",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "dc0fcaa0",
+   "checks": {
+    "ok": 37,
+    "failed": 0,
+    "running": 0,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-09-26T15:30:38Z",
+   "light": "green"
+  },
+  {
+   "n": 471,
+   "title": "test(fuzz): add a libFuzzer target for the HTTP/2 frontend",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "642094d0",
+   "checks": {
+    "ok": 36,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-09-26T15:24:42Z",
+   "light": "green"
+  },
+  {
+   "n": 470,
+   "title": "feat(h2): drain, flow-control timeout, error matrix and CI (stage 3)",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "34d599f9",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 467,
+   "title": "feat(h2): progress timer, lifecycle fixes and limit tests (stage 2)",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "2fad4a9d",
+   "checks": {
+    "ok": 0,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "",
+   "light": "none"
+  },
+  {
+   "n": 463,
+   "title": "feat(h2): HTTP/2 over TLS with nghttp2 (stage 1)",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "c5d68c4b",
+   "checks": {
+    "ok": 39,
+    "failed": 0,
+    "running": 0,
+    "skipped": 4
+   },
+   "failed": [],
+   "last": "2026-09-27T20:03:34Z",
+   "light": "green"
+  },
+  {
+   "n": 461,
+   "title": "feat(router): match on an absent header, cookie or argument",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "5aa6bcd4",
+   "checks": {
+    "ok": 45,
+    "failed": 0,
+    "running": 0,
+    "skipped": 1
+   },
+   "failed": [],
+   "last": "2026-09-27T18:01:51Z",
+   "light": "green"
+  },
+  {
+   "n": 460,
+   "title": "feat(controller): add a read-only status socket",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "2623d493",
+   "checks": {
+    "ok": 42,
+    "failed": 0,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [],
+   "last": "2026-12-17T01:51:55Z",
+   "light": "green"
+  },
+  {
+   "n": 459,
+   "title": "refactor(http): add a protocol-neutral request field hash",
+   "draft": false,
+   "milestone": "1.38",
+   "head": "418117f0",
+   "checks": {
+    "ok": 41,
+    "failed": 1,
+    "running": 0,
+    "skipped": 2
+   },
+   "failed": [
+    "c-tests-macos"
+   ],
+   "last": "2026-11-10T14:54:51Z",
+   "light": "red"
+  },
+  {
+   "n": 453,
+   "title": "feat(docker): add a Drupal core dev kit image",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "3733c728",
+   "checks": {
+    "ok": 6,
+    "failed": 5,
+    "running": 0,
+    "skipped": 12
+   },
+   "failed": [
+    "Verify AF_ALG seccomp mitigation",
+    "ast-grep baseline",
+    "check-whitespace",
+    "eol-check",
+    "require a test for a src/ change"
+   ],
+   "last": "2026-09-27T13:08:52Z",
+   "light": "red"
+  },
+  {
+   "n": 452,
+   "title": "feat(router): add schedules",
+   "draft": false,
+   "milestone": "1.39",
+   "head": "e4ed2801",
+   "checks": {
+    "ok": 55,
+    "failed": 3,
+    "running": 0,
+    "skipped": 7
+   },
+   "failed": [
+    "build (macos-aarch64, macos-latest, aarch64-apple-darwin)",
+    "c-tests-macos",
+    "test (macos-aarch64, macos-latest, aarch64-apple-darwin)"
+   ],
+   "last": "2026-11-10T15:09:01Z",
+   "light": "red"
+  },
+  {
+   "n": 196,
+   "title": "http: support \"json\" access log format shorthand",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "bc694bee",
+   "checks": {
+    "ok": 40,
+    "failed": 0,
+    "running": 0,
+    "skipped": 0
+   },
+   "failed": [],
+   "last": "2026-10-19T23:15:02Z",
+   "light": "green"
+  },
+  {
+   "n": 93,
+   "title": "docs: add AGENTS.md agent instructions",
+   "draft": true,
+   "milestone": "1.38",
+   "head": "1f4c49a3",
+   "checks": {
+    "ok": 1,
+    "failed": 0,
+    "running": 0,
+    "skipped": 8
+   },
+   "failed": [],
+   "last": "2026-09-25T22:21:54Z",
+   "light": "green"
+  }
+ ]
+}

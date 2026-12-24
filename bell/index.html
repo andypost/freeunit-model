@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Bell-ringer (Звонарь): an evening winter 3D town with a small belfry. The Bell-ringer compares the CHANGES file of a FreeUnit release with docs/changes.xml, entry by entry, inside the browser; the bell rings only when every word agrees. Pick a release, the Changeling's prank or paste your own two texts. A changelog checker as a small game, in six languages.">
+<title data-t>The Bell-ringer</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--panel)}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 400px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(60% 34% at 28% 10%,rgba(80,235,170,.25),transparent 70%),radial-gradient(50% 26% at 72% 17%,rgba(70,205,215,.2),transparent 70%),linear-gradient(#06201f,#0f3b38 55%,#1c5a55)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#tag{position:absolute;left:0;top:0;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap;background:rgba(14,43,42,.94);border:2px solid var(--line);pointer-events:none}
+#tag.lit{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+#tag.bad{border-color:var(--ember);color:var(--ember)}
+aside{overflow:auto;background:var(--panel);border-left:2px solid var(--line);overflow-wrap:anywhere}
+.top{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
+.head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+h1{font:700 24px/1.15 Unbounded,"Golos Text",sans-serif;margin:0 0 8px}
+p{margin:0}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+button,select,textarea{font:inherit;color:inherit;cursor:pointer}
+select,.btn,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px;font-weight:500}
+textarea{height:96px;cursor:text;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
+#lang{width:auto;flex:none}
+.btn{margin-top:8px}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:12px 0 6px}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#now{font-size:15px;min-height:1.45em}
+.note{font-size:14px;color:var(--soft);margin-top:8px}
+#list{padding:4px 18px 0}
+#list details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none;font-weight:500;padding:4px 0}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
+.lit>summary i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+.bad>summary i{border-color:var(--ember);background:#5b2219}
+summary span{flex:1}summary small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+.bad>summary small{color:var(--ember)}
+.group>div{padding-left:14px}
+.cap{padding:2px 0 14px 24px;font-size:15px}
+pre{margin:8px 0 0;padding:8px 10px;max-height:260px;overflow:auto;background:#071c1b;border-radius:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember)}
+#slip{margin:14px 18px 4px;padding:14px;border-radius:12px;background:#f3ead9;color:#2b2013}
+#slip h2{font:500 14px/1.2 Unbounded,"Golos Text",sans-serif;margin:0 0 6px}
+#slip strong{display:block;font:600 19px/1.3 ui-monospace,Menlo,Consolas,monospace}
+#slip p{font-size:14px;margin-top:6px}
+#slip .btn{background:none;border-color:#b79f76}
+.foot{padding:12px 18px 28px}
+@media(max-width:760px){
+  #app{grid-template:minmax(0,42fr) minmax(0,58fr)/minmax(0,1fr)}
+  aside{border-left:0;border-top:2px solid var(--line)}
+  .top{padding:12px 16px}h1{font-size:20px}
+  #hello{font-size:15px}
+}
+.journal{margin:12px 18px 24px}.journal ol{list-style:none;margin:0 0 8px;padding:0}.journal li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.journal time{color:var(--soft)}.journal code{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}.journal p{font-size:14px;color:var(--soft);margin:6px 0}.journal textarea{height:110px;margin-top:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="view" role="img" aria-label="Winter town with a small belfry. Everything it shows is also in the list."></canvas><div id="tag" hidden></div></div>
+  <aside>
+    <div class="top">
+      <div class="head"><h1 data-t>The Bell-ringer</h1><select id="lang" aria-label="Language" hidden></select></div>
+      <p id="hello" data-t>Before a release he recounts the list of changes: is every entry of changes.xml in CHANGES, word for word.</p>
+      <label for="version" data-t>What to check</label>
+      <select id="version">
+        <option value="1.37.4" data-t>Candidate 1.37.4, PR 1138</option>
+        <option value="1.37.3" data-t>Release 1.37.3</option>
+        <option value="1.37.2" data-t>Release 1.37.2</option>
+        <option value="1.37.1" data-t>Release 1.37.1</option>
+        <option value="1.37.0" data-t>Release 1.37.0</option>
+        <option value="prank" data-t>Changeling's prank</option>
+        <option value="own" data-t>My own text</option>
+      </select>
+      <div id="own" hidden>
+        <label for="xml" data-t>docs/changes.xml, the whole file or one version</label>
+        <textarea id="xml" spellcheck="false"></textarea>
+        <label for="changes" data-t>CHANGES, the whole file or one version</label>
+        <textarea id="changes" spellcheck="false"></textarea>
+        <p class="note" data-t>The text stays in this browser.</p>
+      </div>
+      <button class="btn main" id="go" data-t>Check CHANGES</button>
+      <button class="btn" id="skip" data-t hidden>Show at once</button>
+      <button class="btn" id="sound" aria-pressed="false">Sound: off</button>
+      <div id="bar" role="progressbar" aria-label="Progress of the check" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div>
+      <p id="now" aria-live="polite"></p>
+      <p class="note" id="date"></p>
+    </div>
+    <section id="slip" hidden><h2 data-t>Check record</h2><strong id="number"></strong><p id="proof"></p><p data-t>Paste this record into a comment: anyone who repeats the check gets the same number. It does not prove who did the check.</p><button class="btn" id="copy">Copy the check record</button></section>
+    <div id="list"></div>
+    <div id="journal"></div>
+    <div class="foot">
+      <p class="note" data-t>The check proves only that the two files agree: it cannot see a change that nobody wrote down.</p>
+      <p class="note" data-t>Only the maintainer rings for a release. This bell releases nothing.</p>
+    </div>
+  </aside>
+</div>
+<script src="../shared/three.min.js"></script>
+<script src="../shared/story.js"></script>
+<script src="../shared/world.js"></script>
+<script src="bell.js"></script>
+<script src="../shared/store.js"></script>
+<script>
+'use strict';
+(async function () {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---- languages: the English string is the key, lang/<code>.json holds {English: translation} ---- */
+  let words = {}, code = 'en', langs = {en: 'English'};
+  const T = (s, v = {}) => (words[s] || s).replace(/\{(\w+)\}/g, (all, k) => k in v ? v[k] : all);
+  const N = s => s;   /* a key that is translated later */
+  const load = async name => { const r = await fetch('lang/' + name + '.json'); if (!r.ok) throw new Error(name + ': ' + r.status); return r.json(); };
+  const fixed = [];
+  for (const e of document.querySelectorAll('[data-t]')) { const s = e.textContent; fixed.push(() => { e.textContent = T(s); }); }
+  for (const e of document.querySelectorAll('[aria-label]')) { const s = e.getAttribute('aria-label'); fixed.push(() => e.setAttribute('aria-label', T(s))); }
+  async function setLang(c) {
+    if (c !== 'en') { try { words = await load(c); } catch (e) { console.warn(e); c = 'en'; } }
+    if (c === 'en') words = {};
+    code = c; document.documentElement.lang = c; $('lang').value = c;
+    for (const f of fixed) f();
+  }
+
+  /* ---- state ---- */
+  let run = null, busy = false, expected = {}, failed = null, soundOn = false, audio = null;
+  let show = {mood: 'doze', t: 0, n: 0, bad: new Set()};
+
+  /* ---- the town; without WebGL the list still works ---- */
+  let world = null, town = null, S = null;
+  try { world = createWorld($('view')); town = bellTown(world); S = stateAt(STORIES[0], 0, 0); S.bellman = town.entity(); world.setTheme(true); world.setHoliday(true); }
+  catch (e) { console.warn(e); world = null; $('stage').hidden = true; $('app').style.display = 'block'; document.body.style.overflow = document.documentElement.style.overflow = 'auto'; document.body.style.height = 'auto'; }
+
+  /* ---- the bell's voice: made here, off until asked ---- */
+  function strike(delay) {
+    if (!soundOn || !audio) return;
+    const at = audio.currentTime + delay;
+    for (const [f, gain, long] of [[1, .22, 2.6], [2, .12, 1.8], [2.4, .08, 1.4], [3, .05, 1], [4.5, .03, .6]]) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 392 * f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + long);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + long + .05);
+    }
+  }
+  const ringSound = () => { for (const d of [0, 1.2, 2.4]) strike(d); };
+
+  /* ---- the check, in a worker ---- */
+  const cache = {};
+  const bytes = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
+  async function inputs(id) {
+    const enc = new TextEncoder();
+    if (id === 'own') return [enc.encode($('xml').value), enc.encode($('changes').value)];
+    const v = SAMPLES[id].ver;
+    const [xml, changes] = cache[v] || (cache[v] = [await bytes('data/' + v + '.xml'), await bytes('data/' + v + '.txt')]);
+    return id === 'prank' ? [xml, enc.encode(prank(new TextDecoder().decode(changes)))] : [xml, changes];
+  }
+  const inSandbox = msg => new Promise((ok, no) => {
+    const w = new Worker('worker.js');
+    const end = (f, x) => { clearTimeout(timer); w.terminate(); f(x); };
+    const timer = setTimeout(() => end(no, {key: N('The check ran longer than 10 seconds, the sandbox is closed.')}), 10000);
+    w.onmessage = ({data}) => end(ok, data);
+    w.onerror = e => end(no, new Error(e.message || 'worker'));
+    w.postMessage(msg);
+  });
+
+  /* ---- words for a result ---- */
+  const ERRORS = {
+    xml: N('The XML reader does not know this: {detail}'), noblock: N('No <changes apply="unit" rev="1"> block in the XML.'),
+    empty: N('Version {detail} has no entries in the XML.'), nosection: N('CHANGES has no section for version {detail}.'),
+    blank: N('Entry {detail} in the XML has no text.'), date: N('The date in the XML cannot be read: {detail}'), utf8: N('The text is not valid UTF-8.')
+  };
+  const STATE = [N('Word for word the same.'), N('The words differ.'), N('Same words, the lines are broken differently.'),
+    N('Lost: it is in changes.xml but not in CHANGES.'), N('It is in CHANGES but not in changes.xml.'), N('It stands in another place in CHANGES.')];
+  const HEADER = [N('The first line and the date agree.'), N('The date differs.'), N('The first line differs.')];
+  const flat = s => s.replace(/^\s*\*\)\s*/, '').replace(/\s+/g, ' ');
+  function firstDifference(a, b) {
+    const x = a.split(/\s+/).filter(Boolean), y = b.split(/\s+/).filter(Boolean);
+    let i = 0, j = 0;
+    while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    while (j < x.length - i && j < y.length - i && x[x.length - 1 - j] === y[y.length - 1 - j]) j++;
+    const part = z => z.slice(Math.max(0, i - 3), z.length - j + 3).join(' ');
+    return [part(x), part(y)];
+  }
+  function lines(a, b) {
+    const n = a.length, m = b.length, L = Array.from({length: n + 1}, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const r = []; let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { r.push([' ', a[i]]); i++; j++; }
+      else if (i < n && (j === m || L[i + 1][j] >= L[i][j + 1])) r.push(['-', a[i++]]);
+      else r.push(['+', b[j++]]);
+    }
+    return r;
+  }
+  function block(want, got) {
+    const pre = el('pre'); pre.tabIndex = 0;
+    for (const [k, t] of lines(want ? want.split('\n') : [], got ? got.split('\n') : [])) pre.append(el(k === '+' ? 'b' : k === '-' ? 's' : 'span', '', k + ' ' + t + '\n'));
+    return pre;
+  }
+  function row(cls, title, note, fill) {
+    const d = el('details', cls), s = el('summary'), name = el('span', '', title);
+    name.append(el('small', '', note)); s.append(el('i'), name); d.append(s);
+    const box = el('div', 'cap'); d.append(box);
+    let filled = false;   /* the lines are built only when the row is opened */
+    const make = () => { if (!filled) { filled = true; fill(box); } };
+    d.addEventListener('toggle', () => d.open && make());
+    return d;
+  }
+  function itemRow(x) {
+    const text = x.want || x.got, title = x.xml ? T(N('Entry {n}: {text}'), {n: x.xml, text: flat(text).slice(0, 56) + '…'}) : T(N('Extra entry {n}: {text}'), {n: x.file, text: flat(text).slice(0, 56) + '…'});
+    return row(x.state ? 'bad' : 'lit', title, T(STATE[x.state]), box => {
+      if (!x.state) { const pre = el('pre', '', x.want); pre.tabIndex = 0; box.append(pre); return; }
+      if (x.state === 1) {
+        const [a, b] = firstDifference(x.want, x.got);
+        box.append(el('p', '', T(N('In changes.xml: {text}'), {text: a})), el('p', '', T(N('In CHANGES: {text}'), {text: b})));
+      }
+      box.append(el('p', 'note', T(N('Lines with "-" are what changes.xml gives, lines with "+" are in CHANGES.'))), block(x.want, x.got));
+    });
+  }
+  const problems = r => (r.header ? 1 : 0) + (r.spacing ? 1 : 0) + r.items.filter(x => x.state).length;
+
+  /* ---- the panel from the state ---- */
+  function say() {
+    const r = run && run.result;
+    $('go').textContent = T(run && run.over ? N('Check again') : N('Check CHANGES'));
+    $('sound').textContent = T(soundOn ? N('Sound: on') : N('Sound: off'));
+    $('copy').textContent = T(N('Copy the check record'));
+    $('date').textContent = '';
+    let now = T(N('The Bell-ringer is dozing. Nothing is checked yet.')), tag = T(N('The Bell-ringer is dozing')), cls = '';
+    if (failed) now = T(N('It did not work: {why}'), {why: failed.key ? T(failed.key) : failed.message});
+    else if (busy && !r) now = T(N('Checking in the sandbox.'));
+    else if (r && r.error) { now = T(ERRORS[r.error], {detail: r.detail}); tag = T(N('The bell is silent')); cls = 'bad'; }
+    else if (r) {
+      const total = r.items.length, bad = problems(r), count = T(N('Entries: {n} of {m}'), {n: Math.min(run.at, total), m: total});
+      if (!run.over) {
+        now = run.stop !== null ? T(N('Stop. {what}'), {what: run.stop}) : run.at ? count : T(N('The Bell-ringer woke up.'));
+        tag = count; cls = show.bad.size ? 'bad' : '';
+      } else {
+        now = bad ? T(N('Version {v}: the bell stays silent. Differences: {n}.'), {v: r.ver, n: bad}) : T(N('Version {v}: all entries agree: {n}. The bell rings.'), {v: r.ver, n: total});
+        tag = T(bad ? N('The bell is silent') : N('The bell rings')); cls = bad ? 'bad' : 'lit';
+      }
+      $('date').textContent = T(N('Date in changes.xml: {date}. A person confirms it: the check cannot know the day of a release.'), {date: r.date});
+    }
+    $('now').textContent = now; $('tag').textContent = tag; $('tag').className = cls;
+    const total = r && r.items ? r.items.length : 1, at = r && r.items ? Math.min(run.at, total) : 0;
+    $('bar').firstChild.style.width = at / total * 100 + '%'; $('bar').setAttribute('aria-valuemax', total); $('bar').setAttribute('aria-valuenow', at);
+    if (run && run.over) {
+      $('number').textContent = run.slip.number;
+      const known = run.version === 'own' ? null : expected[run.version] === run.slip.number;
+      $('proof').textContent = (known === null ? '' : T(known ? N('The number is the same as the one this check gave outside the browser.') : N('The number differs from the control one, do not trust the result.')) + ' ') +
+        T(N('The check itself took {n} ms; the scene is slowed down so that you can see it.'), {n: Math.max(1, Math.round(run.ms))});
+    }
+    $('slip').hidden = !(run && run.over);
+  }
+  function list() {
+    $('list').textContent = '';
+    const r = run && run.over && run.result;
+    if (!r || r.error) return;
+    const head = row(r.header ? 'bad' : 'lit', T(N('First line and date')), T(HEADER[r.header]), box => box.append(block(r.want, r.got)));
+    head.open = !!r.header; $('list').append(head);
+    if (r.spacing) $('list').append(row('bad', T(N('Empty lines')), T(N('The empty lines differ, near line {n} of the section.'), {n: r.spacing}), box => box.append(el('p', '', T(N('The entries agree, but the spaces between them do not.'))))));
+    for (const x of r.items.filter(x => x.state)) { const d = itemRow(x); d.open = true; $('list').append(d); }
+    const same = r.items.filter(x => !x.state);
+    if (same.length) $('list').append(row('lit group', T(N('Entries that agree: {n}'), {n: same.length}), T(N('Open to read them.')), box => { box.className = ''; box.append(...same.map(itemRow)); }));
+  }
+
+  /* ---- the count ---- */
+  function finish() {
+    const r = run.result, bad = r.error ? 1 : problems(r);
+    run.over = true; run.stop = null; busy = false;
+    if (!r.error) { run.at = r.items.length; show.n = Math.min(CANDLES, r.items.length); r.items.forEach((x, i) => { if (x.state) show.bad.add(Math.min(CANDLES - 1, i)); }); }
+    if (bad && !show.bad.size) show.bad.add(-1);
+    show.mood = bad ? 'silent' : 'ring'; show.t = 0;
+    if (!bad) ringSound();
+    note(r, bad);
+    if (S) { S.bellman.p = ROPE_AT.slice(); S.bellman.ry = 1.2; S.bellman.hop = 0; }
+    lock(false); list(); say(); dirty = true;
+  }
+  /* ---- the journal of checks in this browser ---- */
+  const NAMES = {prank: N("Changeling's prank"), own: N('My own text')};
+  const journal = Store.panel($('journal'), {by: 'bell-ringer', T, lang: () => code, describe: r => (NAMES[r.data.what] ? T(NAMES[r.data.what]) : String(r.data.what)) + ': ' +
+    (r.data.error ? T(N('could not be compared')) : r.data.differences ? T(N('differences: {n}'), {n: r.data.differences}) : T(N('all entries agree')))});
+  const note = (r, bad) => journal.add({what: run.version, number: run.slip.number, ...(r.error ? {error: r.error} : {version: r.ver, entries: r.items.length, differences: bad})});
+  const lock = on => { for (const id of ['go', 'version', 'xml', 'changes']) $(id).disabled = on; $('skip').hidden = !on; };
+  function reset() {
+    run = null; failed = null; show = {mood: 'doze', t: 0, n: 0, bad: new Set()};
+    if (S) S.bellman = town.entity();
+    lock(false); list(); say(); dirty = true;
+  }
+  async function start() {
+    if (busy) return;
+    reset(); busy = true; lock(true); $('skip').hidden = true; say();
+    const version = $('version').value;
+    try {
+      const [wasm, [xml, changes]] = [await bytes('bell.wasm'), await inputs(version)];
+      const {json, ms} = await inSandbox({wasm, inputs: [xml, changes]});
+      const result = JSON.parse(json);
+      run = {version, result, ms, slip: await receipt(wasm, xml, changes, result), at: 0, wait: 0, stop: null, over: false, head: false,
+        gap: result.items ? Math.max(.1, Math.min(.35, 12 / result.items.length)) : 0};
+      if (result.error || !world || still.matches) return finish();
+      $('skip').hidden = false; show.mood = 'walk'; user.zoom = 1; user.yaw = user.pitch = 0; say();
+    } catch (e) { console.warn(e); failed = e; busy = false; run = null; lock(false); say(); }
+  }
+  function step(dt) {
+    show.t += dt;
+    if (!run || run.over) return;
+    const e = S.bellman, r = run.result;
+    if (show.mood === 'walk') {
+      const p = Math.min(1, show.t / 1.6), w = along([NEST, [3.7, .36, 8.4], ROPE_AT], p);
+      e.p = w.p; e.ry = w.dir; e.hop = Math.abs(Math.sin(p * 9)) * .18;
+      if (p === 1) { e.ry = 1.2; e.hop = 0; show.mood = 'count'; show.t = 0; run.wait = .3; }
+      return;
+    }
+    e.ry = 1.2;
+    run.wait -= dt;
+    if (run.wait > 0) return;
+    const halt = what => { run.stop = what; run.wait = 2; show.mood = 'stop'; show.t = 0; };
+    if (!run.head) {
+      run.head = true;
+      if (r.header) { show.bad.add(-1); halt(T(HEADER[r.header])); say(); return; }
+    }
+    if (show.mood === 'stop') { show.mood = 'count'; show.t = 0; run.stop = null; }
+    if (run.at >= r.items.length) return finish();
+    const x = r.items[run.at], i = Math.min(CANDLES - 1, run.at);
+    run.at++; show.n = Math.min(CANDLES, run.at); run.wait = run.gap;
+    if (x.state) { show.bad.add(i); halt((x.xml ? T(N('Entry {n}.'), {n: x.xml}) : T(N('Extra entry {n}.'), {n: x.file})) + ' ' + T(STATE[x.state])); }
+    say();
+  }
+  const skip = () => { if (run && !run.over) finish(); };
+
+  $('go').addEventListener('click', start);
+  $('skip').addEventListener('click', skip);
+  $('version').addEventListener('change', () => { $('own').hidden = $('version').value !== 'own'; reset(); });
+  $('sound').addEventListener('click', () => {
+    soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn);
+    if (soundOn) { try { audio = audio || new AudioContext(); audio.resume(); strike(0); } catch (e) { console.warn(e); soundOn = false; $('sound').setAttribute('aria-pressed', false); } }
+    say();
+  });
+  $('copy').addEventListener('click', async () => {
+    const commit = SAMPLES[run.version] && SAMPLES[run.version].commit;
+    const t = JSON.stringify({number: run.slip.number, ...(commit ? {commit} : {}), ...(run.version === 'prank' ? {prank: true} : {}), ...run.slip.body}, null, 1);
+    try { await navigator.clipboard.writeText(t); $('copy').textContent = T(N('Copied')); } catch (e) { $('copy').textContent = T(N('The browser did not allow copying')); }
+    setTimeout(say, 2000);
+  });
+
+  /* ---- camera, loop ---- */
+  const user = {yaw: 0, pitch: 0, zoom: 1}, cam = {x: 2.4, z: 6, dist: 24, yaw: 1.2, pitch: .55, off: 0};
+  let size = {w: 1, h: 1}, clock = 0, last = 0, raf = 0, drawn = 0, dirty = true, frozen = false;
+
+  try { langs = await load('index'); } catch (e) { console.warn(e); }
+  for (const c in langs) { const o = el('option', '', langs[c]); o.value = c; $('lang').append(o); }
+  $('lang').hidden = Object.keys(langs).length < 2;
+  let wanted = null;
+  try { wanted = localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+  if (!langs[wanted]) wanted = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => langs[l]) || 'en';
+  try { expected = await (await fetch('expected.json')).json(); } catch (e) { console.warn(e); }
+  await setLang(wanted); say(); journal.render();
+  $('lang').addEventListener('change', async e => {
+    await setLang(e.target.value); list(); say(); journal.render(); dirty = true;
+    try { localStorage.setItem('fu-lang', code); } catch (err) { /* no storage */ }
+  });
+  window.__bell = {get run() { return run; }, get show() { return show; }};
+  if (!world) return;
+
+  function resize() {
+    const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+    size = {w: r.width, h: r.height}; world.resize(size.w, size.h); dirty = true;
+  }
+  function goal() {
+    const near = !!run, tall = size.w < size.h * 1.1;
+    return {x: near ? BELFRY[0] : 2.6, z: near ? BELFRY[2] + .5 : 6.5, dist: (near ? (tall ? 15.5 : 12.5) : (tall ? 30 : 23)) * user.zoom, yaw: 1.2 + user.yaw, pitch: Math.max(.25, Math.min(1.35, (near ? .52 : .55) + user.pitch)), off: 0};
+  }
+  function aim(k) { const g = goal(); let far = 0; for (const n in cam) { const d = g[n] - cam[n]; cam[n] += d * k; far = Math.max(far, Math.abs(d)); } world.aim(cam); return far > .02; }
+  function frame() {
+    town.draw(clock, show, S.bellman, still.matches); world.update(S, clock, still.matches); world.render();
+    const q = world.project([BELFRY[0], 5.1, BELFRY[2]]), w = $('tag').offsetWidth, h = $('tag').offsetHeight;
+    $('tag').hidden = !(q.z < 1 && q.x > 0 && q.x < size.w);
+    $('tag').style.transform = 'translate(' + Math.round(Math.max(4, Math.min(size.w - w - 4, q.x - w / 2))) + 'px,' + Math.round(Math.max(4, Math.min(size.h - h - 4, q.y - h / 2))) + 'px)';
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+    if (!still.matches) clock += dt;
+    step(dt);
+    const moving = aim(still.matches ? 1 : 1 - Math.exp(-dt * 2.6)) || (run && !run.over) || dirty;
+    if (!moving && now - drawn < (still.matches ? 250 : 50)) return;
+    drawn = now; dirty = false; frame();
+  }
+  const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
+  const view = $('view'), fingers = new Map(); let pinch = 0;
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const zoom = f => { user.zoom = Math.max(.5, Math.min(2.6, user.zoom * f)); dirty = true; };
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 2) pinch = spread(); });
+  view.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId); if (!f) return;
+    const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size === 2) { const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .006; user.pitch = Math.max(-.3, Math.min(.7, user.pitch + dy * .004)); }
+  });
+  for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, e => fingers.delete(e.pointerId));
+  view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
+  new ResizeObserver(resize).observe($('stage'));
+  resize(); Object.assign(cam, goal()); go();
+
+  /* For tests: stop the loop, move the clock by hand, draw one frame. */
+  Object.assign(window.__bell, {stop() { frozen = true; stop(); }, tick(s) { for (let i = 0; i < s * 20; i++) { clock += .05; step(.05); aim(1 - Math.exp(-.13)); } frame(); }});
+})();
+</script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

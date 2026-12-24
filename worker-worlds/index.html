@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside the worker</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="An interactive look inside a FreeUnit worker process in Bauhaus style. Follows one real Drupal 12 page step by step: Symfony kernel events, page cache, routing, controller, render, placeholders, the answer and the work after it, with measured times and links to the source. Three more views replay eight requests at once in Python, Node.js and Go. Also: request lifecycle, render pipeline, profiler trace viewer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<link rel="stylesheet" href="worker.css">
+</head>
+<body>
+<header>
+  <div class="head">
+    <h1>Inside the worker</h1>
+    <p>A request has reached the application. Step into its worker and see what it does there.</p>
+    <select id="lang" aria-label="Language" hidden></select>
+  </div>
+  <ul id="alphabet" data-raw></ul>
+</header>
+<nav id="worlds" aria-label="Application" data-raw></nav>
+<main>
+  <section id="drupal" hidden>
+    <div class="intro">
+      <h2>One Drupal page, step by step</h2>
+      <p>This is a recorded request: a recipe from Umami, the demo site of Drupal. Drupal is built on Symfony, so the steps in the middle are the events of the Symfony kernel. Choose who asks for the page.</p>
+    </div>
+    <div id="roads" role="group" aria-label="Who asks for the page" data-raw></div>
+    <div class="scene">
+      <div class="say">
+        <div id="step" aria-live="polite" data-raw></div>
+        <div class="row" id="controls">
+          <button id="back">Back</button><button id="next" class="go">Next</button><button id="play" data-raw></button>
+        </div>
+      </div>
+      <figure><div id="map" data-raw></div></figure>
+      <figure><div id="sheet" data-raw></div><figcaption id="key" data-raw></figcaption></figure>
+    </div>
+    <div id="strip" aria-hidden="true" data-raw></div>
+    <div class="cols">
+      <div><h2>Where the time goes</h2><ol id="list" data-raw></ol></div>
+      <div class="notes">
+        <h2>What FreeUnit adds</h2>
+        <h3>The process lives on, the PHP world does not</h3>
+        <p>One process serves many requests, but PHP begins each of them with empty variables. So one visitor’s data does not leak into the next page, and Drupal has to start again every time.</p>
+        <h3>PHP starts once for all</h3>
+        <p>FreeUnit starts PHP in a parent process and the workers are copies of it. They share the memory with the compiled code (OPcache), so files are not compiled again.</p>
+        <h3>The visitor does not wait for the tail</h3>
+        <p>When the answer is ready, Drupal hands it over and keeps working. The visitor has the page, the worker is still busy.</p>
+        <h2>Open your own recording</h2>
+        <p>A small Drupal module records your page in the same form, and this page draws it. The file is read in your browser and goes nowhere. The module is still a draft and is not published yet.</p>
+        <p class="row"><label class="btn" for="file">Open a recording</label><input type="file" id="file" accept=".json,application/json"></p>
+        <p id="fileSay" role="status" data-raw></p>
+      </div>
+    </div>
+    <p class="how" id="howDrupal" data-raw></p>
+  </section>
+  <section id="common" hidden>
+    <div class="intro" id="langIntro" data-raw></div>
+    <div class="cols lab">
+      <div>
+        <h2>Eight requests at once, one process</h2>
+        <div class="row pick"><div id="variants" class="row" role="group" aria-label="Kind of worker" data-raw></div><div id="jobs" class="row" role="group" aria-label="What the code does" data-raw></div></div>
+        <div id="lanes" data-raw></div>
+        <p id="verdict" aria-live="polite" data-raw></p>
+      </div>
+      <div>
+        <h2>The same eight in the others</h2>
+        <ol id="all" data-raw></ol>
+        <h3>Settings of this worker</h3>
+        <pre id="conf" tabindex="0" data-raw></pre>
+      </div>
+    </div>
+    <h2>From birth to the next request</h2>
+    <p class="intro">The black steps are the same for every language: this is libunit, the part of FreeUnit inside your program. The red ones differ.</p>
+    <ol id="path" data-raw></ol>
+    <p class="how" id="howLab" data-raw></p>
+  </section>
+</main>
+<script src="../shared/i18n.js"></script>
+<script>I18N.start('Inside the worker')</script>
+<script src="trace.js"></script>
+<script src="story.js"></script>
+<script src="worker.js"></script>
+<script src="../shared/city.js"></script><script src="../words.js"></script></body>
+</html>

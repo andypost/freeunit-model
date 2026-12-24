@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt workshop</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="Prompt workshop (Мастерская промптов): choose a task and a model and get a prompt that suits it: a goal and freedom for a strong model, short steps for a small one. Copy it, or run it with your own OpenRouter account and a price limit. In six languages.">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;--teal:#3fe0bd;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:16px/1.5 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--panel);overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 48px}
+#art{display:block;width:100%;height:auto;aspect-ratio:760/150;max-height:150px;border-bottom:2px solid var(--line);background:#06201f}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px}
+h1{font:700 26px/1.1 Unbounded,"Golos Text",sans-serif;margin:0}
+h2{font:500 19px/1.3 Unbounded,"Golos Text",sans-serif;margin:22px 0 8px;overflow-wrap:anywhere}
+h3{font:500 16px/1.3 Unbounded,"Golos Text",sans-serif;margin:20px 0 6px}
+h4{font:600 16px/1.3 "Golos Text",sans-serif;margin:16px 0 4px}
+h2:focus,fieldset:focus,.text [tabindex="-1"]:focus{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
+p{margin:0}p+p{margin-top:8px}
+a{color:var(--gold)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+select,.btn,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px;font-weight:500}
+textarea{display:block;font-weight:400;line-height:1.45;resize:vertical}
+#lang{width:auto;min-height:44px;flex:none}
+.btn{display:block;margin-top:8px;text-align:center}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);border-color:var(--teal);background:var(--panel)}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.btn.plain{width:auto;border-color:transparent;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;padding-left:0;text-align:left}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.small{font-size:14px;color:var(--soft)}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);border-left:6px solid var(--gold);font-size:15px}
+details{margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';color:var(--gold)}[open]>summary::before{content:'▾'}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pick{flex:1 1 150px;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);font-weight:500;text-align:left}
+.pick small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.pick[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.pick:disabled{opacity:.55;cursor:default}
+#money .pick{flex:0 1 90px;text-align:center}
+label{display:block;font-weight:600;margin:14px 0 4px}
+#own{height:150px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.paper{margin-top:14px;padding:14px 16px;border-radius:14px;background:#f3ead9;color:#2b2013}
+.paper h2{margin-top:0}
+#paper{padding:0;border:0;border-radius:4px;background:none;color:inherit;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;resize:none}
+.paper :focus-visible{outline-color:#8a5a00}
+#why{margin:0;padding-left:20px}#why li{margin-top:6px}
+#answer{margin-top:10px;padding:12px 14px;border-radius:12px;background:#f3ead9;color:#2b2013;white-space:pre-wrap;overflow-wrap:anywhere}
+#said,#verdict{font-weight:600}#verdict:not(:empty){margin-top:10px}#verdict.right{color:var(--teal)}#verdict.wrong,#verdict.none{color:var(--ember)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}td:last-child,th:last-child{text-align:right;padding-right:0;white-space:nowrap}
+@media(max-width:760px){h1{font-size:20px}h2{font-size:17px}.wrap{padding:0 14px 40px}.paper{padding:12px}.pick{flex-basis:130px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 760 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06201f"/><stop offset="1" stop-color="#1c5a55"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#ffc861" stop-opacity=".4"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="-1500" width="3760" height="150" fill="url(#sky)"/>
+  <path d="M40 150l22-70 22 70zM84 150l16-48 16 48zM640 150l20-62 20 62zM690 150l15-44 15 44zM-190 150l20-60 20 60zM-420 150l16-46 16 46zM900 150l18-54 18 54zM1090 150l22-66 22 66z" fill="#0a3330"/>
+  <g fill="#f4efe2" opacity=".8"><circle cx="60" cy="30" r="2"/><circle cx="140" cy="62" r="1.4"/><circle cx="196" cy="22" r="2.2"/><circle cx="600" cy="26" r="2"/><circle cx="662" cy="58" r="1.4"/><circle cx="722" cy="20" r="2.2"/><circle cx="-90" cy="40" r="2"/><circle cx="-260" cy="24" r="2"/><circle cx="840" cy="38" r="2"/><circle cx="1010" cy="22" r="2"/></g>
+  <path d="M215 150V66h330v84z" fill="#123a37"/><path d="M198 70l182-56 182 56-6 9-176-53-176 53z" fill="#f4efe2"/>
+  <ellipse cx="380" cy="104" rx="190" ry="62" fill="url(#halo)"/>
+  <g stroke="#0a2624" stroke-width="4"><path d="M242 82h72v44h-72zM344 82h72v44h-72zM446 82h72v44h-72z" fill="#ffc861"/></g>
+  <g fill="none" stroke="#2a1a02" stroke-width="4" stroke-linecap="round"><path d="M254 104h48"/><path d="M356 97h48M356 111h30"/><path d="M458 92h48M458 101h40M458 110h48M458 119h26"/></g>
+  <path d="M-1500 150v-10H0c120-12 200-4 320 2s300-10 440 0h1500v10z" fill="#f4efe2"/>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="head"><h1>Prompt workshop</h1><select id="lang" aria-label="Language" hidden></select></div>
+    <p>A prompt is the order that you give to a language model. A strong model needs a goal and freedom, a small one needs short steps. Choose, and watch how the order changes.</p>
+  </header>
+  <main>
+    <h2 id="step1">1. What is to be done?</h2>
+    <div class="picks" id="tasks" role="group" aria-labelledby="step1"></div>
+    <h2 id="step2">2. Who will do it?</h2>
+    <label for="model">Model</label><select id="model"></select>
+    <div class="picks" id="tiers" role="group" aria-label="Way of writing"></div>
+    <p class="small" id="guess" style="margin-top:8px"></p>
+    <h2 id="step3">3. What does the model look at?</h2>
+    <div class="picks" id="samples" role="group" aria-labelledby="step3"></div>
+    <div id="ownbox" hidden><label for="own">Your text</label><textarea id="own" maxlength="60000" spellcheck="false"></textarea>
+      <p class="small" id="claimhint">First the claim, then the code.</p>
+      <p class="small">No passwords, no keys and nothing that is not yours to show. The text stays on this page until you run it with a real model.</p></div>
+    <div class="paper"><h2 id="ready">The prompt</h2><textarea id="paper" aria-labelledby="ready" spellcheck="false" data-raw></textarea></div>
+    <button type="button" class="btn main" id="copy">Copy the prompt</button>
+    <button type="button" class="btn" id="again" hidden>Undo my changes</button>
+    <p class="small" id="copied" role="status"></p>
+    <h3>Why it is written like this</h3><ul id="why"></ul>
+    <h2 id="step4">4. Try it</h2>
+    <p id="mode"></p>
+    <div id="moneybox"><h3 id="moneyname">The most you want to pay for one run</h3><div class="picks" id="money" role="group" aria-labelledby="moneyname"></div></div>
+    <p id="most" style="margin-top:8px"></p>
+    <button type="button" class="btn main" id="run"></button>
+    <button type="button" class="btn" id="stop" hidden>Stop</button>
+    <button type="button" class="btn" id="connect"></button>
+    <p class="small" id="account" role="status" style="margin-top:8px"></p>
+    <section id="result" hidden><h2>The answer</h2><p id="said" role="status"></p><div id="answer" data-raw></div><p id="verdict"></p><p id="reason"></p><p class="small" id="cost"></p></section>
+    <details><summary>What your models have answered</summary>
+      <p class="small" id="empty">Nothing yet. Runs of the built-in examples with a real model are counted here.</p>
+      <table id="table" hidden><thead><tr><th>Model</th><th>Way of writing</th><th>Right</th><th>Price</th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="small">A few runs are a hint and not a proof: ask the same thing several times before you judge a model.</p></details>
+    <details><summary>Where your key and your money are</summary>
+      <p>You sign in at OpenRouter with your own account. It proposes a key for one dollar and one day, and you can make both smaller there. The page takes no key without a limit.</p>
+      <p>The key lives only in this open tab. It is gone when you close or reload the page.</p>
+      <p>Before each run you see the highest price. The page tells OpenRouter how long the answer may be and which price per token is allowed.</p></details>
+  </main>
+</div>
+<script src="../shared/i18n.js"></script><script>I18N.start('Prompt workshop');</script>
+<script src="../shared/store.js"></script>
+<script src="prompts.js"></script>
+<script src="openrouter.js"></script>
+<script src="page.js"></script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

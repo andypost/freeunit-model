@@ -1,0 +1,623 @@
+{
+ "format": "fu-elder/1",
+ "at": "2026-12-24T05:55:47Z",
+ "ref": "1.37.4",
+ "big": 1138,
+ "changes": [
+  {
+   "n": 1218,
+   "title": "router: read the engine ports before removing an exited app process",
+   "draft": false,
+   "merged": "2026-12-24T05:24:54Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1217,
+   "title": "Unit library: fixed a crash when an answer cannot be sent",
+   "draft": false,
+   "merged": "2026-12-24T04:51:46Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1215,
+   "title": "Isolation: do not mount and unmount in one rootfs at the same time",
+   "draft": false,
+   "merged": "2026-12-24T04:38:01Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1214,
+   "title": "Go: stopped losing a request body that comes at once",
+   "draft": false,
+   "merged": "2026-12-24T04:32:26Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1207,
+   "title": "Router: load libgcc_s at start, not at the first thread exit",
+   "draft": false,
+   "merged": "2026-12-24T04:32:15Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1206,
+   "title": "Main: replaced a socket file that a killed server left for a listener",
+   "draft": false,
+   "merged": "2026-12-24T04:24:44Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1205,
+   "title": "fix(go): let a process that ends its last request in a goroutine exit",
+   "draft": true,
+   "merged": null,
+   "copy": null,
+   "checks": {
+    "ok": 0,
+    "failed": 29,
+    "running": 0
+   },
+   "box": "write"
+  },
+  {
+   "n": 1204,
+   "title": "Fix a doubled Transfer-Encoding and accept \"EC PARAMETERS\" in a certificate",
+   "draft": false,
+   "merged": "2026-12-24T04:34:28Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1201,
+   "title": "Fix two error texts with no terminating NUL",
+   "draft": true,
+   "merged": null,
+   "copy": null,
+   "checks": {
+    "ok": 37,
+    "failed": 0,
+    "running": 0
+   },
+   "box": "write"
+  },
+  {
+   "n": 1198,
+   "title": "Perl, Ruby, Python and Wasm module fixes for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-24T05:12:36Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1196,
+   "title": "Controller: log that a refused configuration is replaced",
+   "draft": false,
+   "merged": "2026-12-24T05:02:06Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1194,
+   "title": "Runtime, cert, script: log each file that is refused or skipped",
+   "draft": false,
+   "merged": "2026-12-24T05:07:51Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1193,
+   "title": "libunit: released the chunk of a small retained WebSocket frame",
+   "draft": false,
+   "merged": "2026-12-24T05:01:56Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1191,
+   "title": "Fix HTTP dates before 1970 and an IPv6 address that ends with \"::\"",
+   "draft": false,
+   "merged": "2026-12-24T04:58:38Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1190,
+   "title": "Java: fix seven old bugs of the request, the response and the log",
+   "draft": false,
+   "merged": "2026-12-24T04:55:13Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1189,
+   "title": "fix(main): give the reopened log to a starting process when it is ready",
+   "draft": false,
+   "merged": null,
+   "copy": null,
+   "checks": {
+    "ok": 27,
+    "failed": 0,
+    "running": 11
+   },
+   "box": "check"
+  },
+  {
+   "n": 1188,
+   "title": "HTTP, WebSocket, static, compression and njs fixes for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-24T04:26:19Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1187,
+   "title": "Router, port and main process fixes for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-24T04:26:42Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1186,
+   "title": "fix(router): do not make a request wait for an idle process that exits",
+   "draft": false,
+   "merged": "2026-12-24T04:47:33Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1183,
+   "title": "fix(conf): set the position of a JSON error after bad UTF-8",
+   "draft": false,
+   "merged": "2026-12-24T02:04:46Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1182,
+   "title": "fix(libunit): read a request body part that is in the message itself",
+   "draft": false,
+   "merged": "2026-12-24T04:52:10Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1180,
+   "title": "fix(http): accept short IPv4 addresses with a prefix again",
+   "draft": false,
+   "merged": "2026-12-24T04:43:35Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1176,
+   "title": "Controller: joined the parts of a large status report",
+   "draft": false,
+   "merged": "2026-12-24T00:37:13Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1169,
+   "title": "Port and Python: two fixes for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-23T22:54:12Z",
+   "copy": "5bed2762",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1166,
+   "title": "Router, proxy, main: seven fixes for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-23T21:22:48Z",
+   "copy": "c035b357",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1162,
+   "title": "Proxy: fixed $response_header_* in the access log",
+   "draft": false,
+   "merged": "2026-12-23T15:55:38Z",
+   "copy": "e0693f77",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1155,
+   "title": "Isolation: fix a crash of main with a rootfs and no CAP_SETUID",
+   "draft": false,
+   "merged": "2026-12-23T15:54:25Z",
+   "copy": "9b667348",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1153,
+   "title": "fix(app): give worker threads a full stack on musl",
+   "draft": false,
+   "merged": "2026-12-23T15:55:26Z",
+   "copy": "2619e7c7",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1152,
+   "title": "Isolation: make the mounts of a rootfs in a mount namespace",
+   "draft": false,
+   "merged": "2026-12-23T15:54:17Z",
+   "copy": "c663b797",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1151,
+   "title": "fix: thirteen bugs in the router, Node.js, Java and the configuration for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-23T15:55:17Z",
+   "copy": "db2f0d82",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1150,
+   "title": "fix: eleven bugs in the core, Python and Go for 1.37.4",
+   "draft": false,
+   "merged": "2026-12-23T15:55:09Z",
+   "copy": "381b0a71",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1149,
+   "title": "fix(libunit): remove the requests of a context that ends from port lists",
+   "draft": false,
+   "merged": "2026-12-23T15:55:04Z",
+   "copy": "ebb63036",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1148,
+   "title": "fix(main): copy the application name out of the START_PROCESS message",
+   "draft": false,
+   "merged": "2026-12-23T15:54:57Z",
+   "copy": "1bff02ff",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1146,
+   "title": "fix(main): reset an ignored SIGCHLD at start",
+   "draft": false,
+   "merged": "2026-12-23T15:54:51Z",
+   "copy": "01a811eb",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1145,
+   "title": "fix(router): remove the context ports of a freed application from rt->ports",
+   "draft": false,
+   "merged": "2026-12-23T15:54:44Z",
+   "copy": "aa5e9746",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1144,
+   "title": "fix(main): exit when a signal meets the start or the exit of a process",
+   "draft": false,
+   "merged": "2026-12-23T15:54:38Z",
+   "copy": "08497cfc",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1143,
+   "title": "fix(router): bound the time that a stopped idle process blocks requests",
+   "draft": false,
+   "merged": "2026-12-23T15:54:31Z",
+   "copy": "9823304d",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1142,
+   "title": "fix(libunit): do not count a failed segment against the shm limit",
+   "draft": false,
+   "merged": "2026-12-23T15:54:06Z",
+   "copy": "27e3fa35",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1141,
+   "title": "fix(port): keep the socket mark count right after a message with no mark",
+   "draft": false,
+   "merged": "2026-12-23T15:53:59Z",
+   "copy": "518097fe",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1140,
+   "title": "Python: ASGI WebSocket receive() and send() as in 1.37.3",
+   "draft": false,
+   "merged": "2026-12-23T15:53:53Z",
+   "copy": "32f43e81",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1139,
+   "title": "Python: ASGI HTTP receive() after and around the end of a response",
+   "draft": false,
+   "merged": "2026-12-23T15:53:46Z",
+   "copy": "5dda70f4",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1137,
+   "title": "fix(router): end a configuration apply with the task of the engine",
+   "draft": false,
+   "merged": "2026-12-23T15:53:21Z",
+   "copy": "4d927630",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1136,
+   "title": "fix(router): keep the queue of a restarted application for its requests",
+   "draft": false,
+   "merged": "2026-12-23T15:54:11Z",
+   "copy": "2e58b547",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1135,
+   "title": "Python: ignore the body of an ASGI WebSocket handshake",
+   "draft": false,
+   "merged": "2026-12-23T15:52:51Z",
+   "copy": "b760df28",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1133,
+   "title": "fix(sockaddr): keep the \"@\" of an abstract socket in the parsed string",
+   "draft": false,
+   "merged": "2026-12-23T15:53:08Z",
+   "copy": "5f0b86a2",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1132,
+   "title": "fix(proxy): release the request once when a chunk header fails",
+   "draft": false,
+   "merged": "2026-12-23T15:53:14Z",
+   "copy": "244c4f0a",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1129,
+   "title": "docker: warn when several .json files replace each other; document initial config",
+   "draft": false,
+   "merged": "2026-12-23T15:53:34Z",
+   "copy": "a275f9f8",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1125,
+   "title": "http: close an idle connection of a listener that lost \"tls\"",
+   "draft": false,
+   "merged": "2026-12-20T17:23:55Z",
+   "copy": "5ca407e2",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1123,
+   "title": "discovery: quiet SIGCHLD notice; cover discovery in the syscall gate",
+   "draft": false,
+   "merged": "2026-12-20T16:50:56Z",
+   "copy": "1f6ec0d5",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1122,
+   "title": "Fix leaks and use-after-free found by the bug hunt (router, controller, Python, libunit, isolation)",
+   "draft": false,
+   "merged": "2026-12-20T18:10:09Z",
+   "copy": "415ea8ea",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1120,
+   "title": "Run unitd without a pid file or control socket, and from a --config file",
+   "draft": false,
+   "merged": "2026-12-23T22:25:17Z",
+   "copy": "e4b56a3f",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1114,
+   "title": "docker: update the NTS PHP 8.6 base to 8.6.1",
+   "draft": false,
+   "merged": "2026-12-18T09:54:31Z",
+   "copy": "e0e8865c",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1113,
+   "title": "controller: send the whole response",
+   "draft": false,
+   "merged": "2026-12-23T15:53:40Z",
+   "copy": "de3d1057",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1111,
+   "title": "router: keep a process that the idle timer stops until it exits",
+   "draft": false,
+   "merged": "2026-12-20T22:46:59Z",
+   "copy": "e45fef1e",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1106,
+   "title": "unitctl: connect to abstract control sockets",
+   "draft": false,
+   "merged": "2026-12-17T23:59:36Z",
+   "copy": "f3aa996e",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1100,
+   "title": "store: close GET request descriptors in the handler, refuse a second buffer for scripts",
+   "draft": false,
+   "merged": "2026-12-17T16:10:11Z",
+   "copy": "02a04c5e",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1098,
+   "title": "wasm-wasi-component: give request header values to http as bytes (1.37)",
+   "draft": false,
+   "merged": "2026-12-17T22:01:14Z",
+   "copy": "3f5e1e68",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1097,
+   "title": "wasm-wasi-component: give request header values to http as bytes",
+   "draft": false,
+   "merged": "2026-12-17T03:11:40Z",
+   "copy": null,
+   "checks": null,
+   "box": "main"
+  },
+  {
+   "n": 1095,
+   "title": "conn: bound a sendfile() write by the write limit",
+   "draft": false,
+   "merged": "2026-12-17T13:04:45Z",
+   "copy": "7fa16a93",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1081,
+   "title": "libunit: close the socketpair when SO_PASSCRED setup fails",
+   "draft": false,
+   "merged": "2026-12-20T21:07:46Z",
+   "copy": "adf9bf70",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1072,
+   "title": "cert: check the name of a CERT_GET request in main",
+   "draft": false,
+   "merged": "2026-12-17T11:46:49Z",
+   "copy": "f83c547d",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1052,
+   "title": "router: start or adopt no process for an application being freed",
+   "draft": false,
+   "merged": "2026-12-20T20:19:43Z",
+   "copy": "aab611bb",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1047,
+   "title": "Fix a startup leak with an empty environment, and zero the sendbuf state",
+   "draft": false,
+   "merged": "2026-12-18T08:53:58Z",
+   "copy": "750bb701",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1039,
+   "title": "discovery: load each language module in its own process",
+   "draft": false,
+   "merged": "2026-12-20T15:44:35Z",
+   "copy": "90b76a6a",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1019,
+   "title": "tls: reach the connection entry point through the backend table",
+   "draft": false,
+   "merged": "2026-12-20T16:18:00Z",
+   "copy": "9b3035a0",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 1006,
+   "title": "http: try the static shares and the fallback in a loop",
+   "draft": false,
+   "merged": "2026-12-17T23:53:57Z",
+   "copy": "d84a5b59",
+   "checks": null,
+   "box": "release"
+  },
+  {
+   "n": 983,
+   "title": "fix: exit on a pid file failure and accept an abstract control socket",
+   "draft": false,
+   "merged": "2026-12-17T00:52:22Z",
+   "copy": "a9e59d40",
+   "checks": null,
+   "box": "release"
+  }
+ ]
+}

@@ -1,0 +1,811 @@
+{
+ "format": "fu-sweep/1",
+ "at": "2026-12-23T23:35:21Z",
+ "issues": [
+  {
+   "n": 42,
+   "title": "LTS for Python",
+   "milestone": null,
+   "labels": [],
+   "talk": 5,
+   "created": "2026-04-16T14:10:55Z",
+   "updated": "2026-04-19T17:53:39Z"
+  },
+  {
+   "n": 52,
+   "title": "[unfreeze] Missing packages for Fedora 42",
+   "milestone": null,
+   "labels": [
+    "unfreeze",
+    "needs-repro"
+   ],
+   "talk": 2,
+   "created": "2026-05-01T07:09:35Z",
+   "updated": "2026-05-20T21:06:08Z"
+  },
+  {
+   "n": 27,
+   "title": "Integration with PHP true-async",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-04-07T09:40:58Z",
+   "updated": "2026-06-09T14:38:57Z"
+  },
+  {
+   "n": 135,
+   "title": "Remove the vestigial nxt_lib_stop() exported symbol (dead in fork + upstream)",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-07-15T19:26:24Z",
+   "updated": "2026-07-26T03:02:47Z"
+  },
+  {
+   "n": 223,
+   "title": "port: the NEW_PORT handlers ask more of a contributor than the code makes visible",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-08-26T23:39:49Z",
+   "updated": "2026-08-26T23:39:49Z"
+  },
+  {
+   "n": 51,
+   "title": "Failure building 1.35.4 on s390x",
+   "milestone": null,
+   "labels": [],
+   "talk": 3,
+   "created": "2026-04-30T21:07:00Z",
+   "updated": "2026-08-31T23:06:22Z"
+  },
+  {
+   "n": 306,
+   "title": "test: test_app_start_timeout_bounds_orphans races on prototype cohort membership",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-09-09T01:36:29Z",
+   "updated": "2026-09-09T01:36:29Z"
+  },
+  {
+   "n": 305,
+   "title": "router: a prototype that never announces itself is not collected, and on the config-apply path not accounted either",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-09-09T01:36:16Z",
+   "updated": "2026-09-09T01:57:40Z"
+  },
+  {
+   "n": 308,
+   "title": "ci: a leg wedged in the checkout post-step blocks every rerun on the PR",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-09-09T03:20:11Z",
+   "updated": "2026-09-09T03:20:11Z"
+  },
+  {
+   "n": 356,
+   "title": "static: the ETag cannot see a same-size rewrite within one second",
+   "milestone": null,
+   "labels": [],
+   "talk": 2,
+   "created": "2026-09-13T22:10:50Z",
+   "updated": "2026-09-14T00:05:16Z"
+  },
+  {
+   "n": 377,
+   "title": "http: no stated contract for non-ASCII bytes in a request target",
+   "milestone": null,
+   "labels": [
+    "z-needs-investigation"
+   ],
+   "talk": 0,
+   "created": "2026-09-14T04:39:31Z",
+   "updated": "2026-09-14T04:39:31Z"
+  },
+  {
+   "n": 311,
+   "title": "conf: no encoding contract — UTF-8 handling audit and follow-ups",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-09-09T04:55:20Z",
+   "updated": "2026-09-14T04:40:38Z"
+  },
+  {
+   "n": 121,
+   "title": "Plan njs 1.0 / QuickJS migration for FreeUnit scripting support",
+   "milestone": null,
+   "labels": [],
+   "talk": 2,
+   "created": "2026-07-08T04:11:43Z",
+   "updated": "2026-09-14T14:16:09Z"
+  },
+  {
+   "n": 402,
+   "title": "ci: the remaining Python-leg time is sleeping tests, not missing parallelism",
+   "milestone": null,
+   "labels": [
+    "z-infrastructure"
+   ],
+   "talk": 0,
+   "created": "2026-09-15T18:03:40Z",
+   "updated": "2026-09-15T18:03:40Z"
+  },
+  {
+   "n": 425,
+   "title": "nxt_port_release keys process teardown off link.next, and release builds drop the guard",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-09-20T15:17:02Z",
+   "updated": "2026-09-20T15:17:02Z"
+  },
+  {
+   "n": 443,
+   "title": "Tracking: split #437 into small PRs (IPC hardening, gates, USDT, schedules)",
+   "milestone": null,
+   "labels": [
+    "z-enhancement ⬆️",
+    "z-c"
+   ],
+   "talk": 2,
+   "created": "2026-09-24T17:42:54Z",
+   "updated": "2026-09-25T20:25:17Z"
+  },
+  {
+   "n": 488,
+   "title": "java: connectToServer() throws NullPointerException; the WebSocket client container has never worked",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞",
+    "z-java"
+   ],
+   "talk": 0,
+   "created": "2026-09-25T20:45:41Z",
+   "updated": "2026-09-25T20:45:41Z"
+  },
+  {
+   "n": 496,
+   "title": "config: add log level configuration option",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-09-26T07:54:06Z",
+   "updated": "2026-09-26T07:54:06Z"
+  },
+  {
+   "n": 539,
+   "title": "http: the concurrent-connection ceiling is a hardcoded 256 in nxt_runtime_conf_init() - no config, no metric, no log",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-03T15:20:35Z",
+   "updated": "2026-10-03T15:20:35Z"
+  },
+  {
+   "n": 540,
+   "title": "applications: one limits.timeout does both jobs - no separate response budget, and no stated contract for work after the response",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-03T15:20:37Z",
+   "updated": "2026-10-03T15:22:19Z"
+  },
+  {
+   "n": 43,
+   "title": "Implement PHP Status API (P2 from roadmap)",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-04-18T23:13:04Z",
+   "updated": "2026-10-03T19:58:01Z"
+  },
+  {
+   "n": 545,
+   "title": "regex: evaluate optional PCRE2 JIT with capability detection and configuration cleanup",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-10-03T18:55:00Z",
+   "updated": "2026-10-03T19:58:03Z"
+  },
+  {
+   "n": 559,
+   "title": "static: extend the built-in MIME table and give it a maintenance policy",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-04T11:34:13Z",
+   "updated": "2026-10-04T11:34:13Z"
+  },
+  {
+   "n": 546,
+   "title": "static: a share cannot refuse a file only when it exists (Apache <FilesMatch> parity)",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-03T19:57:59Z",
+   "updated": "2026-10-04T12:27:19Z"
+  },
+  {
+   "n": 655,
+   "title": "ast-grep gate: rule widening and precision follow-up from #449",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-10T01:12:05Z",
+   "updated": "2026-10-10T01:12:05Z"
+  },
+  {
+   "n": 654,
+   "title": "Tracking: the CI job shape, its cost, and the rules that must survive a change",
+   "milestone": null,
+   "labels": [
+    "z-infrastructure"
+   ],
+   "talk": 3,
+   "created": "2026-10-10T00:28:35Z",
+   "updated": "2026-10-10T18:17:54Z"
+  },
+  {
+   "n": 662,
+   "title": "libunit: a context freed with a buffer in flight has no test that starts a thread",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-10T22:59:50Z",
+   "updated": "2026-10-10T22:59:50Z"
+  },
+  {
+   "n": 668,
+   "title": "libunit: back off small-buffer probes when the shared memory limit is FULL",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-11T11:17:49Z",
+   "updated": "2026-10-11T11:17:49Z"
+  },
+  {
+   "n": 684,
+   "title": "ci: cover the hook gate in a debug build, and decide LibreSSL coverage",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-12T07:21:17Z",
+   "updated": "2026-10-12T07:21:52Z"
+  },
+  {
+   "n": 525,
+   "title": "state directory: finish the atomic, non-blocking store for every state file",
+   "milestone": null,
+   "labels": [],
+   "talk": 4,
+   "created": "2026-09-30T01:25:48Z",
+   "updated": "2026-10-13T17:19:55Z"
+  },
+  {
+   "n": 597,
+   "title": "Tracking: performance and bug-fix track beside worker mode",
+   "milestone": null,
+   "labels": [
+    "z-roadmap"
+   ],
+   "talk": 2,
+   "created": "2026-10-07T00:07:56Z",
+   "updated": "2026-10-13T20:07:01Z"
+  },
+  {
+   "n": 727,
+   "title": "SELinux: ship a policy module for unitd",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-15T08:57:34Z",
+   "updated": "2026-10-15T08:57:53Z"
+  },
+  {
+   "n": 650,
+   "title": "Support ACME / Let's Encrypt for automatic TLS certificates",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-10-09T16:20:17Z",
+   "updated": "2026-10-15T20:22:12Z"
+  },
+  {
+   "n": 860,
+   "title": "static: compressing a file on the fly costs the whole file per request and stalls the router thread",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-01T17:33:46Z",
+   "updated": "2026-11-01T17:33:46Z"
+  },
+  {
+   "n": 861,
+   "title": "static: serve precompressed files (.br, .gz) next to the original",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-01T17:33:47Z",
+   "updated": "2026-11-01T17:33:47Z"
+  },
+  {
+   "n": 863,
+   "title": "docs: add a BREACH note to the compression settings",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-01T17:33:49Z",
+   "updated": "2026-11-01T17:33:49Z"
+  },
+  {
+   "n": 864,
+   "title": "Tracking: compression and static delivery for 1.38",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-01T17:34:04Z",
+   "updated": "2026-11-01T17:34:04Z"
+  },
+  {
+   "n": 724,
+   "title": "libunit: reuse send buffers from a pool instead of allocating per small response",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-10-15T07:58:26Z",
+   "updated": "2026-11-02T07:58:02Z"
+  },
+  {
+   "n": 876,
+   "title": "listener: \"trusted\" source list for \"proxy_protocol\"",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-02T12:32:14Z",
+   "updated": "2026-11-02T12:52:56Z"
+  },
+  {
+   "n": 891,
+   "title": "Forward authentication: chained route actions (auth_request equivalent)",
+   "milestone": null,
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-04T17:15:44Z",
+   "updated": "2026-11-04T17:15:44Z"
+  },
+  {
+   "n": 892,
+   "title": "IPC: move router-worker request handoff to a single message-based protocol",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-04T17:25:53Z",
+   "updated": "2026-11-04T17:25:53Z"
+  },
+  {
+   "n": 903,
+   "title": "Wasm: narrow Wasmtime C API features — low risk",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-06T11:26:24Z",
+   "updated": "2026-11-06T11:48:18Z"
+  },
+  {
+   "n": 906,
+   "title": "Docs: extend docs#62 with AOT and cache",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-06T11:26:34Z",
+   "updated": "2026-11-06T11:48:21Z"
+  },
+  {
+   "n": 907,
+   "title": "Wasm: version the module in a separate repository under LTS pins",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-06T11:26:35Z",
+   "updated": "2026-11-06T11:48:23Z"
+  },
+  {
+   "n": 908,
+   "title": "Wasm: narrow Wasmtime C API features — full inventory",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-06T11:26:41Z",
+   "updated": "2026-11-06T11:48:27Z"
+  },
+  {
+   "n": 905,
+   "title": "Test: test/wasm-bench — five services and JIT/cache/cwasm measurements",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-06T11:26:32Z",
+   "updated": "2026-11-06T12:03:20Z"
+  },
+  {
+   "n": 904,
+   "title": "Wasm: AOT path — load .cwasm via deserialize",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-06T11:26:26Z",
+   "updated": "2026-11-06T12:03:21Z"
+  },
+  {
+   "n": 902,
+   "title": "Wasm: enable Wasmtime compilation cache",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-06T11:26:23Z",
+   "updated": "2026-11-06T12:03:23Z"
+  },
+  {
+   "n": 596,
+   "title": "Tracking: PHP worker mode and Rapira parity, the 1.38.0 waves",
+   "milestone": null,
+   "labels": [
+    "z-roadmap",
+    "T-Enhancement"
+   ],
+   "talk": 2,
+   "created": "2026-10-07T00:07:53Z",
+   "updated": "2026-11-06T12:07:21Z"
+  },
+  {
+   "n": 936,
+   "title": "wasm-wasi-component: support WASI 0.3 (wasi:http@0.3.0)",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-11-07T23:58:10Z",
+   "updated": "2026-11-07T23:58:10Z"
+  },
+  {
+   "n": 939,
+   "title": "Share the weekday and month abbreviations (nginx/unit#721 revisited)",
+   "milestone": "1.38",
+   "labels": [
+    "z-enhancement ⬆️",
+    "z-c"
+   ],
+   "talk": 0,
+   "created": "2026-11-08T03:40:33Z",
+   "updated": "2026-11-08T03:40:33Z"
+  },
+  {
+   "n": 198,
+   "title": "Very slow recovery after an app stall: is there a way to bound the request queue or expire queued requests?",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-08-13T08:01:06Z",
+   "updated": "2026-11-08T20:28:58Z"
+  },
+  {
+   "n": 952,
+   "title": "proxy: pass WebSocket through a proxy route (Connection: Upgrade, tunnel after 101)",
+   "milestone": "1.38",
+   "labels": [
+    "z-enhancement ⬆️"
+   ],
+   "talk": 0,
+   "created": "2026-11-08T22:15:53Z",
+   "updated": "2026-11-08T22:15:53Z"
+  },
+  {
+   "n": 923,
+   "title": "Router string comparison and header matching: plan and progress",
+   "milestone": "1.38",
+   "labels": [
+    "z-roadmap",
+    "T-Enhancement"
+   ],
+   "talk": 5,
+   "created": "2026-11-06T14:17:28Z",
+   "updated": "2026-11-12T08:01:00Z"
+  },
+  {
+   "n": 802,
+   "title": "Rebuild PHP images for the 21 Oct 2026 critical PHP release",
+   "milestone": null,
+   "labels": [],
+   "talk": 5,
+   "created": "2026-10-21T18:10:23Z",
+   "updated": "2026-11-24T12:49:17Z"
+  },
+  {
+   "n": 1038,
+   "title": "Weekly build-test run is failing (every Python version)",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-29T12:24:11Z",
+   "updated": "2026-12-01T10:32:36Z"
+  },
+  {
+   "n": 1059,
+   "title": "core: architectural simplification, dead-code removal, and hot-path decoupling: plan and progress",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-12-11T01:16:13Z",
+   "updated": "2026-12-11T13:07:06Z"
+  },
+  {
+   "n": 1085,
+   "title": "wasm-wc: request channel blocks the libunit thread and raises p99",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-12-16T17:27:48Z",
+   "updated": "2026-12-16T17:27:48Z"
+  },
+  {
+   "n": 1086,
+   "title": "wasm-wc: pooling allocator and a default execution timeout",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 0,
+   "created": "2026-12-16T17:27:49Z",
+   "updated": "2026-12-16T17:27:49Z"
+  },
+  {
+   "n": 909,
+   "title": "WebAssembly: dev/prod modes, AOT and compilation cache",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-06T11:26:43Z",
+   "updated": "2026-12-16T17:30:51Z"
+  },
+  {
+   "n": 1018,
+   "title": "TLS 1.3: track the missing listener features",
+   "milestone": "1.38",
+   "labels": [
+    "T-Enhancement"
+   ],
+   "talk": 1,
+   "created": "2026-11-21T15:45:16Z",
+   "updated": "2026-12-16T21:56:48Z"
+  },
+  {
+   "n": 862,
+   "title": "static: send identity files with sendfile(), and with kTLS over TLS",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-01T17:33:48Z",
+   "updated": "2026-12-20T16:23:37Z"
+  },
+  {
+   "n": 24,
+   "title": "Terminate PHP worker if app timeout is reached for a request #",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 2,
+   "created": "2026-04-04T22:50:56Z",
+   "updated": "2026-12-22T04:24:22Z"
+  },
+  {
+   "n": 130,
+   "title": "pkg/docker: dpkg-query failure can silently truncate /requirements.apt under set -e (template-wide)",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-07-15T14:07:34Z",
+   "updated": "2026-12-22T04:24:23Z"
+  },
+  {
+   "n": 323,
+   "title": "static: PHP source stays reachable past the usual guards — a \"types\" denylist passes unmapped extensions, and \"index\" skips the types check",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞",
+    "z-documentation-update-needed",
+    "z-php"
+   ],
+   "talk": 4,
+   "created": "2026-09-12T14:51:30Z",
+   "updated": "2026-12-22T04:24:23Z"
+  },
+  {
+   "n": 343,
+   "title": "port: an abandoned fragment stream leaks its descriptor and pool memory",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞",
+    "z-c"
+   ],
+   "talk": 0,
+   "created": "2026-09-13T12:28:16Z",
+   "updated": "2026-12-22T04:24:24Z"
+  },
+  {
+   "n": 365,
+   "title": "unitctl: the makefile requires rustup even for a native build that does not use it",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-09-14T00:28:58Z",
+   "updated": "2026-12-22T04:24:25Z"
+  },
+  {
+   "n": 531,
+   "title": "Python: 'cannot join a dummy thread' AssertionError at worker shutdown since 1.36.0",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-09-30T14:22:07Z",
+   "updated": "2026-12-22T04:24:26Z"
+  },
+  {
+   "n": 537,
+   "title": "http: body_read_timeout resets on every read, so a slow-POST/RUDY client can hold a connection for ever (add a sustained body-rate floor)",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-10-03T15:20:31Z",
+   "updated": "2026-12-22T04:24:27Z"
+  },
+  {
+   "n": 640,
+   "title": "main: answer a refused WHOAMI on FreeBSD, NetBSD, OpenBSD and macOS",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-10-08T20:12:52Z",
+   "updated": "2026-12-22T04:24:29Z"
+  },
+  {
+   "n": 686,
+   "title": "ci: a hook the optimizer inlines away is invisible to check-test-hooks.sh",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-10-12T19:08:24Z",
+   "updated": "2026-12-22T04:24:29Z"
+  },
+  {
+   "n": 688,
+   "title": "FreeUnit on musl (Alpine) uses 12 to 17 percent more CPU per request than on glibc: the allocator returns freed blocks to the kernel",
+   "milestone": "1.38",
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 12,
+   "created": "2026-10-13T08:01:58Z",
+   "updated": "2026-12-22T04:24:31Z"
+  },
+  {
+   "n": 773,
+   "title": "build: the #undef of _FORTIFY_SOURCE in nxt_unix.h keeps fortification out of unitd and libunit",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-10-18T12:46:55Z",
+   "updated": "2026-12-22T04:24:33Z"
+  },
+  {
+   "n": 914,
+   "title": "http: a request with no Host, an empty Host, or a Host with userinfo or a comma list is accepted",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-11-06T13:38:59Z",
+   "updated": "2026-12-22T04:24:36Z"
+  },
+  {
+   "n": 915,
+   "title": "http: Transfer-Encoding values other than exactly \"chunked\" all get 501 (case, empty list elements, duplicates, parameters)",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-11-06T13:39:00Z",
+   "updated": "2026-12-22T04:24:37Z"
+  },
+  {
+   "n": 917,
+   "title": "http: a space in the request-target is accepted, \"OPTIONS *\" gets 400, a 100 KB method gets 431",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 1,
+   "created": "2026-11-06T13:39:03Z",
+   "updated": "2026-12-22T04:24:38Z"
+  },
+  {
+   "n": 918,
+   "title": "http: a chunked request body gets 411 by default (chunked_transform is off, RFC 9112 requires it)",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-11-06T13:39:04Z",
+   "updated": "2026-12-22T04:24:40Z"
+  },
+  {
+   "n": 995,
+   "title": "router/libunit: the application is not told when a request it is running times out or the client goes away",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-11-14T20:28:27Z",
+   "updated": "2026-12-22T04:24:41Z"
+  },
+  {
+   "n": 996,
+   "title": "router: a client that disconnects mid-response releases a worker still running the request",
+   "milestone": null,
+   "labels": [
+    "z-bug 🐞"
+   ],
+   "talk": 0,
+   "created": "2026-11-14T22:07:50Z",
+   "updated": "2026-12-22T04:24:42Z"
+  },
+  {
+   "n": 669,
+   "title": "libunit: the 1 s drain timeout turns a router stall into errors",
+   "milestone": "1.38",
+   "labels": [],
+   "talk": 1,
+   "created": "2026-10-11T11:17:51Z",
+   "updated": "2026-12-23T13:43:46Z"
+  },
+  {
+   "n": 968,
+   "title": "SIGQUIT: in-flight requests are dropped, the router exits before the drained workers can reply",
+   "milestone": null,
+   "labels": [],
+   "talk": 1,
+   "created": "2026-11-10T12:32:42Z",
+   "updated": "2026-12-23T22:33:04Z"
+  },
+  {
+   "n": 1058,
+   "title": "router: investigate delayed IPC reads while draining the event loop",
+   "milestone": "1.37.4",
+   "labels": [],
+   "talk": 6,
+   "created": "2026-12-10T13:12:43Z",
+   "updated": "2026-12-23T23:33:37Z"
+  }
+ ]
+}

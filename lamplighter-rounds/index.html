@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фонарщик</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="Фонарщик, the Lamplighter: an evening winter 3D town of FreeUnit. The Lamplighter walks from house to house and compares the captions of the town with the source code of the server; the check is real and runs in a WebAssembly sandbox in the browser. A lamp is lit while the code under the caption is the same, and goes out when the function changed or is gone. At the end there is a check record with a number that anyone can get again; two more rounds show three patches for Kubernetes and the release 1.37.4 from a snapshot of GitHub. In English, Russian, Spanish, German, French and Ukrainian.">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--panel)}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 380px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(60% 34% at 28% 10%,rgba(80,235,170,.25),transparent 70%),radial-gradient(50% 26% at 72% 17%,rgba(70,205,215,.2),transparent 70%),linear-gradient(#06201f,#0f3b38 55%,#1c5a55)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.label{position:absolute;left:0;top:0;padding:8px 2px;border:0;background:none;pointer-events:auto;visibility:hidden}
+.label span{display:block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;background:rgba(14,43,42,.94);border:2px solid var(--line)}
+.label.lit span{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.label.bad span{border-color:var(--ember);color:var(--ember)}
+.label.wait span{border-color:var(--gold);color:var(--gold)}
+aside{overflow:auto;background:var(--panel);border-left:2px solid var(--line)}
+.top{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
+h1{font:700 26px/1.1 Unbounded,"Golos Text",sans-serif;margin:0 0 8px}
+p{margin:0}
+.head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}.head h1{margin:0}
+.head select{width:auto;min-height:44px;font-size:16px;padding:4px 8px}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+select,.btn{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px;font-weight:500}
+.btn{margin-top:8px}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:12px 0 6px}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#now{font-size:14px;color:var(--soft);min-height:1.45em}
+#list{padding:4px 18px 0}
+#list details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
+.lit>summary i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+.wait>summary i{border-color:var(--gold);background:#6b5320}
+.bad>summary i{border-color:var(--ember);background:#5b2219}
+summary span{flex:1}summary small{font-size:14px;color:var(--soft)}
+.bad>summary small{color:var(--ember)}.wait>summary small{color:var(--gold)}
+.cap a{display:inline-block;color:var(--gold);padding:12px 14px 12px 0}
+.cap .next{color:var(--ink)}
+.switch{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin-top:8px;padding:6px 2px;border:0;background:none;text-align:left;font-size:15px}
+.switch::before{content:'';flex:none;width:46px;height:26px;border-radius:99px;border:2px solid var(--soft);background:radial-gradient(circle at 11px 50%,var(--soft) 7px,transparent 8px),var(--panel2)}
+.switch[aria-checked=true]::before{border-color:var(--gold);background:radial-gradient(circle at 31px 50%,var(--gold-ink) 7px,transparent 8px),var(--gold)}
+.journal{margin:12px 18px 24px}.journal ol{list-style:none;margin:0 0 8px;padding:0}.journal li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.journal time{color:var(--soft)}.journal code{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}.journal p{font-size:14px;color:var(--soft);margin:6px 0}.journal textarea{width:100%;height:110px;margin-top:8px;border:2px solid var(--line);border-radius:10px;padding:8px;background:#071c1b;color:var(--ink);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.cap{padding:2px 0 14px 24px;font-size:15px}
+.cap code{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--gold);overflow-wrap:anywhere}
+.cap q{display:block;margin:4px 0;quotes:auto}
+:lang(fr) .cap q{quotes:"«\a0" "\a0»"}
+.cap .plain{color:var(--ink);font-size:15px;margin-top:6px}.cap .verdict{color:var(--ember);font-weight:600}.cap .verdict.yes{color:var(--gold)}.also{border:0!important}.also summary::before{content:'▸';color:var(--gold)}.also[open]>summary::before{content:'▾'}.also summary{color:var(--soft);font-size:14px}
+.cap p{color:var(--soft);font-size:14px}
+pre{margin:8px 0 0;padding:8px 10px;max-height:240px;overflow:auto;background:#071c1b;border-radius:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember)}pre u{text-decoration:none;color:var(--soft)}
+#slip{margin:16px 18px 24px;padding:14px;border-radius:12px;background:#f3ead9;color:#2b2013}
+#slip h2{font:500 14px/1.2 Unbounded,"Golos Text",sans-serif;margin:0 0 6px}
+#slip strong{display:block;font:600 19px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#slip p{font-size:14px;margin-top:6px}
+@media(max-width:760px){
+  #app{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}
+  aside{border-left:0;border-top:2px solid var(--line)}
+  .top{padding:12px 16px}h1{font-size:20px}
+  #hello{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="view" aria-label="The town of FreeUnit in the evening, with lamps. The list of houses says everything that the lamps show."></canvas><div id="labels"></div></div>
+  <aside>
+    <div class="top">
+      <div class="head"><h1>The Lamplighter</h1><select id="lang" aria-label="Language" hidden></select></div>
+      <p id="hello">Every house has a caption that says what FreeUnit does there. The Lamplighter checks whether the program behind the caption is still the same. If it is, the lamp burns. If it has changed, the lamp goes out, and somebody has to read the caption again.</p>
+      <label for="version">What to walk through</label>
+      <select id="version">
+        <option value="3f5e1e6" selected>Version 1.37, December 17</option>
+        <option value="15068e5">The next version, 1.37.4 (draft)</option>
+        <option value="0ae73b7">The version of the town itself</option>
+        <option value="prank">The Changeling's prank</option>
+        <option value="patches">Tasks: patches for Kubernetes</option>
+        <option value="release">Tasks: the release 1.37.4</option>
+      </select>
+      <p id="legend" hidden style="font-size:14px;color:var(--soft);margin-top:6px">In this round a lamp is a task: a burning one is done, a smouldering one waits, a dark one needs somebody.</p>
+      <p id="age" hidden style="font-size:14px;color:var(--soft);margin-top:6px"></p>
+      <button class="btn main" id="walk">Walk the lamps</button>
+      <button type="button" class="switch" id="fast" role="switch" aria-checked="false">Fast: stop only where a lamp is not lit</button>
+      <button class="btn" id="skip" hidden>Show at once</button>
+      <div id="bar" role="progressbar" aria-label="Progress of the walk" aria-valuemin="0" aria-valuemax="27" aria-valuenow="0"><i></i></div>
+      <p id="now" aria-live="polite">The lamps are not lit yet.</p>
+    </div>
+    <div id="list"></div>
+    <section id="slip" hidden><h2>Check record</h2><strong id="number"></strong><p id="proof"></p><button class="btn" id="copy" style="background:none;border-color:#b79f76">Copy the check record</button><p id="hint">Paste this record into a comment: anyone who repeats the check gets the same number. It does not prove who did the check.</p></section>
+    <div id="journal"></div>
+  </aside>
+</div>
+<script src="../shared/i18n.js"></script>
+<script>for (const o of document.getElementById('version').options) o.dataset.en = o.textContent; I18N.start('The Lamplighter');</script>
+<script src="../shared/three.min.js"></script>
+<script src="../shared/story.js"></script>
+<script src="../shared/world.js"></script>
+<script src="lamps.js"></script>
+<script src="rounds.js"></script>
+<script src="../shared/store.js"></script>
+<script>
+'use strict';
+(async function () {
+  const $ = id => document.getElementById(id), BASE = '0ae73b7';
+  const FULL = {'0ae73b7': SHA, '3f5e1e6': '3f5e1e68aca3fb91a715a660aff1e838eae782d8', '15068e5': '15068e592786ddc472c738988d6cf870b9644ab7'};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), checks = captions(), ids = Object.keys(LAMPS);
+  let expected = {};
+  await I18N.start();
+  try { expected = await (await fetch('expected.json')).json(); } catch (e) { console.warn(e); }
+  const T = I18N.t, nameOf = id => run && run.lamps ? T(...run.lamps[ids.indexOf(id)].name) : T(PLACES[id].n) + (id === 'w1' ? ' 1' : id === 'w2' ? ' 2' : '');
+  let run = null, busy = false, dirty = true, fast = false;
+
+  /* ---- the list of houses ---- */
+  const rows = {}, labels = {};
+  let line = () => T('The lamps are not lit yet.');          /* what the line under the bar says, in any language */
+  const say = f => { line = f; $('now').textContent = f(); };
+  for (const id of ids) {
+    const d = el('details'), s = el('summary'), note = el('small', '', T('not checked'));
+    s.append(el('i'), el('span', '', nameOf(id)), note); d.append(s, el('div'));
+    $('list').append(d); rows[id] = {d, note, box: d.lastChild};
+    const b = el('button', 'label'); b.type = 'button'; b.append(el('span', '', nameOf(id)));
+    b.addEventListener('click', () => { d.open = true; d.scrollIntoView({block: 'nearest'}); s.focus(); });
+    $('labels').append(b); labels[id] = b;
+  }
+
+  /* ---- the town; without WebGL the list still works ---- */
+  let world = null, town = null, S = null;
+  try { world = createWorld($('view')); town = lightTown(world); S = stateAt(STORIES[0], 0, 0); S.lit = town.entity(); world.setTheme(true); world.setHoliday(true); }
+  catch (e) { console.warn(e); world = null; $('stage').hidden = true; $('app').style.display = 'block'; }
+
+  /* ---- the check, in a worker ---- */
+  const cache = {};
+  const bytes = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
+  async function source(v) {
+    if (v === 'prank') {
+      const o = {...await source(BASE)};
+      for (const [f, edit] of PRANK) o[f] = new TextEncoder().encode(edit(new TextDecoder().decode(o[f])));
+      return o;
+    }
+    if (cache[v]) return cache[v];
+    say(() => T(v === BASE ? 'Fetching the sources that the town was written from.' : 'Fetching the sources to compare with.'));
+    const texts = JSON.parse(new TextDecoder().decode(await bytes('src/' + v + '.json'))), o = {};
+    for (const f in texts) o[f] = new TextEncoder().encode(texts[f]);
+    return cache[v] = o;
+  }
+  const inSandbox = msg => new Promise((ok, no) => {
+    const w = new Worker('worker.js'), out = [];
+    const end = (f, x) => { clearTimeout(timer); w.terminate(); f(x); };
+    const timer = setTimeout(() => end(no, new Error(T('the check took more than 10 seconds, the sandbox is closed'))), 10000);
+    w.onmessage = ({data}) => data.done ? end(ok, {out, ms: data.ms}) : out[data.i] = data.v;
+    w.onerror = e => end(no, new Error(e.message || T('the sandbox did not start')));
+    w.postMessage(msg);
+  });
+
+  /* ---- what a caption shows ---- */
+  const WORD = ['The code is the same, the line too.', 'The code is the same, it moved from line {a} to {b}.', 'The code under the caption has changed. Read it: is the caption still true?', 'This version has no such function.', 'The caption pointed at the wrong line before, too.'];
+  /* what a changed place means, in plain words; written by hand for the fixed versions above, tests.mjs checks that no dark lamp is left without a note */
+  const NOTES = {
+    '3f5e1e6 nxt_router_prepare_msg': ["Only the packing differs: this version writes the address of the page into the request in another way. The road is the same, through shared memory.", true], '15068e5 nxt_router_prepare_msg': ["Only the packing differs: this version writes the address of the page into the request in another way. The road is the same, through shared memory.", true], '3f5e1e6 nxt_http_static_send': ["Only the way out differs: what the router does when a file cannot be given out. As before, the router goes for the file itself and checks it.", true],
+    'prank nxt_conn_listen_handler': ["The Changeling put a “stop” into the very first line here. This part of the program quits before it does anything, and no client gets in.", false], 'prank nxt_http_proxy_header_read': ["The Changeling gave this part of the program another name. The caption points to a name that no longer exists.", false]
+  };
+  const cut = (b, from, to) => new TextDecoder().decode(b).split('\n').slice(from - 1, to);
+  function diff(a, b) {
+    const n = a.length, m = b.length, L = Array.from({length: n + 1}, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const r = []; let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { r.push([' ', a[i]]); i++; j++; }
+      else if (i < n && (j === m || L[i + 1][j] >= L[i][j + 1])) r.push(['-', a[i++]]);
+      else r.push(['+', b[j++]]);
+    }
+    return r;
+  }
+  /* one function can stand under several captions of the town: the first one is shown, the others unfold */
+  const also = says => { if (!says.length) return []; const d = el('details', 'also'); d.append(el('summary', '', T('Other captions on the same code: {n}', {n: says.length})), ...says.map(s => el('q', '', T(s)))); return [d]; };
+  function caption(i, res, old, now) {
+    const c = checks[i], [state, a, b, x, y] = res[i], box = el('div', 'cap' + (state > 1 ? ' no' : ''));
+    const note = NOTES[run.version + ' ' + c.fn];
+    box.append(...c.says.slice(0, 1).map(s => el('q', '', T(s))), ...also(c.says.slice(1)));
+    if (state < 2) { box.append(el('p', '', T(WORD[state], {a, b: x})), el('code', '', c.fn)); return box; }
+    if (note) box.append(el('p', 'plain', T('What changed: ') + T(note[0])), el('p', 'plain verdict' + (note[1] ? ' yes' : ''), T(note[1] ? 'Claude, an AI model, has read both versions: the caption is still true.' : 'So the caption is no longer true.')));
+    const code = el('details', 'also'); code.append(el('summary', '', T('For programmers: the code')), el('code', '', c.fn), el('p', '', T(WORD[state], {a, b: x}))); code.open = !note; box.append(code);
+    if (state === 2) {
+      const lines = diff(cut(old[c.file], a, b), cut(now[c.file], x, y)), pre = el('pre'); pre.tabIndex = 0;
+      const near = lines.map((l, k) => lines.slice(Math.max(0, k - 2), k + 3).some(q => q[0] !== ' '));
+      let gap = false;
+      lines.forEach(([k, t], q) => {
+        if (!near[q]) { if (!gap) pre.append(el('u', '', '…\n')); gap = true; return; }
+        gap = false; pre.append(el(k === '+' ? 'b' : k === '-' ? 's' : 'span', '', k + ' ' + t + '\n'));
+      });
+      code.append(pre);
+    }
+    return box;
+  }
+
+  /* ---- the walk ---- */
+  function rename() { for (const id of ids) rows[id].d.querySelector('summary span').textContent = labels[id].firstChild.textContent = nameOf(id); dirty = true; }
+  function reset() {
+    run = null; const none = T('not checked');
+    for (const id of ids) { rows[id].d.className = ''; rows[id].d.open = false; rows[id].note.textContent = none; rows[id].box.textContent = ''; labels[id].className = 'label'; if (town) town.set(id, null); }
+    rename(); $('age').hidden = true;
+    $('slip').hidden = true; $('skip').hidden = true; bar(0);
+  }
+  const total = () => run && run.lamps ? ids.length : checks.length;
+  function bar(n) { $('bar').firstChild.style.width = n / total() * 100 + '%'; $('bar').setAttribute('aria-valuemax', total()); $('bar').setAttribute('aria-valuenow', n); }
+  /* fills one row; returns how many checks it holds and the state: 'lit', 'wait' or 'bad' */
+  function task(id) {
+    const l = run.lamps[ids.indexOf(id)], r = rows[id], box = el('div', 'cap');
+    box.append(...l.says.map(s => el('p', '', T(...s))));
+    if (l.next) box.append(el('p', 'next', T('Next step: ') + T(...l.next)));
+    for (const [text, url] of l.links) { const a = el('a', '', text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; box.append(a); }
+    r.box.replaceChildren(box);
+    const state = l.state === 'dark' ? 'bad' : l.state;
+    r.d.className = state; labels[id].className = 'label ' + state; r.note.textContent = T({lit: 'lit', wait: 'waits', bad: 'needs somebody'}[state]);
+    return [1, state];
+  }
+  function fillRow(id) {
+    if (run.lamps) return task(id);
+    const own = checks.map((c, i) => i).filter(i => checks[i].place === id), bad = own.filter(i => run.res[i][0] > 1).length, r = rows[id];
+    r.box.textContent = ''; r.box.append(...own.map(i => caption(i, run.res, run.old, run.now)));
+    r.d.className = labels[id].className = bad ? 'bad' : 'lit'; labels[id].classList.add('label');
+    r.note.textContent = bad ? T('changed: {k} of {n}', {k: bad, n: own.length}) : T('lit');
+    return [own.length, bad ? 'bad' : 'lit'];
+  }
+  function light(id) {
+    const [count, state] = fillRow(id);
+    run.lit.push(id);
+    run.seen += count; bar(run.seen);
+    if (town) town.set(id, state === 'wait' ? 'wait' : state === 'lit');
+    say(() => nameOf(id) + T({lit: ': the lamp is lit.', wait: ': the lamp smoulders, it waits.', bad: run && run.lamps ? ': the lamp is dark.' : ': the lamp went out.'}[state]));
+    if (id === ids[ids.length - 1]) finish();
+    return state;
+  }
+  function verdict() {
+    const notes = run.res.flatMap((v, i) => v[0] > 1 ? [NOTES[run.version + ' ' + checks[i].fn]] : []), wrong = notes.filter(n => n && !n[1]).length;
+    return notes.some(n => !n) ? T('Captions to read again: {n}.', {n: notes.length}) : wrong ? T('Captions that are no longer true: {n}.', {n: wrong}) : T('The captions there have been read again and are still true.');
+  }
+  function finish() {
+    if (run.lamps) {
+      const n = ROUNDS.count(run.lamps);
+      say(() => T('Lit: {lit}. Waiting: {wait}. Dark: {dark}.', n));
+    } else {
+    const bad = run.res.filter(v => v[0] > 1).length, moved = run.res.filter(v => v[0] === 1).length;
+    say(() => (bad ? T('Changed places: {n}.', {n: bad}) + ' ' + verdict() : T('All captions hold.')) + (moved ? ' ' + T('Moved but not changed: {n}.', {n: moved}) : ''));
+    }
+    for (const id of ids) if (rows[id].d.classList.contains('bad')) { rows[id].d.open = true; break; }
+    $('number').textContent = run.slip.number; proof();
+    $('slip').hidden = false; $('skip').hidden = true; run.path = null; run.over = true; idle();
+    const n = run.lamps ? ROUNDS.count(run.lamps) : {lit: run.res.filter(v => v[0] < 2).length, wait: 0, dark: run.res.filter(v => v[0] > 1).length};
+    journal.add({what: run.version, number: run.slip.number, ...n, ...(run.lamps ? {taken: run.facts.taken} : {})});
+  }
+  function proof() {
+    if (run.lamps) { $('proof').textContent = T('The number is made from the snapshot and the lamps. The same snapshot gives the same number on any machine.'); return; }
+    $('proof').textContent = T(expected[run.version] === run.slip.number ? 'The number is the same as the one from this check outside a browser.' : 'The number differs from the reference one, do not trust this result.') +
+      ' ' + T('The check itself took {n} ms, the walk is slowed down so that you can see it.', {n: Math.max(1, Math.round(run.ms))});
+  }
+  function idle() { busy = false; $('walk').disabled = false; $('version').disabled = false; button(); }
+  function button() { $('walk').textContent = T(run && run.over ? 'Walk again' : 'Walk the lamps'); }
+  function age() {
+    $('age').hidden = !(run && run.facts); if (!run || !run.facts) return;
+    const t = new Date(run.facts.taken);
+    $('age').textContent = T('Snapshot of GitHub from {t}. The page does not ask GitHub itself.', {t: t.toLocaleString(I18N.code, {dateStyle: 'medium', timeStyle: 'short'})}) + (Date.now() - t > 864e5 ? ' ' + T('It is older than a day, the state may have changed.') : '');
+  }
+  async function start() {
+    if (busy) return;
+    busy = true; reset(); $('walk').disabled = $('version').disabled = true;
+    const version = $('version').value;
+    try {
+      if (Object.hasOwn(ROUNDS.LIST, version)) {
+        const facts = JSON.parse(new TextDecoder().decode(await bytes('rounds/' + version + '.json'))), lamps = ROUNDS.judge(facts);
+        run = {version, facts, lamps, slip: await ROUNDS.record(facts, lamps), seen: 0, lit: [], at: 0, path: null, wait: 0};
+        rename(); age();
+      } else {
+      const [wasm, old, now] = [await bytes('lamp.wasm'), await source(BASE), await source(version)];
+      say(() => T('Checking in the sandbox.'));
+      const {out, ms} = await inSandbox({wasm, checks: checks.map(({file, fn, line}) => ({file, fn, line})), old, now});
+      const slip = await checkRecord(wasm, checks, old, now, out);
+      run = {version, res: out, ms, old, now, slip, seen: 0, lit: [], at: 0, path: null, wait: 0};
+      }
+      if (!world || still.matches) return skip();
+      S.lit = town.entity(); $('skip').hidden = false; user.zoom = 1; user.yaw = user.pitch = 0; next();
+      say(() => T('The Lamplighter is on the way.'));
+    } catch (e) { console.warn(e); say(() => T('It did not work: ') + e.message); run = null; idle(); }
+  }
+  function next() {
+    const id = ids[run.at], stand = LAMPS[id].stand, pts = [S.lit.p.slice(), ...WAY[id], stand];
+    run.path = pts; run.gone = 0; run.len = Math.max(.01, along(pts, 1).len); run.wait = 0;
+  }
+  function skip() {
+    if (!run || run.over) return;
+    if (S) { S.lit.p = P.logs.slice(); S.lit.hop = 0; S.lit.v = 1; }
+    while (run && !run.over) light(ids[run.at++]);
+  }
+  function step(dt) {
+    if (!run || run.over || !run.path) return;
+    const L = S.lit;
+    if (run.gone < run.len) {
+      run.gone = Math.min(run.len, run.gone + dt * (fast ? 26 : 6.5));
+      const w = along(run.path, run.gone / run.len);
+      L.p = w.p; L.ry = w.dir; L.hop = Math.abs(Math.sin(run.gone * 1.9)) * .2; return;
+    }
+    L.hop = 0; run.wait += dt;
+    const id = ids[run.at];
+    if (run.wait > (fast ? .1 : .35) && !run.done) {
+      run.done = true; run.rest = light(id) === 'lit' ? (fast ? .15 : 1.3) : fast ? 2 : 1.6;
+      if (!run.over && run.rest >= 1.6) rows[id].d.open = true;              /* the cause is there to read while he stands */
+      if (!run.over) rows[id].d.scrollIntoView({block: 'nearest'});
+    }
+    if (run.over || !run.done || run.wait < run.rest) return;
+    rows[id].d.open = false; run.done = false; run.at++; next();
+  }
+  const legend = () => { $('legend').hidden = !Object.hasOwn(ROUNDS.LIST, $('version').value); };
+  $('version').addEventListener('change', legend); legend();
+  $('walk').addEventListener('click', start);
+  $('skip').addEventListener('click', skip);
+  $('fast').addEventListener('click', () => { fast = !fast; $('fast').setAttribute('aria-checked', fast); });
+  $('version').addEventListener('change', () => { reset(); idle(); say(() => T('The lamps are not lit yet.')); if (S) S.lit = town.entity(); });
+  $('copy').addEventListener('click', async () => {
+    const t = JSON.stringify({number: run.slip.number, ...(run.lamps ? {} : {version: FULL[run.version] || run.version}), ...run.slip.body}, null, 1);
+    try { await navigator.clipboard.writeText(t); $('copy').textContent = T('Copied'); } catch (e) { $('copy').textContent = T('The browser did not allow it'); }
+    setTimeout(() => { $('copy').textContent = T('Copy the check record'); }, 2000);
+  });
+
+  /* ---- the journal: what was walked, the count of lamps and the number ---- */
+  const WALKS = Object.fromEntries([...$('version').options].map(o => [o.value, o.dataset.en]));
+  const journal = Store.panel($('journal'), {by: 'lamplighter', T, lang: () => I18N.code,
+    describe: r => (Object.hasOwn(WALKS, r.data.what) ? T(WALKS[r.data.what]) + '. ' : '') + T('Lit: {lit}. Waiting: {wait}. Dark: {dark}.', r.data)});
+  journal.render();
+
+  /* ---- another language: only the words change, the walk goes on ---- */
+  I18N.on(() => {
+    for (const id of ids) {
+      const r = rows[id]; r.d.querySelector('summary span').textContent = labels[id].firstChild.textContent = nameOf(id);
+      if (run && run.lit.includes(id)) fillRow(id); else r.note.textContent = T('not checked');
+    }
+    $('now').textContent = line(); button(); age(); journal.render(); dirty = true;
+    if (run && run.over) proof();
+  });
+
+  /* ---- camera, labels, loop ---- */
+  const user = {yaw: 0, pitch: 0, zoom: 1}, cam = {x: -4, z: 1, dist: 70, yaw: .5, pitch: .75, off: 0};
+  let size = {w: 1, h: 1}, clock = 0, last = 0, raf = 0, drawn = 0, frozen = false;
+  if (!world) return;
+  const RIM = [[-25, 0, 10], [-25, 0, -13], [0, 11, -11], [0, -4, 0]];
+  for (let a = 0; a < 6.28; a += .5) RIM.push([Math.cos(a) * 16, 0, Math.sin(a) * 16]);
+  let wide = 60;
+  function resize() {
+    const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+    size = {w: r.width, h: r.height}; world.resize(size.w, size.h);
+    for (wide = 30; wide < 150; wide *= 1.05) { world.aim({x: -4, z: 1, dist: wide, yaw: .5, pitch: .75, off: 0}); if (RIM.every(p => { const q = world.project(p); return Math.abs(q.nx) < .98 && Math.abs(q.ny) < .95; })) break; }
+    dirty = true;
+  }
+  function goal() {
+    const near = run && !run.over && run.path, p = near ? S.lit.p : [-4, 0, 1];
+    return {x: p[0], z: p[2], dist: (near ? (size.w < size.h ? 26 : 22) : wide) * user.zoom, yaw: .5 + user.yaw, pitch: Math.max(.25, Math.min(1.35, (near ? .62 : .75) + user.pitch)), off: 0};
+  }
+  function aim(k) { const g = goal(); let far = 0; for (const n in cam) { const d = g[n] - cam[n]; cam[n] += d * k; far = Math.max(far, Math.abs(d)); } world.aim(cam); return far > .02; }
+  function names() {
+    const taken = [];
+    for (const id of ids) {
+      const b = labels[id], [x, z] = LAMPS[id].at, q = world.project([x, 4.4, z]), w = b.offsetWidth, h = b.offsetHeight, l = q.x - w / 2, t = q.y - h / 2;
+      const show = q.z < 1 && l > 0 && l + w < size.w && t > 0 && t + h < size.h && !taken.some(r => l < r[2] && l + w > r[0] && t + 6 < r[3] && t + h - 6 > r[1]);
+      if (show) taken.push([l, t + 6, l + w, t + h - 6]);
+      b.style.visibility = show ? 'visible' : 'hidden'; b.style.transform = 'translate(' + Math.round(l) + 'px,' + Math.round(t) + 'px)';
+    }
+  }
+  function frame() { const m = town.draw(clock, still.matches); world.update(S, clock, still.matches); world.render(); names(); return m; }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+    if (!still.matches) clock += dt;
+    step(dt);
+    const moving = aim(still.matches ? 1 : 1 - Math.exp(-dt * 2.6)) || (run && !run.over) || dirty;
+    if (!moving && now - drawn < (still.matches ? 250 : 50)) return;
+    drawn = now; dirty = frame();
+  }
+  const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
+  const view = $('view'), fingers = new Map(); let pinch = 0;
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const zoom = f => { user.zoom = Math.max(.4, Math.min(2, user.zoom * f)); dirty = true; };
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 2) pinch = spread(); });
+  view.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId); if (!f) return;
+    const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size === 2) { const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .006; user.pitch = Math.max(-.4, Math.min(.6, user.pitch + dy * .004)); }
+  });
+  for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, e => fingers.delete(e.pointerId));
+  view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
+  new ResizeObserver(resize).observe($('stage'));
+  resize(); Object.assign(cam, goal()); go();
+
+  /* For tests: stop the loop, move the clock by hand, draw one frame. */
+  window.__lamps = {stop() { frozen = true; stop(); }, tick(s) { for (let i = 0; i < s * 20; i++) { clock += .05; step(.05); town.draw(clock, false); aim(1 - Math.exp(-.13)); } frame(); }, get run() { return run; }};
+})();
+</script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

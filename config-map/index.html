@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Configuration map</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="An interactive map of a FreeUnit web server configuration in Bauhaus style: circle, triangle, square. A person sends a test request and sees which rule takes it and where it ends, fixes broken examples, compares nginx with FreeUnit, or opens a configuration of their own. Also: route tester, config visualizer, nginx migration helper.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<header>
+  <div class="head">
+    <h1>Configuration map</h1>
+    <p>A server configuration is a set of roads. Send a request and see which road it takes.</p>
+    <select id="lang" aria-label="Language" hidden></select>
+  </div>
+  <ul id="alphabet" data-raw></ul>
+</header>
+<nav id="picker" aria-label="Examples" data-raw></nav>
+<main>
+  <section id="task" data-raw></section>
+  <div id="own" hidden>
+    <p>Open a FreeUnit configuration or an nginx one. Nothing leaves this page: the file is read in your browser.</p>
+    <p class="row"><label class="btn" for="file">Open a file</label><input type="file" id="file" accept=".json,.conf,.txt,application/json,text/plain"><span>or paste the text into the field “Configuration”.</span></p>
+    <p>For an nginx file the page also works out what nginx answers, and shows where FreeUnit answers differently. <button id="sample" type="button">Take an example nginx file</button></p>
+    <p>A running FreeUnit gives its configuration with this command:</p>
+    <pre>curl --unix-socket /var/run/control.unit.sock http://localhost/config</pre>
+  </div>
+  <div class="cols">
+    <div class="left">
+      <form id="ask">
+        <label class="sr" for="method">Method</label>
+        <select id="method"><option>GET</option><option>POST</option><option>HEAD</option><option>PUT</option><option>DELETE</option></select>
+        <label class="sr" for="target">Path of the request</label>
+        <input id="target" value="/" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="go">Send</button>
+        <details>
+          <summary>Host, headers, address</summary>
+          <div class="more">
+            <label>Host <input id="host" value="localhost" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label>Address of the visitor <input id="source" value="127.0.0.1" autocomplete="off" spellcheck="false"></label>
+            <label class="wide">Headers, one on a line <textarea id="headers" rows="2" placeholder="Accept: text/html" autocapitalize="off" spellcheck="false"></textarea></label>
+            <label class="tick"><input type="checkbox" id="tls"> The request came over HTTPS</label>
+          </div>
+        </details>
+      </form>
+      <div id="answer" role="status" data-raw></div>
+      <div id="map" data-raw></div>
+    </div>
+    <div class="right">
+      <section id="advice" data-raw></section>
+      <section id="checks" data-raw></section>
+      <section id="text">
+        <h2>Configuration</h2>
+        <p id="state" role="status" data-raw></p>
+        <textarea id="json" aria-label="Text of the configuration" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+        <p class="row"><button id="undo" type="button">Undo</button><button id="fix" type="button">Show the answer</button></p>
+      </section>
+      <section id="nginx" data-raw></section>
+      <section id="ferryman" data-raw hidden></section>
+    </div>
+  </div>
+</main>
+<dialog id="sheet" data-raw></dialog>
+<footer>
+  <p>The map follows the rules of the FreeUnit router. It was compared with a real FreeUnit on 80,000 random requests, and all answers were the same. The answers of nginx were compared with nginx 1.24 on 30,000 random requests. What it does not know, it says.</p>
+</footer>
+<script src="../shared/i18n.js"></script>
+<script src="engine.js"></script>
+<script src="ferryman.js"></script>
+<script src="map.js"></script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

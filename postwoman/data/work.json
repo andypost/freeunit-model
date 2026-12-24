@@ -1,0 +1,857 @@
+{
+ "format": "fu-post/1",
+ "at": "2026-12-23T23:35:21Z",
+ "letters": [
+  {
+   "n": 1177,
+   "title": "test: cover the paths of #1169 that no test reached",
+   "files": 5,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 0,
+    "tests": 237,
+    "docs": 0
+   },
+   "sample": [
+    "test/test_asgi_websockets_worker_exit.py",
+    "test/python/surrogate/asgi.py",
+    "test/test_asgi_surrogate.py"
+   ],
+   "box": "tests"
+  },
+  {
+   "n": 1176,
+   "title": "Controller: joined the parts of a large status report",
+   "files": 4,
+   "lines": {
+    "core": 35,
+    "languages": 0,
+    "tools": 0,
+    "tests": 15,
+    "docs": 11
+   },
+   "sample": [
+    "src/nxt_controller.c",
+    "test/test_status.py",
+    "docs/changes.xml"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1175,
+   "title": "http: separate HTTP/1 and its parser from the core (prototype)",
+   "files": 55,
+   "lines": {
+    "core": 3161,
+    "languages": 168,
+    "tools": 121,
+    "tests": 821,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_http_conn.c",
+    "src/nxt_http_parse.c",
+    "src/nxt_h1proto.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1174,
+   "title": "Keep a stored configuration that was refused at start",
+   "files": 12,
+   "lines": {
+    "core": 354,
+    "languages": 0,
+    "tools": 0,
+    "tests": 213,
+    "docs": 29
+   },
+   "sample": [
+    "test/test_state_store.py",
+    "src/nxt_main_process.c",
+    "src/nxt_controller.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1173,
+   "title": "main: ignore a second stop signal instead of leaving the children",
+   "files": 3,
+   "lines": {
+    "core": 22,
+    "languages": 0,
+    "tools": 2,
+    "tests": 88,
+    "docs": 0
+   },
+   "sample": [
+    "test/test_second_stop_signal.py",
+    "src/nxt_main_process.c",
+    ".github/workflows/build-test.yml"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1172,
+   "title": "fix(router): drain client connections on a graceful quit (#1014 rebased)",
+   "files": 13,
+   "lines": {
+    "core": 274,
+    "languages": 0,
+    "tools": 3,
+    "tests": 303,
+    "docs": 21
+   },
+   "sample": [
+    "test/test_graceful_quit_drain.py",
+    "src/nxt_router.c",
+    "test/test_graceful_reload.py"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1171,
+   "title": "Pods: exit when discovery fails, accept the own user of an unprivileged unitd",
+   "files": 4,
+   "lines": {
+    "core": 68,
+    "languages": 0,
+    "tools": 0,
+    "tests": 177,
+    "docs": 0
+   },
+   "sample": [
+    "test/test_python_unprivileged_user.py",
+    "test/test_discovery_creds.py",
+    "src/nxt_isolation.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1170,
+   "title": "test(fuzzing): fuzz the HTTP/1 request parser alone",
+   "files": 35,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 27,
+    "tests": 685,
+    "docs": 15
+   },
+   "sample": [
+    "fuzzing/nxt_http_parse_fuzz.c",
+    ".github/workflows/fuzzing.yml",
+    "fuzzing/README.md"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1168,
+   "title": "unitctl: move to freeunitorg/unitctl",
+   "files": 74,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 10593,
+    "tests": 0,
+    "docs": 1051
+   },
+   "sample": [
+    "tools/unitctl/Cargo.lock",
+    "tools/unitctl/unit-client-rs/src/json_body.rs",
+    "tools/unitctl/unit-client-rs/src/unit_client.rs"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1167,
+   "title": "feat(controller): add a read-only status socket with Prometheus metrics",
+   "files": 20,
+   "lines": {
+    "core": 987,
+    "languages": 0,
+    "tools": 0,
+    "tests": 1491,
+    "docs": 100
+   },
+   "sample": [
+    "test/test_status_socket.py",
+    "src/nxt_controller.c",
+    "src/nxt_status.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1164,
+   "title": "test(perl): check the stack of the worker threads",
+   "files": 3,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 13,
+    "tests": 52,
+    "docs": 0
+   },
+   "sample": [
+    "test/test_perl_application.py",
+    "test/perl/threads/psgi.pl",
+    ".github/scripts/alpine-timing.sh"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1163,
+   "title": "tls: move the OpenSSL backend out of the core, built in or as a module",
+   "files": 40,
+   "lines": {
+    "core": 2239,
+    "languages": 208,
+    "tools": 394,
+    "tests": 686,
+    "docs": 12
+   },
+   "sample": [
+    "src/nxt_openssl_cert.c",
+    "src/nxt_cert.c",
+    "test/test_tls_module.py"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1161,
+   "title": "fix(main): do not alert when a prototype exits before the WHOAMI",
+   "files": 1,
+   "lines": {
+    "core": 3,
+    "languages": 0,
+    "tools": 0,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_main_process.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1160,
+   "title": "node: build and install unit-http with npm 12",
+   "files": 1,
+   "lines": {
+    "core": 0,
+    "languages": 19,
+    "tools": 0,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "auto/modules/nodejs"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1159,
+   "title": "libunit: wait 10 seconds for the router to take the queue messages",
+   "files": 3,
+   "lines": {
+    "core": 0,
+    "languages": 15,
+    "tools": 0,
+    "tests": 128,
+    "docs": 0
+   },
+   "sample": [
+    "test/test_asgi_send_stall.py",
+    "test/python/send_stall/asgi.py",
+    "src/nxt_unit.c"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1158,
+   "title": "feat(http): add a \"max_length\" option to a compressor",
+   "files": 5,
+   "lines": {
+    "core": 111,
+    "languages": 0,
+    "tools": 0,
+    "tests": 243,
+    "docs": 122
+   },
+   "sample": [
+    "test/test_static_compression_max_length.py",
+    "docs/unit-openapi.yaml",
+    "src/nxt_http_compression.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1157,
+   "title": "feat(static): serve precompressed files next to the original",
+   "files": 8,
+   "lines": {
+    "core": 650,
+    "languages": 0,
+    "tools": 0,
+    "tests": 562,
+    "docs": 15
+   },
+   "sample": [
+    "test/test_static_precompressed.py",
+    "src/nxt_http_static.c",
+    "src/nxt_http_compression.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1156,
+   "title": "build(deps): refresh OpenSSL in CI and the Rust lock files for 1.38",
+   "files": 7,
+   "lines": {
+    "core": 390,
+    "languages": 551,
+    "tools": 16,
+    "tests": 251,
+    "docs": 4
+   },
+   "sample": [
+    "src/wasm-wasi-component/Cargo.lock",
+    "src/otel/Cargo.lock",
+    "test/fake_otlp/Cargo.lock"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1154,
+   "title": "Isolation: refuse a rootfs without a mount namespace, drop the unmount in main",
+   "files": 9,
+   "lines": {
+    "core": 274,
+    "languages": 0,
+    "tools": 0,
+    "tests": 166,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_isolation.c",
+    "test/test_python_isolation.py",
+    "src/nxt_fs_mount.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1138,
+   "title": "release: 1.37.4 candidate (backport batch + release prep)",
+   "files": 244,
+   "lines": {
+    "core": 4337,
+    "languages": 1370,
+    "tools": 846,
+    "tests": 10205,
+    "docs": 1197
+   },
+   "sample": [
+    "src/nxt_router.c",
+    "src/test/nxt_router_idle_quit_test.c",
+    "test/test_python_isolation.py"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1130,
+   "title": "wasm-wasi-component: stream large WASI 0.3 request bodies",
+   "files": 2,
+   "lines": {
+    "core": 0,
+    "languages": 358,
+    "tools": 0,
+    "tests": 16,
+    "docs": 0
+   },
+   "sample": [
+    "src/wasm-wasi-component/src/lib.rs",
+    "test/test_wasm-wasi-component-p3.py"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1118,
+   "title": "build(deps): Bump the major group across 1 directory with 2 updates",
+   "files": 3,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 37,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "tools/unitctl/Cargo.lock",
+    "tools/unitctl/unit-client-rs/Cargo.toml",
+    "tools/unitctl/unitctl/Cargo.toml"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1117,
+   "title": "build(deps): Bump hyper-rustls from 0.27.10 to 0.27.11 in /tools/unitctl in the minor-and-patch group across 1 directory",
+   "files": 1,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 4,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "tools/unitctl/Cargo.lock"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1116,
+   "title": "build(deps): Bump taiki-e/install-action from 2.90.12 to 2.91.2",
+   "files": 4,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 12,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    ".github/workflows/audit.yml",
+    ".github/workflows/unitctl.yml",
+    ".github/workflows/build-test.yml"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1112,
+   "title": "unitctl: bound each status attempt of the wait loop",
+   "files": 3,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 66,
+    "tests": 0,
+    "docs": 3
+   },
+   "sample": [
+    "tools/unitctl/unitctl/src/wait.rs",
+    "tools/unitctl/CHANGELOG.md",
+    "tools/unitctl/unitctl/Cargo.toml"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1109,
+   "title": "unitctl: run live tests only against a named control socket",
+   "files": 1,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 159,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "tools/unitctl/unit-client-rs/src/unit_client.rs"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1108,
+   "title": "unitctl: talk HTTP/1.1 over std sockets, without tokio",
+   "files": 23,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 3098,
+    "tests": 0,
+    "docs": 13
+   },
+   "sample": [
+    "tools/unitctl/Cargo.lock",
+    "tools/unitctl/unit-client-rs/src/unitd_docker.rs",
+    "tools/unitctl/unit-client-rs/src/http1.rs"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1107,
+   "title": "unitctl: drop the generated OpenAPI client",
+   "files": 31,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 1036,
+    "tests": 0,
+    "docs": 519
+   },
+   "sample": [
+    "tools/unitctl/unit-openapi/README.md",
+    "tools/unitctl/unit-openapi/openapi-templates/request.rs",
+    "tools/unitctl/unit-client-rs/src/unit_client.rs"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1088,
+   "title": "test: switch the SSL_CTX in the SNI callback",
+   "files": 1,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 0,
+    "tests": 251,
+    "docs": 0
+   },
+   "sample": [
+    "test/test_tls_sni_switch.py"
+   ],
+   "box": "tests"
+  },
+  {
+   "n": 1087,
+   "title": "wasm-wc: add an in-memory wasi:keyvalue store per worker",
+   "files": 23,
+   "lines": {
+    "core": 59,
+    "languages": 730,
+    "tools": 0,
+    "tests": 790,
+    "docs": 0
+   },
+   "sample": [
+    "src/wasm-wasi-component/src/keyvalue.rs",
+    "test/wasm_component/kv_counter/Cargo.lock",
+    "src/wasm-wasi-component/wit/deps/keyvalue/store.wit"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1075,
+   "title": "php: experimental concurrent PHP via TrueAsync (design + Phase 0)",
+   "files": 3,
+   "lines": {
+    "core": 0,
+    "languages": 0,
+    "tools": 118,
+    "tests": 0,
+    "docs": 327
+   },
+   "sample": [
+    "docs/php-async-trueasync.md",
+    "tools/php-async/build-trueasync.sh",
+    "tools/php-async/README.md"
+   ],
+   "box": "tools"
+  },
+  {
+   "n": 1074,
+   "title": "isolation: share nxt_rootfs_resolves_to_root() through nxt_isolation.h",
+   "files": 3,
+   "lines": {
+    "core": 126,
+    "languages": 0,
+    "tools": 0,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_conf_validation.c",
+    "src/nxt_isolation.c",
+    "src/nxt_isolation.h"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1071,
+   "title": "log: share the console write of nxt_log_handler() and nxt_log_time_handler()",
+   "files": 3,
+   "lines": {
+    "core": 50,
+    "languages": 0,
+    "tools": 0,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_log.c",
+    "src/nxt_app_log.c",
+    "src/nxt_log.h"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1070,
+   "title": "sendbuf: let nxt_sendbuf_mem_coalesce0() use nxt_sendbuf_mem_coalesce()",
+   "files": 1,
+   "lines": {
+    "core": 81,
+    "languages": 0,
+    "tools": 0,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_sendbuf.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1069,
+   "title": "nncq: instantiate both rings from one template",
+   "files": 3,
+   "lines": {
+    "core": 612,
+    "languages": 0,
+    "tools": 0,
+    "tests": 0,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_nncq_tpl.h",
+    "src/nxt_app_nncq.h",
+    "src/nxt_nncq.h"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1068,
+   "title": "http: move the HTTP/1.1 upstream peer code to nxt_h1proto_upstream.c",
+   "files": 6,
+   "lines": {
+    "core": 2755,
+    "languages": 0,
+    "tools": 1,
+    "tests": 4,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_h1proto_upstream.c",
+    "src/nxt_h1proto.c",
+    "src/nxt_h1proto.h"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1067,
+   "title": "cgroup: declare the cgroup functions in nxt_cgroup.h",
+   "files": 4,
+   "lines": {
+    "core": 26,
+    "languages": 0,
+    "tools": 0,
+    "tests": 1,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_cgroup.h",
+    "src/nxt_main.h",
+    "src/nxt_lib.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1063,
+   "title": "perf: simplify router header merge, RPC stream IDs, mmap scan, and pool release",
+   "files": 6,
+   "lines": {
+    "core": 97,
+    "languages": 0,
+    "tools": 0,
+    "tests": 46,
+    "docs": 0
+   },
+   "sample": [
+    "src/test/nxt_port_fail_test.c",
+    "src/nxt_port_rpc.c",
+    "src/nxt_router.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1062,
+   "title": "port: move the READY handler and the NEW_PORT broadcast to nxt_process.c",
+   "files": 6,
+   "lines": {
+    "core": 980,
+    "languages": 0,
+    "tools": 0,
+    "tests": 2,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_port.c",
+    "src/nxt_process.c",
+    "src/nxt_port.h"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1061,
+   "title": "main: one store for certificate bundles and JS modules",
+   "files": 5,
+   "lines": {
+    "core": 1601,
+    "languages": 0,
+    "tools": 0,
+    "tests": 207,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_main_process.c",
+    "src/nxt_script.c",
+    "src/nxt_cert.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1060,
+   "title": "refactor: remove unused subsystems, dead helpers, and orphan declarations",
+   "files": 53,
+   "lines": {
+    "core": 1945,
+    "languages": 40,
+    "tools": 89,
+    "tests": 21,
+    "docs": 0
+   },
+   "sample": [
+    "src/nxt_thread_pool.c",
+    "src/nxt_semaphore.c",
+    "src/nxt_runtime.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1051,
+   "title": "router: read the engine ports before removing an exited app process",
+   "files": 12,
+   "lines": {
+    "core": 498,
+    "languages": 0,
+    "tools": 1,
+    "tests": 2049,
+    "docs": 32
+   },
+   "sample": [
+    "src/test/nxt_port_queued_fd_test.c",
+    "src/test/nxt_port_read_pending_test.c",
+    "src/nxt_port_socket.c"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1050,
+   "title": "php: add worker mode",
+   "files": 17,
+   "lines": {
+    "core": 157,
+    "languages": 1731,
+    "tools": 45,
+    "tests": 2161,
+    "docs": 504
+   },
+   "sample": [
+    "src/nxt_php_sapi.c",
+    "test/test_php_worker_lifecycle.py",
+    "test/test_php_worker.py"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1049,
+   "title": "wasm-wc: allow outbound HTTP to origins in \"access\": {\"outbound\"}",
+   "files": 18,
+   "lines": {
+    "core": 356,
+    "languages": 2230,
+    "tools": 23,
+    "tests": 795,
+    "docs": 65
+   },
+   "sample": [
+    "src/wasm-wasi-component/src/outbound.rs",
+    "test/test_wasm-wasi-component.py",
+    "src/nxt_conf_validation.c"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1048,
+   "title": "wasm-wc: add the \"wasm\" object with \"max_memory\" and \"max_stack\"",
+   "files": 15,
+   "lines": {
+    "core": 105,
+    "languages": 208,
+    "tools": 3,
+    "tests": 512,
+    "docs": 50
+   },
+   "sample": [
+    "test/test_wasm-wasi-component.py",
+    "src/wasm-wasi-component/src/lib.rs",
+    "test/wasm_component/limits/src/lib.rs"
+   ],
+   "box": "languages"
+  },
+  {
+   "n": 1046,
+   "title": "http: proxy to port 80 when \"http://\" names no port",
+   "files": 7,
+   "lines": {
+    "core": 89,
+    "languages": 0,
+    "tools": 0,
+    "tests": 77,
+    "docs": 22
+   },
+   "sample": [
+    "src/nxt_http_proxy.c",
+    "test/test_proxy.py",
+    "docs/changes.xml"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1045,
+   "title": "router: add the \"response_timeout\" application limit",
+   "files": 9,
+   "lines": {
+    "core": 107,
+    "languages": 0,
+    "tools": 0,
+    "tests": 138,
+    "docs": 41
+   },
+   "sample": [
+    "test/test_python_response_timeout.py",
+    "src/nxt_router.c",
+    "test/python/stream_parts/wsgi.py"
+   ],
+   "box": "core"
+  },
+  {
+   "n": 1044,
+   "title": "conf: wasm: validate the \"access\" \"filesystem\" entries",
+   "files": 5,
+   "lines": {
+    "core": 34,
+    "languages": 0,
+    "tools": 0,
+    "tests": 58,
+    "docs": 18
+   },
+   "sample": [
+    "src/nxt_conf_validation.c",
+    "test/test_wasm.py",
+    "test/test_wasm-wasi-component.py"
+   ],
+   "box": "core"
+  }
+ ]
+}

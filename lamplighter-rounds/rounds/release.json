@@ -1,0 +1,103 @@
+{
+ "format": "fu-round/1",
+ "round": "release",
+ "taken": "2026-12-23T23:35:26.813Z",
+ "version": "1.37.4",
+ "closed": 64,
+ "issues": [
+  1058
+ ],
+ "prs": [
+  {
+   "repo": "freeunitorg/freeunit",
+   "n": 1176,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1176",
+   "state": "open",
+   "draft": false,
+   "merges": true,
+   "head": "cde1936",
+   "base": "master",
+   "reviews": 0,
+   "comments": 1,
+   "ci": {
+    "ok": 27,
+    "failed": 1,
+    "running": 2,
+    "seconds": 2706,
+    "names": [
+     "require a test for a src/ change"
+    ],
+    "last": "2026-12-23T23:35:25Z"
+   }
+  }
+ ],
+ "candidate": {
+  "repo": "freeunitorg/freeunit",
+  "n": 1138,
+  "url": "https://github.com/freeunitorg/freeunit/pull/1138",
+  "state": "open",
+  "draft": true,
+  "merges": true,
+  "head": "5790cf3",
+  "base": "1.37",
+  "reviews": 0,
+  "comments": 1,
+  "ci": {
+   "ok": 62,
+   "failed": 0,
+   "running": 20,
+   "seconds": 4583,
+   "names": [],
+   "last": "2026-12-23T23:33:32Z"
+  }
+ },
+ "changes": "Changes with FreeUnit 1.37.4 29 Dec 2026",
+ "docs": {
+  "repo": "freeunitorg/docs",
+  "n": 75,
+  "url": "https://github.com/freeunitorg/docs/pull/75",
+  "state": "open",
+  "draft": true,
+  "merges": true,
+  "head": "fa1e092",
+  "base": "main",
+  "reviews": 0,
+  "comments": 0,
+  "ci": {
+   "ok": 4,
+   "failed": 0,
+   "running": 0,
+   "seconds": 28,
+   "names": [],
+   "last": "2026-12-23T20:00:58Z"
+  }
+ },
+ "ddev": {
+  "repo": "andypost/ddev-freeunit",
+  "n": 6,
+  "url": "https://github.com/andypost/ddev-freeunit/pull/6",
+  "state": "open",
+  "draft": true,
+  "merges": true,
+  "head": "9119cec",
+  "base": "main",
+  "reviews": 0,
+  "comments": 1,
+  "ci": {
+   "ok": 0,
+   "failed": 16,
+   "running": 0,
+   "seconds": 4321,
+   "names": [
+    "tests (ubuntu-24.04-arm, HEAD, 8.3)",
+    "tests (ubuntu-latest, stable, 8.4)",
+    "tests (ubuntu-24.04-arm, stable, 8.5)",
+    "tests (ubuntu-latest, stable, 8.5)",
+    "tests (ubuntu-24.04-arm, stable, 8.4)"
+   ],
+   "last": "2026-12-22T05:47:02Z"
+  }
+ },
+ "tag": false,
+ "published": null
+}

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellar guard</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<meta name="description" content="The Cellar Guard (Сторож погреба): an evening winter 3D town with a cellar hatch. The guard reads a pasted text line by line inside the browser and stops private details such as addresses, host names and home paths before the text is published; he can cover them. A leak and secrets checker as a small game, in six languages.">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--panel)}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 400px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(60% 34% at 28% 10%,rgba(80,235,170,.25),transparent 70%),radial-gradient(50% 26% at 72% 17%,rgba(70,205,215,.2),transparent 70%),linear-gradient(#06201f,#0f3b38 55%,#1c5a55)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#sign{position:absolute;left:0;top:0;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;background:rgba(14,43,42,.94);border:2px solid var(--line);pointer-events:none;visibility:hidden}
+#sign.lit{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+#sign.bad{border-color:var(--ember);color:var(--ember)}
+aside{overflow:auto;background:var(--panel);border-left:2px solid var(--line)}
+.top{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
+h1{font:700 24px/1.15 Unbounded,"Golos Text",sans-serif;margin:0 0 8px}
+p{margin:0}
+.head{display:flex;gap:10px;align-items:flex-start}.head h1{flex:1}
+label,legend{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+button,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+select,.btn{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px;font-weight:500}
+#lang{width:auto;flex:none;min-height:44px}
+.sacks{display:flex;flex-wrap:wrap;gap:6px}
+.sacks .btn{width:auto;flex:1 1 auto;min-height:44px;font-size:15px}
+.sacks .btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+textarea{display:block;width:100%;min-height:150px;resize:vertical;border:2px solid var(--line);border-radius:12px;background:#071c1b;padding:8px 10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+.note{font-size:14px;color:var(--soft);margin-top:8px}
+.btn{margin-top:8px}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:12px 0 6px}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#now{font-size:15px;min-height:1.45em}
+#list{padding:4px 18px 0}
+#list details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none;font-weight:500;padding:4px 0}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--ember);background:#5b2219}
+summary span{flex:1}summary small{flex:none;font-size:14px;color:var(--ember)}
+.cap{padding:0 0 12px 24px;font-size:15px}
+.cap p{margin-top:4px}
+.cap code,pre{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.cap code{color:var(--gold)}
+.cap .btn{min-height:44px;width:auto;font-size:14px}
+pre{margin:8px 0 0;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap;background:#071c1b;border-radius:10px}
+#covered{padding:0 18px}
+#covered p{margin-top:8px}
+#slip{margin:16px 18px 0;padding:14px;border-radius:12px;background:#f3ead9;color:#2b2013}
+#slip h2{font:500 14px/1.2 Unbounded,"Golos Text",sans-serif;margin:0 0 6px}
+#slip strong{display:block;font:600 19px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#slip p{font-size:14px;margin-top:6px}
+#slip .btn{background:none;border-color:#b79f76}
+footer{margin:16px 18px 20px;padding-top:12px;border-top:2px solid var(--line);font-size:14px;color:var(--soft)}
+footer a{color:var(--gold);display:inline-block;padding:12px 0;min-height:44px}
+@media(max-width:760px){
+  #app{grid-template:minmax(0,40fr) minmax(0,60fr)/minmax(0,1fr)}
+  aside{border-left:0;border-top:2px solid var(--line)}
+  .top{padding:12px 16px}h1{font-size:19px}
+  textarea{min-height:110px;font-size:16px}
+}
+.journal{margin:12px 18px 24px}.journal ol{list-style:none;margin:0 0 8px;padding:0}.journal li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.journal time{color:var(--soft)}.journal code{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}.journal p{font-size:14px;color:var(--soft);margin:6px 0}.journal textarea{height:110px;margin-top:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="view" aria-label="A snowy cellar in the evening town. The guard holds each line of the sack to their lantern. All of it is also in the panel."></canvas><div id="sign" aria-hidden="true">Cellar</div></div>
+  <aside>
+    <div class="top">
+      <div class="head"><h1>Cellar guard</h1><select id="lang" aria-label="Language"></select></div>
+      <p>Checks your text for private details before you publish it.</p>
+      <fieldset id="sacks"><legend>Take a ready sack or paste your own text</legend><div class="sacks"></div></fieldset>
+      <label for="text">What is in the sack: a log, a description of a change, a comment or settings</label>
+      <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+      <p class="note">The text stays in this browser. The page does not send it or save it.</p>
+      <p class="note">The lists of the maintainers are not here. A host name is caught only in some forms. Names of people are not caught. A clean result is not a promise.</p>
+      <button class="btn main" id="check">Check my sack</button>
+      <button class="btn" id="skip" hidden>Show at once</button>
+      <div id="bar" role="progressbar" aria-label="Lines looked at" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div>
+      <p id="now" aria-live="polite"></p>
+    </div>
+    <div id="list"></div>
+    <div id="covered" hidden><button class="btn" id="cover">Copy with the finds covered</button><p class="note" id="covernote"></p><textarea id="coveredtext" readonly aria-label="The text with the finds covered" spellcheck="false" hidden></textarea></div>
+    <section id="slip" hidden><h2>Check record</h2><strong id="number"></strong><p id="proof"></p><p>Paste this record into a comment: anyone who checks the same text gets the same number. The text itself is not in it. It does not prove who did the check.</p><button class="btn" id="copy">Copy the check record</button></section>
+    <div id="journal"></div>
+    <footer><p>Is your text about a possible hole in security? Do not put it in a public issue. Send it privately by e-mail:</p><a href="mailto:team@freeunit.org">team@freeunit.org</a></footer>
+  </aside>
+</div>
+<script src="../shared/three.min.js"></script>
+<script src="../shared/story.js"></script>
+<script src="../shared/world.js"></script>
+<script src="check.js"></script>
+<script src="sacks.js"></script>
+<script src="guard.js"></script>
+<script src="../shared/store.js"></script>
+<script>
+'use strict';
+(async function () {
+  const $ = id => document.getElementById(id), CARDS = 18, SHOWN = 100, LIMIT = 10000;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---- languages: the English string is the key, lang/<code>.json holds {English: translation} ---- */
+  let words = {}, code = 'en', langs = {en: 'English'};
+  const T = (s, v = {}) => (words[s] || s).replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
+  const getJson = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); };
+  const fixed = [];   /* the texts that stand in the HTML */
+  for (const e of document.querySelectorAll('#app *')) {
+    if (e.hasAttribute('aria-label')) { const s = e.getAttribute('aria-label'); fixed.push(() => e.setAttribute('aria-label', T(s))); }
+    if (!e.children.length && e.textContent.trim() && !e.closest('a')) { const s = e.textContent; fixed.push(() => { e.textContent = T(s); }); }
+  }
+  async function setLang(c) {
+    if (c !== 'en') { try { words = await getJson('lang/' + c + '.json'); } catch (e) { console.warn(e); c = 'en'; } }
+    if (c === 'en') words = {};
+    code = c; document.documentElement.lang = c; document.title = T('Cellar guard'); $('lang').value = c;
+    fixed.forEach(f => f());
+  }
+  try { langs = await getJson('lang/index.json'); } catch (e) { console.warn(e); }
+  for (const c in langs) { const o = el('option', '', c.toUpperCase()); o.value = c; o.title = langs[c]; $('lang').append(o); }
+  let wanted = null;
+  try { wanted = localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+  if (!langs[wanted]) wanted = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => langs[l]) || 'en';
+
+  /* ---- state ---- */
+  let run = null, busy = false, picked = 'log', turn = 0;
+  let world = null, town = null;
+  let say = () => T('The guard waits by the hatch. The sack is not checked yet.');   /* the live line, kept so that it can be said again in another language */
+  const tell = f => { say = f; $('now').textContent = f(); };
+
+  /* ---- the sacks ---- */
+  const chips = {};
+  for (const id in SACKS) {
+    const b = el('button', 'btn'); b.type = 'button'; b.addEventListener('click', () => { pick(id); });
+    chips[id] = b; $('sacks').lastElementChild.append(b);
+  }
+  function press() { for (const id in chips) chips[id].setAttribute('aria-pressed', String(id === picked)); }
+  function pick(id) { picked = id; $('text').value = SACKS[id].text; press(); reset(); }
+
+  /* ---- the check, in a worker ---- */
+  let files = null, texts = null, expected = {};
+  async function ruleFiles() {
+    if (files) return;
+    const got = await Promise.all(['check.js', 'public-deny.txt', 'public-allow.txt'].map(async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return new Uint8Array(await r.arrayBuffer()); }));
+    files = got; texts = got.map(b => new TextDecoder().decode(b));
+  }
+  const inSandbox = msg => new Promise((ok, no) => {
+    const w = new Worker('worker.js'), out = {};
+    const end = (f, x) => { clearTimeout(timer); w.terminate(); f(x); };
+    /* finds without a finished covered copy still count: they are shown, the copy is not offered */
+    const timer = setTimeout(() => out.hits ? end(ok, out) : end(no, {slow: true}), LIMIT);
+    w.onmessage = ({data}) => { Object.assign(out, data); if (data.done) end(ok, out); };
+    w.onerror = e => end(no, new Error(e.message || 'worker'));
+    w.postMessage(msg);
+  });
+  const labels = () => Object.fromEntries([['', T('[covered]')], ...Object.entries(ADVICE).map(([id, a]) => [id, T(a[3])])]);
+
+  /* ---- the result ---- */
+  function row(h) {
+    const [name, why, instead] = ADVICE[h.rule] || ['A rule without a description', 'The rule file marks this as private.', 'Delete it or use a made-up value.'];
+    const d = el('details'), s = el('summary'), box = el('div', 'cap');
+    s.append(el('i'), el('span', '', T(name)), el('small', '', T('Line: {n}', {n: h.line})));
+    const rule = el('p', '', T('Rule:') + ' '); rule.append(el('code', '', h.rule));
+    const b = el('button', 'btn', T('Show the found text')), pre = el('pre'); b.type = 'button'; pre.hidden = true;
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => {
+      const show = pre.hidden, line = run.text.split('\n')[h.line - 1];
+      pre.textContent = show ? h.spans.slice(0, 20).map(([a, z]) => line.slice(a, z)).join('\n') : '';
+      pre.hidden = !show; b.textContent = show ? T('Hide the found text') : T('Show the found text'); b.setAttribute('aria-expanded', String(show));
+    });
+    box.append(el('p', '', T(why)), el('p', '', T('What to do:') + ' ' + T(instead)), rule, b, pre);
+    d.append(s, box);
+    return d;
+  }
+  function verdict() {
+    const n = run.hits.length;
+    return n ? T('Do not publish yet. Finds: {n}.', {n}) : T('The guard found nothing. The sack goes into the cellar. This is not a promise.');
+  }
+  function result() {
+    $('list').textContent = '';
+    $('list').append(...run.hits.slice(0, SHOWN).map(row));
+    if (run.hits.length > SHOWN) $('list').append(el('p', 'note', T('Not shown in the list: {n}.', {n: run.hits.length - SHOWN})));
+    $('covered').hidden = !run.hits.length || !run.covered;
+    $('covernote').textContent = ''; $('coveredtext').hidden = true; $('coveredtext').value = '';
+    $('number').textContent = run.slip.number;
+    const known = run.sack && expected[run.sack];
+    $('proof').textContent = (known ? (known === run.slip.number ? T('The number is the same as the one from this check outside the browser.') : T('The number differs from the expected one. Do not trust this result.')) + ' ' : '') +
+      T('The check took {n} ms. The walk is slow so that you can see it.', {n: Math.max(1, Math.round(run.ms))});
+    $('slip').hidden = false; $('skip').hidden = true; $('sign').className = run.hits.length ? 'bad' : 'lit';
+    const shown = run.cards.length, all = run.lines;
+    tell(() => verdict() + (shown < all ? ' ' + T('Cards on the snow: {n}. Lines in the text: {m}.', {n: shown, m: all}) : ''));
+  }
+  function bar(n, max) { $('bar').firstChild.style.width = n / max * 100 + '%'; $('bar').setAttribute('aria-valuemax', max); $('bar').setAttribute('aria-valuenow', n); }
+  function reset() {
+    run = null; busy = false; turn++;
+    $('check').disabled = false; $('skip').hidden = true; $('list').textContent = ''; $('covered').hidden = true; $('slip').hidden = true; $('sign').className = ''; bar(0, 1);
+    if (town) town.load(null);
+    tell(() => T('The guard waits by the hatch. The sack is not checked yet.'));
+  }
+  /* At most CARDS cards: the lines with finds first, then others spread over the text. */
+  function choose(text, hits) {
+    const all = text.split('\n'), bad = new Set(hits.map(h => h.line - 1));
+    const full = all.map((l, i) => i).filter(i => all[i].trim() || bad.has(i));
+    const first = [...bad].slice(0, 12), rest = full.filter(i => !bad.has(i)), room = Math.min(rest.length, CARDS - first.length);
+    const some = Array.from({length: room}, (x, k) => rest[Math.floor(k * rest.length / room)]);
+    return {lines: full.length, cards: [...first, ...some].sort((a, b) => a - b).map(i => bad.has(i))};
+  }
+  async function start() {
+    if (busy) return;
+    const text = $('text').value;
+    if (!text.trim()) { tell(() => T('The sack is empty. Paste some text first.')); $('text').focus(); return; }
+    reset(); busy = true; $('check').disabled = true;
+    const mine = turn, sack = Object.keys(SACKS).find(id => SACKS[id].text === text) || null;
+    tell(() => T('The check is running.'));
+    try {
+      await ruleFiles();
+      const {hits, covered, ms} = await inSandbox({deny: texts[1], allow: texts[2], text, labels: labels()});
+      const slip = await receipt(files, text, hits);
+      if (mine !== turn) return;   /* the text was changed meanwhile */
+      run = {text, sack, hits, covered, ms, slip, t: 0, over: false, ...choose(text, hits)};
+      if (!town || still.matches) return finish();
+      run.length = town.load(run.cards); $('skip').hidden = false; user.zoom = 1; user.yaw = user.pitch = 0;
+      bar(0, Math.max(1, run.cards.length));
+      tell(() => T('The check is done. The guard now shows it: line after line.'));
+    } catch (e) {
+      console.warn(e);
+      if (mine !== turn) return;
+      reset();
+      if (e.slow) tell(() => T('NOT checked: the check took more than 10 seconds and was stopped. Very long lines cause this. Cut the text into shorter parts.'));
+      else tell(() => T('NOT checked: the check could not run.') + ' ' + e.message);
+    }
+  }
+  /* ---- the journal of checks in this browser: never the text, only the number of the check and the counts ---- */
+  const journal = Store.panel($('journal'), {by: 'cellar-guard', T, lang: () => code, describe: r => (Object.hasOwn(SACKS, r.data.what) ? T(SACKS[r.data.what].name) : T('My own text')) + ': ' +
+    (r.data.finds ? T('finds: {n}', {n: r.data.finds}) : T('nothing found'))});
+  function finish() {
+    if (!run || run.over) return;
+    run.over = true; busy = false; $('check').disabled = false;
+    if (town) { if (!run.length) run.length = town.load(run.cards); run.t = run.length + 9; }
+    bar(Math.max(1, run.cards.length), Math.max(1, run.cards.length)); result(); dirty = true;
+    journal.add({what: run.sack || 'own', number: run.slip.number, lines: run.slip.body.lines, finds: run.hits.length});
+  }
+  $('check').addEventListener('click', start);
+  $('skip').addEventListener('click', finish);
+  $('text').addEventListener('input', () => { picked = null; press(); reset(); });
+  $('cover').addEventListener('click', async () => {
+    const c = run.covered, box = $('coveredtext');
+    box.value = c.text; box.hidden = false;
+    let copied = false;
+    try { await navigator.clipboard.writeText(c.text); copied = true; } catch (e) { box.select(); }
+    $('covernote').textContent = (copied ? T('Copied.') : T('The browser did not allow copying. Take the text from the field below.')) + ' ' +
+      (c.clean ? T('The covered text passes the check. Read it yourself too.') : T('Warning: the covered text still has finds.'));
+  });
+  $('copy').addEventListener('click', async () => {
+    const t = JSON.stringify({number: run.slip.number, ...run.slip.body}, null, 1);
+    try { await navigator.clipboard.writeText(t); $('copy').textContent = T('Copied.'); } catch (e) { $('copy').textContent = T('The browser did not allow copying.'); }
+    setTimeout(() => { $('copy').textContent = T('Copy the check record'); }, 2000);
+  });
+  function relabel() {
+    journal.render();
+    for (const id in chips) chips[id].textContent = T(SACKS[id].name);
+    $('now').textContent = say();
+    if (run && run.over) { run.covered = null; const again = run; inSandbox({deny: texts[1], allow: texts[2], text: again.text, labels: labels()}).then(o => { if (run === again) { again.covered = o.covered; $('covered').hidden = !again.hits.length || !o.covered; } }, e => console.warn(e)); result(); }
+    dirty = true;
+  }
+  $('lang').addEventListener('change', async e => { await setLang(e.target.value); relabel(); try { localStorage.setItem('fu-lang', code); } catch (err) { /* no storage */ } });
+
+  /* ---- the town; without WebGL the panel still works ---- */
+  let dirty = true;
+  const user = {yaw: 0, pitch: 0, zoom: 1};
+  try { world = createWorld($('view')); town = cellarTown(world); world.setTheme(true); world.setHoliday(true); }
+  catch (e) { console.warn(e); world = town = null; $('stage').hidden = true; $('app').style.display = 'block'; document.querySelector('aside').style.height = '100%'; }
+  await setLang(wanted);
+  $('text').value = SACKS[picked].text; press(); relabel();
+  try { expected = await getJson('expected.json'); } catch (e) { console.warn(e); }
+  if (!world) return;
+
+  /* ---- camera, sign, loop ---- */
+  const S = stateAt(STORIES[0], 0, 0);
+  const AIM = [HOUSE[0] + .1, HOUSE[2] + .2];
+  const RIM = [[-2.4, .2, -.9], [-2.4, .1, 1.8], [2.8, .1, 1.8], [2.8, .1, 0], [.35, 3.1, 0], [-1.3, 1.6, -1]].map(([x, y, z]) => [HOUSE[0] + x, y, HOUSE[2] + z]);
+  let size = {w: 1, h: 1}, wide = 14, clock = 0, last = 0, raf = 0, drawn = 0, frozen = false;
+  const view3 = () => ({x: AIM[0], z: AIM[1], dist: wide * user.zoom, yaw: .2 + user.yaw, pitch: Math.max(.2, Math.min(1.3, .56 + user.pitch)), off: 0});
+  function resize() {
+    const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+    size = {w: r.width, h: r.height}; world.resize(size.w, size.h);
+    for (wide = 8; wide < 80; wide *= 1.04) { world.aim({x: AIM[0], z: AIM[1], dist: wide, yaw: .2, pitch: .56, off: 0}); if (RIM.every(p => { const q = world.project(p); return Math.abs(q.nx) < .92 && Math.abs(q.ny) < .86; })) break; }
+    dirty = true;
+  }
+  function sign() {
+    const q = world.project([HOUSE[0] - 1.3, 2.0, HOUSE[2] - .9]), e = $('sign'), l = q.x - e.offsetWidth / 2, t = q.y - e.offsetHeight / 2;
+    e.style.visibility = q.z < 1 && l > 0 && l + e.offsetWidth < size.w && t > 0 && t < size.h ? 'visible' : 'hidden';
+    e.style.transform = 'translate(' + Math.round(l) + 'px,' + Math.round(t) + 'px)';
+  }
+  function frame() {
+    world.aim(view3());
+    world.update(S, clock, still.matches);
+    const state = town.draw(run ? run.t : -1, clock, still.matches, run ? !run.hits.length : false);
+    if (run && !run.over) { bar(state.index, Math.max(1, run.cards.length)); if (run.t >= run.length) finish(); }
+    world.render(); sign();
+  }
+  function step(dt) { if (run && !run.over && run.length) run.t += dt; }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+    if (!still.matches) clock += dt;
+    step(dt);
+    if (!(run && !run.over) && !dirty && now - drawn < (still.matches ? 250 : 50)) return;
+    drawn = now; dirty = false; frame();
+  }
+  const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
+  const view = $('view'), fingers = new Map(); let pinch = 0;
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const zoom = f => { user.zoom = Math.max(.5, Math.min(4, user.zoom * f)); dirty = true; };
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 2) pinch = spread(); });
+  view.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId); if (!f) return;
+    const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size === 2) { const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .006; user.pitch = Math.max(-.3, Math.min(.7, user.pitch + dy * .004)); dirty = true; }
+  });
+  for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, e => fingers.delete(e.pointerId));
+  view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
+  new ResizeObserver(resize).observe($('stage'));
+  resize(); go();
+
+  /* For tests: stop the loop, move the clock by hand, draw one frame. */
+  window.__cellar = {stop() { frozen = true; stop(); }, tick(s) { for (let i = 0; i < s * 20; i++) { clock += .05; step(.05); } frame(); }, get run() { return run; }};
+})();
+</script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

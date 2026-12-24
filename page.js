@@ -1,0 +1,261 @@
+'use strict';
+(async function () {
+  const $ = id => document.getElementById(id), T = I18N.t;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  await I18N.start();
+  let city;
+  try { const r = await fetch('data/city.json'); if (!r.ok) throw new Error(String(r.status)); city = await r.json(); if (city.format !== 'fu-city/1') throw new Error(city.format); }
+  catch (e) { console.warn(e); $('error').textContent = T('The data did not load: {why}', {why: e.message}); return; }
+
+  const all = [...city.people, ...city.places], by = Object.fromEntries(all.map(p => [p.id, p]));
+  const state = p => p.link || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
+  const GROUPS = {open: 'Open to everyone', shut: 'Not open to visitors yet', none: 'No page yet'};
+  const nameOf = p => typeof p.name === 'string' ? T(p.name) : p.name[I18N.code] || p.name.en;
+  let chosen = null;
+
+  /* ---- whom the visitor has seen: one record in the store of the game for each, made by the first click on "Open" ---- */
+  const records = await Store.all().catch(() => []), mine = type => records.filter(r => r.by === 'city-map' && r.type === type);
+  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => p.link || p.pages.some(x => x.url));
+  const tick = () => { const s = el('span', 'tick', '✓'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', T('You have been here')); return s; };
+  /* ---- the town answers: a lamp for every visit, a toy on the big tree for every find; nothing of it goes out again ---- */
+  let toys = Play.finds(records), news = false, away = false;
+  const lampsLit = () => visitable.filter(p => seen.has(p.id)).length;
+  function lights() {
+    const n = lampsLit(), all_ = n === visitable.length, box = $('lights'), was = $('toys');
+    box.replaceChildren(...(news ? [el('p', 'up', away ? T('Welcome back! While you were away, something lit up:') : T('Something new has lit up:'))] : []), el('p', '', T('Lamps lit by your visits: {n} of {all}. Toys on the big tree for what you found: {toys}.', {n, all: visitable.length, toys: toys.size})), el('p', 'small', all_ ? T('All the lamps burn, and the star on the tower lights up the whole city. Thank you!') : T('When all the lamps burn, the star on the tower lights up the whole city.')), ...(toys.size ? [shelf(was && was.open)] : []));
+    if (folk) { folk.light(seen, toys.size, all_); dirty = true; }
+    try { localStorage.setItem('fu-lights', JSON.stringify([n, toys.size, Date.now()])); } catch (e) { /* no storage */ }
+  }
+  /* what each toy was given for: in the list under the lamps and on a touch of the toy */
+  const reason = key => { const [kind, of] = key.split(':'); return kind === 'riddle' ? T('For a riddle of the day') : kind === 'letter' ? T('For your first letter with a seal') : kind === 'prank' ? T('For the untruth found in the house: {name}', {name: by[of] ? nameOf(by[of]) : of}) : T('For the right answer about: {name}', {name: by[of] ? nameOf(by[of]) : of}); };
+  const ball = k => { const i = el('i', 'ball'); i.style.background = '#' + Play.paint(k).toString(16).padStart(6, '0'); return i; };
+  function shelf(open) {
+    const d = el('details'), l = el('ul'); d.id = 'toys'; d.open = !!open; d.append(el('summary', '', T('Your toys on the big tree')), l);
+    [...toys].forEach((key, k) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(ball(k), reason(key)); b.addEventListener('click', () => showToy(k)); li.append(b); l.append(li); }); return d;
+  }
+  function showToy(k) { lookAt('tree', 5000); const key = [...toys][k], p = folk && folk.toy(k); if (key && p) bubbleAt('toy:' + k, reason(key)); }
+  /* a new find: the toy is hung up while the camera looks at the tree; the panel shows the same toy next to the answer */
+  function found(key) { if (toys.has(key)) return; toys.add(key); lights(); post(); lookAt('tree'); }
+  const prize = key => { const p = el('p', 'prize'); p.append(ball([...toys].indexOf(key)), T('A new toy hangs on the big tree. It stays there.')); return p; };
+  function see(id, a, e) {
+    if (seen.has(id)) return;
+    seen.add(id); const n = document.querySelector(`.who[data-id="${id}"] .name`); if (n) n.after(tick()); lights(); paint();
+    const saved = Store.add('visit', 'city-map', {of: id}).catch(x => console.warn(x));
+    /* in the town built as one site the page opens in the same tab: it waits until the record is written */
+    if (!a.target && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); if (window.__city) __city.stop(); /* a slow picture must not hold the record up */ Promise.race([saved, new Promise(ok => setTimeout(ok, 2000))]).then(() => { location.href = a.href; }); }
+  }
+  const enter = (id, title, url, main) => { const a = el('a', 'btn' + (main ? ' main' : ''), T('Open: {page}', {page: T(title).replace(/^The /, '')})); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', e => see(id, a, e)); return a; };
+
+  /* ---- the panel: everything the map shows, also as text ---- */
+  function card(p) {
+    const d = el('details', 'who ' + state(p)), s = el('summary'); d.dataset.id = p.id; d.open = p.id === chosen;
+    s.append(el('span', 'mark'), el('span', 'name', nameOf(p)), ...(seen.has(p.id) ? [tick()] : []), el('small', '', T(p.home))); d.append(s);
+    const box = el('div', 'more'); box.append(el('p', 'speech'), el('p', '', T(p.does)));
+    for (const x of p.pages) {
+      box.append(x.url ? enter(p.id, x.title, x.url, x.open) : el('p', 'btn off', T(x.title)));
+      const said = [x.open ? '' : T('This page is still being made. The door opens by itself when it is ready, you need no key.'), x.langs.includes(I18N.code) ? '' : T('Languages: {list}', {list: x.langs.join(', ')})].filter(Boolean).join(' ');
+      if (said) box.append(el('p', 'small', said));
+    }
+    if (p.link) {                                        /* a page on the web outside the town */
+      const own = p.link.in || {}, langs = ['en', ...Object.keys(own)]; box.append(enter(p.id, p.link.title, own[I18N.code] || p.link.url, true));
+      if (!langs.includes(I18N.code)) box.append(el('p', 'small', T('Languages: {list}', {list: langs.join(', ')})));
+    } else if (!p.pages.length) box.append(el('p', 'small', T('There is nowhere to go in yet.')));
+    d.append(box);
+    s.addEventListener('click', e => { e.preventDefault(); if (p.id === chosen) choose(null); else touch(p.id); });
+    return d;
+  }
+  function list() {
+    const near = document.activeElement && document.activeElement.closest('.who'), focus = near && near.dataset.id;
+    $('list').replaceChildren(...Object.keys(GROUPS).flatMap(k => { const in_ = all.filter(p => state(p) === k); if (!in_.length) return []; const h = el('h2', k); h.append(el('span', 'mark'), T(GROUPS[k]), el('small', '', String(in_.length))); return [h, ...in_.map(card)]; }));
+    lights(); if (focus) { const s = document.querySelector(`.who[data-id="${focus}"] summary`); if (s) s.focus({preventScroll: true}); }
+  }
+  /* ---- the first walk: one stop after another, each with one question; what is done lies in the store of the game ---- */
+  const stops = city.walk.stops, done = new Map(); let at = -1, said = null;       /* at: -1 before the walk, stops.length after it */
+  for (const r of mine('stop')) if (stops.some(s => s.of === r.data.stop)) done.set(r.data.stop, r.data.answered);
+  const nextStop = from => { for (let i = 0; i < stops.length; i++) { const k = (from + i) % stops.length; if (!done.has(stops[k].of)) return k; } return stops.length; };
+  if (done.size) at = nextStop(0);
+  /* back from a page of the walk before the question is answered: the same stop, not the beginning */
+  try { const k = stops.findIndex(s => s.of === localStorage.getItem('fu-walk')); if (k >= 0 && !done.has(stops[k].of)) at = k; } catch (e) { /* no storage: the walk starts anew */ }
+  const btn = (text, main, go) => { const b = el('button', 'btn' + (main ? ' main' : ''), text); b.type = 'button'; b.addEventListener('click', go); return b; };
+  function goTo(k, focus) { at = k; said = null; try { localStorage.setItem('fu-walk', stops[k] ? stops[k].of : ''); } catch (e) { /* no storage */ } choose(k >= 0 && k < stops.length ? stops[k].of : null); walk(); if (focus) { $('walk').querySelector('h2').focus({preventScroll: true}); document.querySelector('aside').scrollTo({top: 0, behavior: still.matches ? 'auto' : 'smooth'}); } }
+  function pass(answered) { const s = stops[at]; if (!done.has(s.of)) { done.set(s.of, answered); Store.add('stop', 'city-map', {stop: s.of, answered}).catch(e => console.warn(e)); } if (answered) found('stop:' + s.of); }
+  function walk() {
+    /* on the way the task comes first, before and after the walk the riddle */
+    if (at >= 0 && at < stops.length || solvedBefore) $('walk').after($('riddle')); else $('walk').before($('riddle'));
+    $('app').classList.toggle('stop', at >= 0 && at < stops.length); const box = $('walk'), h = el('h2'); h.tabIndex = -1; if (folk) folk.path(stops.map(s => s.of), at);
+    const dots = el('ol', 'dots'); stops.forEach((s, k) => { const li = el('li'), b = el('button', done.has(s.of) ? 'was' : '', done.has(s.of) ? '✓' : String(k + 1)); b.type = 'button'; b.setAttribute('aria-label', T('Stop {k} of {n}: {name}', {k: k + 1, n: stops.length, name: nameOf(by[s.of])})); if (k === at) b.setAttribute('aria-current', 'step'); b.addEventListener('click', () => goTo(k, true)); li.append(b); dots.append(li); });
+    box.hidden = !stops.length;
+    if (at < 0) { h.textContent = T('First walk'); box.replaceChildren(h, el('p', '', T('New in the city? Walk through it stop by stop: you will see how a server answers a request. You need no programming.')), dots, btn(T('Start the walk'), riddleDone, () => goTo(0, true))); return paint(); }
+    if (at >= stops.length) {
+      h.textContent = T('The walk is over');
+      box.replaceChildren(h, dots, ...keepsake(), el('p', '', T('You have seen how a request travels and what breaks on its way. Now do the same with a server of your own: start it, give it your page, break the settings and repair them.')));
+      const a = el('a', 'btn', T(city.walk.end.title)); a.href = (city.walk.end.in || {})[I18N.code] || city.walk.end.url; a.target = '_blank'; a.rel = 'noopener';
+      box.append(a, el('p', 'small', T('For this you need Docker or an account on GitHub.')), el('p', 'small', T('Or stay in the city and visit:')));
+      const row = el('div', 'row'); for (const id of city.walk.then) row.append(btn(nameOf(by[id]), false, () => choose(id, true))); if (city.walk.then.includes('reading-room')) box.append(el('p', '', T('Have you only a browser today? Then the Reading room is for you: changes to the server wait there for a person who reads them.'))); box.append(row, btn(T('Walk again'), false, async () => { done.clear(); try { const keep = (await Store.all()).filter(r => r.by === 'city-map' && r.type !== 'stop'); await Store.clear('city-map'); await Store.put(keep); } catch (e) { console.warn(e); } goTo(0, true); }));
+      return paint();
+    }
+    const s = stops[at], x = by[s.of].pages[s.page], good = said === s.right; h.textContent = T('Stop {k} of {n}: {name}', {k: at + 1, n: stops.length, name: nameOf(by[s.of])});
+    box.replaceChildren(h, dots, el('p', '', T(s.task)), enter(s.of, x.title, x.url, !good), el('p', 'small', seen.has(s.of) && !done.has(s.of) ? T('You have already been to this page. Answer the question, and the stop is done.') : T('When you have seen it, come back here by the link “Map of the city”.')));
+    if (good) {
+      const p = el('p', 'said'); p.append(el('b', '', T('Right.') + ' '), T(s.why)); const n = nextStop(at + 1); box.append(el('p', 'ask', T(s.ask)), p, ...(toys.has('stop:' + s.of) ? [prize('stop:' + s.of)] : []), btn(T(n < stops.length ? 'Next stop: {name}' : 'Finish the walk', {name: n < stops.length ? nameOf(by[stops[n].of]) : ''}), true, () => goTo(n, true)));
+    } else {
+      const f = el('fieldset'); f.append(el('legend', 'ask', T(s.ask)));
+      /* the order of the answers differs from stop to stop, but is always the same for one stop */
+      s.options.map((o, i) => [o, i]).sort((a, b) => (a[1] + at * 2 + 2) % 3 - (b[1] + at * 2 + 2) % 3).forEach(([o, i]) => { const b = btn(T(o), false, () => { said = i; if (i === s.right) pass(true); else if (++missed === 2) hint('stop'); walk(); const t = $('walk').querySelector(i === s.right ? '.btn.main' : `[data-o="${i}"]`); if (t) t.focus(); }); b.dataset.o = i; if (said === i) b.classList.add('no'); f.append(b); });
+      box.append(f); if (said !== null) { const p = el('p', 'said', T('Not this one. Look at the page once more, or try another answer.')); p.setAttribute('role', 'status'); box.append(p); }
+      box.append(btn(T('Go on without an answer'), false, () => { pass(false); goTo(nextStop(at + 1), true); })); box.lastChild.classList.add('plain');
+    }
+    paint();
+  }
+
+  /* the walk ends with what the player made: the letter with their own seal */
+  function keepsake() {
+    if (!toys.has('letter')) return []; const p = by.spell.pages[0]; if (!p.url) return [];
+    return [el('p', '', T('Your letter with your own seal stays with you. You can open it and save it as a picture.')), link(T('Open my letter'), p.url + '#letter')];
+  }
+  const link = (text, url) => { const a = el('a', 'btn main', text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+
+  /* ---- the riddle of the day: three speak, one tells an untruth, the evidence is the same for everybody ---- */
+  const today = Play.riddle(city.riddles, Play.dayOf()), cleared = new Set(), solvedBefore = toys.has('riddle:' + today.day); let riddleDone = toys.has('riddle:' + today.day), open = null, missed = 0;
+  function riddle() {
+    const box = $('riddle'), h = el('h2', '', T('The riddle of the day')); h.tabIndex = -1; box.hidden = false; box.classList.toggle('done', riddleDone);
+    if (riddleDone) {
+      const liar = today.three.find(r => r.of === today.liar), p = el('p', 'said'), next = [today.liar, 'doubter', ...city.hunt].find(id => city.hunt.includes(id) && !toys.has('prank:' + id) && by[id].pages[0].url);
+      p.append(el('b', '', T('You found it! {name} told an untruth.', {name: nameOf(by[today.liar])}) + ' '), T(liar.why)); p.setAttribute('role', 'status');
+      box.replaceChildren(h, p, ...(toys.has('riddle:' + today.day) ? [prize('riddle:' + today.day)] : []), ...(next ? [el('p', '', T('The Changeling has hidden one more untruth, a harder one:')), hunt(next)] : []), el('p', 'small', T("Today's riddle is solved. A new one comes tomorrow.")));
+      return;
+    }
+    box.replaceChildren(h, el('p', '', T('One resident tells an untruth today. Find out who.')), ...today.three.map(r => {
+      const d = el('details', 'says' + (cleared.has(r.of) ? ' was' : '')), s = el('summary'), more = el('div'); d.dataset.of = r.of; d.open = open === r.of;
+      s.append(el('b', '', nameOf(by[r.of])), T(r.says), el('u', '', T('Show the evidence'))); more.append(el('pre', '', r.proof)); if (/HTTP\/1.1 \d/.test(r.proof)) more.append(el('p', 'small', T(city.legend)));
+      if (cleared.has(r.of)) { const p = el('p', 'said'); p.setAttribute('role', 'status'); p.append(el('b', '', T('No, this is true.') + ' '), T(r.why)); more.append(p); }
+      else more.append(btn(T('This is not true'), true, () => accuse(r.of)));
+      s.addEventListener('click', e => { e.preventDefault(); open = open === r.of ? null : r.of; choose(open); if (open && folk) folk.poke(r.of); riddle(); const x = box.querySelector(`[data-of="${r.of}"]`); x.querySelector('summary').focus({preventScroll: true}); if (open) x.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); });
+      d.append(s, more); return d;
+    }));
+  }
+  const hunt = id => { const a = enter(id, by[id].pages[0].title, by[id].pages[0].url + '#hunt', true); a.textContent = T('Look for it in the house: {name}', {name: nameOf(by[id])}); return a; };
+  function accuse(id) {
+    if (id !== today.liar) { cleared.add(id); riddle(); const p = $('riddle').querySelector(`[data-of="${id}"] summary`); if (p) p.focus({preventScroll: true}); return hint('riddle'); }
+    riddleDone = true; open = null; if (letter && letter.hint) letter = null; waiting.length = 0; post(); Store.add('riddle', 'city-map', {day: today.day, of: id, wrong: cleared.size}).catch(e => console.warn(e));
+    choose(null); if (folk) folk.poke(id); found('riddle:' + today.day); riddle(); walk(); $('riddle').scrollIntoView({block: 'nearest', behavior: 'auto'}); $('riddle').querySelector('h2').focus({preventScroll: true});
+  }
+
+  /* ---- a touch: the resident jumps and says a sentence; three touches on one place, and the Postwoman writes ---- */
+  const turn = {}, bubble = el('div', 'bubble'); let speaks = null, quiet = 0, knocks = [null, 0];
+  function speak(id) {
+    const l = city.phrases[id]; if (!l) return; const k = turn[id] = ((turn[id] ?? -1) + 1) % l.length, text = T(l[k]);
+    for (const x of document.querySelectorAll('.speech')) x.textContent = ''; const s = document.querySelector(`.who[data-id="${id}"] .speech`); if (s) s.textContent = '“' + text + '”';
+    bubbleAt(id, text); $('now').textContent = nameOf(by[id]) + ': ' + text; if (folk) folk.poke(id);
+  }
+  function bubbleAt(what, text) { speaks = what; bubble.textContent = text; $('labels').append(bubble); clearTimeout(quiet); quiet = setTimeout(hush, 5000); $('now').textContent = text; dirty = true; }
+  function hush() { speaks = null; bubble.remove(); dirty = true; }
+  function touch(id, scroll) {
+    choose(id, scroll); speak(id); knocks = [id, knocks[0] === id ? knocks[1] + 1 : 1];
+    if (state(by[id]) !== 'open') hint('shut'); else if (knocks[1] === 3) hint(id === 'changeling' ? 'changeling' : 'touch');
+    if (id === 'postwoman' && mail_().length) read();
+  }
+
+  /* ---- the post: letters of the residents to this player, then public news, each with its source, and a letter to a player who is stuck; the steps of the player stay in this page ---- */
+  const got = new Set(mine('read').map(r => r.data.letter)), hinted = new Set(), waiting = []; let letter = null;
+  const own_ = () => Play.letters(toys, lampsLit()).map(k => ({id: 'own-' + k, ...city.letters.own[k]})).filter(l => !got.has(l.id)), mail_ = () => [...own_(), ...city.letters.news.filter(l => !got.has(l.id))];
+  function hint(kind) { if (hinted.has(kind)) return; hinted.add(kind); waiting.push({hint: kind, text: city.letters.hints[kind]}); post(); }
+  function post() {
+    const n = mail_().length + waiting.length, b = $('post'), dear = waiting.length > 0 || own_().some(l => l.id !== 'own-welcome'); b.hidden = !!letter || !n; b.classList.toggle('new', dear); b.textContent = '✉ ' + (dear ? T('The Postwoman has a letter for you') : T('Letters: {n}', {n})); if (waiting.length) $('now').textContent = T('The Postwoman has a letter for you');
+    const box = $('letter'); box.hidden = !letter; if (!letter) return;
+    const h = el('h2', '', letter.from ? T('Letter from: {name}', {name: nameOf(by[letter.from])}) : T('A letter to you')), row = el('div', 'row'); h.tabIndex = -1; box.replaceChildren(h, el('p', '', T(letter.text)));
+    if (letter.url) { const a = el('a', '', T('Where this is written')); a.href = letter.url; a.target = '_blank'; a.rel = 'noopener'; box.append(el('p', 'small', T('As of {date}', {date: new Date(city.letters.at).toLocaleDateString(I18N.code, {dateStyle: 'long'})})), a); }
+    if (letter.hint === 'changeling' && by.doubter.pages[0].url) box.append(hunt('doubter'));
+    if (n) row.append(btn(T('Next letter'), false, read)); row.append(btn(T('Close'), false, () => { letter = null; post(); $('post').focus(); })); box.append(row);
+  }
+  function read() { letter = waiting.shift() || mail_()[0] || null; if (letter && letter.id) { got.add(letter.id); Store.add('read', 'city-map', {letter: letter.id}).catch(e => console.warn(e)); } post(); if (letter) $('letter').querySelector('h2').focus({preventScroll: true}); }
+  $('post').addEventListener('click', read);
+
+  /* the camera goes to the tree for a moment and comes back */
+  let look = null, back = 0;
+  function lookAt(what, ms = 3600) { if (!world) return; look = what; dirty = true; clearTimeout(back); back = setTimeout(() => { look = null; dirty = true; }, ms); }
+
+  function choose(id, scroll) {
+    chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
+    $('whole').hidden = !world || !id; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
+    if (id && scroll) document.querySelector(`.who[data-id="${id}"]`).scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'});
+  }
+
+  /* ---- the town; without WebGL the panel still works ---- */
+  const user = {yaw: 0, pitch: 0, zoom: 1}, labels = {}; let dirty = true, world = null, folk = null, S = null;
+  try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
+  catch (e) { console.warn(e); world = folk = null; $('stage').hidden = true; $('riddle').before($('mail')); $('app').classList.add('nomap'); $('app').style.display = 'block'; for (const x of [document.body, document.documentElement]) { x.style.overflow = 'auto'; x.style.height = 'auto'; } }
+  for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id, true)); $('labels').append(b); labels[p.id] = b; }
+  function paint() {
+    for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === chosen ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
+    dirty = true;
+  }
+  $('whole').addEventListener('click', () => choose(null));
+  I18N.on(() => { hush(); list(); choose(chosen); riddle(); walk(); post(); });
+  /* what was found in the houses since the last look at the map */
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   /* the browser kept the old picture: what was found meanwhile is not in it */
+  let last_ = null; try { last_ = JSON.parse(localStorage.getItem('fu-lights')); } catch (e) { /* no storage */ }
+  const more = Array.isArray(last_) && toys.size > last_[1]; news = Array.isArray(last_) && (more || lampsLit() > last_[0]); away = Array.isArray(last_) && Date.now() - last_[2] > 36e5;   /* a visit to one house is not a return */
+  list(); riddle(); post(); if (at >= 0) goTo(at); else { choose(null); walk(); }
+  if (more) lookAt('tree');
+  if (!world) return;
+
+  let size = {w: 1, h: 1}, clock = 6, last = 0, raf = 0, drawn = 0, frozen = false;
+  const cam = {x: -4, y: 1, z: 0, dist: 50, yaw: 0, pitch: .75};
+  function goal() {
+    const c = look ? folk.tree : chosen && folk.spot(chosen), a = size.w / size.h;
+    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? .5 : a < .9 ? .95 : .72) + user.pitch))};
+  }
+  /* how far to stand so that everybody is in the picture */
+  let far = 50;
+  function fit() {
+    const g = goal(), c = world.camera, cp = Math.cos(g.pitch), tops = all.map(p => folk.top(p.id));
+    for (far = 24; far < 130; far += 2) {
+      c.position.set(g.x, g.y + Math.sin(g.pitch) * far, g.z + cp * far); c.lookAt(g.x, g.y, g.z); c.updateMatrixWorld();
+      if (tops.every(q => { const s = world.project(q); return Math.abs(s.nx) < .9 && s.ny < .9 && s.ny > -.8; })) break;
+    }
+  }
+  function aim(k) {
+    const g = goal(); let gap = 0; for (const n in cam) { const d = g[n] - cam[n]; cam[n] += d * k; gap = Math.max(gap, Math.abs(d)); }
+    const cp = Math.cos(cam.pitch), c = world.camera; c.position.set(cam.x + Math.sin(cam.yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch) * cam.dist, cam.z + Math.cos(cam.yaw) * cp * cam.dist);
+    c.lookAt(cam.x, cam.y, cam.z); c.updateMatrixWorld(); return gap > .02;
+  }
+  /* a label that finds no room shrinks to its mark, so that nobody disappears from the map */
+  const RANK = {open: 0, shut: 1, none: 2}, order = [...all].sort((a, b) => RANK[state(a)] - RANK[state(b)]);
+  function names() {
+    const taken = [], put = (p, small) => {
+      const b = labels[p.id]; b.classList.toggle('dot', small);
+      const q = world.project(folk.top(p.id)), w = b.offsetWidth, h = b.offsetHeight, l = Math.max(2, Math.min(size.w - w - 2, q.x - w / 2)); let y = q.y - h;
+      const clash = () => taken.some(r => l < r[2] + 2 && l + w + 2 > r[0] && y < r[3] + 2 && y + h + 2 > r[1]);
+      if (q.z >= 1 || q.x < 0 || q.x > size.w || q.y < 0 || q.y > size.h + h) { b.style.visibility = 'hidden'; return true; }
+      for (const k of small ? [0] : [-.5, .5, -1, 1]) if (clash()) y = q.y - h + k * h; else break;
+      y = Math.max(2, y); if (clash() && !small) return false;
+      taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
+    };
+    const toy = speaks && speaks.startsWith('toy:') && folk.toy(+speaks.slice(4)); if (speaks) { const q = world.project(toy || folk.top(speaks)), w = bubble.offsetWidth, h = bubble.offsetHeight, x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6); bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
+    for (const p of chosen ? [by[chosen], ...order.filter(p => p.id !== chosen)] : order) if (chosen && p.id !== chosen || !put(p, false)) put(p, true);
+  }
+  function frame() { folk.draw(S, clock, still.matches); world.update(S, clock, still.matches); world.render(); names(); }
+  function loop(now) {
+    raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (!still.matches) clock += dt;
+    const moves = aim(still.matches ? 1 : 1 - Math.exp(-dt * 3.5)) || dirty;
+    if (!moves && now - drawn < (still.matches ? 1000 : 45)) return;
+    drawn = now; dirty = false; frame();
+  }
+  const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
+  const view = $('view'), fingers = new Map(); let pinch = 0, moved = 0;
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(1.8, user.zoom * f)); dirty = true; };
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 1) moved = 0; else pinch = spread(); });
+  view.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId); if (!f) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (fingers.size === 2) { moved = 99; const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .005; user.pitch = Math.max(-.6, Math.min(.6, user.pitch + dy * .004)); }
+  });
+  view.addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (moved < 8) { const r = view.getBoundingClientRect(), id = folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } });
+  view.addEventListener('pointercancel', e => fingers.delete(e.pointerId));
+  view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
+  new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); if (r.width && r.height) { size = {w: r.width, h: r.height}; world.resize(size.w, size.h); if (!chosen && !user.yaw && !user.pitch) fit(); dirty = true; } }).observe($('stage'));
+  Object.assign(cam, goal()); go();
+  window.__city = {touch, riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+})();

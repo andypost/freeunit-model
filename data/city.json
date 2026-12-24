@@ -1,0 +1,1189 @@
+{
+ "format": "fu-city/1",
+ "view": "public",
+ "acts": {
+  "look": {
+   "en": "Look",
+   "ru": "Посмотреть",
+   "es": "Mirar",
+   "de": "Nachsehen",
+   "fr": "Regarder",
+   "uk": "Подивитися"
+  },
+  "check": {
+   "en": "Check",
+   "ru": "Проверить",
+   "es": "Comprobar",
+   "de": "Prüfen",
+   "fr": "Vérifier",
+   "uk": "Перевірити"
+  },
+  "compare": {
+   "en": "Compare",
+   "ru": "Сверить",
+   "es": "Comparar",
+   "de": "Vergleichen",
+   "fr": "Comparer",
+   "uk": "Звірити"
+  },
+  "follow": {
+   "en": "Follow",
+   "ru": "Проводить",
+   "es": "Seguir",
+   "de": "Begleiten",
+   "fr": "Suivre",
+   "uk": "Провести"
+  },
+  "convert": {
+   "en": "Convert",
+   "ru": "Перевести",
+   "es": "Convertir",
+   "de": "Umwandeln",
+   "fr": "Convertir",
+   "uk": "Перетворити"
+  },
+  "build": {
+   "en": "Build",
+   "ru": "Собрать",
+   "es": "Construir",
+   "de": "Bauen",
+   "fr": "Assembler",
+   "uk": "Зібрати"
+  },
+  "run": {
+   "en": "Run",
+   "ru": "Запустить",
+   "es": "Ejecutar",
+   "de": "Ausführen",
+   "fr": "Lancer",
+   "uk": "Запустити"
+  },
+  "break": {
+   "en": "Break on purpose",
+   "ru": "Подменить",
+   "es": "Estropear a propósito",
+   "de": "Absichtlich kaputt machen",
+   "fr": "Casser exprès",
+   "uk": "Підмінити"
+  },
+  "measure": {
+   "en": "Measure",
+   "ru": "Взвесить",
+   "es": "Medir",
+   "de": "Messen",
+   "fr": "Mesurer",
+   "uk": "Виміряти"
+  },
+  "ask": {
+   "en": "Ask a model",
+   "ru": "Спросить модель",
+   "es": "Preguntar a un modelo",
+   "de": "Ein Modell fragen",
+   "fr": "Demander à un modèle",
+   "uk": "Запитати модель"
+  },
+  "hand": {
+   "en": "Take or hand over",
+   "ru": "Взять или передать",
+   "es": "Tomar o entregar",
+   "de": "Übernehmen oder übergeben",
+   "fr": "Prendre ou passer",
+   "uk": "Узяти або передати"
+  },
+  "release": {
+   "en": "Let out",
+   "ru": "Выпустить",
+   "es": "Publicar",
+   "de": "Freigeben",
+   "fr": "Publier",
+   "uk": "Випустити"
+  }
+ },
+ "walk": {
+  "stops": [
+   {
+    "of": "courier",
+    "page": 0,
+    "task": "Watch one request travel from the browser to an application and back. The first story, “Application”, is enough.",
+    "ask": "Who takes your request and decides where it goes?",
+    "options": [
+     "The router",
+     "The worker",
+     "The controller"
+    ],
+    "right": 0,
+    "why": "The router accepts the connection, reads the request and chooses the road. The worker only runs your code, and the controller looks after the settings."
+   },
+   {
+    "of": "scene",
+    "page": 0,
+    "task": "Watch the scenario “Request” once through: it shows from above how a server answers. Look closely at the part where the answer is only a file. When the scenario starts over, you have seen it all.",
+    "ask": "The answer is only a file. Who prepares it?",
+    "options": [
+     "The router sends it itself",
+     "The prototype",
+     "Every worker a little"
+    ],
+    "right": 0,
+    "why": "For a file the router needs nobody else: it opens the file and sends it. An application wakes up only when something has to be computed."
+   },
+   {
+    "of": "ferryman",
+    "page": 0,
+    "task": "Open the examples “A road to nowhere” and “The wrong folder”. Send a request in each and repair both.",
+    "ask": "FreeUnit has accepted the settings, but the page is not found. What may be wrong?",
+    "options": [
+     "The settings name a folder that does not exist",
+     "A comma is missing",
+     "A section is named that is not there"
+    ],
+    "right": 0,
+    "why": "A missing comma or an unknown section is noticed at once, and the old settings stay. Whether the folder exists is not checked, so you learn it only from the answer “not found”."
+   },
+   {
+    "of": "lamplighter",
+    "page": 0,
+    "task": "Choose “The Changeling's prank” and let the Lamplighter walk his round.",
+    "ask": "A lamp has gone out. What does that say?",
+    "options": [
+     "Read this caption again, the code under it has changed",
+     "The server is broken",
+     "The Lamplighter has not come here yet"
+    ],
+    "right": 0,
+    "why": "The Lamplighter compares the text of the code. He sees that it has changed, but whether the caption is now wrong has to be decided by a person who reads it."
+   },
+   {
+    "of": "spell",
+    "page": 0,
+    "task": "Make your own seal and sign the letter. Then press “Change one letter” and look at the seal.",
+    "ask": "One letter in the text was changed. Why did the seal break?",
+    "options": [
+     "The seal belongs to exactly this text",
+     "The letter became too long",
+     "The Lamplighter has already read it"
+    ],
+    "right": 0,
+    "why": "The seal is counted from the whole text. Change one letter, and it does not fit any more. So everybody can see that a letter is really from you and that nobody has touched it. A change in the code can be signed in the same way."
+   }
+  ],
+  "end": {
+   "title": "FreeUnit Harness on GitHub",
+   "url": "https://github.com/freeunitorg/freeunit-harness/tree/main/quests/first-evening#quest-2-start-the-server",
+   "in": {
+    "ru": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/first-evening/README.ru.md#квест-2-запустить-сервер"
+   }
+  },
+  "then": [
+   "reading-room",
+   "storekeeper",
+   "bell-ringer"
+  ]
+ },
+ "riddles": [
+  {
+   "of": "guest",
+   "true": "I knocked at a page that does not exist. The server told me honestly that it is not there.",
+   "false": "I knocked at a page that does not exist. The server said that all is well and gave me the page.",
+   "proof": "GET /no-such-page\n\nHTTP/1.1 404 Not Found",
+   "why": "404 means that there is no such page. The server did not pretend."
+  },
+  {
+   "of": "courier",
+   "easy": true,
+   "true": "I was sent out eight times today, and eight times I came back.",
+   "false": "I was sent out eight times today, and once I got lost on the way.",
+   "proof": "GET /status\n\"connections\": {\n  \"accepted\": 8,\n  \"active\": 0,\n  \"closed\": 8\n}",
+   "why": "Eight visits were accepted and eight are closed. Nobody is still on the way."
+  },
+  {
+   "of": "ferryman",
+   "true": "I lost a comma in the settings. The server refused them and went on working with the old ones.",
+   "false": "I lost a comma in the settings. The server refused them and stopped answering.",
+   "proof": "PUT /config\n\"error\": \"Invalid JSON.\"\n\nGET /\nHTTP/1.1 200 OK",
+   "why": "The new settings were refused, but the page still came after that. So the server kept the old settings."
+  },
+  {
+   "of": "lamplighter",
+   "easy": true,
+   "true": "Somebody wrote this page at night, when I lit the lamps.",
+   "false": "Somebody wrote this page at noon, when my lamps were out.",
+   "proof": "GET /\n\nHTTP/1.1 200 OK\nLast-Modified: Thu, 24 Dec 2026 02:18:20 GMT",
+   "why": "The server wrote down the time: 02:18. That is deep night."
+  },
+  {
+   "of": "doubter",
+   "true": "A model said that the server takes settings with a folder that does not exist. I checked it, and it is so.",
+   "false": "A model said that the server refuses settings with a folder that does not exist. I checked it, and it is so.",
+   "proof": "PUT /config/routes/0/action/share\n\"/nowhere$uri\"\n\"success\": \"Reconfiguration done.\"\n\nGET /\nHTTP/1.1 404 Not Found",
+   "why": "The answer was “success”: the server took the settings. The missing folder showed only later, when nobody could open the page."
+  },
+  {
+   "of": "weighmaster",
+   "easy": true,
+   "true": "I put a page on the scales. It is light as a feather: 15 signs.",
+   "false": "I put a page on the scales. It is as heavy as a stone: more than a thousand signs.",
+   "proof": "GET /\n\nHTTP/1.1 200 OK\nContent-Length: 15",
+   "why": "Content-Length is the weight of the page, and it says 15."
+  },
+  {
+   "of": "bug-catcher",
+   "true": "The browser sent two cookies. An old version glued them with a wrong sign, and the application could not read them.",
+   "false": "The browser sent two cookies. An old version gave them to the application exactly as it expected them.",
+   "proof": "Cookie: a=1\nCookie: b=2\n\nexpected:  a=1; b=2\ngot:       a=1, b=2",
+   "why": "Look at the sign between the two cookies: a semicolon was expected, a comma came. This bug was fixed in version 1.37.1."
+  },
+  {
+   "of": "bell-ringer",
+   "easy": true,
+   "true": "I opened a page, and it said hello to me.",
+   "false": "I opened a page, and there was not a single word on it.",
+   "proof": "GET /\n\n<h1>Hello</h1>",
+   "why": "Hello stands there. It is one word, but it is a greeting."
+  },
+  {
+   "of": "postwoman",
+   "true": "Letter 1176 changes the code of the server itself. I put it into the box of the server.",
+   "false": "Letter 1176 changes only texts. I put it into the box of texts.",
+   "proof": "src/nxt_controller.c   +31 −4\ntest/test_status.py    +15\ndocs/changes.xml        +7\nCHANGES                 +4",
+   "why": "The longest line of changes is in the folder src, and that is the code of the server. The texts got only a few lines."
+  },
+  {
+   "of": "watchman",
+   "true": "Version 1.37.3 came out almost three weeks after 1.37.2. I wrote down both days.",
+   "false": "Version 1.37.3 came out the day after 1.37.2. I wrote down both days.",
+   "proof": "1.37.2   2026-11-09\n1.37.3   2026-11-27",
+   "why": "From 9 to 27 November there are 18 days."
+  }
+ ],
+ "legend": "200 means that the page came. 404 means that there is no such page.",
+ "hunt": [
+  "guest",
+  "bug-catcher",
+  "watchman",
+  "sweeper",
+  "postwoman",
+  "doubter",
+  "elder"
+ ],
+ "phrases": {
+  "lamplighter": [
+   "Good evening! Mind the step, the snow is fresh.",
+   "When a lamp goes out, I read the caption once more."
+  ],
+  "courier": [
+   "I cannot stop, a request is waiting!",
+   "There and back, that is my whole day."
+  ],
+  "ferryman": [
+   "Careful on the bridge. One lost comma, and we turn back.",
+   "I carry settings. They are heavier than they look."
+  ],
+  "elder": [
+   "Everything in its turn. That is how a release is made.",
+   "Quiet, please, I am counting the changes."
+  ],
+  "storekeeper": [
+   "From up here I can see every box.",
+   "Old parts go out, new parts come in."
+  ],
+  "bell-ringer": [
+   "I ring only when it matters.",
+   "Do you hear anything? No? Then all is well."
+  ],
+  "cellar-guard": [
+   "Nobody goes into the cellar without a key.",
+   "Behind this door it is quiet. I like it that way."
+  ],
+  "weighmaster": [
+   "A feeling is not a weight. Put it on the scales.",
+   "A gram is also a gram."
+  ],
+  "watchman": [
+   "All is quiet. For now.",
+   "From here I can almost see the next version."
+  ],
+  "sweeper": [
+   "So much snow, so many old branches.",
+   "I sweep nothing away before I have asked."
+  ],
+  "guest": [
+   "I came for one evening and stayed.",
+   "The instructions said “simple”. I am checking that."
+  ],
+  "changeling": [
+   "Who, me? I have not touched anything.",
+   "All right, I touched one thing. Only one.",
+   "It is not here! Look in the house of the Doubter.",
+   "You are good at this. I must hide better."
+  ],
+  "bug-catcher": [
+   "Quiet! It sits under that stone.",
+   "This one already has a name."
+  ],
+  "doubter": [
+   "Are you sure? And how do you know?",
+   "Show me the check, then I will believe it."
+  ],
+  "postwoman": [
+   "Good evening! I have news in my bag.",
+   "I walk where the first visitors walked."
+  ],
+  "scene": [
+   "The telescope is cold, but the view is worth it."
+  ],
+  "spell": [
+   "Something glitters inside the tent."
+  ],
+  "tasks": [
+   "The dome creaks. Somebody in there is counting stars."
+  ],
+  "toolshed": [
+   "It smells of fresh wood here."
+  ],
+  "mill": [
+   "The sails turn a little faster."
+  ],
+  "reading-room": [
+   "Pages rustle behind the window."
+  ],
+  "prompt-workshop": [
+   "The ink on one of the sheets is still wet."
+  ]
+ },
+ "round": [
+  {
+   "of": "doubter",
+   "players": 2
+  },
+  {
+   "of": "changeling",
+   "players": 2
+  },
+  {
+   "of": "courier",
+   "players": 3
+  },
+  {
+   "of": "scene",
+   "players": 2
+  },
+  {
+   "of": "spell",
+   "players": 2
+  }
+ ],
+ "letters": {
+  "at": "2026-12-24T02:23:35Z",
+  "news": [
+   {
+    "id": "building-1374",
+    "from": "elder",
+    "text": "Do not tell anybody: behind this door they are putting version 1.37.4 together. Everything that goes into it lies in one big change. You may peep.",
+    "url": "https://github.com/freeunitorg/freeunit/pull/1138"
+   },
+   {
+    "id": "status-1176",
+    "from": "bug-catcher",
+    "text": "What a catch! A server with hundreds of applications called them by wrong names in its report. It will not do that again.",
+    "url": "https://github.com/freeunitorg/freeunit/pull/1176"
+   },
+   {
+    "id": "config-1120",
+    "from": "ferryman",
+    "text": "I am losing work, and I am glad: the server learned to take its settings from a file at the start. Then nobody can change them on the way.",
+    "url": "https://github.com/freeunitorg/freeunit/pull/1120"
+   },
+   {
+    "id": "place-1183",
+    "from": "doubter",
+    "text": "The server said: the mistake is in line 663055520. I did not believe it, and I was right: there was no such line. Now it names the real one.",
+    "url": "https://github.com/freeunitorg/freeunit/pull/1183"
+   },
+   {
+    "id": "plan-138",
+    "from": "watchman",
+    "text": "Far away I can see a light: version 1.38. There is a list of what should go into it, and there is still work for new hands. Perhaps for yours?",
+    "url": "https://github.com/freeunitorg/freeunit/milestone/9"
+   }
+  ],
+  "own": {
+   "welcome": {
+    "from": "guest",
+    "text": "I am new here too. Shall I tell you a secret? Touch the Changeling three times. He cannot keep quiet for long."
+   },
+   "riddle": {
+    "from": "changeling",
+    "text": "So it was you who found it out! Well, that was the easy one. In seven houses I have hidden one more thing each. You will never find them all."
+   },
+   "letter": {
+    "from": "lamplighter",
+    "text": "Your letter has come, and the seal is whole. I keep it in the lantern house, it is warm there."
+   },
+   "lamps": {
+    "from": "watchman",
+    "text": "Three lamps burn already because of you. I saw it from the tower. The whole street looks different."
+   }
+  },
+  "hints": {
+   "touch": "You have knocked three times. The house of this resident has its own door: press “Open” in the panel.",
+   "changeling": "The Changeling will not admit anything. He has changed one thing in the house of the Doubter. Look for what does not add up there.",
+   "shut": "This door is still closed, and no key will help. Try a neighbour with a yellow lamp.",
+   "riddle": "Do not listen to how sure they sound. Open the evidence and compare: does it say the same?",
+   "stop": "The answer to this question can be seen on the page itself. Go in once more, there is no hurry."
+  }
+ },
+ "people": [
+  {
+   "id": "lamplighter",
+   "at": [
+    -11.4,
+    5.9
+   ],
+   "home": "By the gate",
+   "does": "Compares the captions on the houses with the source code of the server. A lit lamp means the function is still the same, a dark one means the caption has to be read again.",
+   "pages": [
+    {
+     "title": "The Lamplighter",
+     "url": "lamplighter-rounds/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Lamplighter",
+    "ru": "Фонарщик",
+    "es": "Farolero",
+    "de": "Laternenanzünder",
+    "fr": "Allumeur de réverbères",
+    "uk": "Ліхтарник"
+   },
+   "acts": [
+    {
+     "id": "look",
+     "works": true
+    },
+    {
+     "id": "check",
+     "works": true
+    },
+    {
+     "id": "compare",
+     "works": true
+    },
+    {
+     "id": "break",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "courier",
+   "at": [
+    -6.6,
+    3.6
+   ],
+   "home": "On the main road",
+   "does": "Walks with a request from the browser to your code and back, and explains every step on the way.",
+   "pages": [
+    {
+     "title": "The journey of a request",
+     "url": "request-journey/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    },
+    {
+     "title": "Inside the worker",
+     "url": "worker-worlds/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Courier",
+    "ru": "Курьер",
+    "es": "Mensajero",
+    "de": "Kurier",
+    "fr": "Coursier",
+    "uk": "Кур’єр"
+   },
+   "acts": [
+    {
+     "id": "follow",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "ferryman",
+   "at": [
+    -17.6,
+    5.6
+   ],
+   "home": "At the bridge",
+   "does": "Shows the configuration as roads and leads a test request along them. Compares a configuration of nginx with one of FreeUnit.",
+   "pages": [
+    {
+     "title": "Configuration map",
+     "url": "config-map/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Ferryman",
+    "ru": "Паромщик",
+    "es": "Barquero",
+    "de": "Fährmann",
+    "fr": "Passeur",
+    "uk": "Поромник"
+   },
+   "acts": [
+    {
+     "id": "check",
+     "works": true
+    },
+    {
+     "id": "compare",
+     "works": true
+    },
+    {
+     "id": "follow",
+     "works": true
+    },
+    {
+     "id": "convert",
+     "works": true
+    },
+    {
+     "id": "build",
+     "works": false
+    }
+   ]
+  },
+  {
+   "id": "elder",
+   "at": [
+    -4.2,
+    -6.6
+   ],
+   "home": "In front of the office",
+   "does": "Shows how a repair gets into a version, and what the next version of FreeUnit holds already.",
+   "pages": [
+    {
+     "title": "Elder",
+     "url": "elder/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Elder",
+    "ru": "Староста",
+    "es": "Alcalde",
+    "de": "Dorfältester",
+    "fr": "Doyen",
+    "uk": "Староста"
+   },
+   "acts": [
+    {
+     "id": "look",
+     "works": true
+    },
+    {
+     "id": "release",
+     "works": false
+    }
+   ]
+  },
+  {
+   "id": "storekeeper",
+   "at": [
+    -9.5,
+    -14
+   ],
+   "up": 8.4,
+   "home": "On a cloud over the town",
+   "does": "Looks after what FreeUnit takes from others. Shows what is fresh, what waits and what has grown old, and sorts the letters of Dependabot.",
+   "pages": [
+    {
+     "title": "The Storekeeper",
+     "url": "keeper/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Storekeeper",
+    "ru": "Кладовщик",
+    "es": "Almacenero",
+    "de": "Lagerverwalter",
+    "fr": "Magasinier",
+    "uk": "Комірник"
+   },
+   "acts": [
+    {
+     "id": "look",
+     "works": true
+    },
+    {
+     "id": "compare",
+     "works": true
+    },
+    {
+     "id": "ask",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "bell-ringer",
+   "at": [
+    -10.4,
+    -5.6
+   ],
+   "home": "At the belfry",
+   "does": "Compares the list of changes with its source, word by word. The bell rings only when everything agrees.",
+   "pages": [
+    {
+     "title": "The Bell-ringer",
+     "url": "bell/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Bell-ringer",
+    "ru": "Звонарь",
+    "es": "Campanero",
+    "de": "Glöckner",
+    "fr": "Sonneur",
+    "uk": "Дзвонар"
+   },
+   "acts": [
+    {
+     "id": "compare",
+     "works": true
+    },
+    {
+     "id": "convert",
+     "works": false
+    }
+   ]
+  },
+  {
+   "id": "cellar-guard",
+   "at": [
+    -2.6,
+    9
+   ],
+   "home": "At the cellar",
+   "does": "Reads a text before it goes out and stops private details: addresses, names of machines, home folders.",
+   "pages": [
+    {
+     "title": "The Cellar Guard",
+     "url": "cellar/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Cellar Guard",
+    "ru": "Сторож погреба",
+    "es": "Guardián de la bodega",
+    "de": "Kellerwächter",
+    "fr": "Gardien de la cave",
+    "uk": "Сторож льоху"
+   },
+   "acts": [
+    {
+     "id": "check",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "weighmaster",
+   "at": [
+    4.4,
+    11.2
+   ],
+   "home": "At the scales",
+   "does": "Compares two series of speed measurements and says honestly whether one is faster or it is only noise.",
+   "pages": [
+    {
+     "title": "The Weighmaster",
+     "url": "scales/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Weighmaster",
+    "ru": "Весовщик",
+    "es": "Pesador",
+    "de": "Waagemeister",
+    "fr": "Peseur",
+    "uk": "Вагар"
+   },
+   "acts": [
+    {
+     "id": "compare",
+     "works": true
+    },
+    {
+     "id": "measure",
+     "works": false
+    }
+   ]
+  },
+  {
+   "id": "watchman",
+   "at": [
+    2.4,
+    -8.6
+   ],
+   "home": "At the watch tower",
+   "does": "Looks from the tower at the checks of all open changes: where the light is green, where it is red and where it is too old to trust.",
+   "pages": [
+    {
+     "title": "Watchman",
+     "url": "watchman/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Watchman",
+    "ru": "Дозорный",
+    "es": "Centinela",
+    "de": "Wächter",
+    "fr": "Guetteur",
+    "uk": "Дозорець"
+   },
+   "acts": [
+    {
+     "id": "look",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "sweeper",
+   "at": [
+    -1.4,
+    5.2
+   ],
+   "home": "In the yard",
+   "does": "Sweeps the snow off the open tasks and shows which of them move, which have gone quiet and which are forgotten.",
+   "pages": [
+    {
+     "title": "Sweeper",
+     "url": "sweeper/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Sweeper",
+    "ru": "Дворник",
+    "es": "Barrendero",
+    "de": "Straßenkehrer",
+    "fr": "Balayeur",
+    "uk": "Двірник"
+   },
+   "acts": [
+    {
+     "id": "hand",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "guest",
+   "at": [
+    -20.6,
+    10.6
+   ],
+   "home": "On the islet of the clients",
+   "does": "Builds the server from scratch on a clean machine, as a newcomer does, and says at every step what was missing.",
+   "pages": [
+    {
+     "title": "Guest with a suitcase",
+     "url": "guest/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Guest with a suitcase",
+    "ru": "Гость с чемоданом",
+    "es": "Huésped con maleta",
+    "de": "Gast mit Koffer",
+    "fr": "Voyageur à la valise",
+    "uk": "Гість з валізою"
+   },
+   "acts": [
+    {
+     "id": "build",
+     "works": false
+    },
+    {
+     "id": "run",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "changeling",
+   "at": [
+    -14,
+    -1.4
+   ],
+   "home": "Among the firs",
+   "does": "Swaps things in the houses of the other residents and counts who notices. This shows which checks can be trusted.",
+   "pages": [
+    {
+     "title": "Changeling",
+     "url": "changeling/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Changeling",
+    "ru": "Подменыш",
+    "es": "Impostor",
+    "de": "Wechselbalg",
+    "fr": "Changelin",
+    "uk": "Підмінок"
+   },
+   "acts": [
+    {
+     "id": "break",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "bug-catcher",
+   "at": [
+    6.9,
+    -5.6
+   ],
+   "home": "At the model forge",
+   "does": "Takes a real fix out, runs the test and puts the fix back. So you see that the test catches the bug.",
+   "pages": [
+    {
+     "title": "Bug Catcher",
+     "url": "bug-catcher/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Bug Catcher",
+    "ru": "Жуколов",
+    "es": "Cazabichos",
+    "de": "Käferfänger",
+    "fr": "Chasseur d’insectes",
+    "uk": "Жуколов"
+   },
+   "acts": [
+    {
+     "id": "build",
+     "works": false
+    },
+    {
+     "id": "run",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "doubter",
+   "at": [
+    8.4,
+    1.2
+   ],
+   "home": "Between the forges",
+   "does": "Takes what AI models said about the code in public reviews and shows the check that proved it right or wrong.",
+   "pages": [
+    {
+     "title": "Doubter",
+     "url": "doubter/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Doubter",
+    "ru": "Спорщица",
+    "es": "Escéptica",
+    "de": "Zweiflerin",
+    "fr": "Sceptique",
+    "uk": "Сперечальниця"
+   },
+   "acts": [
+    {
+     "id": "ask",
+     "works": true
+    }
+   ]
+  },
+  {
+   "id": "postwoman",
+   "at": [
+    -17.8,
+    -10.4
+   ],
+   "home": "On the islet of the other server",
+   "does": "Sorts the newest open changes into boxes by the files they touch, whatever the title says.",
+   "pages": [
+    {
+     "title": "Postwoman",
+     "url": "postwoman/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "name": {
+    "en": "Postwoman",
+    "ru": "Почтальонша",
+    "es": "Cartera",
+    "de": "Postbotin",
+    "fr": "Factrice",
+    "uk": "Листоноша"
+   },
+   "acts": [
+    {
+     "id": "look",
+     "works": true
+    },
+    {
+     "id": "ask",
+     "works": false
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "scene",
+   "at": [
+    -24.2,
+    3.8
+   ],
+   "name": "Lookout point",
+   "home": "Before the town",
+   "does": "The whole server as clouds of light. The shape shows the role of each part.",
+   "pages": [
+    {
+     "title": "FreeUnit in 3D",
+     "url": "freeunit-3d/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk",
+      "zh"
+     ]
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "spell",
+   "at": [
+    12.2,
+    9.2
+   ],
+   "name": "School of spells",
+   "home": "Behind the forges",
+   "does": "For newcomers: make a seal of your own, sign a letter and cast the first spell with a small practice model.",
+   "pages": [
+    {
+     "title": "The first spell",
+     "url": "first-spell/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "reading-room",
+   "at": [
+    -9,
+    -10
+   ],
+   "name": "Reading room",
+   "home": "Next to the office",
+   "does": "Changes that wait for a reader. Read the text of one change and tell its author what is clear and what is not.",
+   "pages": [
+    {
+     "title": "Reading room",
+     "url": "reading-room/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "prompt-workshop",
+   "at": [
+    10.3,
+    7
+   ],
+   "name": "Prompt workshop",
+   "home": "Beside the School of spells",
+   "does": "Choose a task and a model and get a prompt that suits it. Copy it, or try it with your own OpenRouter account.",
+   "pages": [
+    {
+     "title": "Prompt workshop",
+     "url": "prompt-workshop/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "acts": []
+  }
+ ]
+}

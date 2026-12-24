@@ -1,0 +1,91 @@
+{
+ "format": "fu-round/1",
+ "round": "patches",
+ "taken": "2026-12-23T23:35:25.599Z",
+ "prs": [
+  {
+   "repo": "freeunitorg/freeunit",
+   "n": 992,
+   "url": "https://github.com/freeunitorg/freeunit/pull/992",
+   "state": "closed",
+   "draft": false,
+   "merges": false,
+   "head": "3d8247a",
+   "base": "master",
+   "reviews": 0,
+   "comments": 2,
+   "ci": {
+    "ok": 42,
+    "failed": 1,
+    "running": 0,
+    "seconds": 5043,
+    "names": [
+     "clang-ast"
+    ],
+    "last": "2026-11-14T08:20:24Z"
+   }
+  },
+  {
+   "repo": "freeunitorg/freeunit",
+   "n": 993,
+   "url": "https://github.com/freeunitorg/freeunit/pull/993",
+   "state": "closed",
+   "draft": false,
+   "merges": false,
+   "head": "ddcf0d9",
+   "base": "master",
+   "reviews": 0,
+   "comments": 2,
+   "ci": {
+    "ok": 44,
+    "failed": 0,
+    "running": 0,
+    "seconds": 5764,
+    "names": [],
+    "last": "2026-11-14T08:21:11Z"
+   }
+  },
+  {
+   "repo": "freeunitorg/freeunit",
+   "n": 994,
+   "url": "https://github.com/freeunitorg/freeunit/pull/994",
+   "state": "closed",
+   "draft": false,
+   "merges": false,
+   "head": "c834e0d",
+   "base": "master",
+   "reviews": 0,
+   "comments": 2,
+   "ci": {
+    "ok": 44,
+    "failed": 0,
+    "running": 0,
+    "seconds": 5920,
+    "names": [],
+    "last": "2026-11-14T08:22:47Z"
+   }
+  },
+  {
+   "repo": "freeunitorg/freeunit",
+   "n": 1120,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1120",
+   "state": "merged",
+   "draft": false,
+   "merges": null,
+   "head": "a966545",
+   "base": "master",
+   "reviews": 0,
+   "comments": 3,
+   "ci": {
+    "ok": 41,
+    "failed": 1,
+    "running": 1,
+    "seconds": 5940,
+    "names": [
+     "require a test for a src/ change"
+    ],
+    "last": "2026-12-23T23:07:01Z"
+   }
+  }
+ ]
+}
