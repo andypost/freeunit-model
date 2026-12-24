@@ -135,5 +135,7 @@
  "Save the letter as a picture": "Enregistrer la lettre en image",
  "The picture is saved: {name}": "L’image est enregistrée : {name}",
  "{a} did not answer, so the page asks another free model: {b}.": "{a} n’a pas répondu, la page interroge donc un autre modèle gratuit : {b}.",
- "If it does not answer, the page asks another free model and tells you so.": "S’il ne répond pas, la page interroge un autre modèle gratuit et vous le dit."
+ "If it does not answer, the page asks another free model and tells you so.": "S’il ne répond pas, la page interroge un autre modèle gratuit et vous le dit.",
+ "This letter is for practice: nobody looks at a real server. It stays in your browser, unless you connect OpenRouter below: then the model reads it. You can look for the cause yourself: a helper reads the settings of the practice server, and you decide how far it may go.": "Cette lettre sert à s’exercer : personne ne regarde un vrai serveur. Elle reste dans votre navigateur, sauf si vous connectez OpenRouter plus bas : le modèle la lit alors. Vous pouvez chercher la cause vous-même : un assistant lit les réglages du serveur d’entraînement, et vous décidez jusqu’où il peut aller.",
+ "Look for the cause": "Chercher la cause"
 }

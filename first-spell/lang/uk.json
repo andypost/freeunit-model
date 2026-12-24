@@ -135,5 +135,7 @@
  "Save the letter as a picture": "Зберегти лист картинкою",
  "The picture is saved: {name}": "Картинку збережено: {name}",
  "{a} did not answer, so the page asks another free model: {b}.": "Модель {a} не відповіла, тому сторінка питає іншу безкоштовну: {b}.",
- "If it does not answer, the page asks another free model and tells you so.": "Якщо вона не відповість, сторінка спитає іншу безкоштовну модель і скаже про це."
+ "If it does not answer, the page asks another free model and tells you so.": "Якщо вона не відповість, сторінка спитає іншу безкоштовну модель і скаже про це.",
+ "This letter is for practice: nobody looks at a real server. It stays in your browser, unless you connect OpenRouter below: then the model reads it. You can look for the cause yourself: a helper reads the settings of the practice server, and you decide how far it may go.": "Це навчальний лист: справжній сервер ніхто не перевіряє. Він лишається у вашому браузері, якщо не під’єднати нижче OpenRouter: тоді його прочитає модель. Причину можна знайти самостійно: помічник читає налаштування навчального сервера, а ви вирішуєте, як далеко йому йти.",
+ "Look for the cause": "Шукати причину"
 }

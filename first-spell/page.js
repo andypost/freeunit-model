@@ -70,7 +70,7 @@ async function showBus() {
   if (!rows.length) $('bus').append(el('li', T('Nothing yet')));
 }
 async function showLetter(quiet) {
-  if (!letter) return;
+  $('next').hidden = !letter; if (!letter) return;
   const line = tampered ? swapLetter(letter.line) : letter.line;
   const [ts, from, , id] = line.split(' ');
   const text = line.split(' ').slice(4).join(' ').replace(/ \{.*\}$/, '');
@@ -113,6 +113,8 @@ $('again').onclick = async () => {
   const r = await receive(letter);
   const id = letter.id; tell('say', () => r === 'repeat' ? T('Letter {id} has come before, the mailbox did not take it again.', { id }) : T('The letter was not accepted.'));
 };
+// The answer of the Lamplighter is not the end: the practice server of the letter waits in the lower half of the page.
+$('look').onclick = () => { $('more').open = true; $('spell').scrollIntoView(); $('cast').focus({ preventScroll: true }); };
 // The town remembers that a first letter was signed (a toy on the big tree of the map), not what stands in it.
 async function firstLetter() {
   try { if (!(await Store.all()).some(r => r.by === 'first-spell')) await Store.add('letter', 'first-spell', { n: 1 }); } catch (e) { console.warn(e); }
@@ -436,7 +438,7 @@ function relabel() {
   me = await seal('me'); npc = await seal('npc');
   await showSeal(); await showBus(); await showBook();
   const last = (await all('bus')).filter(r => me && r.pub === me.pub && r.line.split(' ')[2] === 'request').pop();
-  if (last) { letter = last; $('play').hidden = false; await showLetter(); }
+  if (last) { letter = last; $('play').hidden = false; await showLetter(); if (location.hash === '#letter') $('letter').scrollIntoView(); }   // the page above it has grown since the browser went there
   I18N.on(relabel);
   await finishLogin(); if (key) await liveModels();   // nobody else's server is asked before the player signs in
 })();
