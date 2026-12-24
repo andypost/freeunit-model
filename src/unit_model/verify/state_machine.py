@@ -22,6 +22,7 @@ except ImportError:
     HAVE_HYPOTHESIS = False
     RuleBasedStateMachine = object  # type: ignore
 
+from unit_model.analyzer.fault_injector import ChaosFaultInjector
 from unit_model.analyzer.invariants import InvariantChecker
 from unit_model.c_types import HttpHeaderField, UnitRequest, UnitResponse
 from unit_model.engine.event_loop import SimEventLoop
@@ -67,6 +68,7 @@ if HAVE_HYPOTHESIS:
                 self.workers[wid] = worker
 
             self.checker = InvariantChecker(self.shm)
+            self.faults = ChaosFaultInjector(self.loop)
             self.req_counter = 0
 
         @rule(target=connections, client_ip=st.sampled_from(["10.0.0.1", "10.0.0.2", "192.168.1.1"]))
@@ -108,29 +110,47 @@ if HAVE_HYPOTHESIS:
                 worker.crash_sigkill()
 
         @rule()
-        def advance_event_loop(self) -> None:
-            """Step the deterministic virtual clock."""
+        def exhaust_shared_memory(self) -> None:
+            """Take all free chunks, so the next request meets OOSM."""
+            self.faults.exhaust_shared_memory(self.shm)
+
+        @rule()
+        def release_shared_memory(self) -> None:
+            self.faults.release_exhausted_shm(self.shm)
+
+        @rule(steps=st.integers(min_value=1, max_value=8))
+        def step_event_loop(self, steps: int) -> None:
+            """Run a few events: the next rule acts on a request in flight."""
+            for _ in range(steps):
+                if not self.loop.step():
+                    break
+
+        @rule()
+        def drain_event_loop(self) -> None:
+            """Run until no event is left."""
             self.loop.run_until_idle()
 
         @invariant()
         def assert_invariants(self) -> None:
-            """Check the core safety invariants on every state transition."""
-            self.loop.run_until_idle()
+            """Check the safety invariants in every state, also mid-flight.
+
+            It must not run the event loop: the rules would then never see a
+            request in flight.  INV-3 and INV-4 hold only when the loop is
+            idle, and teardown() checks them.
+            """
             violations = self.checker.verify_trace(self.loop.get_trace())
-            # During mid-scenario execution, requests may be pending completion if a worker died
             safety_violations = [v for v in violations if v.invariant_id not in ("INV-4-PROGRESS", "INV-3-NO-LEAK")]
             if safety_violations:
                 msg = "\n".join(f"! [{v.invariant_id}] {v.description}" for v in safety_violations)
                 raise AssertionError(f"Safety invariant violations detected:\n{msg}")
 
         def teardown(self) -> None:
-            """Final assertion after scenario sequence finishes."""
+            """When the loop is idle, all the invariants hold, also after a
+            worker died: its requests are sent again or answered 503."""
+            self.faults.release_exhausted_shm(self.shm)
             self.loop.run_until_idle()
-            # If workers are still alive and all requests finished, verify clean state
             violations = self.checker.verify_trace(self.loop.get_trace())
-            # Filter out progress if worker died
-            dead_workers = any(not w.is_alive for w in self.workers.values())
-            if not dead_workers and violations:
+            if violations:
                 msg = "\n".join(f"! [{v.invariant_id}] {v.description}" for v in violations)
                 raise AssertionError(f"Final invariant violations detected:\n{msg}")
 
