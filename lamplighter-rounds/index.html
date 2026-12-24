@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Фонарщик</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<title>Фонарщик</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('lamplighter-rounds')) localStorage.setItem(k, JSON.stringify([...l, 'lamplighter-rounds'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="Фонарщик, the Lamplighter: an evening winter 3D town of FreeUnit. The Lamplighter walks from house to house and compares the captions of the town with the source code of the server; the check is real and runs in a WebAssembly sandbox in the browser. A lamp is lit while the code under the caption is the same, and goes out when the function changed or is gone. At the end there is a check record with a number that anyone can get again; two more rounds show three patches for Kubernetes and the release 1.37.4 from a snapshot of GitHub. In English, Russian, Spanish, German, French and Ukrainian.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -95,7 +95,7 @@ pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember
       <button class="btn main" id="walk">Walk the lamps</button>
       <button type="button" class="switch" id="fast" role="switch" aria-checked="false">Fast: stop only where a lamp is not lit</button>
       <button class="btn" id="skip" hidden>Show at once</button>
-      <div id="bar" role="progressbar" aria-label="Progress of the walk" aria-valuemin="0" aria-valuemax="27" aria-valuenow="0"><i></i></div>
+      <div id="bar" role="progressbar" aria-label="Progress of the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
       <p id="now" aria-live="polite">The lamps are not lit yet.</p>
     </div>
     <div id="list"></div>
@@ -216,7 +216,7 @@ pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember
     $('slip').hidden = true; $('skip').hidden = true; bar(0);
   }
   const total = () => run && run.lamps ? ids.length : checks.length;
-  function bar(n) { $('bar').firstChild.style.width = n / total() * 100 + '%'; $('bar').setAttribute('aria-valuemax', total()); $('bar').setAttribute('aria-valuenow', n); }
+  function bar(n) { $('bar').firstChild.style.width = n / total() * 100 + '%'; $('bar').setAttribute('aria-valuenow', Math.round(n / total() * 100)); }
   /* fills one row; returns how many checks it holds and the state: 'lit', 'wait' or 'bad' */
   function task(id) {
     const l = run.lamps[ids.indexOf(id)], r = rows[id], box = el('div', 'cap');
@@ -255,7 +255,7 @@ pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember
       say(() => T('Lit: {lit}. Waiting: {wait}. Dark: {dark}.', n));
     } else {
     const bad = run.res.filter(v => v[0] > 1).length, moved = run.res.filter(v => v[0] === 1).length;
-    say(() => (bad ? T('Changed places: {n}.', {n: bad}) + ' ' + verdict() : T('All captions hold.')) + (moved ? ' ' + T('Moved but not changed: {n}.', {n: moved}) : ''));
+    say(() => T('Captions checked: {n}.', {n: checks.length}) + ' ' + (bad ? T('Changed places: {n}.', {n: bad}) + ' ' + verdict() : T('All captions hold.')) + (moved ? ' ' + T('Moved but not changed: {n}.', {n: moved}) : ''));
     }
     for (const id of ids) if (rows[id].d.classList.contains('bad')) { rows[id].d.open = true; break; }
     $('number').textContent = run.slip.number; proof();

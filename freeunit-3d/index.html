@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreeUnit in 3D</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<title>FreeUnit in 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('freeunit-3d')) localStorage.setItem(k, JSON.stringify([...l, 'freeunit-3d'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="A live 3D scene of the FreeUnit application server: clouds of particles instead of boxes, where the shape shows the role. Stores lie in layers, computation spins, the router spreads in rays, shared memory is a lattice. Scenarios play a request, a new configuration, a crash, a surge and a bug trace from TLA+. Zoom in to open a cloud; move, link and change clouds. Seven languages. Like an architecture map or 3D graph.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -52,6 +52,8 @@ button[aria-pressed=true]{background:var(--hot);color:#10282a;border-color:var(-
 #near .deep::after{content:' ›'}
 .name{display:flex;gap:8px}.name input{flex:1;font-weight:700;user-select:text;-webkit-user-select:text}
 [hidden]{display:none!important}
+#glossary{pointer-events:auto}
+#flat{position:fixed;inset:108px 0 0;overflow:auto;padding:0 16px 24px;user-select:text;-webkit-user-select:text}#flat>*{max-width:760px;margin:0 auto 10px}#flat summary{min-height:44px;align-content:center;font-weight:700;cursor:pointer}#flat li{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -96,9 +98,9 @@ const KINDS=['store','compute','route','grid','shell','mist','crystal'];
 const WAYS=['stream','memory','queue','order','tls','file','birth'],WNAME={memory:'blocks: shared memory',queue:'beads: a queue',order:'a thin line: an order or an answer',tls:'a braid: encrypted',file:'sheets: files',birth:'a horn: a new process',stream:'dust: data'};
 const KNAME={store:'Stores',compute:'Computes',route:'Routes',grid:'Exchanges',mist:'Outside'};
 /* Texts: the English string is the key. lang/<code>.json maps it to another language and lang/index.json lists them. A missing text stays English. */
-let LANGS={en:'English'},lang='en',dict={};const LKEY='freeunit-volume-lang';
+let LANGS={en:'English'},lang='en',dict={};const LKEY='fu-lang';
 const tr=s=>Object.hasOwn(dict,s)?dict[s]:s;
-const wanted=()=>{const h=location.hash.slice(1);let k;try{k=localStorage.getItem(LKEY)}catch(e){}return[h,k,...(navigator.languages||[navigator.language]).map(l=>String(l).toLowerCase().split('-')[0]),'en'].find(l=>l&&Object.hasOwn(LANGS,l))};
+const wanted=()=>{const h=location.hash.slice(1);let k;try{k=sessionStorage.getItem(LKEY)||localStorage.getItem(LKEY)}catch(e){}return[h,k,...(navigator.languages||[navigator.language]).map(l=>String(l).toLowerCase().split('-')[0]),'en'].find(l=>l&&Object.hasOwn(LANGS,l))};
 async function load(l){let d={};if(l!=='en')try{const r=await fetch('lang/'+l+'.json');if(!r.ok)throw 0;d=await r.json()}catch(e){l='en'}
  dict=d;lang=l;document.documentElement.lang=l==='zh'?'zh-Hans':l;document.title=tr('FreeUnit in 3D');$('lang').value=l;
  document.querySelectorAll('[data-t]').forEach(e=>{e.dataset.t||=e.textContent;e.textContent=tr(e.dataset.t)});
@@ -114,7 +116,7 @@ for(const id in LAYERS)if(!LAYERS[id])delete LAYERS[id];
 let CH={rows:[]};try{const r=await fetch('checks.json');if(r.ok)CH=await r.json()}catch(e){}
 try{const r=await fetch('lang/index.json');if(r.ok)LANGS=await r.json()}catch(e){}
 for(const l in LANGS){const o=document.createElement('option');o.value=l;o.textContent=LANGS[l];$('lang').append(o)}
-await load(wanted());
+await load(wanted());try{sessionStorage.setItem(LKEY,lang)}catch(e){}
 const NEWD='Nothing yet. Name it, choose what it does, link it and drag it into place.';
 const KEY='freeunit-volume-1',OKEY='freeunit-volume-layers',copyOf=o=>JSON.parse(JSON.stringify(o));
 /* One scene: the core and the layers that are on */
@@ -453,8 +455,8 @@ $('next').onclick=()=>{const all=Object.keys(SC);$('scen').querySelector(`[data-
 $('scen').addEventListener('wheel',e=>{if(!e.deltaX&&$('scen').scrollWidth>$('scen').clientWidth){e.preventDefault();$('scen').scrollLeft+=e.deltaY}},{passive:false});
 $('all').onclick=()=>$('all').setAttribute('aria-expanded',$('layers').classList.toggle('all'));
 const pausing=v=>{paused=v;$('pause').setAttribute('aria-pressed',v);$('pause').dataset.t=v?'Resume':'Pause';$('pause').textContent=tr($('pause').dataset.t)};
-const speak=async l=>{await load(l);document.querySelectorAll('#layers [data-l]').forEach(b=>{b.textContent=tr(LAYERS[b.dataset.l].name);b.title=tr(LAYERS[b.dataset.l].about)});chips();tabbing();$('say').textContent=fill(said);here();if(sel)pick(sel);size()};
-$('lang').addEventListener('change',e=>{const l=e.target.value;try{localStorage.setItem(LKEY,l)}catch(x){}if(location.hash.slice(1)in LANGS)location.hash=l;speak(l)});
+const speak=async l=>{await load(l);document.querySelectorAll('#layers [data-l]').forEach(b=>{b.textContent=tr(LAYERS[b.dataset.l].name);b.title=tr(LAYERS[b.dataset.l].about)});if(!gl)return flat();chips();tabbing();$('say').textContent=fill(said);here();if(sel)pick(sel);size()};
+$('lang').addEventListener('change',e=>{const l=e.target.value;try{sessionStorage.setItem(LKEY,l);localStorage.setItem(LKEY,l)}catch(x){}if(location.hash.slice(1)in LANGS)location.hash=l;speak(l)});
 addEventListener('hashchange',()=>{const l=location.hash.slice(1);if(l in LANGS){if(l!==lang)speak(l)}else visit(l)});
 $('pause').onclick=()=>pausing(!paused);
 $('names').onclick=()=>{showNames=!showNames;$('names').setAttribute('aria-pressed',showNames)};
@@ -488,7 +490,11 @@ $('copy').onclick=async()=>{const name=i=>tr(S.nodes[i]?.n||BASE.nodes[i]?.n||i)
  const b=$('copy');try{await navigator.clipboard.writeText(out.join('\n'));b.textContent=tr('Copied')}catch(e){b.textContent=tr('Could not copy')}setTimeout(()=>b.textContent=tr('Copy my picture'),2200)};
 
 /* ---------- Run ---------- */
-if(!gl){$('say').textContent=tr('This browser did not allow 3D (WebGL), so the scene cannot be shown.')}
+/* Without 3D the scenarios are told in words, the first one is open. A scenario of one step is only a picture. */
+function flat(){let b=$('flat');const open=b?[...b.querySelectorAll('details')].map(d=>d.open):[true];if(!b){for(const i of ['c','words','foot','all'])$(i).hidden=true;b=document.createElement('main');b.id='flat';document.body.append(b)}
+ const el=(t,s,...k)=>{const e=document.createElement(t);if(s)e.textContent=tr(s);e.append(...k);return e};
+ b.replaceChildren(el('p','This browser does not show 3D, so here is what happens in the scene, in words.'),...CORE.scenarios.filter(s=>s.steps.length>1).map((s,i)=>{const d=el('details','',el('summary',s.name),el('ol','',...s.steps.map(p=>el('li',p.say))));d.open=!!open[i];return d}))}
+if(!gl)flat();
 else{init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
  size();sync();hang();play(cur);{const h=location.hash.slice(1);if(h&&!(h in LANGS))visit(h);else here()}const footWatch=new ResizeObserver(size);footWatch.observe($('foot'));footWatch.observe(document.documentElement);document.fonts?.ready.then(()=>{for(const i in N)N[i].lw=0});
  let was=0,slow=0,live=true;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Storekeeper</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<title>The Storekeeper</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('keeper')) localStorage.setItem(k, JSON.stringify([...l, 'keeper'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="The Storekeeper (Кладовщик): a cloud with a store over the winter 3D town of FreeUnit. He walks along the shelves and shows which dependencies of FreeUnit are fresh, which wait and which are old: C libraries, Wasm and Rust, Java jars, crates, languages, systems, and the pull requests of Dependabot with advice. In six languages.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -73,7 +73,7 @@ summary::before{content:'▸';color:var(--gold)}[open]>summary::before{content:'
 .advice{margin-top:8px!important;padding:6px 10px;border-radius:10px;background:rgba(159,216,230,.1);font-size:14px}
 .sum{font:600 17px/1.4 "Golos Text",sans-serif;padding:12px 18px 4px}
 .who{margin:0 18px 4px}.who ol{margin:0 0 12px;padding-left:20px;font-size:14px}.who li+li{margin-top:4px}
-button.label i{display:inline-block;min-width:20px;margin-left:5px;padding:0 5px;border-radius:5px;font-style:normal;background:var(--ember);color:#2b0f08}button.label i.wait{border-radius:99px;background:#9fd8e6;color:#0b2a35}
+button.label i{display:inline-block;min-width:20px;margin-left:5px;padding:0 5px;border-radius:5px;font-style:normal;background:var(--ember);color:#2b0f08}button.label i.wait{border-radius:99px;background:#9fd8e6;color:#0b2a35}button.label i.ok{background:var(--gold);color:var(--gold-ink)}button.label.gold i.ok{background:var(--gold-ink);color:var(--gold)}
 button.label{min-height:0;cursor:pointer;pointer-events:auto;font-family:inherit}
 </style>
 </head>

@@ -58,7 +58,7 @@
  "any request": "toute requête",
  "Files on the disk": "Fichiers sur le disque",
  "FreeUnit does not take this configuration": "FreeUnit n’accepte pas cette configuration",
- "A running server keeps the last good one": "Un serveur en marche garde la dernière bonne",
+ "A running server keeps the last good one": "Un serveur en marche garde la dernière configuration valable",
  "Yes": "Oui",
  "No": "Non",
  "Keep this answer as expected": "Garder cette réponse comme attendue",
@@ -70,7 +70,7 @@
  "No request gets here: rule {i} takes everything first": "Aucune requête n’arrive ici : la règle {i} prend tout avant",
  "Move rule {i} up": "Monter la règle {i}",
  "Move rule {i} down": "Descendre la règle {i}",
- "in the text": "dans le texte",
+ "in the text": "Montrer dans le texte",
  "no rule fits": "aucune règle ne correspond",
  "Expected answers": "Réponses attendues",
  "Everything goes where it should: {n} of {n}": "Tout arrive où il faut : {n} sur {n}",
@@ -125,7 +125,7 @@
  "The nginx rules were rewritten by hand, line by line, in the same order. nginx looks for the best rule, FreeUnit takes the first one, so the answers differ. The expected answers were recorded from a real nginx.": "Les règles de nginx ont été réécrites à la main, ligne par ligne, dans le même ordre. nginx cherche la meilleure règle, FreeUnit prend la première, donc les réponses diffèrent. Les réponses attendues ont été enregistrées sur un vrai nginx.",
  "A folder without a slash: with “try_files $uri” nginx asks the application, FreeUnit sends the visitor to /docs/. No order of rules changes that.": "Un dossier sans barre oblique : avec « try_files $uri », nginx interroge l’application, FreeUnit envoie le visiteur vers /docs/. Aucun ordre des règles n’y change rien.",
  "For a method other than GET and HEAD, nginx refuses with 405, FreeUnit goes to the fallback. No order of rules changes that.": "Pour une méthode autre que GET et HEAD, nginx refuse avec 405, FreeUnit passe à la solution de secours. Aucun ordre des règles n’y change rien.",
- "Drupal, a real one": "Drupal, un vrai",
+ "Drupal, a real one": "Un vrai Drupal",
  "The configuration that our DDEV add-on gives to Drupal": "La configuration que notre extension DDEV donne à Drupal",
  "Closed files come first, then the PHP entry points, then the files, and the rest goes to Drupal. Ask for a file that nobody should get.": "D’abord les fichiers fermés, puis les points d’entrée PHP, puis les fichiers, et le reste va à Drupal. Demandez un fichier que personne ne devrait recevoir.",
  "Configuration map": "Carte de la configuration",
@@ -198,5 +198,6 @@
  "The Ferryman looks only at the method and the path. Clear host, headers and address to ask.": "Le Passeur ne regarde que la méthode et le chemin. Videz l’hôte, les en-têtes et l’adresse pour poser une question.",
  "You have asked a lot today. The Ferryman answers you again tomorrow, and the map works as before.": "Vous avez déjà beaucoup demandé aujourd’hui. Le Passeur vous répondra de nouveau demain, et la carte fonctionne comme avant.",
  "The Ferryman has no words left for now. Follow the steps on the map: the first rule that fits takes the request.": "Le Passeur n’a plus de mots pour l’instant. Suivez les étapes sur la carte : la première règle qui convient prend la requête.",
- "The Ferryman is on the other bank and does not hear you. Follow the steps on the map: the first rule that fits takes the request.": "Le Passeur est sur l’autre rive et ne vous entend pas. Suivez les étapes sur la carte : la première règle qui convient prend la requête."
+ "The Ferryman is on the other bank and does not hear you. Follow the steps on the map: the first rule that fits takes the request.": "Le Passeur est sur l’autre rive et ne vous entend pas. Suivez les étapes sur la carte : la première règle qui convient prend la requête.",
+ "Keep $uri: FreeUnit puts the path from the request in its place.": "Gardez $uri : FreeUnit le remplace par le chemin de la requête."
 }

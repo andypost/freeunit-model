@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cellar guard</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<title>Cellar guard</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('cellar')) localStorage.setItem(k, JSON.stringify([...l, 'cellar'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="The Cellar Guard (Сторож погреба): an evening winter 3D town with a cellar hatch. The guard reads a pasted text line by line inside the browser and stops private details such as addresses, host names and home paths before the text is published; he can cover them. A leak and secrets checker as a small game, in six languages.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -128,7 +128,7 @@ footer a{color:var(--gold);display:inline-block;padding:12px 0;min-height:44px}
   try { langs = await getJson('lang/index.json'); } catch (e) { console.warn(e); }
   for (const c in langs) { const o = el('option', '', c.toUpperCase()); o.value = c; o.title = langs[c]; $('lang').append(o); }
   let wanted = null;
-  try { wanted = localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+  try { wanted = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
   if (!langs[wanted]) wanted = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => langs[l]) || 'en';
 
   /* ---- state ---- */
@@ -272,13 +272,14 @@ footer a{color:var(--gold);display:inline-block;padding:12px 0;min-height:44px}
     if (run && run.over) { run.covered = null; const again = run; inSandbox({deny: texts[1], allow: texts[2], text: again.text, labels: labels()}).then(o => { if (run === again) { again.covered = o.covered; $('covered').hidden = !again.hits.length || !o.covered; } }, e => console.warn(e)); result(); }
     dirty = true;
   }
-  $('lang').addEventListener('change', async e => { await setLang(e.target.value); relabel(); try { localStorage.setItem('fu-lang', code); } catch (err) { /* no storage */ } });
+  $('lang').addEventListener('change', async e => { await setLang(e.target.value); relabel(); try { sessionStorage.setItem('fu-lang', code); localStorage.setItem('fu-lang', code); } catch (err) { /* no storage */ } });
 
   /* ---- the town; without WebGL the panel still works ---- */
   let dirty = true;
   const user = {yaw: 0, pitch: 0, zoom: 1};
   try { world = createWorld($('view')); town = cellarTown(world); world.setTheme(true); world.setHoliday(true); }
   catch (e) { console.warn(e); world = town = null; $('stage').hidden = true; $('app').style.display = 'block'; document.querySelector('aside').style.height = '100%'; }
+  try { sessionStorage.setItem('fu-lang', wanted); } catch (e) { /* no storage */ }
   await setLang(wanted);
   $('text').value = SACKS[picked].text; press(); relabel();
   try { expected = await getJson('expected.json'); } catch (e) { console.warn(e); }

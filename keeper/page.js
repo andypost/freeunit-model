@@ -96,8 +96,8 @@
   for (const id of SHELVES) { const b = el('button', 'label'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => show(id)); $('labels').append(b); labels[id] = b; }
   function paint() {
     for (const id of SHELVES) {
-      const k = !hunt && SHELVES.indexOf(id) < done, b = labels[id], n = {fake: 0, old: 0, wait: 0}; if (k) for (const i of room[id]) n[i.fake ? 'fake' : i.tone]++;
-      b.replaceChildren(T(NAME[id]), ...['fake', 'old', 'wait'].filter(x => n[x]).map(x => el('i', x, x === 'fake' ? '✕ ' + n[x] : String(n[x]))));
+      const k = !hunt && SHELVES.indexOf(id) < done, b = labels[id], n = {fake: 0, old: 0, wait: 0, ok: 0}; if (k) for (const i of room[id]) n[i.fake ? 'fake' : i.tone]++;
+      b.replaceChildren(T(NAME[id]), ...['fake', 'old', 'wait', 'ok'].filter(x => n[x]).map(x => el('i', x, x === 'fake' ? '✕ ' + n[x] : String(n[x]))));
       b.className = 'label' + (k && !n.fake && !n.old && !n.wait ? ' gold' : n.fake ? ' bad' : ''); b.setAttribute('aria-label', T(NAME[id]) + (k ? ': ' + tally(room[id]) : ''));
     }
     dirty = true;

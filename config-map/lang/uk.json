@@ -58,7 +58,7 @@
  "any request": "будь-який запит",
  "Files on the disk": "Файли на диску",
  "FreeUnit does not take this configuration": "FreeUnit не приймає цю конфігурацію",
- "A running server keeps the last good one": "Сервер, що працює, залишає останню справну",
+ "A running server keeps the last good one": "Сервер, що працює, зберігає останню справну конфігурацію",
  "Yes": "Так",
  "No": "Ні",
  "Keep this answer as expected": "Запам’ятати цю відповідь як правильну",
@@ -70,7 +70,7 @@
  "No request gets here: rule {i} takes everything first": "Сюди не дійде жоден запит: усе забирає правило {i}",
  "Move rule {i} up": "Підняти правило {i}",
  "Move rule {i} down": "Опустити правило {i}",
- "in the text": "у тексті",
+ "in the text": "Показати в тексті",
  "no rule fits": "жодне правило не підійшло",
  "Expected answers": "Якими мають бути відповіді",
  "Everything goes where it should: {n} of {n}": "Усе приходить куди треба: {n} з {n}",
@@ -198,5 +198,6 @@
  "The Ferryman looks only at the method and the path. Clear host, headers and address to ask.": "Поромник дивиться лише на метод і шлях. Щоб запитати, очистьте хост, заголовки й адресу.",
  "You have asked a lot today. The Ferryman answers you again tomorrow, and the map works as before.": "Сьогодні ви вже багато питали. Поромник знову відповість вам завтра, а мапа працює як раніше.",
  "The Ferryman has no words left for now. Follow the steps on the map: the first rule that fits takes the request.": "У Поромника поки що скінчилися слова. Ідіть кроками на мапі: запит забирає перше правило, що підходить.",
- "The Ferryman is on the other bank and does not hear you. Follow the steps on the map: the first rule that fits takes the request.": "Поромник на іншому березі й вас не чує. Ідіть кроками на мапі: запит забирає перше правило, що підходить."
+ "The Ferryman is on the other bank and does not hear you. Follow the steps on the map: the first rule that fits takes the request.": "Поромник на іншому березі й вас не чує. Ідіть кроками на мапі: запит забирає перше правило, що підходить.",
+ "Keep $uri: FreeUnit puts the path from the request in its place.": "Залиште $uri: замість нього FreeUnit підставить шлях із запиту."
 }

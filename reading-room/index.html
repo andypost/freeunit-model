@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reading room</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<title>Reading room</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('reading-room')) localStorage.setItem(k, JSON.stringify([...l, 'reading-room'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="Reading room (Читальня): read the text of an open FreeUnit change that no person has read yet, answer three questions about how clear it is, and get a short comment in English to post on GitHub yourself. A reading of the text, not a code review. No programming needed. In six languages.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -106,7 +106,7 @@ label{display:block;font-weight:600;margin:14px 0 4px}
   <header>
     <div class="head"><h1>Reading room</h1><select id="lang" aria-label="Language" hidden></select></div>
     <p id="hello">Changes for FreeUnit wait here for a first reader. Read the text of one and say whether it is clear to you: you need no programming for that.</p>
-    <p class="note">You read the text here, not the code. This is not a code review. It tells the author which words to write again.</p>
+    <p class="note">You read the text here, not the code. This is not a code review. It tells the author which words to rewrite.</p>
     <p id="source" role="status" aria-live="polite"></p>
   </header>
   <p id="now" class="small" role="status" aria-live="polite"></p>

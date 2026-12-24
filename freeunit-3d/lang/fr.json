@@ -44,7 +44,7 @@
  "New links": "Nouveaux liens",
  "Removed links": "Liens enlevés",
  "none": "aucun",
- "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "Ce navigateur n’a pas autorisé la 3D (WebGL), la scène ne peut donc pas s’afficher.",
+ "This browser does not show 3D, so here is what happens in the scene, in words.": "Ce navigateur n’affiche pas la 3D. Voici donc, en mots, ce qui se passe dans la scène.",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "L’enveloppe de l’ensemble. Le seul processus privilégié : il démarre les autres, ouvre les ports et écrit la configuration sur le disque. Il ne participe pas aux requêtes.",
  "clients": "clients",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "Le carrefour. Il accepte les connexions, analyse HTTP et décide de la suite : une application, un fichier ou un autre serveur. Il a plusieurs threads, chacun avec sa boucle d’événements.",

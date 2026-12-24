@@ -16,7 +16,7 @@ const WORK = {
   names: {core: 'The server itself', languages: 'Languages', tools: 'Building and checking', tests: 'Tests', docs: 'Texts'},
   words: {ok: 'In the right box: {n}', wait: 'The title says something else: {n}', old: 'No box: {n}', fake: 'In a wrong box: {n}'},
   say: {before: 'The bag is full, nothing is sorted yet.', way: 'The Postwoman is on the way.', go: 'Sort the letters',
-    when: 'The newest open changes as they were on {date}. It is a copy, the page fetches nothing.',
+    when: 'The newest open changes as they were on {date}. They are a copy, GitHub is not asked.',
     fake: 'This letter lies in the wrong box: its files belong to “{box}”. The Changeling was here.', caught: 'The Postwoman has found letters in a wrong box: {n}.', fine: 'All letters are sorted. Take the box that you know something about and read one of them.'},
   shapes(shape, C) {
     const letter = (paper, seal, more) => shape(m => { m.box(.72, .5, .12, paper, 0, .3, 0, {b: .03}); m.box(.46, .05, .04, seal, -.13, .42, .08, {rz: -.55}); m.box(.46, .05, .04, seal, .13, .42, .08, {rz: .55}); m.ball(.08, seal, 0, .27, .09); if (more) more(m); });
@@ -41,4 +41,15 @@ function judge(data) {
 }
 /* The Changeling puts one letter about the server among the texts */
 function prank(data) { const d = structuredClone(data), l = d.letters.find(l => l.box === 'core' && !saysOf(l.title)); if (l) l.box = 'docs'; return d; }
+/* Letters of guests, let through by people on the server. It is text of strangers: it is only ever set as text, and nothing in it becomes a link.
+   They are asked for when the player opens the section, so that a town without this service makes no request in vain. */
+WORK.mail = (box, T, el, day) => {
+  const text = (v, n) => String(v ?? '').slice(0, n), list = el('div');
+  const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.id));   /* another language: the same letters stay open, nothing is asked again */
+  const draw = l => list.replaceChildren(...(l.length ? [el('p', 'small', T('Guests wrote these letters, some of the guests are bots. The words are theirs.')), ...l.map(x => {
+    const d = el('details', 'item'); d.dataset.id = x.id; d.open = open.has(String(x.id)); const s = el('summary', '', text(x.title, 200)), at = new Date(x.at); d.append(s, el('p', 'small', text(x.name, 60) + (isNaN(at) ? '' : ', ' + day(at))), Object.assign(el('p', '', text(x.report, 8000)), {style: 'white-space:pre-wrap'})); return d;
+  })] : [el('p', 'small', T('No letters yet.'))]));
+  const load = async () => { let l = []; try { const r = await fetch('/control/bot/letters.json'), j = r.ok && await r.json(); if (j && j.format === 'fu-residents/1' && Array.isArray(j.letters)) l = j.letters.filter(x => x && x.title).slice(0, 50); } catch (e) { /* no such service here */ } draw(box.letters = l); };
+  box.replaceChildren(el('summary', '', T('Letters from guests')), list); box.ontoggle = () => { if (box.open && !box.letters) load(); }; if (box.letters) draw(box.letters);
+};
 if (typeof module !== 'undefined') module.exports = {WORK, SHELVES, judge, prank, sectionOf, linesOf, boxOf, saysOf};

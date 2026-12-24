@@ -44,7 +44,7 @@
  "New links": "新的连接",
  "Removed links": "移除的连接",
  "none": "无",
- "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "此浏览器不允许 3D（WebGL），因此无法显示场景。",
+ "This browser does not show 3D, so here is what happens in the scene, in words.": "此浏览器无法显示 3D，下面用文字说明场景中发生的事情。",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "包裹一切的外壳。唯一有特权的进程：它启动其他进程、打开端口并把配置写入磁盘。它不参与请求处理。",
  "clients": "客户端",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "交汇处。它接受连接、解析 HTTP，并决定下一步去哪里：应用、文件还是另一台服务器。它有多个线程，每个线程都有自己的事件循环。",

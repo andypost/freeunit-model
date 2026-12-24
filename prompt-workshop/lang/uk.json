@@ -1,6 +1,6 @@
 {
  "Prompt workshop": "Майстерня промптів",
- "A prompt is the order that you give to a language model. A strong model needs a goal and freedom, a small one needs short steps. Choose, and watch how the order changes.": "Промпт є завданням, яке ви даєте мовній моделі. Сильній моделі потрібні мета і свобода, маленькій потрібні короткі кроки. Обирайте й дивіться, як змінюється завдання.",
+ "A prompt is the instruction you give to a language model. A strong model needs a goal and freedom, a small one needs short steps. Choose, and watch how the instruction changes.": "Промпт є завданням, яке ви даєте мовній моделі. Сильній моделі потрібні мета і свобода, маленькій потрібні короткі кроки. Обирайте й дивіться, як змінюється завдання.",
  "1. What is to be done?": "1. Що треба зробити?",
  "2. Who will do it?": "2. Хто це зробить?",
  "Model": "Модель",
@@ -30,7 +30,7 @@
  "free": "безкоштовно",
  "less than {n}": "менше ніж {n}",
  "My own text": "Свій текст",
- "By its name we take this model for: {tier}. This is a guess, choose another way of writing if you know better.": "Судячи з назви, рівень цієї моделі: {tier}. Це здогад, оберіть інший стиль, якщо знаєте краще.",
+ "Judging by its name, this model is: {tier}. This is a guess: if you know better, choose another way of writing.": "Судячи з назви, рівень цієї моделі: {tier}. Це здогад, оберіть інший стиль, якщо знаєте краще.",
  "This way of writing is meant for another model. That is a good experiment: run both and compare.": "Цей стиль розрахований на іншу модель. Гарний дослід: запустіть обидва й порівняйте.",
  "Put in your text first.": "Спочатку вставте свій текст.",
  "Too little for this model: even a short answer needs {n}.": "Для цієї моделі замало: навіть коротка відповідь потребує {n}.",

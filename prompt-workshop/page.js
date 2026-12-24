@@ -48,10 +48,10 @@
     row('tiers', Object.entries(W.TIERS).map(([k, t]) => [k, T(t.name), T(t.short)]), set.tier, tier => change({tier}));
     row('samples', [...samples().map(k => [k, T(W.SAMPLES[k].name)]), ['own', T('My own text')]], set.sample ?? 'own', k => { change({sample: k === 'own' ? null : k}); if (k === 'own') $('own').focus(); });
     const list = $('model');
-    list.replaceChildren(...models.map(m => { const o = el('option', '', m.id + (m.in + m.out > 0 ? '' : ', ' + T('free'))); o.value = m.id; return o; }));
+    list.replaceChildren(...models.map(m => { const o = el('option', '', m.id + (m.in + m.out > 0 || m.id.endsWith(':free') ? '' : ', ' + T('free'))); o.value = m.id; return o; }));
     list.value = model().id; list.disabled = running;
     const guess = W.tierOf(model().id);
-    $('guess').textContent = set.tier === guess ? T('By its name we take this model for: {tier}. This is a guess, choose another way of writing if you know better.', {tier: T(W.TIERS[guess].name)})
+    $('guess').textContent = set.tier === guess ? T('Judging by its name, this model is: {tier}. This is a guess: if you know better, choose another way of writing.', {tier: T(W.TIERS[guess].name)})
       : T('This way of writing is meant for another model. That is a good experiment: run both and compare.');
     $('ownbox').hidden = set.sample !== null; $('claimhint').hidden = set.task !== 'claim'; $('own').disabled = running;
     $('why').replaceChildren(...W.TIERS[set.tier].why.map(s => el('li', '', T(s))));
@@ -155,5 +155,6 @@
   I18N.on(draw); draw();
   try { const a = await Router.comeBack(); if (a) { account = a; $('step4').scrollIntoView(); } } catch (e) { note = NOTES[e.name] ? e.name : 'signin'; }
   price();
-  if (!Router.framed) try { const live = W.models(await Router.list()); if (live.length && !running) { models = live; if (!models.some(m => m.id === set.model)) { set.model = firstFree().id; set.tier = W.tierOf(set.model); edited = null; } draw(); } } catch (e) { /* the list above stays */ }
+  /* only after the sign-in: before it nobody else's server is asked */
+  if (Router.on) try { const live = W.models(await Router.list()); if (live.length && !running) { models = live; if (!models.some(m => m.id === set.model)) { set.model = firstFree().id; set.tier = W.tierOf(set.model); edited = null; } draw(); } } catch (e) { /* the list above stays */ }
 })();

@@ -44,7 +44,7 @@
  "New links": "Нові зв’язки",
  "Removed links": "Прибрані зв’язки",
  "none": "немає",
- "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "Браузер не дозволив 3D (WebGL), тому сцену не видно.",
+ "This browser does not show 3D, so here is what happens in the scene, in words.": "Цей браузер не показує 3D, тому ось що відбувається у сцені, словами.",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "Оболонка навколо всього. Єдиний привілейований процес: він запускає інші, відкриває порти й записує конфігурацію на диск. У запитах участі не бере.",
  "clients": "клієнти",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "Розв’язка. Він приймає з’єднання, розбирає HTTP і вирішує, куди далі: до застосунку, файлу чи іншого сервера. У нього кілька потоків, кожен зі своїм циклом подій.",

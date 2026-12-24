@@ -123,7 +123,7 @@
     if (!readable.length) room.append(el('p', '', T('No change waits for a reader now. Come back in a few days.')));
     else if (!three.length) { h.textContent = T('Nothing is left to read'); room.append(el('p', '', T('You have read every change that waits here. Thank you. Come back in a few days: new ones will come.'))); }
     else {
-      room.append(el('p', '', T('Here are three changes that few people have looked at. Take the one whose length suits you.')));
+      room.append(el('p', '', T('Here are three changes that few people have looked at. Pick the one whose length suits you.')));
       const ul = el('ul', 'three');
       for (const x of three) {
         const li = el('li'), b = el('button', 'card'); b.type = 'button';

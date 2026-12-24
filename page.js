@@ -17,6 +17,10 @@
   /* ---- whom the visitor has seen: one record in the store of the game for each, made by the first click on "Open" ---- */
   const records = await Store.all().catch(() => []), mine = type => records.filter(r => r.by === 'city-map' && r.type === type);
   const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => p.link || p.pages.some(x => x.url));
+  /* houses entered by their own address, from a letter or a bookmark: written down by the house itself */
+  let came = []; try { came = JSON.parse(localStorage.getItem('fu-came') || '[]'); } catch (e) { /* no storage */ }
+  if (!Array.isArray(came)) came = [];
+  for (const p of visitable) if (!seen.has(p.id) && p.pages.some(x => came.includes(String(x.url).split('/')[0]))) { seen.add(p.id); Store.add('visit', 'city-map', {of: p.id}).catch(x => console.warn(x)); }
   const tick = () => { const s = el('span', 'tick', '✓'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', T('You have been here')); return s; };
   /* ---- the town answers: a lamp for every visit, a toy on the big tree for every find; nothing of it goes out again ---- */
   let toys = Play.finds(records), news = false, away = false;
@@ -146,7 +150,7 @@
   const turn = {}, bubble = el('div', 'bubble'); let speaks = null, quiet = 0, knocks = [null, 0];
   function speak(id) {
     const l = city.phrases[id]; if (!l) return; const k = turn[id] = ((turn[id] ?? -1) + 1) % l.length, text = T(l[k]);
-    for (const x of document.querySelectorAll('.speech')) x.textContent = ''; const s = document.querySelector(`.who[data-id="${id}"] .speech`); if (s) s.textContent = '“' + text + '”';
+    for (const x of document.querySelectorAll('.speech')) x.textContent = ''; const s = document.querySelector(`.who[data-id="${id}"] .speech`); if (s) s.textContent = T('“{x}”', {x: text});
     bubbleAt(id, text); $('now').textContent = nameOf(by[id]) + ': ' + text; if (folk) folk.poke(id);
   }
   function bubbleAt(what, text) { speaks = what; bubble.textContent = text; $('labels').append(bubble); clearTimeout(quiet); quiet = setTimeout(hush, 5000); $('now').textContent = text; dirty = true; }
@@ -223,17 +227,22 @@
   }
   /* a label that finds no room shrinks to its mark, so that nobody disappears from the map */
   const RANK = {open: 0, shut: 1, none: 2}, order = [...all].sort((a, b) => RANK[state(a)] - RANK[state(b)]);
+  const KEEP = [$('whole'), $('post')], ASIDE = [...Array(1089)].map((_, k) => [(k % 33 - 16) / 2, (Math.floor(k / 33) - 16) / 2]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));   /* a mark steps aside to the nearest free place before it covers a name or a button */
   function names() {
-    const taken = [], put = (p, small) => {
+    const taken = KEEP.filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(), o = $('stage').getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]; });   /* the buttons over the picture stay free */
+    const put = (p, small) => {
       const b = labels[p.id]; b.classList.toggle('dot', small);
-      const q = world.project(folk.top(p.id)), w = b.offsetWidth, h = b.offsetHeight, l = Math.max(2, Math.min(size.w - w - 2, q.x - w / 2)); let y = q.y - h;
+      const q = world.project(folk.top(p.id)), w = b.offsetWidth, h = b.offsetHeight, l0 = Math.max(2, Math.min(size.w - w - 2, q.x - w / 2)); let l = l0, y = q.y - h;
       const clash = () => taken.some(r => l < r[2] + 2 && l + w + 2 > r[0] && y < r[3] + 2 && y + h + 2 > r[1]);
       if (q.z >= 1 || q.x < 0 || q.x > size.w || q.y < 0 || q.y > size.h + h) { b.style.visibility = 'hidden'; return true; }
-      for (const k of small ? [0] : [-.5, .5, -1, 1]) if (clash()) y = q.y - h + k * h; else break;
+      if (!small) { for (const k of [-.5, .5, -1, 1]) if (clash()) y = q.y - h + k * h; else break; }
+      else for (const [i, j] of ASIDE) { l = Math.max(2, Math.min(size.w - w - 2, l0 + i * h)); y = Math.max(2, q.y - h + j * h); if (!clash()) break; }
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const toy = speaks && speaks.startsWith('toy:') && folk.toy(+speaks.slice(4)); if (speaks) { const q = world.project(toy || folk.top(speaks)), w = bubble.offsetWidth, h = bubble.offsetHeight, x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6); bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
+    const toy = speaks && speaks.startsWith('toy:') && folk.toy(+speaks.slice(4)); if (speaks) { const q = world.project(toy || folk.top(speaks)), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
+      for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
+      bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
     for (const p of chosen ? [by[chosen], ...order.filter(p => p.id !== chosen)] : order) if (chosen && p.id !== chosen || !put(p, false)) put(p, true);
   }
   function frame() { folk.draw(S, clock, still.matches); world.update(S, clock, still.matches); world.render(); names(); }

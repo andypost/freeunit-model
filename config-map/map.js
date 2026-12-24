@@ -278,6 +278,7 @@ function edit(froms) {
   sheet = {nodes: found};
   ask4(only ? T('Where should the road lead?') : T('What should stand here?'), (only ? pick(goals(), found[0].v) : '')
     + found.map((n, i) => `<label>${only ? T('or write it yourself') : ''}<input name="v${i}" value="${esc(n.v)}" aria-label="${T('Value')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')
+    + (found.some(n => String(n.v).includes('$uri')) ? `<p>${T('Keep $uri: FreeUnit puts the path from the request in its place.')}</p>` : '')
     + (files && ex.disk.length ? `<p>${T('Files on the disk')}: ${ex.disk.map(code).join(' ')}</p>` : ''));
 }
 function addRule(from) {

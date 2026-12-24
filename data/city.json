@@ -221,8 +221,8 @@
   {
    "of": "weighmaster",
    "easy": true,
-   "true": "I put a page on the scales. It is light as a feather: 15 signs.",
-   "false": "I put a page on the scales. It is as heavy as a stone: more than a thousand signs.",
+   "true": "I put a page on the scales. It is light as a feather: 15 characters.",
+   "false": "I put a page on the scales. It is as heavy as a stone: more than a thousand characters.",
    "proof": "GET /\n\nHTTP/1.1 200 OK\nContent-Length: 15",
    "why": "Content-Length is the weight of the page, and it says 15."
   },

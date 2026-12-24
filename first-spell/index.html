@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Первое заклинание</title><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script>
+<title>Первое заклинание</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('first-spell')) localStorage.setItem(k, JSON.stringify([...l, 'first-spell'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="A small playable page for newcomers to FreeUnit, in English, Russian, Spanish, German, French and Ukrainian. The player makes a personal seal in the browser, signs a letter to a shared message bus, then casts a spell: a small AI agent loop with adjustable effort, memory, steps and budget. A spend ledger keeps the cost of every model call. Winter forge look with a wax seal.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
@@ -47,7 +47,7 @@ details{margin-top:18px}#limits{margin:0 0 14px}#limits summary{border:2px solid
  <div id="noseal">
   <label>Your name in the town <input id="name" maxlength="24" autocomplete="off" placeholder="for example, snow-smith"></label>
   <button class="go" id="make">Make a seal</button>
-  <p class="small" style="margin-top:12px">The seal is a key in your browser. It can sign, but it cannot be copied. If you clear the data of the browser, the seal is gone.</p>
+  <p class="small" style="margin-top:12px">The seal is a key in your browser. It can sign, but it cannot be copied. If you clear your browser data, the seal is gone.</p>
  </div>
  <div id="hasseal" hidden>
   <p>Your seal: <b id="who"></b></p>
@@ -64,7 +64,7 @@ details{margin-top:18px}#limits{margin:0 0 14px}#limits summary{border:2px solid
  </div>
  <p class="state" id="say" role="status"></p>
 </div>
-<div class="letter" id="letter"><small id="meta">No letter yet</small><p id="body">Your letter will appear here. The pattern on the seal is drawn from your key, everyone has their own.</p>
+<div class="letter" id="letter"><small id="meta">No letter yet</small><p id="body">Your letter will appear here. The pattern on the seal is drawn from your key: everyone has their own.</p>
  <svg viewBox="0 0 100 100" role="img" aria-label="Wax seal"><path fill="#7f281c" d="M52 5c10-4 17 5 25 8s16 8 15 18 6 16 4 25-10 13-13 21-11 14-20 13-15 7-24 4-12-9-20-13S5 69 7 59 2 41 7 32s13-10 19-17S42 8 52 5"/><circle cx="50" cy="49" r="34" fill="#a93a2b"/><path d="M22 34a34 34 0 0 1 42-16" fill="none" stroke="#e08a78" stroke-width="3" stroke-linecap="round"/><g id="mark" fill="#e9b7a8"></g><path class="crack" d="M58 2 47 27l13 13-19 17 10 16-9 25" fill="none" stroke="#fffdf7" stroke-width="5"/></svg>
 </div></div></header>
 
@@ -92,7 +92,7 @@ details{margin-top:18px}#limits{margin:0 0 14px}#limits summary{border:2px solid
  <button id="back" hidden style="margin-bottom:14px">Back to the old limits</button>
  <div id="bars"></div>
  <ol id="log"></ol>
- <div id="result" hidden style="margin-top:16px"><label>The finding, you will sign it <textarea id="finding" rows="3" maxlength="480"></textarea></label><div class="row" style="align-items:center"><button class="go" id="post">Sign and send the finding</button><span class="state" id="posted" role="status"></span></div></div>
+ <div id="result" hidden style="margin-top:16px"><label>The finding that you will sign <textarea id="finding" rows="3" maxlength="480"></textarea></label><div class="row" style="align-items:center"><button class="go" id="post">Sign and send the finding</button><span class="state" id="posted" role="status"></span></div></div>
 </div></div>
 </div></section>
 

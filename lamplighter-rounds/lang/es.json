@@ -1,4 +1,5 @@
 {
+ "Captions checked: {n}.": "Rótulos comprobados: {n}.",
  "Gate": "Puerta",
  "Router": "Router",
  "Another server": "Otro servidor",
@@ -73,7 +74,7 @@
  "The code under the caption has changed. Read it: is the caption still true?": "El código de este rótulo ha cambiado. Léelo: ¿sigue siendo verdad el rótulo?",
  "This version has no such function.": "Esta versión no tiene esa función.",
  "The caption pointed at the wrong line before, too.": "El rótulo ya apuntaba antes a una línea equivocada.",
- "lit": "encendido",
+ "lit": "farol encendido",
  ": the lamp went out.": ": el farol se ha apagado.",
  ": the lamp is lit.": ": el farol está encendido.",
  "Captions to read again: {n}.": "Rótulos que hay que releer: {n}.",
@@ -180,7 +181,7 @@
  "The version of the town itself": "La versión del propio pueblo",
  "Tasks: patches for Kubernetes": "Tareas: parches para Kubernetes",
  "Tasks: the release 1.37.4": "Tareas: la versión 1.37.4",
- "changed: {k} of {n}": "cambiados: {k} de {n}",
+ "changed: {k} of {n}": "cambios: {k} de {n}",
  "Only the packing differs: this version writes the address of the page into the request in another way. The road is the same, through shared memory.": "Solo cambia el embalaje: esta versión anota de otra forma la dirección de la página en la petición. El camino es el mismo, por la memoria compartida.",
  "Only the way out differs: what the router does when a file cannot be given out. As before, the router goes for the file itself and checks it.": "Solo cambia la salida de emergencia: qué hace el router cuando no puede entregar un archivo. Como antes, va él mismo a por el archivo y lo comprueba.",
  "Claude, an AI model, has read both versions: the caption is still true.": "Claude, un modelo de IA, ha leído las dos versiones: el cartel sigue siendo cierto.",
