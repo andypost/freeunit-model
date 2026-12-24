@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreeUnit in 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('freeunit-3d')) localStorage.setItem(k, JSON.stringify([...l, 'freeunit-3d'])); } catch (e) { /* no storage */ }</script>
+<title>FreeUnit in 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>{ let w; try { w = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+const all = ['en', 'ru', 'es', 'de', 'fr', 'uk']; if (!all.includes(w)) w = navigator.languages.map(l => l.slice(0, 2).toLowerCase()).find(l => all.includes(l)) || 'en';
+if (w !== 'en') { const h = document.head, s = document.createElement('style'), show = () => { s.remove(); o.disconnect(); }, o = new MutationObserver(show);
+s.textContent = 'body{visibility:hidden}'; h.append(s); o.observe(document.documentElement, {attributeFilter: ['lang']}); setTimeout(show, 2500);
+for (const n of ['index', w]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'lang/' + n + '.json'; h.append(l); } } }</script><script>{ const q = new URLSearchParams(location.search), w = q.has('flat') ? true : q.has('3d') ? false : null; try { if (w !== null) localStorage.setItem('fu-flat', w ? '1' : ''); window.FLAT = !!localStorage.getItem('fu-flat'); } catch (e) { window.FLAT = !!w; } }</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('freeunit-3d')) localStorage.setItem(k, JSON.stringify([...l, 'freeunit-3d'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="A live 3D scene of the FreeUnit application server: clouds of particles instead of boxes, where the shape shows the role. Stores lie in layers, computation spins, the router spreads in rays, shared memory is a lattice. Scenarios play a request, a new configuration, a crash, a surge and a bug trace from TLA+. Zoom in to open a cloud; move, link and change clouds. Seven languages. Like an architecture map or 3D graph.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -12,6 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+body:not(.live) canvas{opacity:0}#flat .still{max-width:760px;height:min(46vh,420px);border-radius:14px;background:url(still.webp) 50%/cover}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 header{position:fixed;top:0;left:0;right:0;padding:10px 16px 0;pointer-events:none;display:flex;gap:12px;align-items:center;justify-content:space-between}
 select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;pointer-events:auto;cursor:pointer}
@@ -219,7 +224,7 @@ function visit(h){if(h===addr())return;const [p,...ls]=h.split('+'),want=p?p.spl
 const mayEnter=()=>{if(tab==='edit')return;if(inn&&zoom>1.75)leave();else if(zoom<.42&&cam.near&&up1(cam.near)===inn&&obj(cam.near)?.in)enter(cam.near)};
 
 /* ---------- WebGL ---------- */
-const cv=$('c'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
+const cv=$('c'),gl=window.FLAT?null:cv.getContext('webgl',{antialias:false,alpha:false});
 const COM='precision highp float;attribute vec4 a;uniform mat4 V;uniform float px,T,Q;varying vec4 c;\n#define P 6.28318\nvec3 sph(float u,float v){float z=2.*u-1.,q=sqrt(1.-z*z);return vec3(q*cos(P*v),z,q*sin(P*v));}\nfloat h1(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.71)))*43758.5);}\n';
 const VC=COM+`uniform vec3 C,col;uniform float R,B,G,O;uniform vec4 K;uniform vec3 K2;
 void main(){vec3 p=vec3(0.);float al=0.,li=0.,sz=1.;
@@ -493,15 +498,15 @@ $('copy').onclick=async()=>{const name=i=>tr(S.nodes[i]?.n||BASE.nodes[i]?.n||i)
 /* Without 3D the scenarios are told in words, the first one is open. A scenario of one step is only a picture. */
 function flat(){let b=$('flat');const open=b?[...b.querySelectorAll('details')].map(d=>d.open):[true];if(!b){for(const i of ['c','words','foot','all'])$(i).hidden=true;b=document.createElement('main');b.id='flat';document.body.append(b)}
  const el=(t,s,...k)=>{const e=document.createElement(t);if(s)e.textContent=tr(s);e.append(...k);return e};
- b.replaceChildren(el('p','This browser does not show 3D, so here is what happens in the scene, in words.'),...CORE.scenarios.filter(s=>s.steps.length>1).map((s,i)=>{const d=el('details','',el('summary',s.name),el('ol','',...s.steps.map(p=>el('li',p.say))));d.open=!!open[i];return d}))}
+ const pic=document.createElement('div');pic.className='still';b.replaceChildren(pic,el('p',window.FLAT?'':'This browser does not show 3D, so here is what happens in the scene, in words.'),...CORE.scenarios.filter(s=>s.steps.length>1).map((s,i)=>{const d=el('details','',el('summary',s.name),el('ol','',...s.steps.map(p=>el('li',p.say))));d.open=!!open[i];return d}))}
 if(!gl)flat();
-else{init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
+else{init();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.remove('live')});cv.addEventListener('webglcontextrestored',init);
  size();sync();hang();play(cur);{const h=location.hash.slice(1);if(h&&!(h in LANGS))visit(h);else here()}const footWatch=new ResizeObserver(size);footWatch.observe($('foot'));footWatch.observe(document.documentElement);document.fonts?.ready.then(()=>{for(const i in N)N[i].lw=0});
  let was=0,slow=0,live=true;
- const loop=t=>{if(!live)return;const raw=(t-was)/1000||.016,dt=Math.min(.05,raw);was=t;tick(dt);draw();
+ const loop=t=>{if(!live)return;const raw=(t-was)/1000||.016,dt=Math.min(.05,raw);was=t;tick(dt);draw();document.body.classList.toggle('live',!gl.isContextLost());
   if(raw<.3){slow=slow*.96+raw*.04;if(slow>.036&&q>.55){q*=.82;slow=.02;size()}}requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
- window.scene={stop(){live=false},go(s){for(let i=0;i<s*30;i++){tick(1/30);view()}draw()},play,pick,enter,leave,visit,layers,get on(){return on},get inn(){return inn},get tab(){return tab},where(id){return proj(N[id].x).slice(0,2)},cam,N,L,BEADS}}
+ window.scene={stop(){live=false},go(s){for(let i=0;i<s*30;i++){tick(1/30);view()}draw();document.body.classList.add('live')},play,pick,enter,leave,visit,layers,get on(){return on},get inn(){return inn},get tab(){return tab},where(id){return proj(N[id].x).slice(0,2)},cam,N,L,BEADS}}
 })();
 </script>
 <script src="../words.js"></script></body>

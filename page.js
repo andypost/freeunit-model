@@ -8,15 +8,16 @@
   try { const r = await fetch('data/city.json'); if (!r.ok) throw new Error(String(r.status)); city = await r.json(); if (city.format !== 'fu-city/1') throw new Error(city.format); }
   catch (e) { console.warn(e); $('error').textContent = T('The data did not load: {why}', {why: e.message}); return; }
 
+  const still_ = await fetch('data/still.json').then(r => r.json()).catch(() => ({wide: {w: 1600, h: 1200, at: {}}, square: {w: 900, h: 900, at: {}}}));
   const all = [...city.people, ...city.places], by = Object.fromEntries(all.map(p => [p.id, p]));
-  const state = p => p.link || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
+  const state = p => p.link || p.book || p.crew || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
   const GROUPS = {open: 'Open to everyone', shut: 'Not open to visitors yet', none: 'No page yet'};
   const nameOf = p => typeof p.name === 'string' ? T(p.name) : p.name[I18N.code] || p.name.en;
   let chosen = null;
 
   /* ---- whom the visitor has seen: one record in the store of the game for each, made by the first click on "Open" ---- */
   const records = await Store.all().catch(() => []), mine = type => records.filter(r => r.by === 'city-map' && r.type === type);
-  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => p.link || p.pages.some(x => x.url));
+  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => p.link || p.book || p.crew || p.pages.some(x => x.url));
   /* houses entered by their own address, from a letter or a bookmark: written down by the house itself */
   let came = []; try { came = JSON.parse(localStorage.getItem('fu-came') || '[]'); } catch (e) { /* no storage */ }
   if (!Array.isArray(came)) came = [];
@@ -28,7 +29,7 @@
   function lights() {
     const n = lampsLit(), all_ = n === visitable.length, box = $('lights'), was = $('toys');
     box.replaceChildren(...(news ? [el('p', 'up', away ? T('Welcome back! While you were away, something lit up:') : T('Something new has lit up:'))] : []), el('p', '', T('Lamps lit by your visits: {n} of {all}. Toys on the big tree for what you found: {toys}.', {n, all: visitable.length, toys: toys.size})), el('p', 'small', all_ ? T('All the lamps burn, and the star on the tower lights up the whole city. Thank you!') : T('When all the lamps burn, the star on the tower lights up the whole city.')), ...(toys.size ? [shelf(was && was.open)] : []));
-    if (folk) { folk.light(seen, toys.size, all_); dirty = true; }
+    if (folk) { folk.light(seen, toys.size, all_); redraw(); }
     try { localStorage.setItem('fu-lights', JSON.stringify([n, toys.size, Date.now()])); } catch (e) { /* no storage */ }
   }
   /* what each toy was given for: in the list under the lamps and on a touch of the toy */
@@ -38,18 +39,76 @@
     const d = el('details'), l = el('ul'); d.id = 'toys'; d.open = !!open; d.append(el('summary', '', T('Your toys on the big tree')), l);
     [...toys].forEach((key, k) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(ball(k), reason(key)); b.addEventListener('click', () => showToy(k)); li.append(b); l.append(li); }); return d;
   }
-  function showToy(k) { lookAt('tree', 5000); const key = [...toys][k], p = folk && folk.toy(k); if (key && p) bubbleAt('toy:' + k, reason(key)); }
+  function showToy(k) { lookAt('tree', 5000); const key = [...toys][k]; if (key) bubbleAt('toy:' + k, reason(key)); }
   /* a new find: the toy is hung up while the camera looks at the tree; the panel shows the same toy next to the answer */
   function found(key) { if (toys.has(key)) return; toys.add(key); lights(); post(); lookAt('tree'); }
   const prize = key => { const p = el('p', 'prize'); p.append(ball([...toys].indexOf(key)), T('A new toy hangs on the big tree. It stays there.')); return p; };
+  function mark(id) { seen.add(id); const n = document.querySelector(`.who[data-id="${id}"] .name`); if (n) n.after(tick()); lights(); paint(); return Store.add('visit', 'city-map', {of: id}).catch(x => console.warn(x)); }
   function see(id, a, e) {
     if (seen.has(id)) return;
-    seen.add(id); const n = document.querySelector(`.who[data-id="${id}"] .name`); if (n) n.after(tick()); lights(); paint();
-    const saved = Store.add('visit', 'city-map', {of: id}).catch(x => console.warn(x));
+    const saved = mark(id);
     /* in the town built as one site the page opens in the same tab: it waits until the record is written */
     if (!a.target && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); if (window.__city) __city.stop(); /* a slow picture must not hold the record up */ Promise.race([saved, new Promise(ok => setTimeout(ok, 2000))]).then(() => { location.href = a.href; }); }
   }
   const enter = (id, title, url, main) => { const a = el('a', 'btn' + (main ? ' main' : ''), T('Open: {page}', {page: T(title).replace(/^The /, '')})); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', e => see(id, a, e)); return a; };
+
+  /* ---- the room of the router: a real configuration as its book, and letters the visitor sends through it ---- */
+  const book = by.router && by.router.book; let post_ = null, sent = null;            /* post_: the letter in the room {rule, from: seconds of the clock or null, own}; sent: the visitor's last one */
+  const code = r => JSON.stringify(r, null, 1).replace(/\n */g, ' ');
+  function bookOf(p) {
+    const box = el('div', 'book'), row = el('div', 'letters'), ol = el('ol'); box.append(el('p', 'ask', T('Send a letter and watch the book:')));
+    for (const l of p.book.letters) { const b = el('button', 'btn'); b.type = 'button'; b.dataset.uri = l.uri; b.append(el('code', '', 'GET ' + l.uri)); b.addEventListener('click', () => send(l)); row.append(b); }
+    p.book.rules.forEach((r, k) => { const li = el('li'); li.dataset.slot = r.slot; li.dataset.k = k; li.append(el('code', '', code(r.rule))); ol.append(li); });
+    const out = el('p', 'said'); out.setAttribute('role', 'status'); box.append(row, ol, out, el('p', 'small', T('If no rule fits, the router answers 404. Every thread of the router works with the same rules: that is why the two behind have the same book.')), el('p', 'small', T('The idea is John Searle’s thought experiment “The Chinese room”.')));
+    return box;
+  }
+  function send(l) { sent = l; const own = world && !flat() && !still.matches; post_ = {rule: l.rule, from: own ? clock : null, own: true}; if (!seen.has('router')) mark('router'); reading(own ? null : {row: l.rule, found: true}); redraw(); const b = document.querySelector('.book .said'); if (b) b.scrollIntoView({block: 'nearest'}); }
+  /* the same step in the panel as on the picture: the rule under the ruler, then the answer */
+  function reading(at) {
+    const box = document.querySelector('.book'); if (!box || !sent) return; const key = sent.uri + (at ? at.row + (at.found ? '!' : at.looks ? '?' : '') : ''); if (box.dataset.at === key) return; box.dataset.at = key;
+    for (const b of box.querySelectorAll('.letters button')) b.setAttribute('aria-pressed', b.dataset.uri === sent.uri);
+    for (const li of box.querySelectorAll('li')) { const k = +li.dataset.k; li.classList.toggle('no', !!at && !!(at.looks || at.found) && k < at.row); li.classList.toggle('now', !!at && !!at.looks && k === at.row); li.classList.toggle('yes', !!at && !!at.found && k === at.row); }
+    box.querySelector('.said').textContent = at && at.found ? T(sent.said || book.rules[sent.rule].said) : '';
+  }
+  /* between the letters of the visitor others come by themselves */
+  const OTHERS = [3, 2, 3, 1, 3, 0]; let next_ = 0, pause = 0;
+  function room() {
+    const r = world.kit.room; if (!r || !book) return;
+    if (still.matches) { const k = sent ? sent.rule : 3; r.play(r.at(k) + (sent ? .85 : 0), k); return; }
+    if (!post_ && clock > pause) post_ = {rule: OTHERS[next_++ % OTHERS.length], from: clock};
+    if (!post_) return; const at = r.play(clock - post_.from, post_.rule);
+    if (post_.own && at) reading(at); if (!at) { post_ = null; pause = clock + 2; }
+  }
+
+  /* ---- the board of the bots: the titles of their jobs, read from the desk while the card is open, at most once a minute ---- */
+  const crew = by.bots ? by.bots.crew : [], jobs = {}; let askedAt = 0, bot = null;
+  function boardOf(p) {
+    const box = el('div', 'crew'); box.append(el('p', 'fault small'));
+    for (const c of p.crew) {
+      const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
+      s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); }); box.append(d);
+    }
+    if (I18N.code !== 'ru') box.append(el('p', 'small', T('The titles of the jobs are in Russian.')));
+    box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
+  }
+  /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
+  const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
+  function board() {
+    const box = document.querySelector('.crew'); if (!box) return;
+    box.querySelector('.fault').textContent = askedAt && crew.some(c => jobs[c.id] === null) ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
+    for (const c of crew) {
+      const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
+      now.replaceChildren(...(!j ? [] : j.title ? [el('i', '', T('Now:') + ' '), title(j)] : [T('No job right now')])); work.replaceChildren();
+      if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
+      if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
+    }
+  }
+  async function ask() {
+    board(); if (chosen !== 'bots' || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
+    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); jobs[c.id] = {title: j.job && j.title, next: list(j.next).slice(0, 3), done: list(j.done).slice(0, 5)}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] || null; } }));
+    board();
+  }
+  if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', ask); }
 
   /* ---- the panel: everything the map shows, also as text ---- */
   function card(p) {
@@ -64,7 +123,9 @@
     if (p.link) {                                        /* a page on the web outside the town */
       const own = p.link.in || {}, langs = ['en', ...Object.keys(own)]; box.append(enter(p.id, p.link.title, own[I18N.code] || p.link.url, true));
       if (!langs.includes(I18N.code)) box.append(el('p', 'small', T('Languages: {list}', {list: langs.join(', ')})));
-    } else if (!p.pages.length) box.append(el('p', 'small', T('There is nowhere to go in yet.')));
+    } else if (p.crew) box.append(boardOf(p));
+    else if (p.book) box.append(bookOf(p));
+    else if (!p.pages.length) box.append(el('p', 'small', T('There is nowhere to go in yet.')));
     d.append(box);
     s.addEventListener('click', e => { e.preventDefault(); if (p.id === chosen) choose(null); else touch(p.id); });
     return d;
@@ -76,7 +137,9 @@
   }
   /* ---- the first walk: one stop after another, each with one question; what is done lies in the store of the game ---- */
   const stops = city.walk.stops, done = new Map(); let at = -1, said = null;       /* at: -1 before the walk, stops.length after it */
-  for (const r of mine('stop')) if (stops.some(s => s.of === r.data.stop)) done.set(r.data.stop, r.data.answered);
+  /* the walk can start anew: records from before that moment keep their toys, but do not count as done */
+  let again = ''; try { again = localStorage.getItem('fu-again') || ''; } catch (e) { /* no storage */ }
+  for (const r of mine('stop')) if (r.at > again && stops.some(s => s.of === r.data.stop)) done.set(r.data.stop, r.data.answered);
   const nextStop = from => { for (let i = 0; i < stops.length; i++) { const k = (from + i) % stops.length; if (!done.has(stops[k].of)) return k; } return stops.length; };
   if (done.size) at = nextStop(0);
   /* back from a page of the walk before the question is answered: the same stop, not the beginning */
@@ -96,7 +159,7 @@
       box.replaceChildren(h, dots, ...keepsake(), el('p', '', T('You have seen how a request travels and what breaks on its way. Now do the same with a server of your own: start it, give it your page, break the settings and repair them.')));
       const a = el('a', 'btn', T(city.walk.end.title)); a.href = (city.walk.end.in || {})[I18N.code] || city.walk.end.url; a.target = '_blank'; a.rel = 'noopener';
       box.append(a, el('p', 'small', T('For this you need Docker or an account on GitHub.')), el('p', 'small', T('Or stay in the city and visit:')));
-      const row = el('div', 'row'); for (const id of city.walk.then) row.append(btn(nameOf(by[id]), false, () => choose(id, true))); if (city.walk.then.includes('reading-room')) box.append(el('p', '', T('Have you only a browser today? Then the Reading room is for you: changes to the server wait there for a person who reads them.'))); box.append(row, btn(T('Walk again'), false, async () => { done.clear(); try { const keep = (await Store.all()).filter(r => r.by === 'city-map' && r.type !== 'stop'); await Store.clear('city-map'); await Store.put(keep); } catch (e) { console.warn(e); } goTo(0, true); }));
+      const row = el('div', 'row'); for (const id of city.walk.then) row.append(btn(nameOf(by[id]), false, () => choose(id, true))); if (city.walk.then.includes('reading-room')) box.append(el('p', '', T('Have you only a browser today? Then the Reading room is for you: changes to the server wait there for a person who reads them.'))); box.append(row, btn(T('Walk again'), false, () => { done.clear(); try { localStorage.setItem('fu-again', new Date().toISOString()); } catch (e) { /* no storage */ } goTo(0, true); }));
       return paint();
     }
     const s = stops[at], x = by[s.of].pages[s.page], good = said === s.right; h.textContent = T('Stop {k} of {n}: {name}', {k: at + 1, n: stops.length, name: nameOf(by[s.of])});
@@ -153,10 +216,10 @@
     for (const x of document.querySelectorAll('.speech')) x.textContent = ''; const s = document.querySelector(`.who[data-id="${id}"] .speech`); if (s) s.textContent = T('“{x}”', {x: text});
     bubbleAt(id, text); $('now').textContent = nameOf(by[id]) + ': ' + text; if (folk) folk.poke(id);
   }
-  function bubbleAt(what, text) { speaks = what; bubble.textContent = text; $('labels').append(bubble); clearTimeout(quiet); quiet = setTimeout(hush, 5000); $('now').textContent = text; dirty = true; }
-  function hush() { speaks = null; bubble.remove(); dirty = true; }
-  function touch(id, scroll) {
-    choose(id, scroll); speak(id); knocks = [id, knocks[0] === id ? knocks[1] + 1 : 1];
+  function bubbleAt(what, text) { speaks = what; bubble.textContent = text; $('labels').append(bubble); clearTimeout(quiet); quiet = setTimeout(hush, 5000); $('now').textContent = text; redraw(); }
+  function hush() { speaks = null; bubble.remove(); redraw(); }
+  function touch(id) {
+    choose(id); speak(id); show(id); knocks = [id, knocks[0] === id ? knocks[1] + 1 : 1];
     if (state(by[id]) !== 'open') hint('shut'); else if (knocks[1] === 3) hint(id === 'changeling' ? 'changeling' : 'touch');
     if (id === 'postwoman' && mail_().length) read();
   }
@@ -183,17 +246,23 @@
   function choose(id, scroll) {
     chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
     $('whole').hidden = !world || !id; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
-    if (id && scroll) document.querySelector(`.who[data-id="${id}"]`).scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'});
+    if (id === 'bots') ask(); if (id && scroll) show(id);
   }
+  /* after everything in the card is there, or its button stays below the edge */
+  function show(id) { document.querySelector(`.who[data-id="${id}"]`).scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
 
   /* ---- the town; without WebGL the panel still works ---- */
   const user = {yaw: 0, pitch: 0, zoom: 1}, labels = {}; let dirty = true, world = null, folk = null, S = null;
+  /* the flat map: a still picture of the town and where everybody stands in it, made by tools/stills.js; also until the first 3D frame */
+  const flat = () => !$('stage').classList.contains('live'), narrow = matchMedia('(max-width:760px)');
+  function redraw() { dirty = true; if (flat()) queueMicrotask(names); }
   try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
-  catch (e) { console.warn(e); world = folk = null; $('stage').hidden = true; $('riddle').before($('mail')); $('app').classList.add('nomap'); $('app').style.display = 'block'; for (const x of [document.body, document.documentElement]) { x.style.overflow = 'auto'; x.style.height = 'auto'; } }
-  for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id, true)); $('labels').append(b); labels[p.id] = b; }
+  catch (e) { console.warn(e); world = folk = null; }
+  const tags = crew.map(c => { const s = el('span', 'tag', c.name.split(' ')[0]); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return s; });   /* the names on the board, when one stands in front of it */
+  for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === chosen ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
-    dirty = true;
+    redraw();
   }
   $('whole').addEventListener('click', () => choose(null));
   I18N.on(() => { hush(); list(); choose(chosen); riddle(); walk(); post(); });
@@ -203,13 +272,18 @@
   const more = Array.isArray(last_) && toys.size > last_[1]; news = Array.isArray(last_) && (more || lampsLit() > last_[0]); away = Array.isArray(last_) && Date.now() - last_[2] > 36e5;   /* a visit to one house is not a return */
   list(); riddle(); post(); if (at >= 0) goTo(at); else { choose(null); walk(); }
   if (more) lookAt('tree');
-  if (!world) return;
-
   let size = {w: 1, h: 1}, clock = 6, last = 0, raf = 0, drawn = 0, frozen = false;
   const cam = {x: -4, y: 1, z: 0, dist: 50, yaw: 0, pitch: .75};
+  /* where somebody stands on the screen: in the scene or in the still picture, whose edges may be cut off */
+  const head = who => typeof who === 'string' && who.startsWith('toy:') ? folk.toy(+who.slice(4)) || folk.top('elder') : folk.top(who);
+  function spot(who) {
+    if (!flat()) return world.project(head(who));
+    const s = still_[narrow.matches ? 'square' : 'wide'], k = Math.max(size.w / s.w, size.h / s.h), [x, y] = s.at[who.startsWith('toy:') ? 'tree' : who] || [s.w / 2, s.h / 2];
+    return {x: Math.max(20, Math.min(size.w - 20, (size.w - s.w * k) / 2 + x * k)), y: Math.max(30, Math.min(size.h - 6, (size.h - s.h * k) / 4 + y * k)), z: 0};
+  }
   function goal() {
     const c = look ? folk.tree : chosen && folk.spot(chosen), a = size.w / size.h;
-    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? .5 : a < .9 ? .95 : .72) + user.pitch))};
+    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? chosen === 'router' ? 17 : chosen === 'bots' ? Math.max(17, 15 / a) : 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? !look && chosen === 'router' ? .82 : !look && chosen === 'bots' ? .22 : .5 : a < .9 ? .95 : .72) + user.pitch))};
   }
   /* how far to stand so that everybody is in the picture */
   let far = 50;
@@ -227,12 +301,12 @@
   }
   /* a label that finds no room shrinks to its mark, so that nobody disappears from the map */
   const RANK = {open: 0, shut: 1, none: 2}, order = [...all].sort((a, b) => RANK[state(a)] - RANK[state(b)]);
-  const KEEP = [$('whole'), $('post')], ASIDE = [...Array(1089)].map((_, k) => [(k % 33 - 16) / 2, (Math.floor(k / 33) - 16) / 2]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));   /* a mark steps aside to the nearest free place before it covers a name or a button */
+  const KEEP = ['whole', 'post', 'mode'], ASIDE = [...Array(1089)].map((_, k) => [(k % 33 - 16) / 2, (Math.floor(k / 33) - 16) / 2]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));   /* a mark steps aside to the nearest free place before it covers a name or a button */
   function names() {
-    const taken = KEEP.filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(), o = $('stage').getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]; });   /* the buttons over the picture stay free */
+    const taken = KEEP.map($).filter(b => b && b.offsetWidth).map(b => { const r = b.getBoundingClientRect(), o = $('stage').getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]; });   /* the buttons over the picture stay free */
     const put = (p, small) => {
       const b = labels[p.id]; b.classList.toggle('dot', small);
-      const q = world.project(folk.top(p.id)), w = b.offsetWidth, h = b.offsetHeight, l0 = Math.max(2, Math.min(size.w - w - 2, q.x - w / 2)); let l = l0, y = q.y - h;
+      const q = spot(p.id), w = b.offsetWidth, h = b.offsetHeight, l0 = Math.max(2, Math.min(size.w - w - 2, q.x - w / 2)); let l = l0, y = q.y - h;
       const clash = () => taken.some(r => l < r[2] + 2 && l + w + 2 > r[0] && y < r[3] + 2 && y + h + 2 > r[1]);
       if (q.z >= 1 || q.x < 0 || q.x > size.w || q.y < 0 || q.y > size.h + h) { b.style.visibility = 'hidden'; return true; }
       if (!small) { for (const k of [-.5, .5, -1, 1]) if (clash()) y = q.y - h + k * h; else break; }
@@ -240,12 +314,13 @@
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const toy = speaks && speaks.startsWith('toy:') && folk.toy(+speaks.slice(4)); if (speaks) { const q = world.project(toy || folk.top(speaks)), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
+    const read = chosen === 'bots' && !flat() ? folk.bots().map(q => world.project(q)) : []; tags.forEach((s, k) => { const q = read[k]; s.hidden = !q; if (q) s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-50%)`; });
+    const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
-    for (const p of chosen ? [by[chosen], ...order.filter(p => p.id !== chosen)] : order) if (chosen && p.id !== chosen || !put(p, false)) put(p, true);
+    for (const p of chosen ? [by[chosen], ...order.filter(p => p.id !== chosen)] : order) if (chosen && p.id !== chosen && !flat() || !put(p, false)) put(p, true);
   }
-  function frame() { folk.draw(S, clock, still.matches); world.update(S, clock, still.matches); world.render(); names(); }
+  function frame() { folk.draw(S, clock, still.matches); world.update(S, clock, still.matches); room(); world.render(); names(); }
   function loop(now) {
     raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (!still.matches) clock += dt;
     const moves = aim(still.matches ? 1 : 1 - Math.exp(-dt * 3.5)) || dirty;
@@ -253,7 +328,8 @@
     drawn = now; dirty = false; frame();
   }
   const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
-  document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
+  if (world) document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
+  const near = (x, y) => all.map(p => [spot(p.id), p.id]).map(([q, id]) => [Math.hypot(q.x - x, q.y + 25 - y), id]).filter(l => l[0] < 45).sort((a, b) => a[0] - b[0]).map(l => l[1])[0];   /* a figure of the still picture stands under its label */
   const view = $('view'), fingers = new Map(); let pinch = 0, moved = 0;
   const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(1.8, user.zoom * f)); dirty = true; };
   view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 1) moved = 0; else pinch = spread(); });
@@ -261,10 +337,12 @@
     const f = fingers.get(e.pointerId); if (!f) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (fingers.size === 2) { moved = 99; const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .005; user.pitch = Math.max(-.6, Math.min(.6, user.pitch + dy * .004)); }
   });
-  view.addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (moved < 8) { const r = view.getBoundingClientRect(), id = folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } });
+  view.addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (moved < 8) { const r = view.getBoundingClientRect(), id = flat() ? near(e.clientX - r.left, e.clientY - r.top) : folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } });
   view.addEventListener('pointercancel', e => fingers.delete(e.pointerId));
   view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
-  new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); if (r.width && r.height) { size = {w: r.width, h: r.height}; world.resize(size.w, size.h); if (!chosen && !user.yaw && !user.pitch) fit(); dirty = true; } }).observe($('stage'));
+  new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); if (r.width && r.height) { size = {w: r.width, h: r.height}; if (world) { world.resize(size.w, size.h); if (!chosen && !user.yaw && !user.pitch) fit(); } redraw(); } }).observe($('stage'));
+  window.__city = {touch, spot, stop() {}};
+  if (!world) return;
   Object.assign(cam, goal()); go();
-  window.__city = {touch, riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+  window.__city = {touch, spot, at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
 })();

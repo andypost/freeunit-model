@@ -66,7 +66,7 @@
   /* ---- the town and the cloud; without WebGL the panel still works ---- */
   let world = null, cloud = null, S = null; const labels = {};
   try { world = createWorld($('view')); cloud = buildStage(world, room); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
-  catch (e) { console.warn(e); world = null; $('stage').hidden = true; $('app').style.display = 'block'; for (const x of [document.body, document.documentElement]) { x.style.overflow = 'auto'; x.style.height = 'auto'; } }
+  catch (e) { console.warn(e); world = null; }   /* the still picture stays, and the panel says it all */
   for (const id of SHELVES) { const b = el('button', 'label'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => { if (done) show(id); }); $('labels').append(b); labels[id] = b; }
   function paint() {
     for (const id of SHELVES) {

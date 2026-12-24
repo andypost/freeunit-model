@@ -10,7 +10,7 @@ const WORK = {
   hint: 'Compare the exit code with what the machine has answered.',
   names: {source: 'Get the source', build: 'Build the server', language: 'Add a language', start: 'Start it'},
   words: {ok: 'Worked: {n}', wait: 'Stops: {n}', old: 'Stuck: {n}', fake: 'False: {n}'},
-  say: {before: 'The Guest has just arrived, the suitcase is empty.', way: 'The Guest is on the way.', go: 'Build it from scratch',
+  say: {before: 'The Guest has just arrived, the suitcase is empty.', way: 'The Guest is on the way.', go: 'See how it was built',
     when: 'This is a recording: a clean Ubuntu 24.04 in a container, {date}, source at {ref}. Nothing is built in your browser.',
     fake: 'The step says that it worked, but its own output says otherwise. The Changeling was here.', caught: 'The Guest has found false steps: {n}.', fine: 'The page opens. It took several stops, and each one says what was missing.'},
   shapes(shape, C) {

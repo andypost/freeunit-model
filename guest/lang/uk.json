@@ -43,7 +43,7 @@
  "Guest with a suitcase": "Гість з валізою",
  "Came to a clean machine and builds the server from the source, as a newcomer does. Every suitcase is one step: what was typed, what the machine answered and what was missing.": "Приїхав на чисту машину й збирає сервер із вихідного коду, як новачок. Кожна валіза це один крок: що набрали, що відповіла машина і чого забракло.",
  "The way as it was": "Дорога як була",
- "Build it from scratch": "Зібрати з нуля",
+ "See how it was built": "Подивитися, як його зібрали",
  "The commands were run once by a script in a clean container, and the page keeps what they answered.": "Команди один раз виконав скрипт у чистому контейнері, сторінка зберігає їхні відповіді.",
  "The page judges each step by its exit code and its output.": "Про кожен крок сторінка судить за кодом завершення та виводом.",
  "To go the same way yourself, take the commands at the end.": "Щоб пройти цей шлях самостійно, візьміть команди наприкінці.",

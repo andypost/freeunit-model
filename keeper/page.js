@@ -26,7 +26,7 @@
   /* the reasons are English in the data; notes/<code>.json may hold translations of some of them */
   async function loadNotes() {
     const c = I18N.code; if (c === notesOf) return; notesOf = c; notes = {};
-    if (c === 'ru') try { const n = await getJson('notes/' + c + '.json'); if (c === notesOf) notes = n; } catch (e) { console.warn(e); }
+    if (c !== 'en') try { const n = await getJson('notes/' + c + '.json'); if (c === notesOf) notes = n; } catch (e) { console.warn(e); }
   }
   await loadNotes();
   const day = at => new Date(at).toLocaleString(I18N.code, {dateStyle: 'long', timeStyle: 'short'});
@@ -92,7 +92,7 @@
   /* ---- the town and the cloud; without WebGL the panel still works ---- */
   let world = null, cloud = null, S = null; const labels = {};
   try { world = createWorld($('view')); cloud = buildCloud(world, room); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
-  catch (e) { console.warn(e); world = null; $('stage').hidden = true; $('app').style.display = 'block'; for (const x of [document.body, document.documentElement]) { x.style.overflow = 'auto'; x.style.height = 'auto'; } }
+  catch (e) { console.warn(e); world = null; }   /* the still picture stays, and the panel says it all */
   for (const id of SHELVES) { const b = el('button', 'label'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => show(id)); $('labels').append(b); labels[id] = b; }
   function paint() {
     for (const id of SHELVES) {

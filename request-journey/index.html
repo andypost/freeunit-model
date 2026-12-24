@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Путь запроса</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('request-journey')) localStorage.setItem(k, JSON.stringify([...l, 'request-journey'])); } catch (e) { /* no storage */ }</script>
+<title>The journey of a request</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>{ let w; try { w = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+const all = ['en', 'ru', 'es', 'de', 'fr', 'uk']; if (!all.includes(w)) w = navigator.languages.map(l => l.slice(0, 2).toLowerCase()).find(l => all.includes(l)) || 'en';
+if (w !== 'en') { const h = document.head, s = document.createElement('style'), show = () => { s.remove(); o.disconnect(); }, o = new MutationObserver(show);
+s.textContent = 'body{visibility:hidden}'; h.append(s); o.observe(document.documentElement, {attributeFilter: ['lang']}); setTimeout(show, 2500);
+for (const n of ['index', w]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'lang/' + n + '.json'; h.append(l); } } }</script><script>{ const q = new URLSearchParams(location.search), w = q.has('flat') ? true : q.has('3d') ? false : null; try { if (w !== null) localStorage.setItem('fu-flat', w ? '1' : ''); window.FLAT = !!localStorage.getItem('fu-flat'); } catch (e) { window.FLAT = !!w; } }</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('request-journey')) localStorage.setItem(k, JSON.stringify([...l, 'request-journey'])); } catch (e) { /* no storage */ }</script>
 <meta name="description" content="Анимированный зимний городок показывает, как один HTTP запрос и один WebSocket проходят через сервер FreeUnit. Короткие подписи объясняют HTTP, WebSocket и устройство сервера: роутер, общую память, очереди и воркеры. На каждом шаге есть ссылка на функцию в исходном коде. Языки: English, русский, español, Deutsch, français, українська.">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -36,6 +40,7 @@ h1{font:700 18px/1.2 Unbounded,"Golos Text",sans-serif;margin:0;white-space:nowr
 select.btn{appearance:none;font:inherit;font-weight:500;color:inherit;text-align:center;text-align-last:center;cursor:pointer}
 .btn[aria-pressed="true"]:not(.main){border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--sky)}
+#stage:not(.live){background:url(still.webp) 50%/cover}#stage:not(.live) :is(canvas,#aurora,#stars,#labels){opacity:0!important}.flat #stage{flex:0 0 42%}#stage #mode{top:auto;bottom:12px}
 #aurora{position:absolute;inset:0;pointer-events:none;opacity:0;
   background:radial-gradient(60% 34% at 28% 10%,rgba(80,235,170,.30),transparent 70%),radial-gradient(50% 26% at 72% 17%,rgba(70,205,215,.24),transparent 70%),radial-gradient(34% 40% at 55% 0%,rgba(150,245,160,.18),transparent 70%)}
 #stars{position:absolute;inset:0;pointer-events:none;opacity:0;
@@ -194,7 +199,7 @@ svg{width:20px;height:20px;fill:currentColor;flex:none}
 
   function fallback() {
     const box = el('div'); box.id = 'fallback';
-    box.append(el('p', '', T('This browser cannot draw the 3D picture, so here is the way of a request step by step.')));
+    if (!window.FLAT) box.append(el('p', '', T('This browser cannot draw the 3D picture, so here is the way of a request step by step.')));
     for (const s of STORIES) {
       box.append(el('h2', '', T(s.n) + ': ' + s.req));
       const ol = el('ol');
@@ -206,7 +211,7 @@ svg{width:20px;height:20px;fill:currentColor;flex:none}
       box.append(ol);
     }
     const home = $('city'), end = el('a', 'btn', home.title); end.href = home.href; box.append(el('p')); box.lastChild.append(end);   /* the same link as in the header, city.js */
-    ($('fallback') || $('stage')).replaceWith(box); for (const e of document.querySelectorAll('footer, #tabs, #placesBtn, #holidayBtn')) e.remove();
+    if ($('fallback')) $('fallback').replaceWith(box); else $('stage').after(box); $('app').classList.add('flat'); for (const e of document.querySelectorAll('footer, #tabs, #placesBtn, #holidayBtn')) e.remove();
   }
   function link([file, fn, line]) {
     const a = el('a', '', fn);

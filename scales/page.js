@@ -49,7 +49,7 @@
   /* ---- the town; without WebGL the panel still works ---- */
   let world = null, scales = null, S = null;
   try { world = createWorld($('view')); scales = buildScales(world); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
-  catch (e) { console.warn(e); world = null; $('stage').hidden = true; $('app').style.display = 'block'; document.body.style.overflow = document.documentElement.style.overflow = 'auto'; document.body.style.height = document.documentElement.style.height = 'auto'; }
+  catch (e) { console.warn(e); world = null; }   /* the still picture stays, and the panel says it all */
 
   /* ---- the check, in a worker ---- */
   const cache = {};

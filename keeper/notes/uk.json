@@ -1,0 +1,19 @@
+{
+ "Moved by hand: a new line can break the build.": "Переносимо вручну: нова лінійка може зламати збірку.",
+ "CI tool only. The two red jobs came from Wasmtime advisories that master has since fixed (48.0.12).": "Це лише інструмент CI. Дві червоні перевірки спричинили попередження про Wasmtime, у master їх уже виправлено (48.0.12).",
+ "#1107 and #1108 remove hyper-rustls. Take it only if those two do not go into 1.38. Red jobs: the old Wasmtime advisories.": "#1107 і #1108 прибирають hyper-rustls. Брати, лише якщо вони не потраплять до 1.38. Червоні перевірки: старі попередження про Wasmtime.",
+ "#1108 removes bollard. The extra red test is a failed Maven download, not the update. walkdir 3 can be taken alone.": "#1108 прибирає bollard. Ще один червоний тест: не завантажився файл Maven, оновлення ні до чого. walkdir 3 можна взяти окремо.",
+ "4.8.201 is a small step, 6.0 is a new line. Together with the Java jars.": "4.8.201 це невеликий крок, а 6.0 нова лінійка. Оновлювати разом з іншими бібліотеками Java.",
+ "9.4 has had no support since August 2025. Needs a decision: 12 or a replacement.": "9.4 не має підтримки з серпня 2025. Треба вирішити: перейти на 12 чи замінити.",
+ "In #1156. Security releases of OpenSSL from December 1, 2026. FreeUnit does not ship OpenSSL.": "Уже в #1156. Випуски безпеки OpenSSL від 1 грудня 2026 року. Сам FreeUnit OpenSSL не постачає.",
+ "In #1156. One fix matters for servers on OpenSSL 4.0 and 4.1: memory growth from repeated ClientHello messages (CVE-2026-123780). It comes from the distribution.": "Уже в #1156. Для серверів на OpenSSL 4.0 і 4.1 важливе одне виправлення: зростання пам’яті від повторних повідомлень ClientHello (CVE-2026-123780). Воно приходить із дистрибутивом.",
+ "1.95 is the minimum of the Wasm module. Raise both together.": "1.95 це мінімум для модуля Wasm. Піднімати разом.",
+ "For 1.38: 9.0.125 is the current 9.0 release.": "Для 1.38: 9.0.125 це поточний випуск лінійки 9.0.",
+ "Build tool of the Wasm examples, no hurry.": "Інструмент збирання прикладів Wasm, поспіху немає.",
+ "We stay on the 48 LTS line, supported until August 2028. 48.0.12 is its newest release.": "Залишаємося на лінійці 48 з довгою підтримкою, до серпня 2028. 48.0.12 її останній випуск.",
+ "For 1.38: many fixes, most in the nginx modules and QuickJS, which FreeUnit does not use. Needs the archive in the packages mirror first.": "Для 1.38: виправлень багато, але майже всі в модулях nginx і в QuickJS, а FreeUnit їх не використовує. Спершу потрібен архів у дзеркалі пакетів.",
+ "For 1.38, together with the Rust version.": "Для 1.38, разом із версією Rust.",
+ "For 1.38: mark it as out of upstream support. FreeUnit keeps it until November 2029.": "Для 1.38: позначити, що автори її більше не підтримують. FreeUnit тримає її до листопада 2029.",
+ "For 1.38: released on December 3, 2026.": "Для 1.38: вийшла 3 грудня 2026.",
+ "#1001 removes the image.": "#1001 прибирає цей образ."
+}
