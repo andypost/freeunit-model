@@ -150,6 +150,21 @@
   try { const k = stops.findIndex(s => s.of === localStorage.getItem('fu-walk')); if (k >= 0 && !done.has(stops[k].of)) at = k; } catch (e) { /* no storage: the walk starts anew */ }
   const btn = (text, main, go) => { const b = el('button', 'btn' + (main ? ' main' : ''), text); b.type = 'button'; b.addEventListener('click', go); return b; };
   function goTo(k, focus) { at = k; said = null; try { localStorage.setItem('fu-walk', stops[k] ? stops[k].of : ''); } catch (e) { /* no storage */ } choose(k >= 0 && k < stops.length ? stops[k].of : null); walk(); if (focus) { $('walk').querySelector('h2').focus({preventScroll: true}); document.querySelector('aside').scrollTo({top: 0, behavior: still.matches ? 'auto' : 'smooth'}); } }
+  /* the welcome: the Courier meets a newcomer with one question; until it is answered, the riddle, the walk and the post keep quiet. The button "Guide" asks it again */
+  let greet = at < 0 && !toys.size; try { greet = greet && !localStorage.getItem('fu-met'); } catch (e) { /* no storage */ }
+  function answer(go) { greet = false; try { localStorage.setItem('fu-met', '1'); } catch (e) { /* no storage */ } hush(); welcome(); go(); }
+  function welcome() {
+    const box = $('welcome'), h = el('h2', '', T('Welcome!')); h.tabIndex = -1; box.hidden = !greet; $('app').classList.toggle('greet', greet); if (folk) folk.host(greet); if (!greet) return;
+    const to = (id, sel) => { choose(id, true); document.querySelector(sel).focus({preventScroll: true}); };
+    box.replaceChildren(h, el('p', '', T('This is the city of FreeUnit, a program that answers requests to websites. Every resident does a part of this work, and you can visit each of them.')), el('p', 'ask', T('Where shall we begin?')),
+      at < 0 ? btn(T('Show me the city'), true, () => answer(() => goTo(0, true))) : at < stops.length ? btn(T('Go on with the walk'), true, () => answer(() => goTo(at, true))) : btn(T('Walk again'), true, () => answer(anew)),
+      el('p', 'small', T('Stops: {n}. No programming. At the last one you make a seal of your own.', {n: stops.length})),
+      btn(T('I want to help the project'), false, () => answer(() => to('reading-room', '.who[data-id="reading-room"] summary'))), el('p', 'small', T('New changes wait in the Reading room for somebody who reads them. A browser is enough.')),
+      btn(T('I will look around myself'), false, () => answer(() => { choose(null); document.querySelector('.box:not([hidden]) h2').focus(); })));
+    bubbleAt('courier', T('Hello! I am the Courier. Shall I show you the city?')); clearTimeout(quiet); if (folk) folk.poke('courier');
+  }
+  $('guide').addEventListener('click', () => { greet = true; choose(null); welcome(); $('welcome').querySelector('h2').focus(); });
+  function anew() { done.clear(); try { localStorage.setItem('fu-again', new Date().toISOString()); } catch (e) { /* no storage */ } goTo(0, true); }
   function pass(answered) { const s = stops[at]; if (!done.has(s.of)) { done.set(s.of, answered); Store.add('stop', 'city-map', {stop: s.of, answered}).catch(e => console.warn(e)); } if (answered) found('stop:' + s.of); }
   function walk() {
     /* on the way the task comes first, before and after the walk the riddle */
@@ -163,7 +178,7 @@
       box.replaceChildren(h, dots, ...keepsake(), el('p', '', T('You have seen how a request travels and what breaks on its way. Now do the same with a server of your own: start it, give it your page, break the settings and repair them.')));
       const a = el('a', 'btn', T(city.walk.end.title)); a.href = (city.walk.end.in || {})[I18N.code] || city.walk.end.url; a.target = '_blank'; a.rel = 'noopener';
       box.append(a, el('p', 'small', T('For this you need Docker or an account on GitHub.')), el('p', 'small', T('Or stay in the city and visit:')));
-      const row = el('div', 'row'); for (const id of city.walk.then) row.append(btn(nameOf(by[id]), false, () => choose(id, true))); if (city.walk.then.includes('reading-room')) box.append(el('p', '', T('Have you only a browser today? Then the Reading room is for you: changes to the server wait there for a person who reads them.'))); box.append(row, btn(T('Walk again'), false, () => { done.clear(); try { localStorage.setItem('fu-again', new Date().toISOString()); } catch (e) { /* no storage */ } goTo(0, true); }));
+      const row = el('div', 'row'); for (const id of city.walk.then) row.append(btn(nameOf(by[id]), false, () => choose(id, true))); if (city.walk.then.includes('reading-room')) box.append(el('p', '', T('Have you only a browser today? Then the Reading room is for you: changes to the server wait there for a person who reads them.'))); box.append(row, btn(T('Walk again'), false, anew));
       return paint();
     }
     const s = stops[at], x = by[s.of].pages[s.page], good = said === s.right; h.textContent = T('Stop {k} of {n}: {name}', {k: at + 1, n: stops.length, name: nameOf(by[s.of])});
@@ -266,16 +281,17 @@
   const tags = ['name', 'word', 'role'].flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, text: () => k === 'name' ? c.name : k === 'role' ? T(c.role) : WORDS[word(c.id)] ? T(WORDS[word(c.id)]) : ''}; }));
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
-    for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === chosen ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
+    for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === (chosen || greet && 'courier') ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
     redraw();
   }
   $('whole').addEventListener('click', () => choose(null));
-  I18N.on(() => { hush(); list(); choose(chosen); riddle(); walk(); post(); });
+  I18N.on(() => { hush(); list(); choose(chosen); riddle(); walk(); post(); welcome(); });
   /* what was found in the houses since the last look at the map */
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   /* the browser kept the old picture: what was found meanwhile is not in it */
   let last_ = null; try { last_ = JSON.parse(localStorage.getItem('fu-lights')); } catch (e) { /* no storage */ }
   const more = Array.isArray(last_) && toys.size > last_[1]; news = Array.isArray(last_) && (more || lampsLit() > last_[0]); away = Array.isArray(last_) && Date.now() - last_[2] > 36e5;   /* a visit to one house is not a return */
   list(); riddle(); post(); if (at >= 0) goTo(at); else { choose(null); walk(); }
+  welcome();
   if (more) lookAt('tree');
   let size = {w: 1, h: 1}, clock = 6, last = 0, raf = 0, drawn = 0, frozen = false;
   const cam = {x: -4, y: 1, z: 0, dist: 50, yaw: 0, pitch: .75};
@@ -323,7 +339,7 @@
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
-    for (const p of chosen ? [by[chosen], ...order.filter(p => p.id !== chosen)] : order) if (chosen && p.id !== chosen && !flat() || !put(p, false)) put(p, true);
+    const first = chosen || greet && 'courier'; for (const p of first ? [by[first], ...order.filter(p => p.id !== first)] : order) if (chosen && p.id !== chosen && !flat() || !put(p, false)) put(p, true);
   }
   function frame() { folk.draw(S, clock, still.matches); world.update(S, clock, still.matches); room(); world.render(); names(); }
   function loop(now) {

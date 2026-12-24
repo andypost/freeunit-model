@@ -294,5 +294,16 @@
  "Free": "Libre",
  "No data": "Sin datos",
  "Last seen:": "Lo último que se vio:",
- "The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.": "El tablón muestra lo que cada bot tiene sobre la mesa. Desde aquí no se ve si trabaja en este momento."
+ "The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.": "El tablón muestra lo que cada bot tiene sobre la mesa. Desde aquí no se ve si trabaja en este momento.",
+ "Guide": "Guía",
+ "Welcome!": "¡Te damos la bienvenida!",
+ "This is the city of FreeUnit, a program that answers requests to websites. Every resident does a part of this work, and you can visit each of them.": "Esta es la ciudad de FreeUnit, un programa que responde a las peticiones de los sitios web. Cada habitante hace una parte de este trabajo, y puedes visitarlos a todos.",
+ "Where shall we begin?": "¿Por dónde empezamos?",
+ "Show me the city": "Enséñame la ciudad",
+ "Go on with the walk": "Seguir con el paseo",
+ "Stops: {n}. No programming. At the last one you make a seal of your own.": "Paradas: {n}. Sin programar. En la última haces tu propio sello.",
+ "I want to help the project": "Quiero ayudar al proyecto",
+ "New changes wait in the Reading room for somebody who reads them. A browser is enough.": "En la sala de lectura hay cambios nuevos que esperan a quien los lea. Basta con un navegador.",
+ "I will look around myself": "Miraré por mi cuenta",
+ "Hello! I am the Courier. Shall I show you the city?": "¡Hola! Soy el Mensajero. ¿Te enseño la ciudad?"
 }

@@ -294,5 +294,16 @@
  "Free": "Свободен",
  "No data": "Нет данных",
  "Last seen:": "Последнее, что видели:",
- "The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.": "Доска показывает, что лежит на столе у каждого бота. Работает ли он в эту минуту, отсюда не видно."
+ "The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.": "Доска показывает, что лежит на столе у каждого бота. Работает ли он в эту минуту, отсюда не видно.",
+ "Guide": "Гид",
+ "Welcome!": "Добро пожаловать!",
+ "This is the city of FreeUnit, a program that answers requests to websites. Every resident does a part of this work, and you can visit each of them.": "Это город FreeUnit, программы, которая отвечает на запросы к сайтам. Каждый житель делает здесь свою часть этой работы, и к каждому можно зайти в гости.",
+ "Where shall we begin?": "С чего начнём?",
+ "Show me the city": "Покажите мне город",
+ "Go on with the walk": "Продолжить прогулку",
+ "Stops: {n}. No programming. At the last one you make a seal of your own.": "Остановок: {n}. Программировать не нужно. На последней вы сделаете свою печать.",
+ "I want to help the project": "Хочу помочь проекту",
+ "New changes wait in the Reading room for somebody who reads them. A browser is enough.": "В Читальне новые изменения ждут читателя. Хватит браузера.",
+ "I will look around myself": "Хочу осмотреться",
+ "Hello! I am the Courier. Shall I show you the city?": "Здравствуйте! Я Курьер. Показать вам город?"
 }
