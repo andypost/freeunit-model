@@ -15,7 +15,7 @@
   const link = (href, text) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
   const tally = items => { const n = {ok: 0, wait: 0, old: 0, fake: 0}; for (const i of items) n[i.fake ? 'fake' : i.tone]++; return ['fake', 'old', 'wait', 'ok'].filter(k => n[k]).map(k => T(WORD[k], {n: n[k]})).join(', '); };
   /* the same coloured numbers as on the shelves of the picture, here with their words */
-  const chips = (box, items) => { const n = {}; for (const i of items) { const k = i.fake ? 'fake' : i.tone; n[k] = (n[k] || 0) + 1; } box.replaceChildren(...['fake', 'old', 'wait', 'ok'].filter(k => n[k]).map(k => { const s = el('span', 'sumup'); if (k !== 'ok') s.append(el('i', k, k === 'fake' ? '✕ ' + n[k] : String(n[k]))); s.append(T(WORD[k], {n: n[k]})); return s; })); };
+  const chips = (box, items) => { const n = {}; for (const i of items) { const k = i.fake ? 'fake' : i.tone; n[k] = (n[k] || 0) + 1; } box.replaceChildren(...['fake', 'old', 'wait', 'ok'].filter(k => n[k]).map(k => { const s = el('span', 'sumup'); s.append(el('i', k, k === 'fake' ? '✕ ' + n[k] : String(n[k]))); s.append(T(WORD[k], {n: n[k]})); return s; })); };
 
   /* ---- the panel ---- */
   /* a line of an item: {t: text to translate, v: values} or {code: text as it is} */
@@ -70,8 +70,8 @@
   for (const id of SHELVES) { const b = el('button', 'label'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => { if (done) show(id); }); $('labels').append(b); labels[id] = b; }
   function paint() {
     for (const id of SHELVES) {
-      const k = !hunt && SHELVES.indexOf(id) < done, b = labels[id], n = {fake: 0, old: 0, wait: 0}; if (k) for (const i of room[id]) n[i.fake ? 'fake' : i.tone]++;
-      b.replaceChildren(T(NAME[id]), ...['fake', 'old', 'wait'].filter(x => n[x]).map(x => el('i', x, x === 'fake' ? '✕ ' + n[x] : String(n[x]))));
+      const k = !hunt && SHELVES.indexOf(id) < done, b = labels[id], n = {fake: 0, old: 0, wait: 0, ok: 0}; if (k) for (const i of room[id]) n[i.fake ? 'fake' : i.tone]++;
+      b.replaceChildren(T(NAME[id]), ...['fake', 'old', 'wait', 'ok'].filter(x => n[x]).map(x => el('i', x, x === 'fake' ? '✕ ' + n[x] : String(n[x]))));
       b.className = 'label' + (k && !n.fake && !n.old && !n.wait ? ' gold' : n.fake ? ' bad' : ''); b.setAttribute('aria-label', T(NAME[id]) + (k ? ': ' + tally(room[id]) : ''));
     }
     dirty = true;
@@ -139,6 +139,7 @@
   const user = {yaw: 0, pitch: 0, zoom: 1}, cam = {x: 0, y: HIGH + 2, z: DEEP, dist: 40, yaw: .1, pitch: .3};
   I18N.on(() => { words(); render(); journal.render(); guess(); });
   words(); render(); journal.render(); guess(); called();
+  if (WORK.mail) { const mail = () => WORK.mail($('mail'), T, el, day); $('mail').hidden = false; mail(); I18N.on(mail); }
   if (!world) return;
   function goal() {
     const wide = (cloud.wide * 2.5 + 8) / Math.min(1.5, Math.max(.6, size.w / size.h)) * 1.32, near = busy && size.w < 700, m = cloud.man();

@@ -40,10 +40,11 @@ const I18N = (() => {
     if (list) {
       for (const c in langs) { const o = document.createElement('option'); o.value = c; o.lang = c; o.textContent = langs[c]; list.append(o); }
       list.hidden = Object.keys(langs).length < 2;
-      list.addEventListener('change', async () => { const c = list.value; await use(c); try { localStorage.setItem('fu-lang', c); } catch (e) { /* no storage */ } });
+      list.addEventListener('change', async () => { const c = list.value; await use(c); try { sessionStorage.setItem('fu-lang', c); localStorage.setItem('fu-lang', c); } catch (e) { /* no storage */ } });
     }
-    try { wanted = localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+    try { wanted = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
     if (!Object.hasOwn(langs, wanted)) wanted = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2).toLowerCase()).find(l => Object.hasOwn(langs, l)) || 'en';
+    try { sessionStorage.setItem('fu-lang', wanted); } catch (e) { /* no storage */ }   /* another tab may choose another language, this one keeps its own */
     await use(wanted);
     clearTimeout(late); show();
   }

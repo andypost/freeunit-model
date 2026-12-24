@@ -58,7 +58,7 @@
  "any request": "любой запрос",
  "Files on the disk": "Файлы на диске",
  "FreeUnit does not take this configuration": "FreeUnit не принимает эту конфигурацию",
- "A running server keeps the last good one": "Работающий сервер останется с последней исправной",
+ "A running server keeps the last good one": "Работающий сервер сохранит последнюю исправную конфигурацию",
  "Yes": "Да",
  "No": "Нет",
  "Keep this answer as expected": "Запомнить этот ответ как правильный",
@@ -70,7 +70,7 @@
  "No request gets here: rule {i} takes everything first": "Сюда не дойдёт ни один запрос: всё забирает правило {i}",
  "Move rule {i} up": "Поднять правило {i}",
  "Move rule {i} down": "Опустить правило {i}",
- "in the text": "в тексте",
+ "in the text": "Показать в тексте",
  "no rule fits": "ни одно правило не подошло",
  "Expected answers": "Какими должны быть ответы",
  "Everything goes where it should: {n} of {n}": "Всё приходит куда нужно: {n} из {n}",
@@ -198,5 +198,6 @@
  "The Ferryman looks only at the method and the path. Clear host, headers and address to ask.": "Паромщик смотрит только на метод и путь. Чтобы спросить, очистите хост, заголовки и адрес.",
  "You have asked a lot today. The Ferryman answers you again tomorrow, and the map works as before.": "Сегодня вы уже много спрашивали. Паромщик снова ответит вам завтра, а карта работает как прежде.",
  "The Ferryman has no words left for now. Follow the steps on the map: the first rule that fits takes the request.": "У Паромщика пока кончились слова. Идите по шагам на карте: запрос забирает первое подходящее правило.",
- "The Ferryman is on the other bank and does not hear you. Follow the steps on the map: the first rule that fits takes the request.": "Паромщик на другом берегу и вас не слышит. Идите по шагам на карте: запрос забирает первое подходящее правило."
+ "The Ferryman is on the other bank and does not hear you. Follow the steps on the map: the first rule that fits takes the request.": "Паромщик на другом берегу и вас не слышит. Идите по шагам на карте: запрос забирает первое подходящее правило.",
+ "Keep $uri: FreeUnit puts the path from the request in its place.": "Оставьте $uri: вместо него FreeUnit подставит путь из запроса."
 }

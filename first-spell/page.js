@@ -239,7 +239,7 @@ function showSpell() {
 // ---- casting
 let casting = false, stop = false, key = null, keyInfo = null, abort = null;
 const WHY = {
-  done: 'Finished by itself, no limit was hit.', steps: 'Stopped by a limit: the steps have run out.',
+  done: 'It finished on its own, no limit was hit.', steps: 'Stopped by a limit: the steps have run out.',
   tokens: 'Stopped by a limit: the tokens that are left are not enough for one more step.', usd: 'Stopped by a limit: the money that is left is not enough for one more step.',
   memory: 'Stopped by a limit: the letter and the findings do not fit into the memory.', answer: 'Stopped by a limit: the thinking took the whole length of the answer.',
   player: 'Interrupted by you.', error: 'The model did not answer.',
@@ -438,6 +438,6 @@ function relabel() {
   const last = (await all('bus')).filter(r => me && r.pub === me.pub && r.line.split(' ')[2] === 'request').pop();
   if (last) { letter = last; $('play').hidden = false; await showLetter(); }
   I18N.on(relabel);
-  await finishLogin(); await liveModels();
+  await finishLogin(); if (key) await liveModels();   // nobody else's server is asked before the player signs in
 })();
 }

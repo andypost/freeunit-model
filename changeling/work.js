@@ -29,7 +29,7 @@ const WORK = {
   guess: {ask: 'He swaps the label and also rubs out the facts. Who will notice?', options: ['Every resident', 'Almost nobody', 'Only the Doubter'], right: 1, yes: 'You guessed it. Now look how it goes.', no: 'It is worse than that. Look how it goes.'},
   hint: 'Whoever counts again notices a swapped label every time.',
   names: {label: 'He swaps only the label', both: 'He swaps the label and the facts'},
-  words: {ok: 'All noticed: {n}', wait: 'Slipped through: {n}', old: 'Noticed only in part: {n}', fake: 'He boasts: {n}'},
+  words: {ok: 'Noticed every time: {n}', wait: 'Never noticed: {n}', old: 'Noticed only in part: {n}', fake: 'He boasts: {n}'},
   say: {before: 'The Changeling is hiding among the firs and waiting for you to look away.', way: 'The Changeling sneaks along the shelves.', go: 'Let the Changeling loose',
     when: 'The pranks are played on copies, here in your browser, with the facts of {date}. Nothing is changed in the project.',
     fake: 'The Changeling claims that {said} were noticed. Counted again, it is {real}. He makes himself out to be cleverer than he is.', caught: 'The Changeling has been caught boasting: {n}.', fine: 'A swapped label is noticed, because everybody counts again from the facts. If the facts are swapped too, only the source helps: follow the link and look there.'},

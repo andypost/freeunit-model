@@ -44,7 +44,7 @@
  "New links": "Enlaces nuevos",
  "Removed links": "Enlaces quitados",
  "none": "ninguno",
- "This browser did not allow 3D (WebGL), so the scene cannot be shown.": "Este navegador no permitió 3D (WebGL), así que la escena no se puede mostrar.",
+ "This browser does not show 3D, so here is what happens in the scene, in words.": "Este navegador no muestra 3D, así que aquí tienes en palabras lo que pasa en la escena.",
  "The shell around everything. The only privileged process: it starts the others, opens ports and writes the configuration to disk. It takes no part in requests.": "La envoltura de todo. El único proceso con privilegios: arranca a los demás, abre puertos y escribe la configuración en disco. No participa en las peticiones.",
  "clients": "clientes",
  "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.": "El cruce de caminos. Acepta conexiones, interpreta HTTP y decide adónde seguir: una aplicación, un archivo u otro servidor. Tiene varios hilos, cada uno con su propio bucle de eventos.",

@@ -72,10 +72,12 @@
   let expected = {}, run = null, busy = false, failure = null;
 
   /* ---- the result ---- */
+  /* the program gives its numbers as text with a point; here they get the marks of the chosen language */
+  const num = s => String(s).replace(/, /g, code === 'en' ? ', ' : '; ').replace(/\d+(\.\d+)?/g, x => { const d = (x.split('.')[1] || '').length; return Number(x).toLocaleString(code, {minimumFractionDigits: d, maximumFractionDigits: d}); });
   const pct = x => (x > 0 ? '+' : '') + x + ' %';
   const primaryRows = (phase) => run.out.results.filter(r => r.phase === phase && r.metric === run.primary);
   function plain(r) {
-    const n = {n: r.delta_pct === null ? '' : Math.abs(r.delta_pct).toFixed(2), band: r.s.band, limit: run.out.limit};
+    const n = {n: r.delta_pct === null ? '' : num(Math.abs(r.delta_pct).toFixed(2)), band: num(r.s.band), limit: num(run.out.limit)};
     if (r.verdict === 'CLAIM') return T(r.delta_pct > 0 ? 'The difference is larger than the noise of the scales. B shows {n} % more than A.' : 'The difference is larger than the noise of the scales. B shows {n} % less than A.', n);
     if (r.verdict === 'NO CLAIM') return Math.abs(r.delta_pct) <= r.null_band_pct ? T('The difference is smaller than the noise of the scales, so nothing can be claimed.') :
       T('The difference is larger than the noise, but the results do not agree with each other, so nothing can be claimed.');
@@ -91,39 +93,40 @@
     const d = r.delta_pct, band = r.null_band_pct;
     const max = Math.max(Math.abs(d), band, Math.abs(r.ci_low || 0), Math.abs(r.ci_high || 0), 1e-9) * 1.2, x = v => 180 + v / max * 165;
     svg.setAttribute('viewBox', '0 0 360 92'); svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', T('Noise band from −{band} % to +{band} %, difference {d} %.', {band: r.s.band, d: r.s.d}));
-    add('text', {x: 180, y: 13, 'text-anchor': 'middle'}, T('noise band ±{band} %', {band: r.s.band}));
+    svg.setAttribute('aria-label', T('Noise band from −{band} % to +{band} %, difference {d} %.', {band: num(r.s.band), d: num(r.s.d)}));
+    add('text', {x: 180, y: 13, 'text-anchor': 'middle'}, T('noise band ±{band} %', {band: num(r.s.band)}));
     add('rect', {x: x(-band), y: 22, width: Math.max(2, x(band) - x(-band)), height: 34, rx: 4, fill: r.verdict === 'NOISY' ? '#e8742c' : '#17c7a8', opacity: .45});
     add('line', {x1: 8, x2: 352, y1: 39, y2: 39, stroke: '#a9c5bd', 'stroke-width': 1});
     add('line', {x1: 180, x2: 180, y1: 18, y2: 60, stroke: '#f4efe2', 'stroke-width': 1, 'stroke-dasharray': '3 3'});
     add('text', {x: 180, y: 72, 'text-anchor': 'middle'}, '0');
     if (r.ci_low !== null) add('path', {d: `M${x(r.ci_low)} 32V46M${x(r.ci_low)} 39H${x(r.ci_high)}M${x(r.ci_high)} 32V46`, stroke: '#f4efe2', 'stroke-width': 2, fill: 'none'});
     add('circle', {cx: x(d), cy: 39, r: 7, fill: '#ffc861', stroke: '#2a1a02', 'stroke-width': 2});
-    add('text', {x: Math.max(48, Math.min(312, x(d))), y: 88, 'text-anchor': 'middle'}, T('difference {d} %', {d: r.s.d}));
+    add('text', {x: Math.max(48, Math.min(312, x(d))), y: 88, 'text-anchor': 'middle'}, T('difference {d} %', {d: num(r.s.d)}));
     return svg;
   }
   function numbers(r) {
     const dl = el('dl');
     const add = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
-    add(T('A'), r.s.a); add(T('B'), r.s.b);
-    add(T('Difference, B against A'), r.delta_pct === null ? T('none') : r.s.d + ' %');
-    add(T('Noise band'), r.null_band_pct === null ? T('none') : '±' + r.s.band + ' %');
-    add(T('Confidence interval, 95 %'), r.ci_low === null ? T('none') : r.s.ci + ' %');
+    add(T('A'), num(r.s.a)); add(T('B'), num(r.s.b));
+    add(T('Difference, B against A'), r.delta_pct === null ? T('none') : num(r.s.d) + ' %');
+    add(T('Noise band'), r.null_band_pct === null ? T('none') : '±' + num(r.s.band) + ' %');
+    add(T('Confidence interval, 95 %'), r.ci_low === null ? T('none') : num(r.s.ci) + ' %');
     add(T('Pairs that agree'), T('{a} of {b}', {a: r.cells_agree, b: r.cells_total}));
     return dl;
   }
   function gaveAway(r) {
     const box = el('div', 'note'), naive = (r.b_mean - r.a_mean) / r.a_mean * 100;
     box.append(el('h2', '', T('What gave the prank away')));
-    box.append(el('p', '', T('A plain average says: B is {n} % cheaper, {k} times the noise band.', {n: Math.abs(naive).toFixed(2), k: Math.round(Math.abs(naive) / r.null_band_pct)})));
+    box.append(el('p', '', T('A plain average says: B is {n} % cheaper, {k} times the noise band.', {n: num(Math.abs(naive).toFixed(2)), k: Math.round(Math.abs(naive) / r.null_band_pct)})));
     box.append(el('p', '', T('But neighbouring results of A and B agree with that only in {a} pairs of {b}. A claim needs at least {need}.', {a: r.cells_agree, b: r.cells_total, need: Math.ceil(r.cells_total * 3 / 4)})));
-    if (r.ci_low < 0 && r.ci_high > 0) box.append(el('p', '', T('And the confidence interval {ci} % includes zero: the win comes from two results only, the rest do not repeat it.', {ci: r.s.ci})));
+    if (r.ci_low < 0 && r.ci_high > 0) box.append(el('p', '', T('And the confidence interval {ci} % includes zero: the win comes from two results only, the rest do not repeat it.', {ci: num(r.s.ci)})));
     box.append(el('p', '', T('An honest limit: if all of B, or even one whole series, is sweetened evenly, this method is fooled. In the archive, making one series of B 3 % better turned {f} of {n} runs without a claim into runs with a claim.', {f: 13, n: 111})));
     return box;
   }
   function card(r, nul) {
     const box = el('div', 'card');
     box.append(el('h2', '', T('Cell: {name}', {name: r.cell})), el('p', 'small', measure(r.metric)));
+    if (/_us$|^s_/.test(r.metric)) box.append(el('p', 'small', T('A smaller number is better here: the server needs less for one request.')));
     box.append(el('p', 'verdict' + (r.verdict === 'CLAIM' ? ' claim' : r.verdict === 'NO CLAIM' || r.verdict === 'PASS' ? '' : ' bad'), T(VERDICT[r.verdict])));
     const spoilt = nul && nul.verdict === 'INVALID' && r.verdict === 'NO NULL GATE';
     box.append(el('p', 'plain', spoilt ? T('A request failed while the scales were being checked, so nothing can be claimed from this run.') + ' ' + spoiled(nul) : plain(r)), numbers(r));
@@ -134,7 +137,7 @@
   function nullCard(r, open) {
     const d = el('details'); d.open = open;
     d.append(el('summary', '', T('Check of the scales, A against a copy of A: {v}', {v: T(VERDICT[r.verdict])})));
-    const p = r.verdict === 'PASS' ? T('The copy differs from A by {d} %. The noise band is ±{band} %, the limit is {limit} %.', {d: r.s.d, band: r.s.band, limit: run.out.limit}) : plain(r);
+    const p = r.verdict === 'PASS' ? T('The copy differs from A by {d} %. The noise band is ±{band} %, the limit is {limit} %.', {d: num(r.s.d), band: num(r.s.band), limit: num(run.out.limit)}) : plain(r);
     d.append(el('p', 'plain', measure(r.metric) + ' (' + r.cell + '). ' + p), numbers(r));
     return d;
   }
@@ -152,7 +155,7 @@
         for (const r of others) {
           const row = el('div', 'row');
           row.append(el('code', '', r.metric), ' ' + (METRICS[r.metric] ? measure(r.metric) : ''), el('div', '', T(r.phase === 'null' ? 'Check of the scales' : 'A against B') + ', ' + r.cell + ': ' + T(VERDICT[r.verdict])),
-            el('div', 'small', T('A {a}, B {b}, difference {d} %, band {band}, pairs {p}', {a: r.s.a, b: r.s.b, d: r.s.d, band: r.s.band, p: r.cells_agree + '/' + r.cells_total})));
+            el('div', 'small', T('A {a}, B {b}, difference {d} %, band {band}, pairs {p}', {a: num(r.s.a), b: num(r.s.b), d: num(r.s.d), band: num(r.s.band), p: r.cells_agree + '/' + r.cells_total})));
           d.append(row);
         }
         R.append(d);
@@ -248,14 +251,15 @@
   try { langs = await getJson('lang/index.json'); expected = await getJson('expected.json'); } catch (e) { console.warn(e); }
   for (const c in langs) { const o = el('option', '', langs[c]); o.value = c; $('lang').append(o); }
   let wanted = null;
-  try { wanted = localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+  try { wanted = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
   if (!langs[wanted]) wanted = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => langs[l]) || 'en';
+  try { sessionStorage.setItem('fu-lang', wanted); } catch (e) { /* no storage */ }
   await setLang(wanted); fillChoices(); reset(); journal.render();
   $('lang').addEventListener('change', async e => {
     await setLang(e.target.value); fillChoices(); render(); slip(); journal.render();
     if (failure) $('error').textContent = T(failure.key, failure.v);
     if (busy && run && run.plan) say(); else $('now').textContent = headWords();
-    try { localStorage.setItem('fu-lang', code); } catch (err) { /* no storage */ }
+    try { sessionStorage.setItem('fu-lang', code); localStorage.setItem('fu-lang', code); } catch (err) { /* no storage */ }
   });
   $('weigh').addEventListener('click', () => start(false));
   $('check').addEventListener('click', () => start(true));
@@ -290,7 +294,7 @@
       if (stage === 'null' || stage === 'load') { show.left = [T('A'), '']; show.right = [run.plan.nulBad ? T('not weighed') : T('A again'), run.plan.nulBad ? ' bad' : '']; }
       if (stage === 'swap' || stage === 'ab') { show.left = [T('A'), '']; show.right = [run.plan.abBad ? T('not weighed') : T('B'), run.plan.abBad ? ' bad' : '']; }
       const rows = run.only ? primaryRows('null') : run.out.results.filter(r => r.phase !== 'null' && r.metric === run.primary);
-      if (run.shown && rows.length) { const r = rows[0]; show.board = [T(VERDICT[r.verdict]) + (r.delta_pct === null || r.verdict === 'INVALID' ? '' : ': ' + r.s.d + ' %'), r.verdict === 'CLAIM' ? ' gold' : r.verdict === 'NO CLAIM' || r.verdict === 'PASS' ? '' : ' bad']; }
+      if (run.shown && rows.length) { const r = rows[0]; show.board = [T(VERDICT[r.verdict]) + (r.delta_pct === null || r.verdict === 'INVALID' ? '' : ': ' + num(r.s.d) + ' %'), r.verdict === 'CLAIM' ? ' gold' : r.verdict === 'NO CLAIM' || r.verdict === 'PASS' ? '' : ' bad']; }
       else if (stage === 'null') show.board = [T('Check of the scales'), ''];
       else if (stage === 'ab') show.board = [T('A against B'), ''];
       if (stage === 'walk') delete show.board; else delete show.man;

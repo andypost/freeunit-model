@@ -1,4 +1,5 @@
 {
+ "“{x}”": "«{x}»",
  "Map of the city": "Мапа міста",
  "Language": "Мова",
  "A winter town in the evening with the residents of the game. Everything the map shows is also written in the panel.": "Вечірнє зимове місто й мешканці гри. Усе, що видно на мапі, написано й на панелі.",
@@ -223,8 +224,8 @@
  "Somebody wrote this page at night, when I lit the lamps.": "Цю сторінку написали вночі, коли я запалював ліхтарі.",
  "Somebody wrote this page at noon, when my lamps were out.": "Цю сторінку написали опівдні, коли мої ліхтарі не горіли.",
  "The server wrote down the time: 02:18. That is deep night.": "Сервер записав час: 02:18. Це глибока ніч.",
- "I put a page on the scales. It is light as a feather: 15 signs.": "Я поклав сторінку на терези. Вона легка як пір’їнка: 15 знаків.",
- "I put a page on the scales. It is as heavy as a stone: more than a thousand signs.": "Я поклав сторінку на терези. Вона важка як камінь: понад тисячу знаків.",
+ "I put a page on the scales. It is light as a feather: 15 characters.": "Я поклав сторінку на терези. Вона легка як пір’їнка: 15 знаків.",
+ "I put a page on the scales. It is as heavy as a stone: more than a thousand characters.": "Я поклав сторінку на терези. Вона важка як камінь: понад тисячу знаків.",
  "Content-Length is the weight of the page, and it says 15.": "Content-Length і є вага сторінки, і там стоїть 15.",
  "I opened a page, and it said hello to me.": "Я відкрив сторінку, і вона зі мною привіталася.",
  "I opened a page, and there was not a single word on it.": "Я відкрив сторінку, і на ній не було жодного слова.",

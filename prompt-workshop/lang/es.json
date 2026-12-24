@@ -1,6 +1,6 @@
 {
  "Prompt workshop": "Taller de prompts",
- "A prompt is the order that you give to a language model. A strong model needs a goal and freedom, a small one needs short steps. Choose, and watch how the order changes.": "Un prompt es el encargo que le das a un modelo de lenguaje. Un modelo fuerte necesita un objetivo y libertad, uno pequeño necesita pasos cortos. Elige y mira cómo cambia el encargo.",
+ "A prompt is the instruction you give to a language model. A strong model needs a goal and freedom, a small one needs short steps. Choose, and watch how the instruction changes.": "Un prompt es el encargo que le das a un modelo de lenguaje. Un modelo fuerte necesita un objetivo y libertad, uno pequeño necesita pasos cortos. Elige y mira cómo cambia el encargo.",
  "1. What is to be done?": "1. ¿Qué hay que hacer?",
  "2. Who will do it?": "2. ¿Quién lo hará?",
  "Model": "Modelo",
@@ -30,7 +30,7 @@
  "free": "gratis",
  "less than {n}": "menos de {n}",
  "My own text": "Mi propio texto",
- "By its name we take this model for: {tier}. This is a guess, choose another way of writing if you know better.": "Por su nombre, el nivel de este modelo es: {tier}. Es una suposición, elige otro estilo si sabes más.",
+ "Judging by its name, this model is: {tier}. This is a guess: if you know better, choose another way of writing.": "Por su nombre, el nivel de este modelo es: {tier}. Es una suposición, elige otro estilo si sabes más.",
  "This way of writing is meant for another model. That is a good experiment: run both and compare.": "Este estilo está pensado para otro modelo. Es un buen experimento: lanza los dos y compara.",
  "Put in your text first.": "Pon primero tu texto.",
  "Too little for this model: even a short answer needs {n}.": "Es poco para este modelo: hasta una respuesta corta necesita {n}.",
