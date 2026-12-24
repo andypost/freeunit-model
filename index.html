@@ -52,6 +52,8 @@ fieldset{border:0;margin:14px 0 0;padding:0}.ask{font-weight:600;padding:0;margi
 fieldset .btn{text-align:left}.btn.no{border-color:var(--ember);border-style:dashed}.btn.plain{border-color:transparent;background:none!important;color:var(--soft);text-decoration:underline}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row .btn{flex:1 1 auto;width:auto}.label b{font-weight:700}
 #list{padding:4px 18px 28px}
+#guide{flex:none;margin-left:auto;min-width:44px;min-height:44px;padding:0;background:none;border:0;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#app.greet :is(#hello,#riddle,#walk,#lights,#post:not(.new)){display:none}
 #lights{padding:12px 18px 0;font-size:15px}#lights p+p{margin-top:6px}#lights .up{color:var(--gold);font-weight:600}#toys{margin-top:6px}#toys summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--teal);text-decoration:underline;text-underline-offset:3px}#toys ul{list-style:none;margin:0;padding:0}#toys button{width:100%;min-height:44px;text-align:left;background:none;border:0;padding:4px 0}
 .ball{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-3px;box-shadow:inset -3px -3px 6px #0006,0 0 8px #fff5}.prize{color:var(--gold);font-weight:600}
 #pick{padding:12px 18px 0}.who .tick{flex:none;color:var(--gold);font-weight:700}
@@ -110,10 +112,11 @@ a.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)
   <div id="stage"><canvas id="view" aria-label="A winter town in the evening with the residents of the game. Everything the map shows is also written in the panel."></canvas><div id="labels"></div><button type="button" class="btn" id="whole" hidden>The whole city</button><div id="mail"><button type="button" class="btn" id="post" hidden></button><section id="letter" hidden></section></div></div>
   <aside>
     <div class="top">
-      <div class="head"><h1>Map of the city</h1><select id="lang" aria-label="Language" hidden></select></div>
+      <div class="head"><h1>Map of the city</h1><button type="button" id="guide">Guide</button><select id="lang" aria-label="Language" hidden></select></div>
       <p id="hello">The residents of this city look after FreeUnit, a server for web applications.</p>
       <p id="error" role="alert"></p><p id="now" aria-live="polite"></p>
     </div>
+    <section id="welcome" class="box" hidden></section>
     <section id="riddle" class="box" hidden></section>
     <section id="walk" class="box" hidden></section>
     <div id="lights"></div>

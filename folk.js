@@ -123,15 +123,15 @@ function buildFolk(world, city) {
   /* touched: a jump and a turn, not when the player asked for calm pictures */
   const HOP = .75, jump = id => { const o = folk[id]; if (o.touched === undefined) return 0; const q = (clockNow - o.touched) / HOP; if (q >= 1 || q < 0) { delete o.touched; return 0; } return q; };
   /* the Postwoman walks her round; she waits while somebody talks to her */
-  const mail = folk.postwoman && city.round ? Play.round(city.round.map(r => r.of).filter(id => folk[id])) : null; let walked = 0, before = null;
+  const mail = folk.postwoman && city.round ? Play.round(city.round.map(r => r.of).filter(id => folk[id])) : null; let walked = 0, before = null, gone = way * .9, host = false;
   function draw(S, clock, calm) {
-    /* the courier walks from the clients to the router and back; the figure belongs to the world */
-    const full = way * 2, q = calm ? way * .9 : clock * 1.6 % full, back = q > way; let d = back ? full - q : q, k = 0;
+    /* the courier walks from the clients to the router and back, and stands still while meeting a newcomer; the figure belongs to the world */
+    const dt = before === null ? 0 : Math.max(0, Math.min(.2, clock - before)); before = clockNow = clock; if (!calm && !host) gone += dt * 1.6;
+    const full = way * 2, q = calm ? way * .9 : gone % full, back = q > way; let d = back ? full - q : q, k = 0;
     while (k < legs.length - 1 && d > legs[k]) d -= legs[k++];
     const a = ROUTE[k], b = ROUTE[k + 1], f = Math.min(1, d / legs[k]), p = a.map((v, i) => v + (b[i] - v) * f);
-    Object.assign(S.cour, {p, v: 1, hop: 0, ry: calm ? .3 : Math.atan2(b[0] - a[0], b[2] - a[2]) + (back ? Math.PI : 0)});
+    Object.assign(S.cour, {p, v: 1, hop: 0, ry: calm || host ? .3 : Math.atan2(b[0] - a[0], b[2] - a[2]) + (back ? Math.PI : 0)});
     folk.courier.g.position.set(p[0], .06, p[2]);
-    const dt = before === null ? 0 : Math.max(0, Math.min(.2, clock - before)); before = clockNow = clock;
     if (mail && !calm) { if (chosen !== 'postwoman') walked += dt; const w = Play.where(mail, walked), o = folk.postwoman; o.g.position.set(w.at[0], .06, w.at[1]); o.at = w.of; o.walk = w.turn !== null && chosen !== 'postwoman'; if (w.turn !== null) o.turn = w.turn; }
     let i = 0;
     for (const id in folk) { const o = folk[id], s = calm || !LOOK[id] ? 0 : Math.sin(clock * .7 + i * 1.7); o.body.rotation.y = o.turn + s * .22; o.body.position.y = calm || !LOOK[id] ? 0 : Math.abs(Math.sin(clock * 1.4 + i)) * .05; if (o.p.up) o.g.position.y = o.p.up + (calm ? 0 : Math.sin(clock * .6) * .12); 
@@ -156,7 +156,7 @@ function buildFolk(world, city) {
   const poke = id => { folk[id].touched = clockNow; };
   function light(seen, found, all) { for (const id in lamps) { const on = seen.has(id), l = lamps[id]; l.ball.material = on ? lit : dark; l.glow.visible = on; } hang(found); crown.visible = all; }
   const place = new T3.Vector3();
-  return {draw, path, poke, light, bots: () => [0, 1, 2].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
+  return {draw, path, poke, light, host: on => { host = on; }, bots: () => [0, 1, 2].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
     /* the id of a resident, 'toy:<number>', 'tree' or null */
     pick: (x, y) => { ray.setFromCamera({x, y}, world.camera); const h = ray.intersectObjects([...hit, ...toys.map(t => t.grip), trunk]).map(h => h.object.userData.id); return h.find(id => id !== 'tree') || h[0] || null; }};
 }

@@ -1,6 +1,6 @@
 {
  "“{x}”": "„{x}“",
- "Map of the city": "Stadtplan",
+ "Map of the city": "Stadt\u00adplan",
  "Language": "Sprache",
  "A winter town in the evening with the residents of the game. Everything the map shows is also written in the panel.": "Eine Winterstadt am Abend mit den Bewohnern des Spiels. Alles, was die Karte zeigt, steht auch im Feld daneben.",
  "The whole city": "Die ganze Stadt",
@@ -294,5 +294,16 @@
  "Free": "Frei",
  "No data": "Keine Daten",
  "Last seen:": "Zuletzt gesehen:",
- "The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.": "Die Tafel zeigt, was bei jedem Bot auf dem Tisch liegt. Ob er gerade arbeitet, sieht man von hier nicht."
+ "The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.": "Die Tafel zeigt, was bei jedem Bot auf dem Tisch liegt. Ob er gerade arbeitet, sieht man von hier nicht.",
+ "Guide": "Führung",
+ "Welcome!": "Willkommen!",
+ "This is the city of FreeUnit, a program that answers requests to websites. Every resident does a part of this work, and you can visit each of them.": "Das ist die Stadt von FreeUnit, einem Programm, das Anfragen an Websites beantwortet. Jeder Bewohner erledigt hier einen Teil dieser Arbeit, und du kannst alle besuchen.",
+ "Where shall we begin?": "Womit fangen wir an?",
+ "Show me the city": "Zeig mir die Stadt",
+ "Go on with the walk": "Spaziergang fortsetzen",
+ "Stops: {n}. No programming. At the last one you make a seal of your own.": "Halte: {n}. Programmieren musst du nicht. Beim letzten machst du dein eigenes Siegel.",
+ "I want to help the project": "Ich möchte dem Projekt helfen",
+ "New changes wait in the Reading room for somebody who reads them. A browser is enough.": "Im Lesezimmer warten neue Änderungen auf jemanden, der sie liest. Ein Browser genügt.",
+ "I will look around myself": "Ich sehe mich selbst um",
+ "Hello! I am the Courier. Shall I show you the city?": "Hallo! Ich bin der Kurier. Soll ich dir die Stadt zeigen?"
 }
