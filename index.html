@@ -27,7 +27,7 @@ body{font:16px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink);backgroun
 aside{overflow:auto;background:var(--panel);border-left:2px solid var(--line)}
 .top{padding:14px 18px 12px;border-bottom:2px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-h1{font:700 22px/1.1 Unbounded,"Golos Text",sans-serif;margin:0}
+h1{font:700 20px/1.1 Unbounded,"Golos Text",sans-serif;margin:0}
 h2{font:500 16px/1.3 Unbounded,"Golos Text",sans-serif;margin:0 0 6px}
 p{margin:0}
 label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
@@ -87,7 +87,10 @@ pre{margin:0;padding:10px 12px;border-radius:8px;background:#071d1c;color:#d9f3e
 .crew .work{padding:0 12px 10px}.crew ul{margin:3px 0 9px;padding-left:18px}.crew li small{display:block;color:var(--soft)}.crew .good::marker{content:'✓ ';color:var(--gold)}.crew .again::marker{content:'↩ ';color:var(--ember)}.crew .fault:empty{display:none}
 .sum{display:flex;flex-wrap:wrap;gap:6px}.sum span{padding:4px 10px;border-radius:10px;font-size:14px;color:#2a2115}.sum .taken,.hand .taken b{background:#ffd873}.sum .sent,.hand .sent b{background:#86cdf5}.sum .asked,.hand .asked b{background:#ffa36b}
 .crew ul.hand{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;color:var(--ink)}.crew .hand b{display:inline-block;color:#2a2115;font-size:13px;font-weight:600;padding:1px 8px;border-radius:7px;margin-right:8px}
-.tag.bare{color:#ffd873}.tag.plus{background:#2a2115;color:#ffd873;padding:3px 7px;border-radius:9px}
+.tight .tag{font-size:9px;max-width:54px}.tight .role,.live .tight .word{display:none}.tight .word:not(.plus) b{font-size:0}.tight .plus,.tight .plus b{padding:1px 3px}
+.sheets{position:absolute;left:50%;top:50%;z-index:-1;transform:translate(-50%,-50%);width:1.86em;display:flex;flex-wrap:wrap;justify-content:center;gap:.1em}.sheets i{width:.88em;height:.6em;border-radius:.03em;background:#f4ead0 center/contain no-repeat;rotate:-1.7deg}.sheets i:nth-child(2n){rotate:1.7deg}.sheets.n1 i{width:1.6em;height:1.05em}.sheets.n2 i{height:1.05em}
+.sheets .taken{background-color:#ffd873;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 1 1'%3E%3Cpath d='M-.4-.22H.4M-.4 0H.4M-.4.22H.1' fill='none' stroke='%232a2115' stroke-width='0.09'/%3E%3C/svg%3E")}.sheets .sent{background-color:#86cdf5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 1 1'%3E%3Cpath d='M-.42-.27H.42V.27H-.42zL0 .1.42-.27' fill='none' stroke='%232a2115' stroke-width='0.07'/%3E%3C/svg%3E")}.sheets .asked{background-color:#ffa36b;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 1 1'%3E%3Cpath d='M-.2-.2V-.34H.2V-.1H0V.06M0 .23V.36' fill='none' stroke='%232a2115' stroke-width='0.11'/%3E%3C/svg%3E")}
+.tag.bare{color:#ffd873}.tag.plus,.tag.plus b{background:#2a2115;color:#ffd873;padding:3px 7px;border-radius:9px}
 .book{margin-top:12px}.letters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.letters .btn{width:auto;margin:0;min-height:44px;padding:6px 12px}.letters [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
 .book ol{list-style:none;margin:0;padding:8px;border-radius:10px;background:#f4efe2;color:#2a2115;display:grid;gap:5px}.book li{--c:#fff1cf;padding:7px 10px;border-left:10px solid var(--c);border-radius:6px;outline:2px solid transparent;transition:background .15s}.book li[data-slot=return]{--c:#d9b36a}.book li[data-slot=proxy]{--c:#f0789d}.book li[data-slot=share]{--c:#4aa8ea}.book li[data-slot=pass]{--c:#35c774}
 .book code{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.book li.no{color:#6d6353;text-decoration:line-through}.book li.now{outline-color:#e0342a}.book li.yes{background:color-mix(in srgb,var(--c) 38%,#fff);outline-color:var(--c)}.book .said{min-height:3.9em;margin:10px 0 0}
@@ -105,9 +108,10 @@ a.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)
   #app{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}
   #app.stop{grid-template:minmax(0,30fr) minmax(0,70fr)/minmax(0,1fr)}   /* on a walk the task and the answers need the room */
   aside{border-left:0;border-top:2px solid var(--line)}
-  .top{padding:10px 16px}.box{margin:10px 12px 4px;padding:12px}#mail{left:8px;right:8px;bottom:8px}#post{min-height:44px;font-size:14px}#letter{max-height:calc(46vh - 16px);padding:12px 14px}h1{font-size:20px}#hello{font-size:15px}
-  .label{font-size:12px;padding:1px 7px}.tag{font-size:9px;max-width:54px}.tag.role,.tag.word{display:none}#list{padding:0 16px 24px}
+  .top{padding:10px 16px}.box{margin:10px 12px 4px;padding:12px}#mail{left:8px;right:8px;bottom:8px}#post{min-height:44px;font-size:14px}#letter{max-height:calc(46vh - 16px);padding:12px 14px}#hello{font-size:15px}
+  .label{font-size:12px;padding:1px 7px}#list{padding:0 16px 24px}
 }
+@media(max-width:400px){h1{font-size:16px}#lang{max-width:112px}}
 </style>
 </head>
 <body>

@@ -43,7 +43,9 @@
   /* a new find: the toy is hung up while the camera looks at the tree; the panel shows the same toy next to the answer */
   function found(key) { if (toys.has(key)) return; toys.add(key); lights(); post(); lookAt('tree'); }
   const prize = key => { const p = el('p', 'prize'); p.append(ball([...toys].indexOf(key)), T('A new toy hangs on the big tree. It stays there.')); return p; };
-  function mark(id) { seen.add(id); const n = document.querySelector(`.who[data-id="${id}"] .name`); if (n) n.after(tick()); lights(); paint(); return Store.add('visit', 'city-map', {of: id}).catch(x => console.warn(x)); }
+  /* a place without a house of its own says what lights its lamp */
+  const lamp = (p, text) => seen.has(p.id) ? [] : [el('p', 'small lamp', text)];
+  function mark(id) { seen.add(id); for (const l of document.querySelectorAll(`.who[data-id="${id}"] .lamp`)) l.remove(); const n = document.querySelector(`.who[data-id="${id}"] .name`); if (n) n.after(tick()); lights(); paint(); return Store.add('visit', 'city-map', {of: id}).catch(x => console.warn(x)); }
   function see(id, a, e) {
     if (seen.has(id)) return;
     const saved = mark(id);
@@ -59,7 +61,7 @@
     const box = el('div', 'book'), row = el('div', 'letters'), ol = el('ol'); box.append(el('p', 'ask', T('Send a letter and watch the book:')));
     for (const l of p.book.letters) { const b = el('button', 'btn'); b.type = 'button'; b.dataset.uri = l.uri; b.append(el('code', '', 'GET ' + l.uri)); b.addEventListener('click', () => send(l)); row.append(b); }
     p.book.rules.forEach((r, k) => { const li = el('li'); li.dataset.slot = r.slot; li.dataset.k = k; li.append(el('code', '', code(r.rule))); ol.append(li); });
-    const out = el('p', 'said'); out.setAttribute('role', 'status'); box.append(row, ol, out, el('p', 'small', T('If no rule fits, the router answers 404. Every thread of the router works with the same rules: that is why the two behind have the same book.')), el('p', 'small', T('The idea is John Searle’s thought experiment “The Chinese room”.')));
+    const out = el('p', 'said'); out.setAttribute('role', 'status'); box.append(...lamp(p, T('Send one letter, and the lamp of this place lights up.')), row, ol, out, el('p', 'small', T('$uri is the address of the letter: /logo.png becomes the file /www/logo.png.')), el('p', 'small', T('If no rule fitted, the router would answer 404, but here the last rule takes everything. Every thread of the router works with the same rules: that is why the two behind have the same book.')), el('p', 'small', T('The idea is John Searle’s thought experiment “The Chinese room”.')));
     return box;
   }
   function send(l) { sent = l; const own = world && !flat() && !still.matches; post_ = {rule: l.rule, from: own ? clock : null, own: true}; if (!seen.has('router')) mark('router'); reading(own ? null : {row: l.rule, found: true}); redraw(); const b = document.querySelector('.book .said'); if (b) b.scrollIntoView({block: 'nearest'}); }
@@ -83,7 +85,7 @@
   /* ---- the board of the bots: the titles of their jobs, read from the desk while the card is open, at most once a minute ---- */
   const crew = by.bots ? by.bots.crew : [], jobs = {}; let askedAt = 0, bot = null;
   function boardOf(p) {
-    const box = el('div', 'crew'); box.append(el('p', 'fault small'));
+    const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, T('Open one of the bots, and the lamp of this place lights up.')));
     for (const c of p.crew) {
       const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
       s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); }); box.append(d);
@@ -94,6 +96,8 @@
   }
   /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
   const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
+  /* the sheets on the board of a bot: one for every job in hand, or a plain one for the job that lies ready; nothing for a bot that is free */
+  const states = id => { const j = jobs[id]; return j && j.hand.length ? j.hand.map(x => x.state) : j && !j.title ? [] : ['job']; };
   function board() {
     const box = document.querySelector('.crew'); if (!box) return;
     const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), count = k => crew.reduce((n, c) => n + (jobs[c.id] ? jobs[c.id].hand.filter(x => x.state === k).length : 0), 0);
@@ -103,7 +107,7 @@
       const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
       const w = word(c.id), hand = j ? j.hand : [], last = w === 'none' && j ? '. ' + T('Last seen:') + ' ' : '';
       now.replaceChildren(...(w && (last || !hand.length) ? [el('i', w === 'none' ? 'none' : '', T(WORDS[w])), last] : []), ...(hand.length ? [hand.reduce((ul, x) => { const li = el('li', x.state); li.append(el('b', '', T(HAND[x.state])), title(x)); if (Date.parse(x.since)) li.append(el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))); ul.append(li); return ul; }, el('ul', 'hand'))] : j && j.title ? [last ? '' : ': ', title(j)] : [])); work.replaceChildren();
-      if (folk && j) folk.hand(c.id, hand.length ? hand.map(x => x.state) : j.title ? ['job'] : []);
+      if (folk && j) folk.hand(c.id, states(c.id));
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
       if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
     }
@@ -160,11 +164,11 @@
   function answer(go) { greet = false; try { localStorage.setItem('fu-met', '1'); } catch (e) { /* no storage */ } hush(); welcome(); go(); }
   function welcome() {
     const box = $('welcome'), h = el('h2', '', T('Welcome!')); h.tabIndex = -1; box.hidden = !greet; $('app').classList.toggle('greet', greet); if (folk) folk.host(greet); if (!greet) return;
-    const to = (id, sel) => { choose(id, true); document.querySelector(sel).focus({preventScroll: true}); };
+    const room = by['reading-room'].pages[0], help = enter('reading-room', room.title, room.url); help.textContent = T('I want to help the project'); help.addEventListener('click', () => answer(() => {}));
     box.replaceChildren(h, el('p', '', T('This is the city of FreeUnit, a program that answers requests to websites. Every resident does a part of this work, and you can visit each of them.')), el('p', 'ask', T('Where shall we begin?')),
-      at < 0 ? btn(T('Show me the city'), true, () => answer(() => goTo(0, true))) : at < stops.length ? btn(T('Go on with the walk'), true, () => answer(() => goTo(at, true))) : btn(T('Walk again'), true, () => answer(anew)),
-      el('p', 'small', T('Stops: {n}. No programming. At the last one you make a seal of your own.', {n: stops.length})),
-      btn(T('I want to help the project'), false, () => answer(() => to('reading-room', '.who[data-id="reading-room"] summary'))), el('p', 'small', T('New changes wait in the Reading room for somebody who reads them. A browser is enough.')),
+      at < 0 ? btn(T('Show me the city'), true, () => answer(() => goTo(0, true))) : at < stops.length ? btn(T('Go on: stop {k} of {n}', {k: at + 1, n: stops.length}), true, () => answer(() => goTo(at, true))) : btn(T('Walk again'), true, () => answer(anew)),
+      el('p', 'small', T('Stops: {n}. No programming. At the last one you make a seal of your own: it shows that a letter is really from you.', {n: stops.length})),
+      help, el('p', 'small', T('The Reading room opens at once: new changes wait there for somebody who reads them. A browser is enough, and the walk can wait.')),
       btn(T('I will look around myself'), false, () => answer(() => { choose(null); document.querySelector('.box:not([hidden]) h2').focus(); })));
     bubbleAt('courier', T('Hello! I am the Courier. Shall I show you the city?')); clearTimeout(quiet); if (folk) folk.poke('courier');
   }
@@ -269,7 +273,7 @@
 
   function choose(id, scroll) {
     chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
-    $('whole').hidden = !world || !id; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
+    $('whole').hidden = !id || !world && id !== 'bots'; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
     if (id === 'bots') ask(); if (id && scroll) show(id);
   }
   /* after everything in the card is there, or its button stays below the edge */
@@ -282,8 +286,11 @@
   function redraw() { dirty = true; if (flat()) queueMicrotask(names); }
   try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
   catch (e) { console.warn(e); world = folk = null; }
+  $('view').addEventListener('webglcontextlost', redraw);   /* after the world has heard of it: the still picture takes over at once */
   /* on the board, when one stands in front of it: the name, the state in a word, and what the bot is good at; the card says the same to a reader aloud */
-  const tags = ['name', 'word', 'role'].flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, text: () => { if (k !== 'word') return k === 'name' ? narrow.matches ? c.name.split(' ')[0] : c.name : T(c.role); const n = jobs[c.id] ? jobs[c.id].hand.length : 0; return n > 4 ? '+' + (n - 4) : n || !word(c.id) ? '' : T(WORDS[word(c.id)]); }}; }));
+  const tight = () => $('labels').classList.contains('tight'), tags = ['name', 'word', 'role'].flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, text: () => { if (k !== 'word') return k === 'name' ? tight() ? c.name.split(' ')[0] : c.name : T(c.role); const n = jobs[c.id] ? jobs[c.id].hand.length : 0; return n > 4 ? '+' + (n - 4) : n || !word(c.id) ? '' : T(WORDS[word(c.id)]); },
+    /* the still picture shows an empty board: the sheets lie over it, as large as in the scene, where one step from board to board is 2.2 */
+    sheets: k === 'word' && (unit => { const n = states(c.id).slice(0, 4), box = el('span', 'sheets n' + n.length); box.style.fontSize = unit + 'px'; box.append(...n.map(x => el('i', x))); s.replaceChildren(box, el('b', '', s.textContent)); })}; }));
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === (chosen || greet && 'courier') ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
@@ -304,8 +311,13 @@
   const head = who => typeof who === 'string' && who.startsWith('toy:') ? folk.toy(+who.slice(4)) || folk.top('elder') : folk.top(who);
   function spot(who) {
     if (!flat()) return world.project(head(who));
-    const s = still_[narrow.matches ? 'square' : 'wide'], k = Math.max(size.w / s.w, size.h / s.h), [x, y] = s.at[who.startsWith('toy:') ? 'tree' : who] || [s.w / 2, s.h / 2];
-    return {x: Math.max(20, Math.min(size.w - 20, (size.w - s.w * k) / 2 + x * k)), y: Math.max(30, Math.min(size.h - 6, (size.h - s.h * k) / 4 + y * k)), z: 0};
+    const {s, k, x0, y0, near} = picture(), [x, y] = s.at[who.startsWith('toy:') ? 'tree' : who] || (near ? [0, 0] : [s.w / 2, s.h / 2]);
+    return {x: Math.max(20, Math.min(size.w - 20, x0 + x * k)), y: Math.max(30, Math.min(size.h - 6, y0 + y * k)), z: near && !s.at[who] ? 1 : 0};
+  }
+  /* the still picture behind the names, how large it is drawn and where it begins: the whole town, or the board of the bots from near, never cut at its sides */
+  function picture() {
+    const near = chosen === 'bots' && still_.bots, s = near || still_[narrow.matches ? 'square' : 'wide'], w = size.w / s.w, k = Math.min(Math.max(w, size.h / s.h), near ? w * 1.4 : 1 / 0);
+    return {s, k, x0: (size.w - s.w * k) / 2, y0: (size.h - s.h * k) / (near ? 2 : 4), near: !!near};
   }
   function goal() {
     const c = look ? folk.tree : chosen && folk.spot(chosen), a = size.w / size.h;
@@ -340,7 +352,10 @@
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const read = chosen === 'bots' && !flat() ? folk.bots().map(q => world.project(q)) : []; tags.forEach(({s, text}, k) => { const q = read[k]; s.hidden = !q; if (!q) return; s.textContent = text(); s.classList.toggle('plus', s.textContent[0] === '+'); s.classList.toggle('bare', s.textContent === T(WORDS.free)); s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-50%)`; });
+    const v = flat() && picture(), read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
+    const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
+    const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
+    tags.forEach(({s, text, sheets}, k) => { const q = read[k]; s.hidden = !q; if (!q) return; s.textContent = text(); if (v && sheets) sheets(step / 2.2); s.classList.toggle('plus', s.textContent[0] === '+'); s.classList.toggle('bare', s.textContent === T(WORDS.free)); s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-50%)`; });
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
@@ -355,7 +370,7 @@
   }
   const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
   if (world) document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
-  const near = (x, y) => all.map(p => [spot(p.id), p.id]).map(([q, id]) => [Math.hypot(q.x - x, q.y + 25 - y), id]).filter(l => l[0] < 45).sort((a, b) => a[0] - b[0]).map(l => l[1])[0];   /* a figure of the still picture stands under its label */
+  const near = (x, y) => all.map(p => [spot(p.id), p.id]).filter(([q]) => q.z < 1).map(([q, id]) => [Math.hypot(q.x - x, q.y + 25 - y), id]).filter(l => l[0] < 45).sort((a, b) => a[0] - b[0]).map(l => l[1])[0];   /* a figure of the still picture stands under its label */
   const view = $('view'), fingers = new Map(); let pinch = 0, moved = 0;
   const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(1.8, user.zoom * f)); dirty = true; };
   view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 1) moved = 0; else pinch = spread(); });
@@ -370,5 +385,5 @@
   window.__city = {touch, spot, stop() {}};
   if (!world) return;
   Object.assign(cam, goal()); go();
-  window.__city = {touch, spot, at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+  window.__city = {touch, spot, hand: folk.hand, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
 })();
