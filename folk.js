@@ -30,6 +30,7 @@ function buildFolk(world, city) {
     weighmaster: m => { m.box(1.3, .3, .8, C.stone2, 1.9, .1, -.4); m.box(.16, 2.2, .16, C.wood3, 1.9, 1.2, -.4); m.box(2.2, .12, .14, C.gold, 1.9, 2.25, -.4); for (const s of [-1, 1]) { m.box(.03, .7, .03, C.iron, 1.9 + s, 1.9, -.4); m.cyl(.42, .3, .12, 12, C.gold, 1.9 + s, 1.5, -.4); } m.box(.4, .3, .4, C.brick, .9, 1.7, -.4, {b: .03}); m.box(.4, .3, .4, C.pine, 2.9, 1.7, -.4, {b: .03}); }
   };
   /* the bots that work for the project, each in front of its column of a common board; everything is drawn about the middle of the cloud */
+  const HAND = {taken: 0xffd873, sent: 0x86cdf5, asked: 0xffa36b, job: 0xf4ead0}; let hand = () => {};
   const SIGN = {}, bots = [], boardAt = k => (k - (bots.length - 1) / 2) * 2.2;
   const badge = (m, id, x, y, z, k) => { const c = SIGN[id], B = (w, h, col, dx, dy, rz = 0, dz = .1) => m.box(w * k, h * k, .12 * k, col, x + dx * k, y + dy * k, z + dz * k, {rz, b: .02 * k}), ink = 0x1d2430;
     m.cyl(k, k, .14 * k, 28, c, x, y, z, {rx: Math.PI / 2}); m.cyl(.84 * k, .84 * k, .16 * k, 28, 0xfff8e6, x, y, z + .02 * k, {rx: Math.PI / 2});
@@ -59,10 +60,23 @@ function buildFolk(world, city) {
       for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; m.ball(1 + r() * .5, C.white, Math.cos(a) * (w / 2 + .5), -.8, Math.sin(a) * 2, {sy: .6}, 2); }
       m.box(w + .8, .8, 4, C.snow, 0, -.55, 0, {b: .3}); for (const q of [-1, 1]) m.box(.22, 3.9, .22, C.wood3, q * (w / 2 + .1), 1.9, -1.3);
       m.box(w + .2, 2.7, .16, C.wood2, 0, 2.35, -1.3, {b: .04}); m.box(w - .1, 2.4, .1, 0xc99a68, 0, 2.35, -1.22, {b: .02}); m.box(w + .8, .16, .7, C.snow, 0, 3.86, -1.25, {b: .06});
-      bots.forEach(({id}, k) => { const x = boardAt(k); m.box(1.95, .3, .08, SIGN[id], x, 3.36, -1.14, {b: .02}); for (let q = 0; q < 3; q++) m.box(.52, .5, .05, C.cream, x - .62 + q * .62, 1.98 - (q % 2) * .05, -1.13, {rz: (q - 1) * .06, b: .01}); m.ball(.05, C.red, x, 3.12, -1.06); m.box(.14, .5, .14, C.wood3, x, 4.05, -1.25); badge(m, id, x, 4.75, -1.1, .68); });
+      bots.forEach(({id}, k) => { const x = boardAt(k); m.box(1.95, .3, .08, SIGN[id], x, 3.36, -1.14, {b: .02}); m.box(.14, .5, .14, C.wood3, x, 4.05, -1.25); badge(m, id, x, 4.75, -1.1, .68); });
     });
-    const sheets = new Mesher(); bots.forEach((_, k) => sheets.box(1.5, .62, .06, 0xffd873, boardAt(k), 2.78, -1.12, {rz: .02, b: .01})); f.body.add(new T3.Mesh(sheets.build(matStatic).geometry, new T3.MeshBasicMaterial({vertexColors: true})));
-    bots.forEach((x, k) => { x.o = put(f.body, BODY[x.id], boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tags = [[3.36, -1.08], [2.78, -1.06], [-.32, 1.5]].map(([y, z]) => { const t = new T3.Object3D(); t.position.set(boardAt(k), y, z); f.body.add(t); return t; }); });
+    const plain = new T3.MeshBasicMaterial({vertexColors: true});
+    /* one sheet for every job in hand, up to four: the colour and the mark say how far it is */
+    hand = (id, states) => {
+      const x = bots.find(b => b.id === id), at = boardAt(bots.indexOf(x)), m = new Mesher(), n = Math.min(4, states.length); if (x.sheets) { f.body.remove(x.sheets); x.sheets.geometry.dispose(); }
+      states.slice(0, 4).forEach((state, i) => {
+        const wide = n === 1, two = n < 3, w = wide ? 1.6 : .88, h = two ? 1.05 : .6, X = at + (wide ? 0 : (i % 2 - .5) * .98), Y = two ? 2.58 : 2.84 - (i >> 1) * .7, rz = (i % 2 ? -1 : 1) * .03, ink = 0x2a2115, k = Math.min(w, h), B = (bw, bh, dx, dy, r = 0) => m.box(bw * k, bh * k, .03, ink, X + dx * k, Y + dy * k, -1.07, {rz: r, b: .004});
+        m.box(w, h, .06, HAND[state], X, Y, -1.12, {rz, b: .01});
+        if (state === 'taken') [.22, 0, -.22].forEach((y, q) => B(q === 2 ? .5 : .8, .09, q === 2 ? -.15 : 0, y));
+        else if (state === 'sent') { B(.84, .07, 0, .27); B(.84, .07, 0, -.27); for (const q of [-1, 1]) { B(.07, .6, q * .42, 0); B(.5, .07, q * .2, .1, q * .62); } }
+        else if (state === 'asked') { B(.4, .1, 0, .34); B(.1, .24, .2, .22); B(.1, .24, -.2, .28); B(.22, .1, .1, .08); B(.1, .2, 0, -.04); B(.13, .13, 0, -.3); }
+      });
+      x.sheets = new T3.Mesh(m.build(matStatic).geometry, plain); f.body.add(x.sheets);
+    };
+    for (const x of bots) hand(x.id, ['job']);
+    bots.forEach((x, k) => { x.o = put(f.body, BODY[x.id], boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tags = [[3.36, -1.08], [2.5, -1.06], [-.32, 1.5]].map(([y, z]) => { const t = new T3.Object3D(); t.position.set(boardAt(k), y, z); f.body.add(t); return t; }); });
     const h = halo(0xffc45a, 9, .5); h.position.set(0, 1, -.4); g.add(h);
   }
   const folk = {}, hit = [], hot = [];
@@ -156,7 +170,7 @@ function buildFolk(world, city) {
   const poke = id => { folk[id].touched = clockNow; };
   function light(seen, found, all) { for (const id in lamps) { const on = seen.has(id), l = lamps[id]; l.ball.material = on ? lit : dark; l.glow.visible = on; } hang(found); crown.visible = all; }
   const place = new T3.Vector3();
-  return {draw, path, poke, light, host: on => { host = on; }, bots: () => [0, 1, 2].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
+  return {draw, path, poke, light, hand: (id, s) => hand(id, s), host: on => { host = on; }, bots: () => [0, 1, 2].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
     /* the id of a resident, 'toy:<number>', 'tree' or null */
     pick: (x, y) => { ray.setFromCamera({x, y}, world.camera); const h = ray.intersectObjects([...hit, ...toys.map(t => t.grip), trunk]).map(h => h.object.userData.id); return h.find(id => id !== 'tree') || h[0] || null; }};
 }
