@@ -88,5 +88,6 @@
  "You may leave both empty. At most {n} characters each. They go only into your comment and are not kept.": "Оба поля можно оставить пустыми. Не больше {n} знаков в каждом. Эти слова попадут только в ваш комментарий и нигде не сохранятся.",
  "In your own words, in one sentence: what does this change do? A wrong guess helps too.": "Своими словами, одной фразой: что делает это изменение? Неверная догадка тоже полезна.",
  "The page writes in English, because the author reads English. Your own words stay as you wrote them. You can change everything on GitHub.": "Страница пишет по-английски, потому что автор читает по-английски. Ваши слова остаются такими, как вы их написали. На GitHub можно изменить всё.",
- "A program reads here, not a person: say so in the comment": "Здесь читает программа, а не человек: сказать об этом в комментарии"
+ "A program reads here, not a person: say so in the comment": "Здесь читает программа, а не человек: сказать об этом в комментарии",
+ "You need not know the terms. If you do not understand what the change is for, say so: that helps the author most.": "Знать термины не нужно. Если непонятно, зачем нужна правка, так и ответьте: это поможет автору больше всего."
 }

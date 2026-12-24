@@ -117,7 +117,7 @@
    {
     "of": "scene",
     "page": 0,
-    "task": "Watch the scenario “Request” once through: it shows from above how a server answers. Look closely at the part where the answer is only a file. When the scenario starts over, you have seen it all.",
+    "task": "Watch the scenario “Request” to its end: it shows from above how a server answers. Look closely at the step before the last: there the answer is only a file.",
     "ask": "The answer is only a file. Who prepares it?",
     "options": [
      "The router sends it itself",
@@ -1227,6 +1227,11 @@
       "uri": "/api/logo.png",
       "rule": 1,
       "said": "A picture, and still it does not go to the files: the rule for /api/* stands higher in the book. The order decides."
+     },
+     {
+      "uri": "/api",
+      "rule": 3,
+      "said": "Without the slash at the end the rule for /api/* does not fit, so the letter goes on to the last rule. One sign decides."
      }
     ]
    },

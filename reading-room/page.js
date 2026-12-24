@@ -169,7 +169,7 @@
       d.append(dl); room.append(d);
     }
 
-    const sec = el('section'); sec.id = 'ask'; sec.append(el('h3', '', T('Your reading')));
+    const sec = el('section'); sec.id = 'ask'; sec.append(el('h3', '', T('Your reading')), el('p', 'small', T('You need not know the terms. If you do not understand what the change is for, say so: that helps the author most.')));
     if (S.step) {
       const ul = el('ul', 'done');
       for (let i = 0; i < S.step && i < ASK.length; i++) { const li = el('li'); li.append(T(ASK[i].q) + ' ', el('b', '', T(ASK[i].a[R.ANSWERS[i].indexOf(S.answers[i])]))); ul.append(li); }

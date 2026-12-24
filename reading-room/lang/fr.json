@@ -88,5 +88,6 @@
  "You may leave both empty. At most {n} characters each. They go only into your comment and are not kept.": "Les deux champs peuvent rester vides. {n} caractères au plus dans chacun. Ces mots ne vont que dans votre commentaire et ne sont pas conservés.",
  "In your own words, in one sentence: what does this change do? A wrong guess helps too.": "Avec vos mots, en une phrase : que fait ce changement ? Une supposition fausse est utile aussi.",
  "The page writes in English, because the author reads English. Your own words stay as you wrote them. You can change everything on GitHub.": "La page écrit en anglais, car l’auteur lit l’anglais. Vos propres mots restent tels que vous les avez écrits. Sur GitHub, vous pouvez tout modifier.",
- "A program reads here, not a person: say so in the comment": "C’est un programme qui lit ici, pas une personne : le dire dans le commentaire"
+ "A program reads here, not a person: say so in the comment": "C’est un programme qui lit ici, pas une personne : le dire dans le commentaire",
+ "You need not know the terms. If you do not understand what the change is for, say so: that helps the author most.": "Inutile de connaître les termes. Si vous ne comprenez pas à quoi sert la modification, dites-le : c’est ce qui aide le plus."
 }
