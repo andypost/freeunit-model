@@ -1,7 +1,7 @@
 {
  "Reading room": "Sala de lectura",
  "Language": "Idioma",
- "Changes for FreeUnit wait here for a first reader. Read the text of one and say whether it is clear to you: you need no programming for that.": "Aquí esperan cambios para FreeUnit a su primer lector. Lee el texto de uno y di si lo entiendes: para eso no hace falta programar.",
+ "Changes for FreeUnit wait here for a first reader. Read the text of one and say whether it is clear to you: you need no programming for that.": "Aquí esperan cambios para FreeUnit a su primer lector. Lee el texto de uno y di si lo entiendes: para eso no hace falta saber programar.",
  "You read the text here, not the code. This is not a code review. It tells the author which words to rewrite.": "Aquí lees el texto, no el código. Esto no es una revisión del código. Le dice al autor qué palabras debe escribir de nuevo.",
  "Opened on {day}.": "Abierto el {day}.",
  "Comments: {n}": "Comentarios: {n}",

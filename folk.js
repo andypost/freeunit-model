@@ -29,11 +29,49 @@ function buildFolk(world, city) {
     'cellar-guard': m => { m.box(1.7, .5, 1.3, C.stone2, -1.7, .2, -.3, {b: .05}); m.box(1.4, .1, 1, C.wood2, -1.7, .5, -.25, {rx: .12}); m.box(.08, .06, .9, C.wood3, -1.7, .58, -.25, {rx: .12}); m.torus(.13, .04, C.gold, -1.4, .62, .05, {rx: 1.4}); },
     weighmaster: m => { m.box(1.3, .3, .8, C.stone2, 1.9, .1, -.4); m.box(.16, 2.2, .16, C.wood3, 1.9, 1.2, -.4); m.box(2.2, .12, .14, C.gold, 1.9, 2.25, -.4); for (const s of [-1, 1]) { m.box(.03, .7, .03, C.iron, 1.9 + s, 1.9, -.4); m.cyl(.42, .3, .12, 12, C.gold, 1.9 + s, 1.5, -.4); } m.box(.4, .3, .4, C.brick, .9, 1.7, -.4, {b: .03}); m.box(.4, .3, .4, C.pine, 2.9, 1.7, -.4, {b: .03}); }
   };
+  /* the bots that work for the project, each in front of its column of a common board; everything is drawn about the middle of the cloud */
+  const SIGN = {}, bots = [], boardAt = k => (k - (bots.length - 1) / 2) * 2.2;
+  const badge = (m, id, x, y, z, k) => { const c = SIGN[id], B = (w, h, col, dx, dy, rz = 0, dz = .1) => m.box(w * k, h * k, .12 * k, col, x + dx * k, y + dy * k, z + dz * k, {rz, b: .02 * k}), ink = 0x1d2430;
+    m.cyl(k, k, .14 * k, 28, c, x, y, z, {rx: Math.PI / 2}); m.cyl(.84 * k, .84 * k, .16 * k, 28, 0xfff8e6, x, y, z + .02 * k, {rx: Math.PI / 2});
+    if (id === 'dsh') { B(1.1, .3, 0x6b4a2f, 0, -.56, 0, .13); for (const s of [-1, 1]) { B(.2, .3, 0xf2a7a0, s * .36, -.34, -s * .3, .24); B(.07, .08, 0xffffff, s * .17, .06, 0, .24); } B(.62, .62, 0x4a4048, 0, -.06, 0, .15); B(.28, .2, 0xf2a7a0, 0, -.14, 0, .27); B(.74, .1, 0xf0b429, 0, .24, 0, .2); B(.58, .24, 0xf0b429, 0, .38, 0, .16); B(.24, .2, 0xffffff, 0, .37, 0, .25); }
+    if (id === 'pi') { m.ball(.5 * k, 0xe0a458, x, y - .12 * k, z - .12 * k, {sy: .8}, 2); for (const q of [-.24, .04, .3]) B(.09, .52, 0xb06f2c, q, .02, -.6, .36); B(1.06, .14, 0xc98a4b, 0, -.2, 0, .3); B(.84, .24, 0x8fa3ad, 0, -.38, 0, .28); m.ball(.14 * k, 0xc0392b, x, y + .36 * k, z + .2 * k, {}, 2); B(.05, .22, 0x3f9a58, .06, .56, -.4, .2); }
+    /* jokes on the names, nothing taken from a real logo: Dot a doughnut, Muse a moose, Grok a mug of grog, Hermes a felt boot with wings, DeepSeek a mole that digs, Pi a pie */
+    if (id === 'dot') { m.torus(.43 * k, .23 * k, 0xc98a4b, x, y, z + .06 * k); m.torus(.43 * k, .17 * k, 0xf27ba5, x, y, z + .16 * k); [0xffffff, 0xffd84d, 0x63d0ff, 0x7be07b].forEach((col, n) => { for (let q = 0; q < 3; q++) { const a = (n + q * 4) * .524; B(.05, .15, col, Math.sin(a) * .43, Math.cos(a) * .43, a * 2.3, .33); } }); }
+    if (id === 'muse') { for (const s of [-1, 1]) { B(.42, .17, 0xb98a55, s * .4, .3, s * .3); for (let q = 0; q < 3; q++) B(.11, .3, 0xb98a55, s * (.3 + q * .16), .5 + q * .03, -s * .12 * q); B(.2, .1, 0x7a4c2c, s * .3, .12, -s * .3); B(.11, .13, 0xffffff, s * .13, .08, 0, .22); B(.05, .07, ink, s * .11, .06, 0, .29); } B(.46, .6, 0x7a4c2c, 0, 0, 0, .12); B(.6, .34, 0xa87246, 0, -.36, 0, .16); for (const s of [-1, 1]) B(.08, .08, ink, s * .14, -.32, 0, .24); }
+    if (id === 'grok') { m.torus(.2 * k, .06 * k, 0xc0392b, x + .4 * k, y - .22 * k, z + .1 * k); B(.66, .72, 0xc0392b, -.06, -.24, 0, .12); B(.74, .15, 0xfff3d6, -.06, .14, 0, .14); B(.3, .1, 0xffd84d, .1, -.25, 0, .2); B(.3, .1, 0xffd84d, -.22, -.25, 0, .2); for (const q of [-1, 0, 1]) { B(.08, .2, 0x8fa3ad, -.06 + q * .22, .36, .35); B(.08, .2, 0x8fa3ad, -.06 + q * .22, .53, -.35); } }
+    if (id === 'hermes') { B(.38, .72, 0x7d8590, -.08, .1, 0, .14); B(.78, .32, 0x7d8590, .12, -.4, 0, .14); B(.86, .1, 0x3c4048, .12, -.58, 0, .15); B(.46, .15, 0xfff3d6, -.08, .46, 0, .16); B(.2, .2, 0xc0392b, .26, -.36, .3, .24); for (let q = 0; q < 3; q++) B(.52 - q * .12, .13, c, -.44 + q * .06, .22 - q * .17, -.45, .1); }
+  };
+  const legs2 = (m, c) => { for (const s of [-.2, .2]) m.box(.2, .3, .28, C.dark, s, .15, .02, {b: .04}); };
+  const eyes = (m, y, z, w = .17) => { for (const s of [-w, w]) m.box(.12, .16, .05, 0x9ff5ff, s, y, z, {b: .02}); };
+  const BODY = {
+    dot: m => { legs2(m); m.ball(.72, 0x2fa7c9, 0, .98, 0, {}, 3); for (const q of [-.2, .2]) { m.ball(.15, C.white, q, 1.36, .56, {}, 2); m.ball(.075, C.dark, q, 1.36, .69, {}, 2); } badge(m, 'dot', 0, .88, .68, .32); m.cone(.3, .4, 10, C.red, 0, 1.82, 0); m.ball(.1, C.white, 0, 2.05, 0); },
+    muse: m => { legs2(m); m.box(.84, .8, .6, 0x8a5cc2, 0, .7, 0, {b: .12}); badge(m, 'muse', 0, .74, .33, .31); m.box(.92, .62, .7, C.cream, 0, 1.42, 0, {b: .14}); m.box(.72, .36, .06, C.dark, 0, 1.44, .35, {b: .04}); eyes(m, 1.45, .39); m.box(.6, .6, .3, C.leather, 0, .8, -.42, {b: .08}); m.box(.06, 1.7, .06, C.wood, .62, .85, .3); m.box(.96, .08, .2, C.red, 0, 1.75, 0, {b: .02}); for (const q of [-1, 1]) { m.box(.09, .34, .09, 0xb98a55, q * .3, 1.92, 0, {rz: -q * .3}); m.box(.46, .15, .1, 0xb98a55, q * .56, 2.1, 0, {rz: q * .3}); for (let n = 0; n < 3; n++) m.box(.09, .3, .09, 0xb98a55, q * (.42 + n * .16), 2.26 + n * .05, 0, {rz: -q * .1 * n}); } },
+    grok: m => { legs2(m); m.box(.9, .8, .62, 0x39404c, 0, .7, 0, {b: .08}); badge(m, 'grok', 0, .74, .34, .31); m.box(.8, .6, .66, 0xd9772f, 0, 1.42, 0, {b: .06}); m.box(.62, .2, .06, C.dark, 0, 1.46, .34, {b: .02}); m.box(.5, .07, .05, 0xfff0a0, 0, 1.46, .38, {b: .01}); m.cyl(.03, .03, .5, 6, C.iron, .2, 1.95, 0); m.ball(.09, C.red, .2, 2.22, 0); m.cyl(.17, .15, .34, 12, 0xc0392b, .64, .92, .4); m.cyl(.18, .18, .06, 12, 0xfff3d6, .64, 1.11, .4); m.torus(.1, .035, 0xc0392b, .86, .92, .4); m.box(.05, .16, .05, C.white, .6, 1.27, .4, {rz: .35}); m.box(.05, .16, .05, C.white, .6, 1.4, .4, {rz: -.35}); },
+    hermes: m => { for (const q of [-.22, .22]) { m.box(.3, .4, .32, 0x7d8590, q, .24, 0, {b: .05}); m.box(.32, .2, .5, 0x7d8590, q, .1, .12, {b: .05}); m.box(.34, .08, .36, 0xfff3d6, q, .42, 0, {b: .02}); for (let n = 0; n < 3; n++) m.box(.3 - n * .06, .08, .05, C.white, Math.sign(q) * (.5 + n * .02), .2 + n * .1, 0, {rz: Math.sign(q) * (.3 + n * .15)}); } m.box(.82, .85, .6, 0x3f9a58, 0, .72, 0, {b: .12}); m.box(.78, .6, .66, C.cream, 0, 1.45, 0, {b: .14}); eyes(m, 1.47, .34); m.cyl(.46, .5, .24, 12, C.gold, 0, 1.84, 0); badge(m, 'hermes', 0, .76, .33, .31); },
+    dsh: m => { legs2(m); m.box(.9, .82, .62, 0x8a5a3c, 0, .7, 0, {b: .12}); for (const q of [-1, 1]) { m.box(.11, .84, .04, 0xf0b429, q * .33, .72, .31, {b: .01}); m.box(.26, .22, .3, 0xf2a7a0, q * .56, .62, .2, {rz: q * .3, b: .05}); } m.box(.92, .1, .66, 0xf0b429, 0, .4, 0, {b: .02}); badge(m, 'dsh', 0, .76, .36, .31);
+      m.box(.8, .58, .7, 0x4a4048, 0, 1.4, 0, {b: .16}); for (const q of [-.2, .2]) m.ball(.07, C.white, q, 1.46, .37, {}, 1); m.box(.3, .2, .26, 0xf2a7a0, 0, 1.3, .42, {b: .06}); m.cyl(.52, .54, .08, 14, 0xf0b429, 0, 1.68, .04); m.ball(.44, 0xf0b429, 0, 1.7, 0, {sy: .7}, 2); m.cyl(.13, .13, .14, 12, 0xfff6c8, 0, 1.84, .42, {rx: Math.PI / 2}); },
+    pi: m => { legs2(m); m.box(.86, .82, .6, 0xc23b4e, 0, .7, 0, {b: .12}); badge(m, 'pi', 0, .74, .33, .31); m.box(.78, .56, .66, C.cream, 0, 1.4, 0, {b: .12}); m.box(.62, .26, .06, C.dark, 0, 1.44, .33, {b: .03}); eyes(m, 1.44, .37, .15); m.cyl(.4, .38, .3, 14, C.white, 0, 1.8, 0); for (const [x, z] of [[-.24, 0], [.24, 0], [0, .2], [0, -.2]]) m.ball(.28, C.white, x, 2.06, z, {}, 1); }
+  };
+  function crew(f, g, p) {
+    for (const c of p.crew) { SIGN[c.id] = parseInt(c.color.slice(1), 16); bots.push({id: c.id}); }
+    const w = bots.length * 2.2; f.body.scale.setScalar(.62); f.body.rotation.x = .2; f.turn = -.1; f.tall = 3.7;
+    put(f.body, m => { let s = 9; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+      for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; m.ball(1 + r() * .5, C.white, Math.cos(a) * (w / 2 + .5), -.8, Math.sin(a) * 2, {sy: .6}, 2); }
+      m.box(w + .8, .8, 4, C.snow, 0, -.55, 0, {b: .3}); for (const q of [-1, 1]) m.box(.22, 3.9, .22, C.wood3, q * (w / 2 + .1), 1.9, -1.3);
+      m.box(w + .2, 2.7, .16, C.wood2, 0, 2.35, -1.3, {b: .04}); m.box(w - .1, 2.4, .1, 0xc99a68, 0, 2.35, -1.22, {b: .02}); m.box(w + .8, .16, .7, C.snow, 0, 3.86, -1.25, {b: .06});
+      bots.forEach(({id}, k) => { const x = boardAt(k); m.box(1.95, .3, .08, SIGN[id], x, 3.36, -1.14, {b: .02}); for (let q = 0; q < 3; q++) m.box(.52, .5, .05, C.cream, x - .62 + q * .62, 1.98 - (q % 2) * .05, -1.13, {rz: (q - 1) * .06, b: .01}); m.ball(.05, C.red, x, 3.12, -1.06); m.box(.14, .5, .14, C.wood3, x, 4.05, -1.25); badge(m, id, x, 4.75, -1.1, .68); });
+    });
+    const sheets = new Mesher(); bots.forEach((_, k) => sheets.box(1.5, .62, .06, 0xffd873, boardAt(k), 2.78, -1.12, {rz: .02, b: .01})); f.body.add(new T3.Mesh(sheets.build(matStatic).geometry, new T3.MeshBasicMaterial({vertexColors: true})));
+    bots.forEach((x, k) => { x.o = put(f.body, BODY[x.id], boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tag = new T3.Object3D(); x.tag.position.set(boardAt(k), 3.36, -1.08); f.body.add(x.tag); });
+    const h = halo(0xffc45a, 9, .5); h.position.set(0, 1, -.4); g.add(h);
+  }
   const folk = {}, hit = [], hot = [];
   for (const p of [...city.people, ...city.places]) {
     const g = new T3.Group(), body = new T3.Group(), up = p.up || 0; g.position.set(p.at[0], up || .06, p.at[1]); g.add(body); scene.add(g);
     const f = folk[p.id] = {g, body, p, tall: 2.5, turn: .25 - p.at[0] * .02};
-    if (p.id === 'elder') {                          /* circle, triangle and square */
+    if (p.crew) crew(f, g, p);
+    else if (p.id === 'router') f.tall = 6.2;             /* the room itself stands in world.js */
+    else if (p.id === 'elder') {                          /* circle, triangle and square */
       put(body, m => { m.box(1, .9, .8, 0x2c5f9e, 0, .45, 0, {b: .05}); m.cone(.75, 1, 4, C.gold, 0, 1.35, 0, {ry: Math.PI / 4}); m.ball(.42, C.red, 0, 2.05, 0, {}, 2); for (const s of [-.14, .14]) m.box(.08, .11, .05, C.dark, s, 2.1, .4); }); f.tall = 3;
     } else if (LOOK[p.id]) {
       const [coat, cap, apron, thing] = LOOK[p.id], ghost = !p.pages.length;
@@ -52,18 +90,18 @@ function buildFolk(world, city) {
       put(body, m => { m.box(2.2, 1.3, 1.6, C.wood2, 0, .65, 0, {b: .04}); for (const z of [-1, 1]) m.box(2.6, .16, 1.25, C.snow, 0, 1.62, z * .5, {rx: z * .62}); m.box(.55, .9, .08, C.wood3, -.55, .45, .82); m.box(.7, .5, .08, C.gold, .5, .8, .82); m.box(2.3, .04, .04, C.iron, 0, 1.3, 1.25); for (const x of [-.8, 0, .8]) m.box(.42, .55, .03, C.cream, x, 1.02, 1.25); }); f.tall = 2.9;
     }
     if (YARD[p.id]) put(g, YARD[p.id]);
-    if (up) put(g, m => { let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; m.ball(.9 + r() * .5, C.white, Math.cos(a) * 1.9, -.75, Math.sin(a) * 1.1, {sy: .6}, 2); } m.ball(2, C.snow, 0, -.95, 0, {sy: .5}, 2); m.box(.6, .5, .5, C.pale, 1.4, -.02, .1, {b: .04}); m.box(.6, .5, .5, C.gold, -1.4, -.02, 0, {b: .04}); });
+    if (up && !p.crew) put(g, m => { let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; m.ball(.9 + r() * .5, C.white, Math.cos(a) * 1.9, -.75, Math.sin(a) * 1.1, {sy: .6}, 2); } m.ball(2, C.snow, 0, -.95, 0, {sy: .5}, 2); m.box(.6, .5, .5, C.pale, 1.4, -.02, .1, {b: .04}); m.box(.6, .5, .5, C.gold, -1.4, -.02, 0, {b: .04}); });
     /* the light at the feet says it without words, the label says it with words */
-    const open = !!p.link || p.pages.some(x => x.open), own = !!p.link || p.pages.length > 0;
+    const open = !!p.link || !!p.book || !!p.crew || p.pages.some(x => x.open), own = !!p.link || p.pages.length > 0;
     if (own) { const h = halo(open ? 0xffc45a : 0x6fdcc4, open ? 4.6 : 2.6, open ? .85 : .5); h.position.y = open ? 1.2 : .8; g.add(h); hot.push({h, base: open ? .85 : .5, open}); }
-    const box = new T3.Mesh(new T3.SphereGeometry(1.35, 8, 6), new T3.MeshBasicMaterial({visible: false})); box.position.y = 1.1; box.userData.id = p.id; g.add(box); hit.push(box);
+    const box = new T3.Mesh(new T3.SphereGeometry(p.crew ? 4 : p.book ? 2.9 : 1.35, 8, 6), new T3.MeshBasicMaterial({visible: false})); box.position.y = p.book ? 1.8 : 1.1; box.userData.id = p.id; g.add(box); hit.push(box);
   }
 
   /* a street lamp beside every house: dark until the player has been there, then it burns for good */
   const lamps = {}, dark = new T3.MeshBasicMaterial({color: 0x31504d}), lit = new T3.MeshBasicMaterial({color: 0xffd873}), bulb = new T3.SphereGeometry(.21, 10, 8);
   for (const id in folk) {
-    const {g, p} = folk[id], up = p.up || 0; if (!p.link && !p.pages.length) continue;
-    const post = new T3.Group(), side = id === 'courier' ? -1.3 : 1.45; post.position.set(p.at[0] + side, up || .02, p.at[1] - .55); scene.add(post);
+    const {g, p} = folk[id], up = p.up || 0; if (!p.link && !p.book && !p.crew && !p.pages.length) continue;
+    const post = new T3.Group(), side = id === 'courier' ? -1.3 : p.crew ? -4.3 : p.book ? -3.5 : 1.45; post.position.set(p.at[0] + side, up || .02, p.at[1] + (p.crew ? .7 : p.book ? 1.9 : -.55)); scene.add(post);
     put(post, m => { m.cyl(.07, .1, 1.9, 8, C.iron, 0, .95, 0); m.box(.3, .06, .3, C.iron, 0, 1.92, 0); m.cone(.26, .22, 4, C.snow, 0, 2.46, 0, {ry: Math.PI / 4}); });
     const ball = new T3.Mesh(bulb, dark), glow = halo(0xffc45a, 3.4, .95); ball.position.y = 2.14; glow.position.y = 2.14; glow.visible = false; post.add(ball, glow); lamps[id] = {post, ball, glow, up: up ? g : null};
   }
@@ -102,7 +140,8 @@ function buildFolk(world, city) {
     for (const t of toys) { if (t.born === null) t.born = clock; const q = calm ? 1 : Math.min(1, (clock - t.born) / .9); t.g.scale.setScalar(q < 1 ? q * (1 + Math.sin(q * Math.PI) * .9) : 1); }
     if (crown.visible) crown.material.opacity = calm ? .6 : .5 + .15 * Math.sin(clock * 1.3);
     for (const x of hot) x.h.material.opacity = x.base * (calm || !x.open ? 1 : .85 + .15 * Math.sin(clock * 2));
-    ring.visible = !!chosen; if (chosen) { const c = folk[chosen].g.position; ring.position.set(c.x, c.y + .12, c.z); ring.scale.setScalar(LOOK[chosen] || chosen === 'elder' || chosen === 'courier' ? 1 : 1.5); }
+    bots.forEach((x, k) => { x.o.position.y = calm ? 0 : Math.abs(Math.sin(clock * 1.3 + k * 1.1)) * .07; });
+    ring.visible = !!chosen && !folk[chosen].p.crew; if (ring.visible) { const c = folk[chosen].g.position; ring.position.set(c.x, c.y + .12, c.z); ring.scale.setScalar(LOOK[chosen] || chosen === 'elder' || chosen === 'courier' ? 1 : folk[chosen].p.book ? 3.4 : 1.5); }
   }
   /* the first walk: a garland of small lights from stop to stop */
   const beads = [], old = new T3.MeshBasicMaterial({color: 0xffc861}), ahead = new T3.MeshBasicMaterial({color: 0x5f9c92}), bead = new T3.SphereGeometry(.13, 8, 6);
@@ -116,7 +155,8 @@ function buildFolk(world, city) {
   const ray = new T3.Raycaster();
   const poke = id => { folk[id].touched = clockNow; };
   function light(seen, found, all) { for (const id in lamps) { const on = seen.has(id), l = lamps[id]; l.ball.material = on ? lit : dark; l.glow.visible = on; } hang(found); crown.visible = all; }
-  return {draw, path, poke, light, tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
+  const place = new T3.Vector3();
+  return {draw, path, poke, light, bots: () => bots.map(x => { const q = x.tag.getWorldPosition(place); return [q.x, q.y, q.z]; }), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
     /* the id of a resident, 'toy:<number>', 'tree' or null */
     pick: (x, y) => { ray.setFromCamera({x, y}, world.camera); const h = ray.intersectObjects([...hit, ...toys.map(t => t.grip), trunk]).map(h => h.object.userData.id); return h.find(id => id !== 'tree') || h[0] || null; }};
 }

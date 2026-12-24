@@ -5,6 +5,7 @@
  */
 function createWorld(canvas) {
   const T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z);
+  if (window.FLAT) throw new Error('the still picture was chosen');
   const renderer = new T3.WebGLRenderer({canvas, antialias: true, alpha: true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -281,48 +282,59 @@ function createWorld(canvas) {
   for (let y = .5; y < 4.6; y += .7) S0.box(.5, .08, .08, C.wood3, 3.9, y, -10.62, {b: .02});
   for (const [x, z] of [[4.3, -8], [4.9, -7.7], [4.55, -7.85]]) S0.box(.5, .34, .5, jit(C.brick, .08), x, x === 4.55 ? .56 : .2, z, {ry: rnd()});
 
-  /* ---- the station of the router ---- */
+  /* ---- the room of the router ---- */
   const HX = -5.6, HZ = -2;
-  S0.cyl(3.15, 3.3, .4, 20, C.stone, HX, .1, HZ);
+  /* The router is a room as in Searle's thought experiment: whoever sits inside does not understand a letter. They look its address up in the book of rules, from the top, and the
+     first rule that fits names the slot. From outside it is the box people know from home: lights, sockets, aerials, and the sign with two arrows in and two out. */
+  const RR = 3, ringed = (a, r, y, fn) => fn(HX + Math.sin(a) * r, y, HZ + Math.cos(a) * r, a), open = a => Math.cos(a - .1) > .32;
+  const SLOTS = [['return', 0xfff1cf, .16], ['proxy', 0xff8fb0, .46], ['share', 0x6fc4ff, .76], ['pass', 0x5dff9a, 1.06]];   /* what an action of the configuration can do, and the colour of its slot */
+  S0.cyl(RR + .3, RR + .5, .4, 24, C.stone, HX, .1, HZ);
   for (let r = 0; r < 5; r++) for (let k = 0; k < 20; k++) {
-    const a = (k + (r % 2) * .5) / 20 * Math.PI * 2;
-    S0.box(.9, .5, .36, jit(rnd() < .2 ? C.brick2 : C.brick, .05), HX + Math.sin(a) * 2.72, .55 + r * .5, HZ + Math.cos(a) * 2.72, {ry: a, b: .05});
+    const a = (k + (r % 2) * .5) / 20 * Math.PI * 2, col = jit(rnd() < .2 ? C.brick2 : C.brick, .05);
+    if (r < 2 || !open(a)) ringed(a, RR, .55 + r * .5, (x, y, z) => S0.box(1, .5, .36, col, x, y, z, {ry: a, b: .05}));
   }
-  S0.cyl(2.6, 2.6, 2.5, 20, C.brick2, HX, 1.55, HZ);
-  for (let k = 0; k < 10; k++) {
-    const a = (k + .5) / 10 * Math.PI * 2;
-    if (Math.cos(a) > .85) continue;
-    const x = HX + Math.sin(a) * 2.9, z = HZ + Math.cos(a) * 2.9;
-    pane(S0, G0, x, 1.55, z, a, .55, .85);
-    S0.cyl(.36, .36, .1, 10, C.cream, x, 2.1, z, {ry: a, rx: Math.PI / 2});
-    G0.cyl(.26, .26, .13, 10, WARM, x, 2.1, z, {ry: a, rx: Math.PI / 2});
+  S0.cyl(RR - .1, RR - .1, .06, 32, C.wood, HX, .34, HZ);
+  S0.cyl(2, 2, .06, 32, C.brick2, HX, .37, HZ); S0.cyl(1.82, 1.82, .06, 32, C.teal, HX, .38, HZ);
+  for (let k = 0; k < 40; k++) {
+    const a = (k + .5) / 40 * Math.PI * 2, low = open(a), h = low ? 1.36 : 2.9;
+    ringed(a, RR, h, (x, y, z) => { S0.box(.54, .16, .56, C.cream, x, y, z, {ry: a, b: .04}); S0.box(.5, .12, .46, C.snow, x, y + .12, z, {ry: a, b: .05}); });
+    if (!low) ringed(a, RR - .22, 1.65, (x, y, z) => S0.box(.48, 2.4, .1, C.wood2, x, y, z, {ry: a, b: .01}));
   }
-  S0.cyl(3.25, 3.25, .26, 20, C.cream, HX, 3.05, HZ);
-  S0.cone(3.5, 1.9, 16, C.copper, HX, 4.1, HZ);
-  S0.cyl(3.42, 3.55, .16, 16, C.snow, HX, 3.24, HZ);
-  S0.cone(1.85, 1.02, 16, C.snow, HX, 4.56, HZ);
-  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; S0.box(.09, .09, 3.95, C.copper2, HX + Math.sin(a) * 1.74, 4.11, HZ + Math.cos(a) * 1.74, {ry: a, rx: .496, b: .02}); }
-  S0.cyl(.62, .62, .8, 10, C.cream, HX, 5.25, HZ);
-  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .4; G0.box(.28, .46, .06, WARM, HX + Math.sin(a) * .6, 5.25, HZ + Math.cos(a) * .6, {ry: a}); }
-  S0.cone(.85, .9, 10, C.teal, HX, 6.1, HZ);
-  S0.ball(.17, C.gold, HX, 6.62, HZ);
-  /* the porch with the clock, behind the turntable */
-  const porchZ = HZ + 2.95;
-  S0.box(2.5, 2.8, .7, C.cream, HX, 1.6, porchZ - .1);
-  S0.box(1.2, 1.55, .12, C.wood3, HX, .95, porchZ + .28, {b: .04});
-  G0.box(.9, 1.3, .08, 0xffb95a, HX, .9, porchZ + .33);
-  S0.box(.08, 1.3, .1, C.wood3, HX, .9, porchZ + .37, {b: .01});
-  for (const s of [-1, 1]) S0.box(.3, 2.9, .3, C.brick, HX + s * 1.25, 1.6, porchZ + .22);
-  roof(S0, HX, 3.0, porchZ - .1, 1.25, 3.0, 1.45, C.teal, false, C.cream);
-  S0.cyl(.62, .62, .14, 20, C.gold, HX, 3.4, porchZ + .55, {rx: Math.PI / 2});
-  S0.cyl(.5, .5, .18, 20, C.white, HX, 3.4, porchZ + .56, {rx: Math.PI / 2});
-  S0.box(.07, .38, .05, C.dark, HX, 3.54, porchZ + .67, {b: .01});
-  S0.box(.28, .07, .05, C.dark, HX + .1, 3.4, porchZ + .67, {b: .01});
-  eaves.push([[HX - 1.45, 3.0, porchZ + .6], [HX, 4.4, porchZ + .6]], [[HX, 4.4, porchZ + .6], [HX + 1.45, 3.0, porchZ + .6]]);
-  for (let k = -4; k < 4; k++) {
-    const a = k / 10 * Math.PI * 2 + Math.PI / 10, b = a + Math.PI / 5;
-    eaves.push([[HX + Math.sin(a) * 3.55, 3.28, HZ + Math.cos(a) * 3.55], [HX + Math.sin(b) * 3.55, 3.28, HZ + Math.cos(b) * 3.55]]);
+  /* pigeonholes, with letters that wait */
+  for (let k = 0; k < 11; k++) for (let r = 0; r < 4; r++) {
+    const a = 1.62 + k * .315, y = .75 + r * .56;
+    ringed(a, RR - .4, y, (x, y_, z) => { S0.box(.68, .5, .34, C.pale, x, y_, z, {ry: a, b: .03}); });
+    ringed(a, RR - .5, y, (x, y_, z) => { S0.box(.54, .38, .2, C.wood3, x, y_, z, {ry: a, b: .01}); });
+    if ((k * 7 + r * 3) % 5 < 3) ringed(a, RR - .6, y - .06, (x, y_, z) => S0.box(.38, .22, .16, (k + r) % 3 ? C.white : C.pale, x, y_, z, {ry: a, rz: (k % 3 - 1) * .12, b: .01}));
   }
+  /* windows for those who come from behind */
+  for (let k = 0; k < 7; k++) { const a = 1.75 + k * .47; ringed(a, RR + .2, 1.55, (x, y, z) => pane(S0, G0, x, y, z, a, .55, .85)); }
+  /* the face of the box: lights on the left, a slot for every action on the right */
+  for (let k = 0; k < 15; k++) { const a = -1.08 + k * .17; ringed(a, RR + .21, .86, (x, y, z) => S0.box(.58, .62, .12, C.dark, x, y, z, {ry: a, b: .02})); }
+  for (let k = 0; k < 5; k++) { const a = -.98 + k * .17; ringed(a, RR + .29, .86, (x, y, z) => G0.box(.3, .3, .1, k === 3 ? 0xffc04a : 0x5dff8a, x, y, z, {ry: a, b: .03})); }
+  for (const [, col, a] of SLOTS) ringed(a, RR + .29, .86, (x, y, z) => { S0.box(.72, .46, .1, col, x, y, z, {ry: a, b: .03}); S0.box(.56, .18, .12, C.dark, x + Math.sin(a) * .02, y, z + Math.cos(a) * .02, {ry: a, b: .01}); });
+  /* aerials and the sign of a router on the back wall */
+  for (const a of [2.05, 2.5, 3.78, 4.23]) {
+    ringed(a, RR, 3.25, (x, y, z) => { S0.cyl(.22, .27, .36, 10, C.iron, x, y, z); S0.cyl(.08, .16, 2.2, 10, C.dark, x + Math.sin(a) * .1, y + 1.2, z, {rz: -Math.sin(a) * .1}); G0.ball(.19, 0x5dff8a, x + Math.sin(a) * .21, y + 2.36, z, {}, 1); });
+  }
+  {
+    const z = HZ - RR, y = 4.35, flat = {rx: Math.PI / 2};
+    for (const s of [-1, 1]) S0.box(.2, 1.5, .2, C.wood3, HX + s * .75, 3.45, z);
+    S0.cyl(1.32, 1.32, .16, 28, C.gold, HX, y, z, flat); S0.cyl(1.18, 1.18, .22, 28, C.teal, HX, y, z, flat);
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2, inward = k % 2, x = Math.sin(a), v = Math.cos(a), tip = inward ? .4 : .92;
+      S0.box(k % 2 ? .52 : .18, k % 2 ? .18 : .52, .08, C.white, HX + x * .68, y + v * .68, z + .13, {b: .02});
+      const tri = new T3.CylinderGeometry(.27, .27, .08, 3); tri.rotateY(inward ? a + Math.PI : a); tri.rotateX(-Math.PI / 2); S0.geo(tri, C.white, HX + x * tip, y + v * tip, z + .13);
+    }
+    S0.box(1.5, .12, .3, C.snow, HX, y + 1.3, z, {b: .05});
+  }
+  /* a ladder to the upper pigeonholes, piles of letters, the basket for what comes in */
+  for (const s of [-.2, .2]) S0.box(.07, 2.6, .07, C.wood, HX - 2.02 + s * .75, 1.6, HZ - 1.05 - s * .75, {rx: -.16, ry: .8, b: .01});
+  for (let k = 0; k < 6; k++) S0.box(.42, .06, .06, C.wood, HX - 1.86 - k * .055, .7 + k * .38, HZ - .9 - k * .055, {ry: .8, b: .01});
+  S0.cyl(.42, .34, .46, 10, C.wood, HX - 1.75, .62, HZ + 1.35); S0.cyl(.44, .44, .07, 10, C.wood3, HX - 1.75, .82, HZ + 1.35);
+  for (let k = 0; k < 5; k++) S0.box(.4, .26, .05, k % 2 ? C.white : C.cream, HX - 1.75 + (k % 3 - 1) * .12, .92 + k * .015, HZ + 1.3 + (k - 2) * .09, {rx: -.4 + k * .18, ry: k * .5, b: .01});
+  for (let k = 0; k < 4; k++) S0.box(.5, .08, .34, k % 2 ? C.white : C.cream, HX + 1.85, .43 + k * .085, HZ + 1.2, {ry: k * .35, b: .01});
+  for (let k = -5; k < 5; k++) { const a = Math.PI + (k + .5) * .36, b = a + .36; if (!open(a) && !open(b)) eaves.push([[HX + Math.sin(a) * (RR + .32), 2.86, HZ + Math.cos(a) * (RR + .32)], [HX + Math.sin(b) * (RR + .32), 2.86, HZ + Math.cos(b) * (RR + .32)]]); }
   /* the turntable */
   const [tx, , tz] = P.table;
   S0.cyl(1.55, 1.6, .14, 24, C.stone2, tx, -.01, tz);
@@ -626,6 +638,58 @@ function createWorld(canvas) {
     for (const s of [-.21, .21]) m.box(.09, .06, .04, 0xe88a72, s, 1.19, .27, {b: .015});
     m.box(.68, .2, .6, cap, 0, 1.62, -.01, {b: .08});
   }
+  /* ---- inside the room of the router ---- */
+  const room = (() => {
+    const g = new T3.Group(); g.position.set(HX, .4, HZ); scene.add(g);
+    const put = (parent, draw, mat = matStatic) => { const m = new Mesher(); draw(m); const o = m.build(mat); if (mat === matStatic) solid(o); parent.add(o); return o; };
+    const TILT = {rx: .5}, ROWS = SLOTS.length;
+    /* a lectern with the book: every row is a rule, its mark at the edge has the colour of the slot it names */
+    const lectern = (m, w) => {
+      m.box(.34, .8, .34, C.wood2, 0, .4, 0); m.box(.8, .12, .6, C.wood3, 0, .06, 0); m.box(w, .1, w * .62, C.brick2, 0, .92, 0, {...TILT, b: .03});
+      for (const s of [-1, 1]) m.box(w * .47, .09, w * .56, C.white, s * w * .24, .985, .02, {...TILT, b: .02});
+      for (let k = 0; k < ROWS; k++) { const v = (k - (ROWS - 1) / 2) * w * .125, y = 1.05 - Math.sin(.5) * v, z = .04 + Math.cos(.5) * v; m.box(w * (.36 - (k * 5 % 3) * .05), .02, w * .045, 0x6d6257, -w * .25, y, z, {...TILT, b: .003}); m.box(w * .3, .03, w * .07, SLOTS[k][1], w * .24, y, z, {...TILT, b: .003}); }
+    };
+    /* the servant: an eyeshade, round glasses, a grey moustache, sleeves tied up; the arms move */
+    const servant = (vest, x, z, turn, scale) => {
+      const o = new T3.Group(), head = new T3.Group(), arms = []; o.position.set(x, 0, z); o.rotation.y = turn; o.scale.setScalar(scale); g.add(o); head.position.y = 1.08; o.add(head);
+      put(o, m => { for (const s of [-.17, .17]) m.box(.22, .34, .26, C.dark, s, .18, 0); m.box(.76, .7, .52, vest, 0, .7, 0, {b: .12}); m.box(.26, .5, .06, C.white, 0, .82, .25, {b: .02}); for (const s of [-1, 1]) m.box(.16, .12, .08, C.red, s * .1, 1.0, .29, {rz: s * .35, b: .03}); });
+      put(head, m => {
+        m.box(.66, .58, .58, C.skin, 0, .26, 0, {b: .15}); eyes(m, .3, .3, .15, .1); m.box(.12, .13, .1, 0xe5a37c, 0, .18, .32, {b: .03});
+        for (const s of [-1, 1]) { m.torus(.135, .028, C.gold, s * .16, .3, .33); m.box(.22, .1, .1, 0xd9dde2, s * .11, .08, .31, {rz: -s * .25, b: .04}); m.box(.12, .26, .3, 0xd9dde2, s * .33, .36, -.08, {b: .05}); }
+        m.box(.68, .16, .36, 0xd9dde2, 0, .46, -.17, {b: .07}); m.box(.7, .07, .62, C.pine, 0, .47, 0, {b: .02}); m.box(.62, .04, .26, C.green, 0, .55, .38, {rx: -.55, b: .015}); for (const x of [-.12, .06, .2]) m.box(.05, .1, .05, 0xd9dde2, x, .58, -.05, {rz: x, b: .01});
+      });
+      for (const s of [-1, 1]) { const a = new T3.Group(); a.position.set(s * .43, .98, .02); put(a, m => { m.box(.2, .5, .22, C.white, 0, -.2, 0, {b: .06}); m.box(.22, .08, .24, C.red, 0, -.3, 0, {b: .02}); m.box(.16, .16, .18, C.skin, 0, -.5, .02, {b: .05}); }); a.rotation.x = -.9; o.add(a); arms.push(a); }
+      return {o, head, arms};
+    };
+    /* the one in front and two more behind: every thread of the router has its own table and a book with the same rules */
+    const chief = servant(0xe0a43a, 0, -.42, 0, 1.32), others = [servant(0x3f6fa8, -1.45, -1.35, .5, .95), servant(0x8a4b6a, 1.45, -1.35, -.5, .95)];
+    const desk = put(g, m => lectern(m, 1.75)); desk.position.set(0, .05, .75);
+    for (const [x, z, t] of [[-1.05, -.62, .5], [1.05, -.62, -.5]]) { const d = put(g, m => lectern(m, .95)); d.position.set(x, 0, z); d.rotation.y = t; }
+    /* the red ruler goes down the book, rule after rule */
+    const ruler = put(g, m => { for (const s of [-1, 1]) m.box(1.72, .05, .035, 0xff3b30, 0, 0, s * .1, {b: .005}); for (const s of [-1, 1]) m.box(.05, .05, .22, 0xff3b30, s * .85, 0, 0, {b: .005}); }, matGlass); ruler.rotation.x = .5;
+    const row = k => { const v = (k - (ROWS - 1) / 2) * 1.75 * .125; ruler.position.set(0, 1.135 - Math.sin(.5) * v, .79 + Math.cos(.5) * v); }; row(0);
+    /* a slot lights up when a letter leaves through it */
+    const lights = SLOTS.map(([, col, a]) => { const h = halo(col, 2.2, 0); h.position.set(Math.sin(a) * (RR + .5), .5, Math.cos(a) * (RR + .5)); g.add(h); return h; });
+    const letter = new T3.Group(), seal = halo(0xffc85a, 1.5, .8); letter.visible = false; g.add(letter); letter.add(seal);
+    put(letter, m => { m.box(.62, .42, .05, 0xfffaf0, 0, 0, 0, {b: .02}); for (const s of [-1, 1]) m.box(.36, .035, .03, 0xb9a98c, s * .13, .08, .03, {rz: -s * .6, b: .005}); m.box(.1, .1, .04, C.red, 0, -.03, .03, {b: .02}); }, matGlass);
+    const lamp_ = halo(0xffc45a, 7, .28); lamp_.position.set(0, 1.9, -1.2); g.add(lamp_);
+    /* One letter: t in seconds since it came, rule = the row that fits first. Returns the row under the ruler while the letter is on its way, then null. */
+    const ease = q => q * q * (3 - 2 * q), at = (a, b, q, up = 0) => letter.position.set(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + Math.sin(q * Math.PI) * up, a[2] + (b[2] - a[2]) * q);
+    const STEP = .75, T0 = 1.7, IN = [-5.4, 1.4, 4.2], HAND = [-.62, 1.95, .55];
+    function play(t, rule) {
+      const found = T0 + (rule + 1) * STEP, gone = found + .7, end = gone + 1.5, a = SLOTS[rule][2], slot = [Math.sin(a) * (RR + .1), 1.25, Math.cos(a) * (RR + .1)], out = [Math.sin(a) * (RR + 3), .9, Math.cos(a) * (RR + 3)], on = t >= 0 && t < end;
+      letter.visible = on; lights.forEach((h, k) => { h.material.opacity = k === rule && on && t > found ? .95 * Math.min(1, (t - found) * 3) * Math.min(1, (end - t) * 2) : 0; });
+      const k = on ? Math.max(0, Math.min(rule, Math.floor((t - T0) / STEP))) : 0; row(k); ruler.visible = on && t > T0 - .3; seal.material.color.setHex(on && t > found ? SLOTS[rule][1] : 0xffc85a);
+      if (on) { if (t < T0) at(IN, HAND, ease(Math.min(1, t / 1.4)), 1.5); else if (t < found) at(HAND, HAND, 0); else if (t < gone) at(HAND, slot, ease((t - found) / .7), .9); else at(slot, out, (t - gone) / 1.5, .8); letter.rotation.set(-.35, t < gone ? 0 : a * .6, Math.sin(t * 3) * .06); letter.scale.setScalar(t > gone + 1 ? Math.max(.01, 1 - (t - gone - 1) * 2) : 1); }
+      const reading = on && t > T0 && t < found, giving = on && t >= found && t < gone + .3;
+      chief.head.rotation.set(reading ? .16 : -.16, giving ? a * .8 : on && t < T0 ? -.5 : 0, 0); chief.arms[0].rotation.x = on && t > 1 && t < found ? -1.55 : -.9; chief.arms[1].rotation.x = giving ? -2.1 : reading ? -1.15 - Math.sin(t * 8) * .06 : -.9; chief.o.rotation.y = giving ? a * .45 : 0;
+      return on ? {row: k, looks: t > T0 && t < found, found: t >= found} : null;
+    }
+    const idle = (time, calm) => others.forEach((w, i) => { const q = calm ? 0 : Math.sin(time * 1.1 + i * 2.4); w.head.rotation.set(.04 + q * .08, q * .18, 0); w.arms[i].rotation.x = -1.05 - (calm ? 0 : Math.max(0, Math.sin(time * 2.2 + i * 3)) * .4); });
+    play(-1, 0); idle(0, true);
+    return {play, idle, at: rule => T0 + (rule + .6) * STEP, slots: SLOTS.map(([id, col]) => [id, '#' + col.toString(16).padStart(6, '0')])};
+  })();
+
   actor('disp', m => {
     person(m, 0x2f5d7c, C.teal, false);
     m.box(.5, .2, .46, C.teal, 0, 1.75, -.02, {b: .08});
@@ -732,7 +796,6 @@ function createWorld(canvas) {
       for (let k = 0; k < 5; k++) { const a = k * 1.3, fx = Math.sin(ry), fz = Math.cos(ry); L.ball(.05, 0xff4a3c, x + Math.cos(a) * r * fz + fx * .09, y + Math.sin(a) * r, z - Math.cos(a) * r * fx + fz * .09); }
       H.box(.22, .12, .1, C.red, x + Math.sin(ry) * .1, y - r, z + Math.cos(ry) * .1, {ry});
     };
-    wreath(HX, 2.3, porchZ + .42, 0, .32);
     wreath(12.1, 2.57, 5.86, 0, .24); wreath(11.9, 2.57, -1.94, 0, .24);
     wreath(0, 3.35, -9.55, 0, .34); wreath(-7.3, 1.5, -8.6, 0, .24);
     /* the big spruce */
@@ -877,6 +940,7 @@ function createWorld(canvas) {
         p.scale.setScalar((.35 + f * .9) * (f > .75 ? (1 - f) * 4 : 1) * (busy ? .9 : .65));
       });
     }
+    room.idle(time, calm);
     if (festive) {
       snow.visible = !calm;
       if (!calm) {
@@ -929,8 +993,10 @@ function createWorld(canvas) {
     }
     return best;
   }
-  const render = () => renderer.render(scene, camera);
+  /* The still picture lies behind the canvas (#stage in the page). It is seen until the first frame, when the browser takes 3D away, and when the visitor chose it. */
+  const stage = canvas.parentElement, render = () => { renderer.render(scene, camera); stage.classList.toggle('live', !renderer.getContext().isContextLost()); };
+  canvas.addEventListener('webglcontextlost', () => stage.classList.remove('live'));
   setTheme(false);
   return {setTheme, setHoliday, update, resize, aim, project, pick, render, camera, renderer,
-    kit: {scene, Mesher, C, actor, person, halo, solid, matStatic, matGlass}};
+    kit: {scene, Mesher, C, actor, person, halo, solid, matStatic, matGlass, room}};
 }

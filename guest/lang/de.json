@@ -43,7 +43,7 @@
  "Guest with a suitcase": "Gast mit Koffer",
  "Came to a clean machine and builds the server from the source, as a newcomer does. Every suitcase is one step: what was typed, what the machine answered and what was missing.": "Kam auf eine saubere Maschine und baut den Server aus dem Quellcode, wie ein Neuling. Jeder Koffer ist ein Schritt: was getippt wurde, was die Maschine antwortete und was fehlte.",
  "The way as it was": "Der Weg, wie er war",
- "Build it from scratch": "Von Grund auf bauen",
+ "See how it was built": "Ansehen, wie er gebaut wurde",
  "The commands were run once by a script in a clean container, and the page keeps what they answered.": "Die Befehle liefen einmal per Skript in einem sauberen Container, die Seite bewahrt ihre Antworten auf.",
  "The page judges each step by its exit code and its output.": "Die Seite beurteilt jeden Schritt nach Exit-Code und Ausgabe.",
  "To go the same way yourself, take the commands at the end.": "Um den Weg selbst zu gehen, nimm die Befehle am Ende.",

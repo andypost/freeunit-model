@@ -48,7 +48,7 @@
     box.replaceChildren(...(here.length ? [h, list(here)] : [])); 
     if (rest.length) { const d = el('details'); d.append(el('summary', UI.rest[k]), list(rest)); d.open = !here.length; box.append(d); }
     if (!here.length) box.setAttribute('aria-label', UI.btn[k]);
-    box.append(c); box.showModal(); box.scrollTop = 0; (here.length ? h : c).focus();
+    box.append(c); box.showModal(); (here.length ? h : c).focus({preventScroll: true}); box.scrollTop = 0;
   });
   box.addEventListener('click', e => { if (e.target === box) box.close(); });
 })();
@@ -67,4 +67,16 @@
     const y = box.scrollTop, end = y + box.clientHeight > box.scrollHeight - 24, up = y < last - 4; if (Math.abs(y - last) < 5 && !end) return;
     last = y; clearTimeout(timer); a.hidden = !gone || !(up || end); if (up && !end) timer = setTimeout(() => { a.hidden = true; }, 2500);
   }, {capture: true, passive: true});
+})();
+/* a page with a scene: a button between 3D and the still picture. The scene marks its first frame with the class "live" (world.js). */
+(() => {
+  const root = document.documentElement, stage = document.getElementById('stage'), box = stage || document.body; if (!document.querySelector('canvas#view, canvas#c')) return;
+  const ON = ["Turn on 3D", "Включить 3D", "Увімкнути 3D", "3D einschalten", "Activer la 3D", "Activar 3D"], OFF = ["Turn off 3D", "Выключить 3D", "Вимкнути 3D", "3D ausschalten", "Désactiver la 3D", "Desactivar 3D"], L = ['en', 'ru', 'uk', 'de', 'fr', 'es'], b = document.createElement('button'), live = () => box.classList.contains('live'); b.type = 'button'; b.id = 'mode'; b.dataset.raw = ''; b.hidden = true;
+  b.style.cssText = 'min-height:44px;font:500 15px "Golos Text",system-ui,sans-serif;cursor:pointer;' + (stage ? 'position:absolute;z-index:2;right:12px;padding:0 14px;border:2px solid #2f5f58;border-radius:12px;background:rgba(14,43,42,.94);color:#f4efe2' : '');
+  const css = document.createElement('style'); css.textContent = '#stage #mode{top:12px}#mode:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}#mode[hidden]{display:none}'; document.head.prepend(css);
+  const name = () => { b.textContent = (live() ? OFF : ON)[Math.max(0, L.indexOf(root.lang.slice(0, 2)))]; if (live() || window.FLAT) b.hidden = false; };
+  b.addEventListener('click', () => { const q = new URL(location.href); q.searchParams.delete('flat'); q.searchParams.delete('3d'); try { localStorage.setItem('fu-flat', live() ? '1' : ''); } catch (e) { q.searchParams.set(live() ? 'flat' : '3d', ''); } history.replaceState(null, '', q); location.reload(); });
+  if (stage) stage.append(b); else { b.className = 'plain'; document.querySelector('#layers a').after(b); }
+  const show = () => { b.hidden = false; }; name(); setTimeout(show, 4000); document.querySelector('canvas#view, canvas#c').addEventListener('webglcontextcreationerror', show);   /* no 3D by then: the button is a new try */
+  new MutationObserver(name).observe(root, {attributeFilter: ['lang']}); new MutationObserver(name).observe(box, {attributeFilter: ['class']});
 })();

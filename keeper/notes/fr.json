@@ -1,0 +1,19 @@
+{
+ "Moved by hand: a new line can break the build.": "À changer à la main : une nouvelle branche peut casser la compilation.",
+ "CI tool only. The two red jobs came from Wasmtime advisories that master has since fixed (48.0.12).": "C’est seulement un outil de CI. Les deux contrôles rouges venaient d’alertes sur Wasmtime, déjà corrigées dans master (48.0.12).",
+ "#1107 and #1108 remove hyper-rustls. Take it only if those two do not go into 1.38. Red jobs: the old Wasmtime advisories.": "#1107 et #1108 retirent hyper-rustls. À prendre seulement si ces deux-là n’entrent pas dans la 1.38. Contrôles rouges : les anciennes alertes sur Wasmtime.",
+ "#1108 removes bollard. The extra red test is a failed Maven download, not the update. walkdir 3 can be taken alone.": "#1108 retire bollard. L’autre test rouge est un téléchargement Maven raté, pas la mise à jour. walkdir 3 peut être pris seul.",
+ "4.8.201 is a small step, 6.0 is a new line. Together with the Java jars.": "4.8.201 est un petit pas, 6.0 est une nouvelle branche. À faire avec les bibliothèques Java.",
+ "9.4 has had no support since August 2025. Needs a decision: 12 or a replacement.": "La 9.4 n’est plus maintenue depuis août 2025. Il faut décider : passer à la 12 ou la remplacer.",
+ "In #1156. Security releases of OpenSSL from December 1, 2026. FreeUnit does not ship OpenSSL.": "Dans #1156. Versions de sécurité d’OpenSSL du 1er décembre 2026. FreeUnit ne fournit pas OpenSSL.",
+ "In #1156. One fix matters for servers on OpenSSL 4.0 and 4.1: memory growth from repeated ClientHello messages (CVE-2026-123780). It comes from the distribution.": "Dans #1156. Une correction compte pour les serveurs avec OpenSSL 4.0 et 4.1 : la mémoire augmente avec des messages ClientHello répétés (CVE-2026-123780). Elle arrive avec la distribution.",
+ "1.95 is the minimum of the Wasm module. Raise both together.": "1.95 est le minimum du module Wasm. Augmenter les deux ensemble.",
+ "For 1.38: 9.0.125 is the current 9.0 release.": "Pour la 1.38 : 9.0.125 est la version actuelle de la branche 9.0.",
+ "Build tool of the Wasm examples, no hurry.": "Outil de compilation des exemples Wasm, rien ne presse.",
+ "We stay on the 48 LTS line, supported until August 2028. 48.0.12 is its newest release.": "Nous restons sur la branche 48, maintenue longtemps, jusqu’en août 2028. 48.0.12 est sa dernière version.",
+ "For 1.38: many fixes, most in the nginx modules and QuickJS, which FreeUnit does not use. Needs the archive in the packages mirror first.": "Pour la 1.38 : beaucoup de corrections, surtout dans les modules nginx et dans QuickJS, que FreeUnit n’utilise pas. Il faut d’abord mettre l’archive dans le miroir des paquets.",
+ "For 1.38, together with the Rust version.": "Pour la 1.38, avec la version de Rust.",
+ "For 1.38: mark it as out of upstream support. FreeUnit keeps it until November 2029.": "Pour la 1.38 : indiquer que ses auteurs ne la maintiennent plus. FreeUnit la garde jusqu’en novembre 2029.",
+ "For 1.38: released on December 3, 2026.": "Pour la 1.38 : sortie le 3 décembre 2026.",
+ "#1001 removes the image.": "#1001 retire cette image."
+}

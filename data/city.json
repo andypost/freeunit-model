@@ -275,6 +275,14 @@
    "I cannot stop, a request is waiting!",
    "There and back, that is my whole day."
   ],
+  "bots": [
+   "We look, we doubt, we write it down.",
+   "Nobody believes us before the find is checked."
+  ],
+  "router": [
+   "I do not read letters. I only look up where they go.",
+   "The first rule that fits, and not one line further."
+  ],
   "ferryman": [
    "Careful on the bridge. One lost comma, and we turn back.",
    "I carry settings. They are heavier than they look."
@@ -592,10 +600,10 @@
   {
    "id": "elder",
    "at": [
-    -4.2,
-    -6.6
+    -1.2,
+    -5.4
    ],
-   "home": "In front of the office",
+   "home": "Next to the router",
    "does": "Shows how a repair gets into a version, and what the next version of FreeUnit holds already.",
    "pages": [
     {
@@ -1080,6 +1088,144 @@
   }
  ],
  "places": [
+  {
+   "id": "bots",
+   "at": [
+    13,
+    -6
+   ],
+   "up": 8,
+   "name": "Board of the bots",
+   "home": "On a cloud above the city",
+   "does": "These are not characters of the game: real bots read the code and the pages of FreeUnit and write down what they find. Every find is checked before anybody believes it.",
+   "pages": [],
+   "jobs": "/control/bot/job/",
+   "crew": [
+    {
+     "id": "dot",
+     "name": "Dot",
+     "color": "#2fa7c9",
+     "does": "Checks whether the residents tell the truth about FreeUnit"
+    },
+    {
+     "id": "muse",
+     "name": "Muse",
+     "color": "#8a5cc2",
+     "does": "Walks like a newcomer and says what is hard to understand"
+    },
+    {
+     "id": "grok",
+     "name": "Grok",
+     "color": "#d9772f",
+     "does": "Searches the web for what people say about FreeUnit"
+    },
+    {
+     "id": "hermes",
+     "name": "Hermes",
+     "color": "#3f9a58",
+     "does": "Compares what is written with the code",
+     "says": "1.37.3: five entries of CHANGES checked against the code, all of them hold, no difference"
+    },
+    {
+     "id": "dsh",
+     "name": "DeepSeek harness",
+     "color": "#8a5a3c",
+     "does": "Digs deep: reviews changes and brings proof"
+    },
+    {
+     "id": "pi",
+     "name": "Pi",
+     "color": "#c23b4e",
+     "does": "New in the team: compares the pages with the code"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "router",
+   "at": [
+    -5.6,
+    -2
+   ],
+   "name": "Router",
+   "home": "In the middle of the town",
+   "does": "Nobody in this room understands a letter. The servant only looks its address up in the book of rules, from the top, and the first rule that fits names the slot.",
+   "pages": [],
+   "book": {
+    "rules": [
+     {
+      "slot": "return",
+      "rule": {
+       "match": {
+        "uri": "/old"
+       },
+       "action": {
+        "return": 301,
+        "location": "/cart"
+       }
+      },
+      "said": "The router answers by itself: “moved to /cart”. The letter goes no further."
+     },
+     {
+      "slot": "proxy",
+      "rule": {
+       "match": {
+        "uri": "/api/*"
+       },
+       "action": {
+        "proxy": "http://127.0.0.1:9000"
+       }
+      },
+      "said": "The router passes the letter to another server and carries its answer back."
+     },
+     {
+      "slot": "share",
+      "rule": {
+       "match": {
+        "uri": "*.png"
+       },
+       "action": {
+        "share": "/www$uri"
+       }
+      },
+      "said": "The router fetches the file itself. No application wakes up."
+     },
+     {
+      "slot": "pass",
+      "rule": {
+       "action": {
+        "pass": "applications/shop"
+       }
+      },
+      "said": "This rule has no condition, so it takes everything that is left: the letter goes to the application."
+     }
+    ],
+    "letters": [
+     {
+      "uri": "/cart",
+      "rule": 3
+     },
+     {
+      "uri": "/logo.png",
+      "rule": 2
+     },
+     {
+      "uri": "/api/stock",
+      "rule": 1
+     },
+     {
+      "uri": "/old",
+      "rule": 0
+     },
+     {
+      "uri": "/api/logo.png",
+      "rule": 1,
+      "said": "A picture, and still it does not go to the files: the rule for /api/* stands higher in the book. The order decides."
+     }
+    ]
+   },
+   "acts": []
+  },
   {
    "id": "scene",
    "at": [

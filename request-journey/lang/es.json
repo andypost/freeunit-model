@@ -31,7 +31,7 @@
  "Response": "Respuesta",
  "The method. POST means \"take this data and act on it\".": "El método. POST significa «toma estos datos y haz algo con ellos».",
  "The length of the body in bytes. It tells the router where the request ends.": "La longitud del cuerpo en bytes. Le dice al router dónde termina la petición.",
- "The turntable is the routes. The router checks the rules in order, and the first match wins. Here it leads to the application.": "La plataforma giratoria son las rutas. El router comprueba las reglas en orden y gana la primera que coincide. Aquí lleva a la aplicación.",
+ "The turntable is the routes. The router checks the rules in order, and the first match wins. Here it leads to the application.": "La plataforma giratoria representa las rutas. El router comprueba las reglas en orden y gana la primera que coincide. Aquí lleva a la aplicación.",
  "The path. The router chooses a rule by it.": "La ruta. Con ella el router elige una regla.",
  "The router puts the request into cells of shared memory. The courier waits at the router: the client and the application never see each other.": "El router reparte la petición en celdas de la memoria compartida. El mensajero espera junto al router: el cliente y la aplicación nunca se ven.",
  "Only a short note goes down the chute: where the request lies and how big it is. The bell wakes a smith, that is a worker, who may have fallen asleep.": "Por el tobogán solo baja una nota corta: dónde está la petición y cuánto ocupa. La campanilla despierta al herrero, es decir, al worker, por si se había dormido.",

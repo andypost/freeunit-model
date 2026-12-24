@@ -31,7 +31,7 @@
  "Response": "Відповідь",
  "The method. POST means \"take this data and act on it\".": "Метод. POST означає «прийміть ці дані й зробіть із ними діло».",
  "The length of the body in bytes. It tells the router where the request ends.": "Довжина тіла в байтах. За нею роутер знає, де закінчується запит.",
- "The turntable is the routes. The router checks the rules in order, and the first match wins. Here it leads to the application.": "Поворотне коло і є маршрути. Роутер звіряє правила по черзі, перше відповідне перемагає. Тут воно веде до застосунку.",
+ "The turntable is the routes. The router checks the rules in order, and the first match wins. Here it leads to the application.": "Поворотне коло позначає маршрути. Роутер звіряє правила по черзі, перше відповідне перемагає. Тут воно веде до застосунку.",
  "The path. The router chooses a rule by it.": "Шлях. За ним роутер обирає правило.",
  "The router puts the request into cells of shared memory. The courier waits at the router: the client and the application never see each other.": "Роутер розкладає запит по комірках спільної пам’яті. Кур’єр чекає біля роутера: клієнт і застосунок одне одного не побачать.",
  "Only a short note goes down the chute: where the request lies and how big it is. The bell wakes a smith, that is a worker, who may have fallen asleep.": "Жолобом їде лише коротка записка: де лежить запит і скільки його. Дзвіночок будить майстра, тобто воркера, якщо той міг заснути.",
