@@ -1503,6 +1503,220 @@
  ],
  "trial": [
   {
+   "id": "app-street",
+   "version": 1,
+   "at": [
+    -7,
+    11.4
+   ],
+   "name": "Street of applications",
+   "home": "Below the router, by the edge of the town",
+   "does": "Behind the router stand the houses where your code lives. Knock at an address and guess who will answer: a file, the application or nobody.",
+   "figure": {
+    "tall": 2,
+    "parts": [
+     [
+      "box",
+      [
+       1.2,
+       1.1,
+       1.2
+      ],
+      "#2d6fb7",
+      [
+       -1.4,
+       0.55,
+       0
+      ]
+     ],
+     [
+      "cone",
+      [
+       1,
+       0.7,
+       4
+      ],
+      "#1d4c80",
+      [
+       -1.4,
+       1.45,
+       0
+      ],
+      {
+       "ry": 0.785
+      }
+     ],
+     [
+      "box",
+      [
+       0.34,
+       0.6,
+       0.06
+      ],
+      "#5a3a1e",
+      [
+       -1.4,
+       0.3,
+       0.62
+      ]
+     ],
+     [
+      "box",
+      [
+       0.24,
+       0.24,
+       0.06
+      ],
+      "#ffd874",
+      [
+       -1.7599999999999998,
+       0.7,
+       0.62
+      ]
+     ],
+     [
+      "box",
+      [
+       1.2,
+       1.1,
+       1.2
+      ],
+      "#c9983a",
+      [
+       0,
+       0.55,
+       -0.3
+      ]
+     ],
+     [
+      "cone",
+      [
+       1,
+       0.7,
+       4
+      ],
+      "#7a5418",
+      [
+       0,
+       1.45,
+       -0.3
+      ],
+      {
+       "ry": 0.785
+      }
+     ],
+     [
+      "box",
+      [
+       0.34,
+       0.6,
+       0.06
+      ],
+      "#5a3a1e",
+      [
+       0,
+       0.3,
+       0.32
+      ]
+     ],
+     [
+      "box",
+      [
+       0.24,
+       0.24,
+       0.06
+      ],
+      "#ffd874",
+      [
+       -0.36,
+       0.7,
+       0.32
+      ]
+     ],
+     [
+      "box",
+      [
+       1.2,
+       1.1,
+       1.2
+      ],
+      "#5b9a5a",
+      [
+       1.4,
+       0.55,
+       0
+      ]
+     ],
+     [
+      "cone",
+      [
+       1,
+       0.7,
+       4
+      ],
+      "#2f5f3a",
+      [
+       1.4,
+       1.45,
+       0
+      ],
+      {
+       "ry": 0.785
+      }
+     ],
+     [
+      "box",
+      [
+       0.34,
+       0.6,
+       0.06
+      ],
+      "#5a3a1e",
+      [
+       1.4,
+       0.3,
+       0.62
+      ]
+     ],
+     [
+      "box",
+      [
+       0.24,
+       0.24,
+       0.06
+      ],
+      "#ffd874",
+      [
+       1.04,
+       0.7,
+       0.62
+      ]
+     ]
+    ]
+   },
+   "says": [
+    "Knock first, then guess who opens."
+   ],
+   "acts": [],
+   "trial": true,
+   "pages": [
+    {
+     "title": "Street of applications",
+     "url": "app-street/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
+   "fresh": true
+  },
+  {
    "id": "mill",
    "version": 1,
    "at": [

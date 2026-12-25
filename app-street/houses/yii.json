@@ -1,0 +1,432 @@
+{
+ "format": "fu-house/1",
+ "id": "yii",
+ "version": 1,
+ "kind": "php",
+ "name": "Yii",
+ "does": "A PHP framework from the school of the front door: one script, index.php, receives every visitor and decides who talks to them.",
+ "figure": {
+  "tall": 4,
+  "parts": [
+   [
+    "box",
+    [
+     3.4,
+     2.2,
+     2.6
+    ],
+    "#2d6fb7",
+    [
+     0,
+     1.1,
+     0
+    ]
+   ],
+   [
+    "cone",
+    [
+     2.7,
+     1.3,
+     4
+    ],
+    "#1d4c80",
+    [
+     0,
+     2.85,
+     0
+    ],
+    {
+     "ry": 0.785
+    }
+   ],
+   [
+    "box",
+    [
+     0.8,
+     1.3,
+     0.1
+    ],
+    "#5a3a1e",
+    [
+     0,
+     0.65,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     -1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "ball",
+    [
+     0.28
+    ],
+    "#8cc152",
+    [
+     -0.5,
+     3.75,
+     0.2
+    ]
+   ],
+   [
+    "ball",
+    [
+     0.28
+    ],
+    "#f0913a",
+    [
+     0.5,
+     3.75,
+     0.2
+    ]
+   ],
+   [
+    "ball",
+    [
+     0.28
+    ],
+    "#3f9be0",
+    [
+     0,
+     3.95,
+     0.2
+    ]
+   ]
+  ]
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "match": {
+     "uri": [
+      "!/assets/*",
+      "*.php",
+      "*.php/*"
+     ]
+    },
+    "action": {
+     "pass": "applications/yii/direct"
+    }
+   },
+   {
+    "action": {
+     "share": "/www/yii/web$uri",
+     "fallback": {
+      "pass": "applications/yii/index"
+     }
+    }
+   }
+  ],
+  "applications": {
+   "yii": {
+    "type": "php",
+    "targets": {
+     "direct": {
+      "root": "/www/yii/web/"
+     },
+     "index": {
+      "root": "/www/yii/web/",
+      "script": "index.php"
+     }
+    }
+   }
+  }
+ },
+ "disk": [
+  "/www/yii/web/index.php",
+  "/www/yii/web/css/site.css",
+  "/www/yii/web/robots.txt",
+  "/www/yii/web/assets/note.php",
+  "/www/yii/config/web.php"
+ ],
+ "doors": [
+  {
+   "ask": "/",
+   "says": "There is no file with this name, so the letter goes on to index.php.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "My Yii Application"
+   }
+  },
+  {
+   "ask": "/css/site.css",
+   "says": "The file is there, and the router gives it out. PHP does not even wake up.",
+   "got": {
+    "status": 200,
+    "type": "text/css"
+   }
+  },
+  {
+   "ask": "/?r=site/about",
+   "says": "Yii finds the page by the word after “r”. For the router the address is still just “/”.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "About"
+   }
+  },
+  {
+   "ask": "/index.php?r=site/about",
+   "says": "The same page through the other door: the address ends in .php, so rule 1 sends it straight to PHP.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "About"
+   }
+  },
+  {
+   "ask": "/site/about",
+   "says": "Yii answers, but with the home page. Nice addresses are switched off in a new Yii project: open the lines “urlManager” in config/web.php.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "My Yii Application"
+   }
+  },
+  {
+   "ask": "/config/web.php",
+   "says": "The settings lie next to web/, not in it. PHP looks for the script inside web/ only and finds nothing.",
+   "got": {
+    "status": 404,
+    "type": ""
+   }
+  },
+  {
+   "ask": "/assets/note.php",
+   "says": "A surprise: rule 1 leaves out /assets/, so the script does not run. It is given out as it is, with its whole source. Never keep a secret there, or let the share give out only certain types of files.",
+   "got": {
+    "status": 200,
+    "type": "application/x-httpd-php"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "text": "Only the folder web/ is open to visitors. The code, the settings and the libraries lie outside it.",
+   "doc": "https://docs.freeunit.org/howto/yii/"
+  },
+  {
+   "text": "One application has two entrances, “direct” and “index”. The first runs the script named in the address, the second always runs index.php.",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-php-targets"
+  },
+  {
+   "text": "Without the setting “processes” there is one PHP process, and it serves one visitor at a time.",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs"
+  },
+  {
+   "text": "Yii 1.1 is built differently: its settings lie in protected/, inside the open folder. There a rule with the answer 404 has to stand before the files."
+  }
+ ],
+ "scene": {
+  "kind": "app",
+  "forgets": true,
+  "entry": [
+   {
+    "title": "The router reads the rules",
+    "say": "From the top, and the first rule that fits decides. An address with .php goes to PHP at once, all others look for a file first.",
+    "code": [
+     "src/nxt_http_route.c",
+     "nxt_http_route_handler",
+     1667
+    ]
+   },
+   {
+    "title": "No file? Then index.php",
+    "say": "If the folder web/ has no such file, the router takes the “fallback”: index.php of Yii gets the letter with its whole address.",
+    "code": [
+     "src/nxt_http_static.c",
+     "nxt_http_static_next",
+     1885
+    ]
+   },
+   {
+    "title": "A free PHP process takes it",
+    "say": "PHP lives inside a process of FreeUnit. There is no second server between them, as there is with PHP-FPM.",
+    "code": [
+     "src/nxt_php_sapi.c",
+     "nxt_php_execute",
+     1388
+    ]
+   }
+  ],
+  "handling": [
+   {
+    "title": "Yii is built",
+    "say": "index.php loads Yii, reads the settings and puts the application together, anew for every letter.",
+    "ms": 0.16
+   },
+   {
+    "title": "Who is meant?",
+    "say": "Yii turns “site/about” into a controller and one of its functions.",
+    "ms": 0.06
+   },
+   {
+    "title": "The page is written",
+    "say": "The function runs, and a template makes HTML of its result.",
+    "ms": 0.44
+   }
+  ],
+  "answer": [
+   {
+    "title": "The answer goes back",
+    "say": "The router sends the page to the guest."
+   },
+   {
+    "title": "And everything is forgotten",
+    "say": "After the answer PHP clears away all that this visitor left behind. The next one finds a clean room.",
+    "code": [
+     "src/nxt_php_sapi.c",
+     "php_request_shutdown",
+     1651
+    ]
+   }
+  ],
+  "crowd": [
+   {
+    "id": "php1",
+    "title": "One PHP process",
+    "by": "process",
+    "all": 804,
+    "rows": [
+     [
+      1.0,
+      101.1,
+      0,
+      101.6
+     ],
+     [
+      101.4,
+      201.5,
+      0,
+      202.0
+     ],
+     [
+      201.7,
+      301.8,
+      0,
+      302.3
+     ],
+     [
+      302.0,
+      402.1,
+      0,
+      402.8
+     ],
+     [
+      402.3,
+      502.4,
+      0,
+      503.0
+     ],
+     [
+      502.6,
+      602.8,
+      0,
+      603.4
+     ],
+     [
+      603.0,
+      703.2,
+      0,
+      703.7
+     ],
+     [
+      703.4,
+      803.6,
+      0,
+      804.1
+     ]
+    ],
+    "says": "PHP is busy with one letter until the answer is ready, even while it only waits. The others stand in the queue."
+   },
+   {
+    "id": "php4",
+    "title": "Four PHP processes",
+    "by": "process",
+    "all": 203,
+    "rows": [
+     [
+      1.0,
+      101.2,
+      0,
+      101.6
+     ],
+     [
+      1.2,
+      101.4,
+      1,
+      101.9
+     ],
+     [
+      1.2,
+      101.3,
+      2,
+      102.1
+     ],
+     [
+      1.3,
+      101.5,
+      3,
+      102.2
+     ],
+     [
+      101.5,
+      201.6,
+      2,
+      202.5
+     ],
+     [
+      101.5,
+      201.7,
+      0,
+      202.5
+     ],
+     [
+      101.5,
+      201.6,
+      1,
+      202.6
+     ],
+     [
+      101.6,
+      201.7,
+      3,
+      202.6
+     ]
+    ],
+    "says": "Four rooms, four letters at once. That is the usual way of PHP: the setting “processes”."
+   }
+  ]
+ }
+}
