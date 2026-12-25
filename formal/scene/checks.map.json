@@ -43,5 +43,10 @@
  "RL-1": "router",
  "RL-2": "router",
  "RL-3": "router",
- "RL-4": "router"
+ "RL-4": "router",
+ "CF-1": "main>conf",
+ "CF-2": "main>conf",
+ "CF-3": "ctl>router",
+ "CF-4": "router",
+ "CF-5": "ops>ctl"
 }
