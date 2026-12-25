@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76",
- "model": "69db05a1cc",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d",
+ "model": "be47d51f2d",
  "date": "2026-12-25",
  "rows": [
   {
@@ -506,6 +506,54 @@
    "property": "At the end no request waits with its ACK for a worker that is gone",
    "invariant": "NoStuckAcked",
    "code": "f4c3d9de9"
+  },
+  {
+   "id": "SR-1",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "An answered start leaves no live child that no request can reach, and \"max\": 1 holds over repeated starts",
+   "invariant": "NoUnreachableLiveProcess, ProcessBound",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-2",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "Every start is answered once, and in the end",
+   "invariant": "AnsweredOnce, AllDone",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-3",
+   "at": "router",
+   "status": "closed",
+   "property": "A refusal that is not from the router, or a late refusal for a reused stream, kills no child",
+   "invariant": "NoForeignKill, NoStaleKill",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-4",
+   "at": "main>proto",
+   "status": "open",
+   "property": "The start ends when there are no sender credentials",
+   "invariant": "AllDone",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-5",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "The death of the starter answers its start with an error",
+   "invariant": "AllDone",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "SR-6",
+   "at": "router",
+   "status": "open",
+   "property": "An undeliverable refusal is answered by the router and the child stays",
+   "invariant": "NoUnreachableLiveProcess",
+   "code": "5e2df4d"
   }
  ]
 }

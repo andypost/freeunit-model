@@ -61,5 +61,11 @@
  "ST-2": "router",
  "ST-3": "main>proto",
  "ST-4": "main>proto",
- "RP-4": "router"
+ "RP-4": "router",
+ "SR-1": "main>proto",
+ "SR-2": "main>proto",
+ "SR-3": "router",
+ "SR-4": "main>proto",
+ "SR-5": "main>proto",
+ "SR-6": "router"
 }
