@@ -11,7 +11,7 @@
   const still_ = await fetch('data/still.json').then(r => r.json()).catch(() => ({wide: {w: 1600, h: 1200, at: {}}, square: {w: 900, h: 900, at: {}}}));
   city = Houses.join(city, Flags.trying); Houses.stand(still_, city);   /* the houses of ../houses, with those on trial that this visitor asked for */
   const all = [...city.people, ...city.places], by = Object.fromEntries(all.map(p => [p.id, p]));
-  const state = p => p.link || p.book || p.crew || p.bot || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
+  const state = p => p.link || p.book || p.crew || p.bot || p.yard || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
   const GROUPS = {open: 'Open to everyone', shut: 'Not open to visitors yet', none: 'No page yet'};
   const nameOf = p => typeof p.name === 'string' ? T(p.name) : p.name[I18N.code] || p.name.en;
   let chosen = null;
@@ -160,6 +160,7 @@
       if (!langs.includes(I18N.code)) box.append(el('p', 'small', T('Languages: {list}', {list: langs.join(', ')})));
     } else if (p.crew) box.append(boardOf(p));
     else if (p.bot) box.append(...agentOf(p));
+    else if (p.yard && yard) box.append(yard.card());
     else if (p.book) box.append(bookOf(p));
     else if (!p.pages.length) box.append(el('p', 'small', T('There is nowhere to go in yet.')));
     d.append(box);
@@ -295,7 +296,7 @@
   let look = null, back = 0;
   function lookAt(what, ms = 3600) { if (!world) return; look = what; dirty = true; clearTimeout(back); back = setTimeout(() => { look = null; dirty = true; }, ms); }
 
-  function choose(id, scroll) {
+  function choose(id, scroll) { if (yard) yard.opened(id === 'yard');
     chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
     $('whole').hidden = !id || !world && id !== 'bots'; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
     if (atTable()) ask(); if (id && scroll) show(id);
@@ -310,6 +311,7 @@
   function redraw() { dirty = true; if (flat()) queueMicrotask(names); }
   try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
   catch (e) { console.warn(e); world = folk = null; }
+  const yard = by.yard ? YardPlug({T, el, code: () => I18N.code, folk, world, bubble: bubbleAt, redraw, calm: still}) : null;   /* ../yard */
   $('view').addEventListener('webglcontextlost', redraw);   /* after the world has heard of it: the still picture takes over at once */
   /* on the board, when one stands in front of it: the name, how it stands with the bot, the marks and the number of those that found no room; under the bot the job itself, in Russian as on the desk, elsewhere or without a job what it is good at. That a job was sent back stands only in the card.
      The card says the same to a reader aloud. The scene draws the marks itself; over the still picture they lie as large as there, where one step from board to board is 2.2 */
@@ -400,7 +402,7 @@
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
     const first = chosen || greet && 'courier'; for (const p of first ? [by[first], ...order.filter(p => p.id !== first)] : order) if (chosen && p.id !== chosen && !flat() || !put(p, false)) put(p, true);
   }
-  function frame() { folk.draw(S, clock, still.matches); world.update(S, clock, still.matches); room(); world.render(); names(); }
+  function frame() { folk.draw(S, clock, still.matches); if (yard) yard.draw(clock); world.update(S, clock, still.matches); room(); world.render(); names(); }
   function loop(now) {
     raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (!still.matches) clock += dt;
     const moves = aim(still.matches ? 1 : 1 - Math.exp(-dt * 3.5)) || dirty;
