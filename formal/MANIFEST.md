@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `c2190b95ad`
+Model tree: `6e22c21ff3`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -98,6 +98,10 @@ header names it.
 | PM-8 | unknown | The change of PM-7 keeps the order of late marks, and the reader does not wait for ever | `MarkOrder`, deadlock | `FreeUnitPortMark_toomany_takeover.cfg`, `FreeUnitPortMark_suspfail_takeover.cfg` | `0ae73b76` | `nxt_port_queue_read_handler` | as PM-5, with ReaderFix `"takeover"` | `FreeUnitPortMark_toomany_neg.cfg` fails `MarkOrder`; `FreeUnitPortMark_toomany_base.cfg` and `FreeUnitPortMark_suspfail_base.cfg` deadlock | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | ID-4 | unknown | The ACK of a request that a process took before it read the QUIT of the idle timer finds the port of the process | `AckFindsPort` | `FreeUnitIdle.cfg` | `f4c3d9de9` | `nxt_router_app_idle_quit`, `nxt_router_req_headers_ack_handler`, `nxt_router_adjust_idle_timer` | as ID-1; the QUIT of the idle timer is graceful and the port stays in app->port_hash until the process exits (6c4bd867, 91d50b8e); the QUIT with no parameter comes only to a port with no active request; a first QUIT that goes out with no parameter is not in the model | `FreeUnitIdle_stop_before.cfg` (StopKeeps FALSE, the stop before 6c4bd867) fails `AckFindsPort` | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
 | ID-5 | unknown | A port that the idle timer stopped, or that left the application, is in no idle list again | `ReapedStaysOut` | `FreeUnitIdle.cfg` | `f4c3d9de9` | `nxt_router_app_port_idle`, `nxt_router_app_quit_expire`, `nxt_router_app_normal_quit` | as ID-4 | `FreeUnitIdle_noquittest.cfg` (IdleTestsQuit FALSE: no quit_sent test in nxt_router_app_port_idle()) fails `ReapedStaysOut` | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
+| PL-1 | unknown | rt->ports has no entry of a freed port | `NoStaleEntry` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_router_free_app`, `nxt_runtime_port_remove`, `nxt_port_use` | one process with a main port and a context port; one holder of each port at most; one engine that writes; the exit handles the two ports in two steps, each other action is atomic; a drop on another thread releases at once; the lookup that reads a stale entry (a later process with the same pid) is not in the model | `FreeUnitPortLife_stale.cfg` (FreeRemoves FALSE, the code before 7115a2a6 of freeunit#1145) fails `NoStaleEntry` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| PL-2 | unknown | A port that has a holder is not freed | `HolderKeeps` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_router_free_app`, `nxt_runtime_port_remove`, `nxt_process_close_ports` | as PL-1; a holder at the free of the application is a message that waits for the socket | `FreeUnitPortLife_holder.cfg` (FreeRemoves FALSE) fails `HolderKeeps` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| PL-3 | unknown | An engine that holds a port writes to a mapped queue and an open descriptor | `WriteOnLive` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_close`, `nxt_port_use`, `nxt_port_socket_write2` | as PL-1; a write is two steps: the engine reads the queue address and the descriptor, then it uses them | `FreeUnitPortLife_unmapped.cfg` (CloseKeeps FALSE, the code before 4142fd5e of freeunit#1169) fails `WriteOnLive` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| PL-4 | unknown | The count of a port is the number of its references, a freed port is in no table, and the ports are freed at the end | `RefsMatch`, `FreedIsOut`, `NoLeak` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_use`, `nxt_runtime_port_add`, `nxt_router_app_port_close` | as PL-1 | none; the mutant configurations do not check these properties | open | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
 
 ## TLC results of 2026-12-22
 
@@ -267,3 +271,16 @@ TLC 2026.12.16, `-workers 1`, the Idle configurations at model commit
 | `FreeUnitIdle_noquittest.cfg` | violates `ReapedStaysOut` |
 
 `FreeUnitIdle_master.cfg` is still master: freeunit#1013 is open.
+
+## TLC results of 2026-12-23, PortLife
+
+TLC 2026.12.16, `-workers 1`, the PortLife configurations at model commit
+`28ab684613`. FreeUnitPortLife is new. It has the port lifetime fixes of
+freeunit#1145 (7115a2a6) and freeunit#1169 (4142fd5e).
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitPortLife.cfg` | no error (72 states) |
+| `FreeUnitPortLife_stale.cfg` | violates `NoStaleEntry` |
+| `FreeUnitPortLife_holder.cfg` | violates `HolderKeeps` |
+| `FreeUnitPortLife_unmapped.cfg` | violates `WriteOnLive` |
