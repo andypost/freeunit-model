@@ -7,7 +7,7 @@ and fairness assumptions in that model.
 ## C revision
 
 The specifications cite FreeUnit master [`f4c3d9de9`](https://github.com/freeunitorg/freeunit/tree/f4c3d9de9) (2026-12-23),
-except these: FreeUnitPortMark and FreeUnitIdle cite [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d5);
+except these: FreeUnitPortMark cites [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d5);
 FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
 `0ae73b76`; see their sections.
 
