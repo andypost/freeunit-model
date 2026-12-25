@@ -14,6 +14,11 @@ directory instead, for a model that is not committed yet.
 TLC comes from $TLA2TOOLS (the path of tla2tools.jar), Java from $TLARUN_JAVA
 or the PATH.  A run has limits of memory (--mem, MB), time (--time, seconds)
 and disk (--disk, MB), and only one run goes at a time: a second one waits.
+With --container NAME (or $TLARUN_CONTAINER) Java runs in a docker container
+that stays up between runs: docker exec, no Java on the host.  The container
+is made on the first run from $TLARUN_IMAGE (default eclipse-temurin:21-jre),
+with no network and no capabilities.  `docker rm -f NAME` removes it.
+
 The scratch files are under ~/.cache/tlarun, not in /tmp, which may be RAM.  bubblewrap, if installed, takes away the network
 and the write access to everything but the scratch directory.
 
@@ -147,6 +152,35 @@ def sandbox(work):
     return cmd if probe.returncode == 0 else []
 
 
+def docker(*args):
+    return subprocess.run(["docker"] + list(args), capture_output=True,
+                          text=True)
+
+
+def warm(name):
+    """Start the container, or make it on the first use."""
+    p = docker("inspect", "-f", "{{.State.Running}}", name)
+    if p.returncode != 0:
+        image = os.environ.get("TLARUN_IMAGE") or "eclipse-temurin:21-jre"
+        p = docker("run", "-d", "--name", name, "--network", "none",
+                   "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL",
+                   "--security-opt", "no-new-privileges", "--memory", "4g",
+                   "--user", "%d:%d" % (os.getuid(), os.getgid()),
+                   "-v", "%s:%s" % (cache_dir(), cache_dir()),
+                   image, "sleep", "infinity")
+    elif p.stdout.strip() != "true":
+        p = docker("start", name)
+    if p.returncode != 0:
+        fail("docker: " + p.stderr[:200])
+
+
+def container_rss(name):
+    """Resident memory of the processes of the container in MB."""
+    p = docker("top", name, "-eo", "pid,rss")
+    return sum(int(f[1]) for f in (x.split() for x in p.stdout.splitlines()[1:])
+               if len(f) == 2) // 1024
+
+
 def parse(out, rc):
     r = {"result": "error", "violated": None}
     m = re.findall(r"([\d,]+) states generated.*?([\d,]+) distinct states "
@@ -196,12 +230,19 @@ def run_one(args, src, cfg, mod):
         # The jar may lie under /tmp, which the sandbox hides.
         shutil.copy(jar, os.path.join(work, "tla2tools.jar"))
         heap = max(args.mem - 256, 128) * 2 // 3
-        cmd = sandbox(work)
-        boxed = bool(cmd)
-        java = os.environ.get("TLARUN_JAVA") or shutil.which("java")
-        if not java:
-            fail("no java: set TLARUN_JAVA")
-        cmd += [os.path.realpath(java), "-XX:+UseParallelGC", "-Xss8m", "-Xmx%dm" % heap,
+        box = args.container
+        if box:
+            warm(box)
+            cmd = ["docker", "exec", "-w", work, box, "java"]
+            boxed = True
+        else:
+            java = os.environ.get("TLARUN_JAVA") or shutil.which("java")
+            if not java:
+                fail("no java: set TLARUN_JAVA or use --container")
+            cmd = sandbox(work)
+            boxed = bool(cmd)
+            cmd += [os.path.realpath(java)]
+        cmd += ["-XX:+UseParallelGC", "-Xss8m", "-Xmx%dm" % heap,
                 "-XX:MaxDirectMemorySize=%dm" % max(heap // 2, 64),
                 "-Djava.io.tmpdir=" + work, "-cp", "tla2tools.jar", "tlc2.TLC",
                 "-workers", str(args.workers), "-metadir",
@@ -218,7 +259,7 @@ def run_one(args, src, cfg, mod):
                                  start_new_session=True)
             try:
                 while p.poll() is None:
-                    rss = group_rss(p.pid)
+                    rss = container_rss(box) if box else group_rss(p.pid)
                     peak = max(peak, rss)
                     if rss > args.mem:
                         limit = "memory"
@@ -233,6 +274,9 @@ def run_one(args, src, cfg, mod):
                     time.sleep(0.1)
             finally:
                 if p.poll() is None:
+                    # Killing docker exec leaves Java running inside.
+                    if box:
+                        docker("kill", box)
                     os.killpg(p.pid, signal.SIGKILL)
                 p.wait()
         seconds = round(time.monotonic() - start, 1)
@@ -272,8 +316,13 @@ def main():
     ap.add_argument("--disk", type=int, default=4096, help="MB (default 4096)")
     ap.add_argument("--workers", type=int,
                     default=max((os.cpu_count() or 2) // 2, 1))
+    ap.add_argument("--container", default=os.environ.get("TLARUN_CONTAINER"),
+                    help="run Java in this docker container")
     ap.add_argument("--log", help="copy the TLC output to this file")
     args = ap.parse_args()
+    if args.container and not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                                       args.container):
+        fail("bad container name")
 
     with tempfile.TemporaryDirectory(prefix="tlarun-src-") as src:
         label = fetch_source(args, src)
