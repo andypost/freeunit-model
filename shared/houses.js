@@ -7,15 +7,19 @@ const Houses = (() => {
     return {...city, places: [...city.places.map(p => next.find(n => n.id === p.id) || p), ...next.filter(p => p.fresh)], phrases: {...city.phrases, ...said}};
   }
   /* ---- the flat picture: a house that the still picture does not show yet is painted over it, by the camera that made the picture ---- */
-  const floor = p => p.up || .06, canvases = new Map(); let layers = [], shown = null;
+  const bulbs = []; const floor = p => p.up || .06, canvases = new Map(); let layers = [], shown = null;
   function stand(still, city) {
     layers = Object.entries(city.camera || {}).map(([k, cam]) => {
       const s = still[k], list = city.places.filter(p => p.figure && (p.trial || !s.at[p.id]));
       for (const p of list) s.at[p.id] = Figure.project([p.at[0], floor(p) + p.figure.tall, p.at[1]], cam).slice(0, 2).map(Math.round); return {s, cam, list};
-    }).filter(l => l.list.length); return still;
+    }).filter(l => l.list.length);
+    /* the lamp of an agent's house: its place in every picture, so that it can burn there as well */
+    for (const p of city.places) if (p.spots) { const a = turn(p), [x, y, z] = p.spots.lamp; bulbs.push({p, at: new Map(Object.entries(city.camera || {}).map(([k, cam]) => [still[k], Figure.project([p.at[0] + x * Math.cos(a) + z * Math.sin(a), floor(p) + y, p.at[1] + z * Math.cos(a) - x * Math.sin(a)], cam)]))}); }
+    return still;
   }
   /* v: what page.js calls picture(), or a falsy value when 3D is on */
-  function lay(v, stage) {
+  function lay(v, stage, first) {
+    for (const b of bulbs) { const q = v && !v.near && b.at.get(v.s); if (!q) { if (b.i) b.i.hidden = true; continue; } if (!b.i) { b.i = document.createElement('i'); b.i.className = 'bulb'; b.i.setAttribute('aria-hidden', 'true'); stage.querySelector('canvas').after(b.i); } b.i.hidden = false; const w = first(b.p.bot), c = Play.shine(b.p.glow, w); b.i.dataset.on = c ? Play.stands(w) : ''; b.i.style.setProperty('--c', c || '#31504d'); b.i.style.transform = `translate(${v.x0 + q[0] * v.k}px,${v.y0 + q[1] * v.k}px) translate(-50%,-50%)`; }
     const l = v && !v.near && layers.find(l => l.s === v.s) || null; if (l && !canvases.has(l)) {
       const c = document.createElement('canvas'); c.className = 'houses'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = `inset:0 auto auto 0;width:${l.s.w}px;height:${l.s.h}px;opacity:1;transform-origin:0 0;pointer-events:none`;
       Figure.paint(c, l.list.map(p => ({figure: p.figure, at: [p.at[0], floor(p), p.at[1]], ry: turn(p)})), l.cam); stage.querySelector('canvas').after(c); canvases.set(l, c);

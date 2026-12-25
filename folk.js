@@ -96,14 +96,15 @@ function buildFolk(world, city) {
     bots.forEach((x, k) => { x.o = put(f.body, m => { x.suit(m, x.id); x.head(m); }, boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tags = [[3.96, -1.08], [3.48, -1.08], [2.6, -1.06], [2.02, -1.06, .74], [-.32, 1.5]].map(([y, z, aside = 0]) => { const t = new T3.Object3D(); t.position.set(boardAt(k) + aside, y, z); f.body.add(t); return t; }); });
     const h = halo(0xffc45a, 9, .5); h.position.set(0, 1, -.4); g.add(h);
   }
-  /* an agent that lives in the town: the same figure as before the board, on its own plot, with its sign on the plate there */
-  function settle(f, id) { const x = bots.find(b => b.id === id); put(f.body, m => badge(m, id, .8, 1.72, -.52, .4)); x.out = put(f.body, m => { x.suit(m, id); x.head(m); }, -.45, .08, .15); x.out.scale.setScalar(1.12); }
+  /* an agent that lives in the town: the same figure as before the board, beside its own house, with its sign on the wall; the lamp of the house burns when something lies on its table and blinks when we wait for its answer */
+  function settle(f, {bot: id, glow, spots: {stand, sign, lamp}}) { const x = bots.find(b => b.id === id); put(f.body, m => badge(m, id, ...sign)); x.out = put(f.body, m => { x.suit(m, id); x.head(m); }, stand[0], .02, stand[1]);
+    x.colors = glow; x.lamp = new T3.Mesh(new T3.SphereGeometry(lamp[3], 14, 10), new T3.MeshBasicMaterial()); x.halo = halo(0xffffff, 1.9, .95); for (const o of [x.lamp, x.halo]) { o.position.set(...lamp); f.body.add(o); } }
   const folk = {}, hit = [], hot = [];
   for (const p of [...city.people, ...city.places]) {
     const g = new T3.Group(), body = new T3.Group(), up = p.up || 0; g.position.set(p.at[0], up || .06, p.at[1]); g.add(body); scene.add(g);
     const f = folk[p.id] = {g, body, p, tall: 2.5, turn: .25 - p.at[0] * .02};
     if (p.crew) crew(f, g, p);
-    else if (p.figure) { put(body, m => Figure.mesh(m, p.figure)); f.tall = p.figure.tall; if (p.bot) settle(f, p.bot); }   /* a house of ../houses */
+    else if (p.figure) { put(body, m => Figure.mesh(m, p.figure)); f.tall = p.figure.tall; if (p.bot) settle(f, p); }   /* a house of ../houses */
     else if (p.id === 'router') f.tall = 6.2;             /* the room itself stands in world.js */
     else if (p.id === 'elder') {                          /* circle, triangle and square */
       put(body, m => { m.box(1, .9, .8, 0x2c5f9e, 0, .45, 0, {b: .05}); m.cone(.75, 1, 4, C.gold, 0, 1.35, 0, {ry: Math.PI / 4}); m.ball(.42, C.red, 0, 2.05, 0, {}, 2); for (const s of [-.14, .14]) m.box(.08, .11, .05, C.dark, s, 2.1, .4); }); f.tall = 3;
@@ -171,7 +172,7 @@ function buildFolk(world, city) {
     /* how a bot stands is how it stands with it: it looks at the board when a job lies ready, nods over one it took, sways while an answer is due, looks round for the one who checks, dozes without data. When something changed, it hops once. */
     bots.forEach((x, k) => { const w = (x.cells || [])[0], t = calm ? 0 : clock + k * 1.7, sin = Math.sin; if (x.news) { x.news = false; x.hop = clock + k * .12; } const q = calm ? 1 : (clock - x.hop) / .8, hop = q > 0 && q < 1 ? sin(q * Math.PI) : 0;
       const [rx, ry, rz] = w === 'taken' ? [.05 + sin(t * 1.6) * .05, 0, 0] : w === 'asked' ? [0, 0, sin(t) * .08] : w === 'job' ? [0, .7 + sin(t * .7) * .1, 0] : w === 'sent' ? [0, sin(t * .6) * .3, 0] : w === 'none' ? [.1, 0, .14] : [0, sin(t * .4) * .1, 0];
-      x.o.position.y = hop * .5; x.o.rotation.set(rx, -boardAt(k) * .04 + ry, rz); if (x.out) { x.out.position.y = .08 + hop * .5; x.out.rotation.set(rx, ry, rz); } if (x.marks) x.marks.children.forEach(o => o.scale.setScalar(o.userData.size * (1 + hop * .3))); });
+      x.o.position.y = hop * .5; x.o.rotation.set(rx, -boardAt(k) * .04 + ry, rz); if (x.out) { x.out.position.y = .02 + hop * .5; x.out.rotation.set(rx, ry, rz); } if (x.lamp) { const c = Play.shine(x.colors, w), on = c && !(w === 'asked' && sin(t * 4) > .4); x.lamp.material.color.set(on ? c : '#31504d'); x.halo.visible = !!on; if (on) x.halo.material.color.set(c); } if (x.marks) x.marks.children.forEach(o => o.scale.setScalar(o.userData.size * (1 + hop * .3))); });
     ring.visible = !!chosen && !folk[chosen].p.crew; if (ring.visible) { const c = folk[chosen].g.position; ring.position.set(c.x, c.y + .12, c.z); ring.scale.setScalar(LOOK[chosen] || chosen === 'elder' || chosen === 'courier' ? 1 : folk[chosen].p.book ? 3.4 : 1.5); }
   }
   /* the first walk: a garland of small lights from stop to stop */
@@ -187,7 +188,7 @@ function buildFolk(world, city) {
   const poke = id => { folk[id].touched = clockNow; };
   function light(seen, found, all) { for (const id in lamps) { const on = seen.has(id), l = lamps[id]; l.ball.material = on ? lit : dark; l.glow.visible = on; } hang(found); crown.visible = all; }
   const place = new T3.Vector3();
-  return {draw, path, poke, light, hand: (id, cells) => hand(id, cells), marks: () => bots.map(x => (x.cells || []).join(' ')), home: () => bots.filter(x => x.out && x.out.position.y > 0).map(x => [x.id, ...(x.cells || [])].join(' ')), pose: () => bots.map(({o}) => [o.position.y, o.rotation.x, o.rotation.y, o.rotation.z].map(q => +q.toFixed(3))), host: on => { host = on; }, bots: () => [0, 1, 2, 3, 4].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
+  return {draw, path, poke, light, hand: (id, cells) => hand(id, cells), marks: () => bots.map(x => (x.cells || []).join(' ')), home: () => bots.filter(x => x.out && x.out.position.y > 0).map(x => [x.id, ...(x.cells || []), x.halo.visible ? '#' + x.lamp.material.color.getHexString() : 'dark'].join(' ')), pose: () => bots.map(({o}) => [o.position.y, o.rotation.x, o.rotation.y, o.rotation.z].map(q => +q.toFixed(3))), host: on => { host = on; }, bots: () => [0, 1, 2, 3, 4].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
     /* the id of a resident, 'toy:<number>', 'tree' or null */
     pick: (x, y) => { ray.setFromCamera({x, y}, world.camera); const h = ray.intersectObjects([...hit, ...toys.map(t => t.grip), trunk]).map(h => h.object.userData.id); return h.find(id => id !== 'tree') || h[0] || null; }};
 }

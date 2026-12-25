@@ -86,7 +86,7 @@
   /* ---- the board of the bots: the titles of their jobs, read from the desk while the card is open, at most once a minute ---- */
   const crew = by.bots ? by.bots.crew : [], jobs = {}; let askedAt = 0, bot = null;
   function boardOf(p, one) {
-    const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, one ? T('Open the table of this bot, and the lamp of this place lights up.') : T('Open one of the bots, and the lamp of this place lights up.')));
+    const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, one ? T('Open the table of this bot or answer its question, and the lamp of this place lights up.') : T('Open one of the bots, and the lamp of this place lights up.')));
     for (const c of p.crew) {
       const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
       s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); redraw(); }); box.append(d);
@@ -97,7 +97,13 @@
     box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
   }
   /* an agent that lives in the town: who thinks for it, and its table, the same as on the board */
-  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [row, boardOf({id: p.id, crew: [c]}, true)]; }
+  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [taskOf(p), row, boardOf({id: p.id, crew: [c]}, true)]; }
+  /* the one question of a house: three answers, the right one gets a stamp and says why */
+  function taskOf({id, task}) {
+    const f = el('fieldset', 'task'), said = el('p', 'said'); said.setAttribute('role', 'status'); f.append(el('legend', '', T(task.ask)));
+    task.options.forEach((o, k) => { const b = btn(T(o), false, () => { const ok = k === task.right; b.classList.add(ok ? 'yes' : 'no'); if (ok) { f.classList.add('done'); if (!seen.has(id)) mark(id); } said.replaceChildren(...(ok ? [el('b', 'stamp', T('Checked')), ' ' + T(task.why)] : [T('Not this one. Read the question once more.')])); }); b.dataset.k = k; f.append(b); });
+    f.append(said); return f;
+  }
   /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
   const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
   /* the marks over a bot, one for every job in hand and four at most; a cup for a bot with nothing to do, and an own mark where the desk is silent, also when older data is there */
@@ -130,11 +136,13 @@
   const word = id => jobs[id] === undefined ? '' : !jobs[id] || jobs[id].old ? 'none' : Object.keys(STAND).find(k => jobs[id].hand.some(x => x.state === k)) || 'free';
   const atTable = () => chosen && (chosen === 'bots' || by[chosen].bot);
   async function ask() {
-    board(); if (!atTable() || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
-    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); if (j.name !== c.id) throw new Error(c.id + ': not its page'); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
-      if (j.job && j.title && !hand.some(x => x.job === j.job)) hand.push({job: j.job, title: j.title, state: 'job', again: done.some(x => x.state !== 'accepted' && x.title === j.title)}); jobs[c.id] = {hand: hand.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), next: list(j.next).slice(0, 3), done}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }));
-    board(); redraw();
+    board(); if (!atTable() || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now();
+    await Promise.all(crew.map(fetched)); board(); redraw();
   }
+  async function fetched(c) { const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : []; try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); if (j.name !== c.id) throw new Error(c.id + ': not its page'); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
+      if (j.job && j.title && !hand.some(x => x.job === j.job)) hand.push({job: j.job, title: j.title, state: 'job', again: done.some(x => x.state !== 'accepted' && x.title === j.title)}); jobs[c.id] = {hand: hand.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), next: list(j.next).slice(0, 3), done}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }
+  /* the lamps of the agents' houses: read once when the map opens, later with the board */
+  Promise.all(crew.filter(c => all.some(p => p.bot === c.id)).map(fetched)).then(l => { if (l.length) { board(); redraw(); } });
   if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', ask); }
 
   /* ---- the panel: everything the map shows, also as text ---- */
@@ -380,7 +388,7 @@
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const v = flat() && picture(); Houses.lay(v, $('stage')); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
+    const v = flat() && picture(); Houses.lay(v, $('stage'), id => cells(id)[0]); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
     const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
     const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
     tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;
