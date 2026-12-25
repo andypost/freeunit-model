@@ -42,7 +42,7 @@ VERSION = re.compile(r'\d+\.\d+\.\d+')
 MILESTONE = re.compile(r'\d+\.\d+(\.\d+)?')
 # A title that matches is dropped, as if an outsider wrote it.
 PRIVATE = re.compile(
-    r'[\w.%+-]+@[\w-]+\.\w+|\b(?:\d{1,3}\.){3}\d{1,3}\b|/home/|/Users/'
+    r'[\w.%+-]+@(?:[\w-]+\.)+[a-z]{2,}|\b(?:\d{1,3}\.){3}\d{1,3}\b|/home/|/Users/'
     r'|claude\.ai/|GHSA-|\bgh[pousr]_\w{20}|\.(?:lan|internal|intranet)\b', re.I)
 
 TIME = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ')
@@ -171,7 +171,8 @@ def collect(args):
     raw['issues'] = {m['title']: [] for m in raw['milestones']}
     raw['unsorted'] = []
     for i in gh_all(f'{server}/issues?state=open'):
-        home = raw['issues'][i['milestone']['title']] if i['milestone'] else raw['unsorted']
+        # An open item in a closed milestone waits for a version again.
+        home = raw['issues'].get((i['milestone'] or {}).get('title'), raw['unsorted'])
         home.append({**pick(i, 'number', 'title', 'html_url'), 'login': i['user']['login'],
                      'pull': 'pull_request' in i, 'draft': bool(i.get('draft'))})
     raw['merged'] = [

@@ -134,6 +134,12 @@ def test_title_is_withheld(raw, title, login):
     assert title not in sp.render(s)
 
 
+def test_version_after_an_at_sign_is_no_address():
+    title = 'wasm: support WASI 0.3 (wasi:http@0.3.0)'
+    assert sp.title_of(item(1, title)) == title
+    assert sp.title_of(item(1, 'mail to a.b@mail.example.org')) is None
+
+
 def test_title_cannot_add_markup(raw):
     raw['issues']['1.37.11'] = [item(7, 'a | b <script>x</script> [l](u)\n| new')]
     line = next(x for x in sp.render(sp.reduce(raw)).splitlines() if x.startswith('| [7]'))
@@ -167,3 +173,28 @@ def test_outside_titles_have_a_file_of_their_own(raw):
     raw['unsorted'] = [item(108, 'by  an\noutsider', 'someone'), item(109, 'ours'),
                        item(110, 'see /home/someone', 'someone')]
     assert sp.outside_titles(raw, sp.reduce(raw)) == {'108': 'by an outsider'}
+
+
+def test_open_item_of_a_closed_milestone_is_unsorted(monkeypatch, tmp_path):
+    class Collected(Exception):
+        pass
+
+    def api(path, key=None):
+        if '/milestones' in path:
+            return [milestone('1.37.11', '2026-12-31T00:00:00Z')]
+        if '/issues' in path:
+            return [{'number': n, 'title': 'x', 'html_url': f'{GH}/issues/{n}',
+                     'user': {'login': 'andypost'}, 'milestone': m and {'title': m}}
+                    for n, m in ((1, '1.37.11'), (2, '1.37.10'), (3, None))]
+        return []
+
+    def stop(milestones):
+        raise Collected
+
+    monkeypatch.setattr(sp, 'gh_all', api)
+    monkeypatch.setattr(sp, 'next_milestone', stop)
+    with pytest.raises(Collected) as caught:
+        sp.collect(types.SimpleNamespace(output=tmp_path / 'raw.json'))
+    raw = caught.traceback[1].frame.f_locals['raw']
+    assert [i['number'] for i in raw['issues']['1.37.11']] == [1]
+    assert [i['number'] for i in raw['unsorted']] == [2, 3]
