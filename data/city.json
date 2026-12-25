@@ -1104,6 +1104,7 @@
     {
      "id": "dot",
      "name": "Dot",
+     "model": "Dot",
      "role": "code and tests",
      "color": "#2fa7c9",
      "does": "Reads code and tests line by line, and asks the residents of the town whether they tell the truth"
@@ -1111,6 +1112,7 @@
     {
      "id": "muse",
      "name": "Muse",
+     "model": "Muse",
      "role": "models, town, documentation",
      "color": "#8a5cc2",
      "does": "Checks our models, walks through the town and reads the documentation with the eyes of a newcomer"
@@ -1118,6 +1120,7 @@
     {
      "id": "grok",
      "name": "Grok",
+     "model": "Grok",
      "role": "search on the web",
      "color": "#d9772f",
      "does": "Searches the web for what people say about FreeUnit"
@@ -1125,6 +1128,8 @@
     {
      "id": "hermes",
      "name": "Hermes",
+     "model": "DeepSeek",
+     "harness": "Hermes",
      "role": "text against code",
      "color": "#3f9a58",
      "does": "Compares what is written with the code",
@@ -1133,6 +1138,8 @@
     {
      "id": "dsh",
      "name": "DeepSeek (dsh)",
+     "model": "DeepSeek",
+     "harness": "dsh",
      "role": "thorough reviews",
      "color": "#8a5a3c",
      "does": "Digs deep: reviews changes and brings proof"
@@ -1140,6 +1147,8 @@
     {
      "id": "pi",
      "name": "Pi",
+     "model": "Nemotron",
+     "harness": "Pi",
      "role": "pages against code",
      "color": "#c23b4e",
      "does": "New in the team: compares the pages with the code"

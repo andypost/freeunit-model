@@ -92,6 +92,7 @@
     }
     box.append(el('p', 'small', T('The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.')));
     if (I18N.code !== 'ru') box.append(el('p', 'small', T('The titles of the jobs are in Russian.')));
+    box.append(el('p', 'small', T('The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.')));
     box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
   }
   /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
@@ -105,6 +106,7 @@
     if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))] : []));
     if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); return [...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])];
   }
+  const made = c => c.harness ? [el('p', 'small', T('Model: {m}. Harness: {h}.', {m: c.model, h: c.harness}))] : [];   /* who thinks and where: the head and the suit of the figure */
   function board() {
     const box = document.querySelector('.crew'); if (!box) return;
     const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), all_ = crew.flatMap(c => [...(jobs[c.id] ? jobs[c.id].hand.map(x => x.state) : []), ...(word(c.id) === 'free' ? ['free'] : [])]);
@@ -112,7 +114,7 @@
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
     for (const c of crew) {
       const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
-      now.replaceChildren(...table(c)); work.replaceChildren();
+      now.replaceChildren(...table(c)); work.replaceChildren(...made(c));
       if (folk) folk.hand(c.id, cells(c.id));
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
       if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
@@ -305,7 +307,7 @@
   const column = e => { const r = $('stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = columns ? columns.top.findIndex((q, i) => Math.abs(x - q.x) < columns.step / 2 && y > q.y - columns.step && y < columns.foot[i].y + 24) : -1; return k < 0 ? null : crew[k].id; };
   function explain(step, read) {
     columns = read.length ? {step, top: read.slice(0, crew.length), foot: read.slice(-crew.length)} : null; const id = columns && (hovered || bot), k = crew.findIndex(c => c.id === id); tip.hidden = k < 0; if (k < 0) return;
-    const c = crew[k], key = JSON.stringify([id, jobs[id], I18N.code]); if (tip.dataset.key !== key) { tip.dataset.key = key; const role = el('p', '', T(c.role)); tip.replaceChildren(el('strong', '', c.name), role, ...table(c)); }
+    const c = crew[k], key = JSON.stringify([id, jobs[id], I18N.code]); if (tip.dataset.key !== key) { tip.dataset.key = key; const role = el('p', '', T(c.role)); tip.replaceChildren(el('strong', '', c.name), role, ...made(c), ...table(c)); }
     const q = columns.foot[k], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)))}px,${Math.round(Math.max(4, Math.min(size.h - h - 4, q.y - 10)))}px)`;
   }
   const point = id => { if (id === hovered) return; hovered = id; $('stage').style.cursor = id ? 'pointer' : ''; redraw(); };
@@ -376,7 +378,7 @@
     const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
     const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
     tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;
-      if (s.dataset.key !== key) { s.dataset.key = key; s.replaceChildren(...[TAGS[k](c, step < 84, unit)].flat().filter(Boolean)); s.classList.toggle('two', cells(c.id).length > 2); s.style.fontSize = k === 'marks' ? unit + 'px' : k === 'word' ? Math.min(12, step / 9.8) + 'px' : ''; s.style.maxWidth = k === 'role' ? Math.min(112, step - 4) + 'px' : ''; }
+      if (s.dataset.key !== key) { s.dataset.key = key; s.replaceChildren(...[TAGS[k](c, step < 84, unit)].flat().filter(Boolean)); s.classList.toggle('two', cells(c.id).length > 2); if (k === 'marks') { const is = String(cells(c.id)), was = s.dataset.cells; s.dataset.cells = is; if (was && was !== is) { s.classList.remove('news'); void s.offsetWidth; s.classList.add('news'); } } s.style.fontSize = k === 'marks' ? unit + 'px' : k === 'word' ? Math.min(12, step / 9.8) + 'px' : ''; s.style.maxWidth = k === 'role' ? Math.min(112, step - 4) + 'px' : ''; }
       s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,${k === 'role' ? '-14px' : '-50%'})`; });
     explain(step, read);
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
@@ -408,5 +410,5 @@
   window.__city = {touch, spot, stop() {}};
   if (!world) return;
   Object.assign(cam, goal()); go();
-  window.__city = {touch, spot, marks: folk.marks, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+  window.__city = {touch, spot, marks: folk.marks, pose: folk.pose, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
 })();

@@ -317,5 +317,7 @@
  "Busy": "Occupé",
  "Answer due": "Doit répondre",
  "Has a job": "Avec tâche",
- "In review": "En relecture"
+ "In review": "En relecture",
+ "Model: {m}. Harness: {h}.": "Modèle : {m}. Environnement : {h}.",
+ "The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.": "La tête d’une figure est le modèle, son costume le programme où il travaille, d’après le bot ou son programme."
 }
