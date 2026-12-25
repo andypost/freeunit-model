@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `be47d51f2d`
+Model tree: `789e43b600`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -115,6 +115,9 @@ header names it.
 | SR-4 | unknown | The start ends when there are no sender credentials | `AllDone` | `FreeUnitStartRefused_nocred.cfg` | `944a356d5` | `nxt_router_new_port_handler`, `nxt_port_process_ready_handler` | as SR-1, but Credentials FALSE (macOS) | none; the configuration fails `AllDone` on the pull request too: a known gap, not a mutant | open | [FreeUnitStartRefused.tla](tla/FreeUnitStartRefused.tla) header |
 | SR-5 | unknown | The death of the starter answers its start with an error | `AllDone` | `FreeUnitStartRefused_peer.cfg` | `5e2df4d` | `nxt_port_rpc_remove_peer`, `nxt_port_rpc_ex_set_peer` | as SR-1, but StarterCanDie TRUE; ProcessBound is not checked, the unreachable child holds the bound until it exits; UnreachableDies assumes that child eventually exits on its own, no mechanism in C guarantees it | `FreeUnitStartRefused_starterdies.cfg` (PeerRule FALSE) fails `AllDone` | closed | [README](README.md#a-start-whose-port-the-router-cannot-take) |
 | SR-6 | unknown | An undeliverable refusal is answered by the router and the child stays | `NoUnreachableLiveProcess` | `FreeUnitStartRefused_fallback.cfg` | `5e2df4d` | `nxt_router_new_port_handler` | as SR-1, but FallbackError TRUE (PR #1232 at c7f4de0f) | none; the configuration fails `NoUnreachableLiveProcess` on the pull request too: known, not a mutant | open | [README](README.md#a-start-whose-port-the-router-cannot-take) |
+| CT-1 | unknown | With no loss the controller sends the configuration once per router generation and the control API listens, in either arrival order and over a router restart | `ConfOncePerGen`, `NoConfWithoutBoth`, `AllDone` | `FreeUnitController.cfg` | `5e2df4d` | `nxt_controller_process_new_port_handler`, `nxt_controller_router_ready_handler`, `nxt_router_greet_controller` | cites master 5e2df4d, not the pin; 2 router generations; no loss; no duplicate; AllDone under weak fairness of Next | none | open | [README](README.md#the-controller-and-the-router-at-start) |
+| CT-2 | unknown | A lost port announcement or a lost PROCESS_READY does not leave the controller waiting for ever | `NoStuckHalf`, `AllDone` | `FreeUnitController_watchdog.cfg` | `5e2df4d` | `nxt_controller_process_new_port_handler`, `nxt_controller_router_ready_handler`, `nxt_port_send_new_port` | as CT-1, but a half can be lost; the watchdog fix re-asks and a re-asked half is not lost again (bounded loss); NoStuckHalf is not checked in the watchdog configuration, AllDone carries the row | `FreeUnitController_loss.cfg` (Loss TRUE, Watchdog FALSE, the current code) fails `NoStuckHalf` | closed | [README](README.md#the-controller-and-the-router-at-start) |
+| CT-3 | unknown | A duplicate half does not send the configuration twice | `ConfOncePerGen` | `FreeUnitController_dupguard.cfg` | `5e2df4d` | `nxt_controller_router_ready_handler`, `nxt_controller_send_current_conf` | as CT-1, but one duplicate half per generation; the guard fix drops the pending trigger | `FreeUnitController_duplicate.cfg` (Duplicate TRUE, DuplicateGuard FALSE; no current path produces a duplicate, this guards a future retransmit) fails `ConfOncePerGen` | closed | [README](README.md#the-controller-and-the-router-at-start) |
 
 ## TLC results of 2026-12-22
 

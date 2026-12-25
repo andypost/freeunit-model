@@ -67,5 +67,8 @@
  "SR-3": "router",
  "SR-4": "main>proto",
  "SR-5": "main>proto",
- "SR-6": "router"
+ "SR-6": "router",
+ "CT-1": "ctl>router",
+ "CT-2": "ctl>router",
+ "CT-3": "ctl>router"
 }

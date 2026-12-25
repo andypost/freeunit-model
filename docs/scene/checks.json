@@ -1,6 +1,6 @@
 {
  "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d",
- "model": "be47d51f2d",
+ "model": "789e43b600",
  "date": "2026-12-25",
  "rows": [
   {
@@ -553,6 +553,30 @@
    "status": "open",
    "property": "An undeliverable refusal is answered by the router and the child stays",
    "invariant": "NoUnreachableLiveProcess",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "CT-1",
+   "at": "ctl>router",
+   "status": "open",
+   "property": "With no loss the controller sends the configuration once per router generation and the control API listens, in either arrival order and over a router restart",
+   "invariant": "ConfOncePerGen, NoConfWithoutBoth, AllDone",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "CT-2",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "A lost port announcement or a lost PROCESS_READY does not leave the controller waiting for ever",
+   "invariant": "NoStuckHalf, AllDone",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "CT-3",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "A duplicate half does not send the configuration twice",
+   "invariant": "ConfOncePerGen",
    "code": "5e2df4d"
   }
  ]
