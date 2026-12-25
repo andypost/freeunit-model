@@ -160,3 +160,10 @@ def test_build_fills_the_committed_page(raw, tmp_path):
     assert (tmp_path / 'index.md').read_text(encoding='utf-8') == first
     assert '1.37.10' in first and 'no state data' not in first
     assert json.loads((tmp_path / 'state.json').read_text(encoding='utf-8'))['version'] == 1
+    assert json.loads((tmp_path / 'titles.json').read_text(encoding='utf-8'))['titles'] == {}
+
+
+def test_outside_titles_have_a_file_of_their_own(raw):
+    raw['unsorted'] = [item(108, 'by  an\noutsider', 'someone'), item(109, 'ours'),
+                       item(110, 'see /home/someone', 'someone')]
+    assert sp.outside_titles(raw, sp.reduce(raw)) == {'108': 'by an outsider'}
