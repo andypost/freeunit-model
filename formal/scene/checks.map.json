@@ -70,5 +70,8 @@
  "SR-6": "router",
  "CT-1": "ctl>router",
  "CT-2": "ctl>router",
- "CT-3": "ctl>router"
+ "CT-3": "ctl>router",
+ "HTTP-1": "router>world",
+ "HTTP-2": "router>world",
+ "HTTP-3": "router>world"
 }

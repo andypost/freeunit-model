@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `789e43b600`
+Model tree: `77332b45a3`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -118,6 +118,9 @@ header names it.
 | CT-1 | unknown | With no loss the controller sends the configuration once per router generation and the control API listens, in either arrival order and over a router restart | `ConfOncePerGen`, `NoConfWithoutBoth`, `AllDone` | `FreeUnitController.cfg` | `5e2df4d` | `nxt_controller_process_new_port_handler`, `nxt_controller_router_ready_handler`, `nxt_router_greet_controller` | cites master 5e2df4d, not the pin; 2 router generations; no loss; no duplicate; AllDone under weak fairness of Next | none | open | [README](README.md#the-controller-and-the-router-at-start) |
 | CT-2 | unknown | A lost port announcement or a lost PROCESS_READY does not leave the controller waiting for ever | `NoStuckHalf`, `AllDone` | `FreeUnitController_watchdog.cfg` | `5e2df4d` | `nxt_controller_process_new_port_handler`, `nxt_controller_router_ready_handler`, `nxt_port_send_new_port` | as CT-1, but a half can be lost; the watchdog fix re-asks and a re-asked half is not lost again (bounded loss); NoStuckHalf is not checked in the watchdog configuration, AllDone carries the row | `FreeUnitController_loss.cfg` (Loss TRUE, Watchdog FALSE, the current code) fails `NoStuckHalf` | closed | [README](README.md#the-controller-and-the-router-at-start) |
 | CT-3 | unknown | A duplicate half does not send the configuration twice | `ConfOncePerGen` | `FreeUnitController_dupguard.cfg` | `5e2df4d` | `nxt_controller_router_ready_handler`, `nxt_controller_send_current_conf` | as CT-1, but one duplicate half per generation; the guard fix drops the pending trigger | `FreeUnitController_duplicate.cfg` (Duplicate TRUE, DuplicateGuard FALSE; no current path produces a duplicate, this guards a future retransmit) fails `ConfOncePerGen` | closed | [README](README.md#the-controller-and-the-router-at-start) |
+| HTTP-1 | unknown | No request starts on a draining listener | `NoStartAfterDrain`, `DrainTerminates` | `FreeUnitHTTP_fix.cfg` | `5e2df4d` | `nxt_h1p_keepalive`, `nxt_h1p_conn_request_init` | cites master 5e2df4d, not the pin; one connection; at most 3 requests; fairness excludes the client sending | `FreeUnitHTTP_baseline.cfg` and `FreeUnitHTTP_only_backpressure.cfg` (DrainGuard FALSE, the current code) fail `NoStartAfterDrain` | closed | [README](README.md#http-router-protocol) |
+| HTTP-2 | unknown | The proxy write queue to a slow client stays bounded | `BoundedBuffer` | `FreeUnitHTTP_fix.cfg` | `5e2df4d` | `nxt_http_proxy_send_body` | as HTTP-1; at most 4 chunks; Bound 2 | `FreeUnitHTTP_baseline.cfg` and `FreeUnitHTTP_only_drainguard.cfg` (Backpressure FALSE, the current code) fail `BoundedBuffer` | closed | [README](README.md#http-router-protocol) |
+| HTTP-3 | unknown | Every request is answered once, keep-alive and the upgrade terminate HTTP cleanly | `AnsweredOnce`, `Progress` | `FreeUnitHTTP_fix.cfg` | `5e2df4d` | `nxt_h1p_keepalive` | as HTTP-1; one upgrade | none | open | [README](README.md#http-router-protocol) |
 
 ## TLC results of 2026-12-22
 
