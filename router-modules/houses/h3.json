@@ -1,0 +1,48 @@
+{
+ "format": "fu-house/1",
+ "id": "h3",
+ "version": 1,
+ "kind": "module",
+ "name": "HTTP/3",
+ "does": "Goes over QUIC and UDP. So far only a prototype without QUIC, so no browser can use it and it cannot be put in.",
+ "builds": {"release": "none", "static": "none", "files": "none"},
+ "facts": [{"say": "No build of today opens a UDP port for HTTP.", "src": "truth.json, field \"udp\""}],
+ "about": "Reads streams of QUIC. QPACK, its header parser, is like HPACK, but does not have to wait for other streams.",
+ "scene": {
+  "kind": "protocol",
+  "way": "ice",
+  "carrier": "sled",
+  "gate": "quic",
+  "streams": "together",
+  "loss": "own",
+  "entry": [
+   {"hot": ["client"], "say": "HTTP/3 needs no bridge. It goes over UDP, and QUIC gives every stream its own lane on the ice."},
+   {"at": ["Gate", -1], "hot": ["quic"], "say": "QUIC opens the encryption itself, so there is another gate here."}
+  ],
+  "handling": [{"at": ["Parse", 0], "hot": ["h3"], "say": "QPACK reads codes like HPACK does and fills the same common table."}],
+  "answer": [
+   {
+    "at": ["First", -2],
+    "hot": ["h3", "client"],
+    "say": "The answers go back, each stream on its own lane. Today this house is a cardboard model: a prototype without QUIC, no browser can use it."
+   }
+  ],
+  "wire": {
+   "hex": "01 19  0000 d1 d7 51 05 2f63616b65 50 0c 73686f702e6578616d706c65",
+   "note": "27 bytes. d1 means \"method: GET\", d7 means \"scheme: https\"."
+  }
+ },
+ "figure": {
+  "tall": 4,
+  "parts": [
+   ["box", [2.8, 2.3, 2.4], "#d8e4f4", [0, 1.15, 0]],
+   ["cone", [2.2, 1.2, 4], "#3f6fa8", [0, 2.9, 0]],
+   ["box", [0.8, 1.3, 0.1], "#5d3a22", [0, 0.65, 1.25]],
+   ["box", [0.5, 0.5, 0.1], "#ffcf70", [-0.95, 1.35, 1.25]],
+   ["box", [0.5, 0.5, 0.1], "#ffcf70", [0.95, 1.35, 1.25]],
+   ["box", [0.26, 0.26, 0.1], "#e0a52c", [-0.36, 1.95, 1.27]],
+   ["box", [0.26, 0.26, 0.1], "#3f8f5a", [0, 1.95, 1.27]],
+   ["box", [0.26, 0.26, 0.1], "#c8452f", [0.36, 1.95, 1.27]]
+  ]
+ }
+}

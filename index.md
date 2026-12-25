@@ -36,6 +36,7 @@ Five stops for a newcomer, no programming needed.
 - [Bug Catcher](bug-catcher/index.md): Takes a real fix out, runs the test and puts the fix back. So you see that the test catches the bug.
 - [Doubter](doubter/index.md): Takes what AI models said about the code in public reviews and shows the check that proved it right or wrong.
 - [Postwoman](postwoman/index.md): Sorts the newest open changes into boxes by the files they touch, whatever the title says.
+- [Three doors, one road](router-modules/index.md): Nobody in this room understands a letter. The servant only looks its address up in the book of rules, from the top, and the first rule that fits names the slot.
 - [FreeUnit in 3D](freeunit-3d/index.md): The whole server as clouds of light. The shape shows the role of each part.
 - [The first spell](first-spell/index.md): For newcomers: make a seal of your own, sign a letter and cast the first spell with a small practice model.
 - [Reading room](reading-room/index.md): Changes that wait for a reader. Read the text of one change and tell its author what is clear and what is not.

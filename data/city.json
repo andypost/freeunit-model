@@ -1159,7 +1159,21 @@
    "name": "Router",
    "home": "In the middle of the town",
    "does": "Nobody in this room understands a letter. The servant only looks its address up in the book of rules, from the top, and the first rule that fits names the slot.",
-   "pages": [],
+   "pages": [
+    {
+     "title": "Three doors, one road",
+     "url": "router-modules/index.html",
+     "open": true,
+     "langs": [
+      "en",
+      "ru",
+      "es",
+      "de",
+      "fr",
+      "uk"
+     ]
+    }
+   ],
    "book": {
     "rules": [
      {

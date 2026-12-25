@@ -1,0 +1,51 @@
+{
+ "format": "fu-house/1",
+ "id": "h1",
+ "version": 1,
+ "kind": "module",
+ "name": "HTTP/1",
+ "does": "Reads a request as plain text, line by line. It is always inside the server.",
+ "builds": {"release": "inside", "static": "inside", "files": "inside"},
+ "facts": [
+  {"say": "Without another choice a connection is HTTP/1.", "src": "freeunit#1200, src/nxt_http_conn.c: nxt_http_conn_protocol()"},
+  {"say": "HTTP/1 can be built as a file too, but only to check the border between it and the core.", "src": "freeunit#1175, option --http1-module"}
+ ],
+ "about": "Reads a request as plain text, line by line. One connection carries one request at a time. This works in every release today, inside the server.",
+ "scene": {
+  "kind": "protocol",
+  "way": "bridge",
+  "carrier": "walk",
+  "gate": "tls",
+  "streams": "one by one",
+  "loss": "all",
+  "entry": [
+   {"hot": ["client"], "say": "HTTP/1 is a letter in plain text. One connection is a narrow bridge for one request at a time."},
+   {"at": ["Gate", -1], "hot": ["tls"], "say": "The gate opens the TLS envelope. Without https the letter just walks through."}
+  ],
+  "handling": [{"at": ["Parse", -0.3], "hot": ["h1"], "say": "The parser reads the letter line by line and finds the names and the values."}],
+  "answer": [
+   {
+    "at": ["First", -1.8],
+    "hot": ["h1", "client"],
+    "say": "The answer comes back in parts. The next request stays at home until the last part has arrived."
+   },
+   {"at": ["Next", 0], "hot": ["client"], "say": "Only now the second request goes. That is why browsers open several HTTP/1 connections."}
+  ],
+  "end": ["Next", 6],
+  "wire": {"text": "GET /cake HTTP/1.1\r\nHost: shop.example\r\n\r\n", "note": "42 bytes, and you can read all of them."}
+ },
+ "figure": {
+  "tall": 4,
+  "parts": [
+   ["box", [2.8, 2.3, 2.4], "#f3e6cc", [0, 1.15, 0]],
+   ["cone", [2.2, 1.2, 4], "#b5762e", [0, 2.9, 0]],
+   ["box", [0.8, 1.3, 0.1], "#5d3a22", [0, 0.65, 1.25]],
+   ["box", [0.5, 0.5, 0.1], "#ffcf70", [-0.95, 1.35, 1.25]],
+   ["box", [0.5, 0.5, 0.1], "#ffcf70", [0.95, 1.35, 1.25]],
+   ["box", [0.9, 0.5, 0.1], "#ffffff", [0, 1.95, 1.27]],
+   ["box", [0.6, 0.06, 0.1], "#333b45", [0, 2.05, 1.33]],
+   ["box", [0.6, 0.06, 0.1], "#333b45", [0, 1.93, 1.33]],
+   ["box", [0.35, 0.06, 0.1], "#333b45", [-0.12, 1.81, 1.33]]
+  ]
+ }
+}

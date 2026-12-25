@@ -1,0 +1,39 @@
+# HELP unit_build_info The version of the server.
+# TYPE unit_build_info gauge
+unit_build_info{version="1.37.3"} 1
+# HELP unit_module_info A loaded language module.
+# TYPE unit_module_info gauge
+unit_module_info{module="python",version="3.13.18"} 1
+# HELP unit_connections_accepted_total Accepted client connections.
+# TYPE unit_connections_accepted_total counter
+unit_connections_accepted_total 40
+# HELP unit_connections_closed_total Closed client connections.
+# TYPE unit_connections_closed_total counter
+unit_connections_closed_total 0
+# HELP unit_connections_active Client connections that are not idle.
+# TYPE unit_connections_active gauge
+unit_connections_active 5
+# HELP unit_connections_idle Idle client connections.
+# TYPE unit_connections_idle gauge
+unit_connections_idle 35
+# HELP unit_requests_total Client requests.
+# TYPE unit_requests_total counter
+unit_requests_total 2852
+# HELP unit_application_requests_active Requests of the application in progress.
+# TYPE unit_application_requests_active gauge
+unit_application_requests_active{application="bakery"} 5
+# HELP unit_application_processes_running Running processes of the application, idle ones included.
+# TYPE unit_application_processes_running gauge
+unit_application_processes_running{application="bakery"} 8
+# HELP unit_application_processes_starting Processes of the application that are being started.
+# TYPE unit_application_processes_starting gauge
+unit_application_processes_starting{application="bakery"} 0
+# HELP unit_application_processes_idle Idle processes of the application.
+# TYPE unit_application_processes_idle gauge
+unit_application_processes_idle{application="bakery"} 3
+# HELP unit_application_processes_unaccounted The "unaccounted" processes of /status.
+# TYPE unit_application_processes_unaccounted gauge
+unit_application_processes_unaccounted{application="bakery"} 0
+# HELP unit_application_processes_detached The "detached" processes of /status.
+# TYPE unit_application_processes_detached gauge
+unit_application_processes_detached{application="bakery"} 0

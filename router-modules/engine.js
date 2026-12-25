@@ -289,7 +289,7 @@ const Engine = (() => {
     }
     return {ok: true, tests};
   }
-  const MIME = {html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', txt: 'text/plain', md: 'text/markdown', xml: 'application/xml', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', ico: 'image/x-icon', pdf: 'application/pdf', zip: 'application/zip', php: 'application/x-httpd-php', woff2: 'font/woff2'};
+  const MIME = {html: 'text/html', htm: 'text/html', css: 'text/css', js: 'application/javascript', mjs: 'application/javascript', txt: 'text/plain', md: 'text/markdown', xml: 'application/xml', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', ico: 'image/x-icon', pdf: 'application/pdf', zip: 'application/zip', php: 'application/x-httpd-php', woff2: 'font/woff2'};
   /* disk: {files: [...], none: [...], open: true}: with "open" a file that stands in neither list is asked for. */
   function onDisk(disk, path) {
     path = path.replace(/\/+/g, '/');
