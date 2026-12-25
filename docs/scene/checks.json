@@ -1,7 +1,7 @@
 {
- "code": "944a356d5, f4c3d9de9, e752b88a, 0ae73b76",
- "model": null,
- "date": "2026-12-22",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76",
+ "model": "fb6e894a88",
+ "date": "2026-12-25",
  "rows": [
   {
    "id": "IPC-1",
@@ -9,54 +9,6 @@
    "status": "open",
    "property": "Workers dequeue requests in FIFO order, the doorbell count stays bounded, and every enqueued request is taken",
    "invariant": "FIFOPreserved, DoorbellBounded, Liveness",
-   "code": "944a356d5"
-  },
-  {
-   "id": "NNCQ-1",
-   "at": "shm",
-   "status": "open",
-   "property": "The cycle arithmetic of both NNCQ rings does not collide at the index wrap, and the queue makes progress",
-   "invariant": "NoCycleCollision, QueuedInCycle, Progress, deadlock",
-   "code": "944a356d5"
-  },
-  {
-   "id": "RT-1",
-   "at": "shm>w1",
-   "status": "closed",
-   "property": "A request runs at most once, a retracted request never runs, the router answers once, and a slot is in one place",
-   "invariant": "ExclusiveOwnership, RetractedNeverRun, AnsweredOnce, SlotsExclusive",
-   "code": "944a356d5"
-  },
-  {
-   "id": "RT-2",
-   "at": "w1>shm",
-   "status": "closed",
-   "property": "The router handles the messages of a request in send order, and holds at most one datagram with no marker",
-   "invariant": "OrderOK, OneSuspended",
-   "code": "944a356d5"
-  },
-  {
-   "id": "RT-3",
-   "at": "shm",
-   "status": "closed",
-   "property": "No lost wake-up and no lost message: no request waits with every worker asleep, no port is stalled, markers and nitems balance",
-   "invariant": "NoAppStall, NoStrandedRequest, NoPortStall, MarkersBalanced, NitemsBalanced, deadlock",
-   "code": "944a356d5"
-  },
-  {
-   "id": "RT-4",
-   "at": "router>world",
-   "status": "open",
-   "property": "Every request eventually gets its response",
-   "invariant": "AllDone",
-   "code": "944a356d5"
-  },
-  {
-   "id": "IPC-1",
-   "at": "router>shm",
-   "status": "open",
-   "property": "Workers dequeue requests in FIFO order, the doorbell count stays bounded, and every enqueued request is taken",
-   "invariant": "FIFOPreserved, DoorbellBounded, Liveness",
    "code": "f4c3d9de9"
   },
   {
@@ -70,7 +22,7 @@
   {
    "id": "RT-1",
    "at": "shm>w1",
-   "status": "open",
+   "status": "closed",
    "property": "A request runs at most once, a retracted request never runs, the router answers once, and a slot is in one place",
    "invariant": "ExclusiveOwnership, RetractedNeverRun, AnsweredOnce, SlotsExclusive",
    "code": "f4c3d9de9"
@@ -78,7 +30,7 @@
   {
    "id": "RT-2",
    "at": "w1>shm",
-   "status": "open",
+   "status": "closed",
    "property": "The router handles the messages of a request in send order, and holds at most one datagram with no marker",
    "invariant": "OrderOK, OneSuspended",
    "code": "f4c3d9de9"
@@ -86,7 +38,7 @@
   {
    "id": "RT-3",
    "at": "shm",
-   "status": "open",
+   "status": "closed",
    "property": "No lost wake-up and no lost message: no request waits with every worker asleep, no port is stalled, markers and nitems balance",
    "invariant": "NoAppStall, NoStrandedRequest, NoPortStall, MarkersBalanced, NitemsBalanced, deadlock",
    "code": "f4c3d9de9"
