@@ -48,5 +48,18 @@
  "CF-2": "main>conf",
  "CF-3": "ctl>router",
  "CF-4": "router",
- "CF-5": "ops>ctl"
+ "CF-5": "ops>ctl",
+ "ID-4": "router",
+ "ID-5": "router",
+ "PL-1": "router",
+ "PL-2": "router",
+ "PL-3": "router",
+ "PL-4": "router",
+ "UR-1": "shm>w1",
+ "UR-2": "shm>w1",
+ "ST-1": "main",
+ "ST-2": "w1",
+ "ST-3": "router",
+ "ST-4": "main",
+ "RP-4": "w2"
 }
