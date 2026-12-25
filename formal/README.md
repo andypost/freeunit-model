@@ -32,6 +32,15 @@ distinct states. With TLC 2.19 (`5a47802`) the two NNCQ runs explored 80 and
 160 distinct states. The other round-trip configurations can take much
 longer.
 
+## One call, one JSON line
+
+`formal/tlarun.py run FreeUnitIdle master` runs one configuration under limits
+of memory, time and disk, and prints one line of JSON: the verdict, the
+violated property, the states, the seconds and the peak memory. `list` shows
+the names and `all` runs every configuration. `formal/tlahook.py` puts the
+same run behind HTTP: a small queue on a server, and a worker on another
+machine that takes the jobs. Each script describes itself in its first lines.
+
 ## Application queue
 
 [FreeUnitIPC](tla/FreeUnitIPC.tla) follows the application queue at
