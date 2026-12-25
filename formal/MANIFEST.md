@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `fa29904f44`
+Model tree: `a5c73122fe`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -104,6 +104,10 @@ header names it.
 | PL-4 | unknown | The count of a port is the number of its references, a freed port is in no table, and the ports are freed at the end | `RefsMatch`, `FreedIsOut`, `NoLeak` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_use`, `nxt_runtime_port_add`, `nxt_router_app_port_close` | as PL-1 | none; the mutant configurations do not check these properties | open | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
 | UR-1 | unknown | At the end the libunit reader holds no datagram back and waits for none | `NoneHeld` | `FreeUnitUnitRecv.cfg` | `f4c3d9de9` | `nxt_unit_ctx_port_recv`, `nxt_unit_is_socket_quit`, `nxt_runtime_port_send_quit` | the candidate change (QuitFirst TRUE) is the passing side, and it is in no code; one router thread with 4 sends; 2 QUIT datagrams with no mark; a router never writes a QUIT to the socket of a port with a ring; no READ_QUEUE wake-ups; the reader goes on after a QUIT; no failure of the reader | `FreeUnitUnitRecv_master.cfg` (QuitFirst FALSE, master) fails `NoneHeld` | closed | [FreeUnitUnitRecv.tla](tla/FreeUnitUnitRecv.tla) header |
 | UR-2 | unknown | The caller gets every message of the router, in the order of the sends, and the reader never holds two datagrams | `InOrder`, `NeverTooMany`, `AllGot` | `FreeUnitUnitRecv.cfg`, `FreeUnitUnitRecv_master_noquit.cfg` | `f4c3d9de9` | `nxt_unit_ctx_port_recv`, `nxt_unit_port_recv` | as UR-1; weak fairness of the senders and of the reader; `FreeUnitUnitRecv_master_noquit.cfg` is master with no QUIT in the socket | none | open | [FreeUnitUnitRecv.tla](tla/FreeUnitUnitRecv.tla) header |
+| ST-1 | unknown | The main process does not exit before its children | `MainLast` | `FreeUnitStop_ignore.cfg` | `f4c3d9de9` | `nxt_main_process_sigterm_handler`, `nxt_main_process_sigquit_handler`, `nxt_runtime_quit`, `nxt_main_process_sigchld_handler` | pull request freeunit#1173 is the passing side (open); the main process, the router and one application process with one request; no prototype, no controller; a QUIT is not lost and a process reads its QUITs in order; no start of a process and no change of the configuration during the stop; weak fairness of each process and of the signals; two SIGQUIT | `FreeUnitStop_second.cfg` (IgnoreSecond FALSE, master) fails `MainLast` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| ST-2 | unknown | A request is lost only after a NORMAL QUIT or at the deadline of the router | `GracefulKeeps` | `FreeUnitStop_drain.cfg` | `f4c3d9de9` | `nxt_signal_quit_handler`, `nxt_runtime_stop_all_processes`, `nxt_unit_quit` | pull request freeunit#1172 is the passing side (open); as ST-1; SIGQUIT and then SIGTERM; Deadline FALSE | `FreeUnitStop_graceful.cfg` (Drain FALSE, master, one SIGQUIT) fails `GracefulKeeps` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| ST-3 | unknown | SIGTERM in a graceful stop ends the wait of the router before its deadline | `RouterStops` | `FreeUnitStop_drain.cfg`, `FreeUnitStop_drain_hung.cfg`, `FreeUnitStop_both_cutfirst.cfg` | `f4c3d9de9` | `nxt_main_process_sigterm_handler`, `nxt_runtime_stop_all_processes`, `nxt_signal_quit_handler` | pull request freeunit#1172 is the passing side (open), alone or with freeunit#1173 when the test of #1172 runs first (CutFirst TRUE); as ST-1; Deadline FALSE | `FreeUnitStop_both.cfg` (both pull requests, the test of #1173 first) fails `RouterStops` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| ST-4 | unknown | The signals stop the server: the main process exits | `Stops` | `FreeUnitStop.cfg`, `FreeUnitStop_ignore.cfg`, `FreeUnitStop_drain.cfg`, `FreeUnitStop_second_hung.cfg` | `f4c3d9de9` | `nxt_runtime_quit`, `nxt_main_process_sigchld_handler`, `nxt_unit_quit` | as ST-1; an application that returns, but in `FreeUnitStop_second_hung.cfg` (master, two SIGTERM), where the second signal stops the main process | none; with an application that hangs `FreeUnitStop_hung.cfg` (master, one signal), `FreeUnitStop_ignore_hung.cfg` (#1173) and `FreeUnitStop_both_hung.cfg` (both) fail `Stops`: known gaps, not mutants | open | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
 
 ## TLC results of 2026-12-22
 
@@ -301,3 +305,26 @@ context port and a QUIT that comes with no READ_SOCKET mark.
 
 `FreeUnitUnitRecv.cfg` is a candidate change, not master and not a pull
 request.
+
+## TLC results of 2026-12-23, Stop
+
+TLC 2026.12.16, `-workers 1`, the Stop configurations at model commit
+`daf4df4bb2`. FreeUnitStop is new. It has the stop of the server by signals on
+master, with freeunit#1172 and with freeunit#1173. Both are open.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitStop.cfg` | no error (15 states) |
+| `FreeUnitStop_graceful.cfg` | violates `GracefulKeeps` |
+| `FreeUnitStop_second.cfg` | violates `MainLast` |
+| `FreeUnitStop_hung.cfg` | violates `Stops` (gap) |
+| `FreeUnitStop_second_hung.cfg` | no error (5 states) |
+| `FreeUnitStop_ignore.cfg` | no error (32 states) |
+| `FreeUnitStop_ignore_hung.cfg` | violates `Stops` (gap) |
+| `FreeUnitStop_drain.cfg` | no error (54 states) |
+| `FreeUnitStop_drain_hung.cfg` | no error (6 states) |
+| `FreeUnitStop_both.cfg` | violates `RouterStops` |
+| `FreeUnitStop_both_cutfirst.cfg` | no error (6 states) |
+| `FreeUnitStop_both_hung.cfg` | violates `Stops` (gap) |
+
+The model is small. It is a table of what each signal does, with a check.
