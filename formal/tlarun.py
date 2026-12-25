@@ -19,6 +19,9 @@ that stays up between runs: docker exec, no Java on the host.  The container
 is made on the first run from $TLARUN_IMAGE (default eclipse-temurin:21-jre),
 with no network and no capabilities.  `docker rm -f NAME` removes it.
 
+A run uses 4 processors at most (--cpus, or --workers): TLC workers, the Java
+runtime and the container all get the same number.
+
 The scratch files are under ~/.cache/tlarun, not in /tmp, which may be RAM.  bubblewrap, if installed, takes away the network
 and the write access to everything but the scratch directory.
 
@@ -157,9 +160,10 @@ def docker(*args):
                           text=True)
 
 
-def warm(name):
-    """Start the container, or make it on the first use."""
-    p = docker("inspect", "-f", "{{.State.Running}}", name)
+def warm(name, cpus):
+    """Start the container, or make it on the first use; limit its CPUs."""
+    p = docker("inspect", "-f", "{{.State.Running}}{{range .Mounts}}"
+               " {{.Destination}}{{end}}", name)
     if p.returncode != 0:
         image = os.environ.get("TLARUN_IMAGE") or "eclipse-temurin:21-jre"
         p = docker("run", "-d", "--name", name, "--network", "none",
@@ -168,8 +172,15 @@ def warm(name):
                    "--user", "%d:%d" % (os.getuid(), os.getgid()),
                    "-v", "%s:%s" % (cache_dir(), cache_dir()),
                    image, "sleep", "infinity")
-    elif p.stdout.strip() != "true":
-        p = docker("start", name)
+    else:
+        running, *mounts = p.stdout.split()
+        if cache_dir() not in mounts:
+            fail("container %s was not made by this script: docker rm -f %s"
+                 % (name, name))
+        if running != "true":
+            p = docker("start", name)
+    if p.returncode == 0:
+        p = docker("update", "--cpus", str(cpus), name)
     if p.returncode != 0:
         fail("docker: " + p.stderr[:200])
 
@@ -232,7 +243,7 @@ def run_one(args, src, cfg, mod):
         heap = max(args.mem - 256, 128) * 2 // 3
         box = args.container
         if box:
-            warm(box)
+            warm(box, args.cpus)
             cmd = ["docker", "exec", "-w", work, box, "java"]
             boxed = True
         else:
@@ -242,10 +253,11 @@ def run_one(args, src, cfg, mod):
             cmd = sandbox(work)
             boxed = bool(cmd)
             cmd += [os.path.realpath(java)]
-        cmd += ["-XX:+UseParallelGC", "-Xss8m", "-Xmx%dm" % heap,
+        cmd += ["-XX:+UseParallelGC", "-XX:ActiveProcessorCount=%d" % args.cpus,
+                "-Xss8m", "-Xmx%dm" % heap,
                 "-XX:MaxDirectMemorySize=%dm" % max(heap // 2, 64),
                 "-Djava.io.tmpdir=" + work, "-cp", "tla2tools.jar", "tlc2.TLC",
-                "-workers", str(args.workers), "-metadir",
+                "-workers", str(args.cpus), "-metadir",
                 os.path.join(work, "states"), "-noGenerateSpecTE",
                 "-config", cfg, mod + ".tla"]
         start = time.monotonic()
@@ -314,12 +326,14 @@ def main():
     ap.add_argument("--mem", type=int, default=2048, help="MB (default 2048)")
     ap.add_argument("--time", type=int, default=600, help="s (default 600)")
     ap.add_argument("--disk", type=int, default=4096, help="MB (default 4096)")
-    ap.add_argument("--workers", type=int,
-                    default=max((os.cpu_count() or 2) // 2, 1))
+    ap.add_argument("--cpus", "--workers", type=int, dest="cpus",
+                    default=int(os.environ.get("TLARUN_CPUS") or 4),
+                    help="processors of a run (default 4)")
     ap.add_argument("--container", default=os.environ.get("TLARUN_CONTAINER"),
                     help="run Java in this docker container")
     ap.add_argument("--log", help="copy the TLC output to this file")
     args = ap.parse_args()
+    args.cpus = min(max(args.cpus, 1), os.cpu_count() or 1)
     if args.container and not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$",
                                        args.container):
         fail("bad container name")
