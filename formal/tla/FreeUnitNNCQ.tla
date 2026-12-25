@@ -1,7 +1,7 @@
 ---------------------------- MODULE FreeUnitNNCQ ----------------------------
 (***************************************************************************)
 (* The index and cycle arithmetic of FreeUnit's NNCQ rings, at master      *)
-(* 944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a:                               *)
+(* f4c3d9de91e0657464e5ea6eb2fbcd3986386738:                               *)
 (*                                                                         *)
 (*   src/nxt_app_nncq.h  NXT_APP_NNCQ_SIZE 131072, 32-bit indices, so      *)
 (*                       NXT_APP_NNCQ_CYCLES = 2^32 / 131072 = 32768       *)
