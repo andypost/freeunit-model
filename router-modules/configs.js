@@ -1,10 +1,10 @@
 'use strict';
 /*
  * Configurations of frameworks from the documentation: the way of a request and advice by fixed rules. No drawing here, configs-page.js draws.
- * The rules of the router itself are in engine.js, a copy of config-map/engine.js. frameworks/<id>.json: {id, name, from, config, disk, asks}.
+ * The rules of the router itself are in shared/engine.js. frameworks/<id>.json: {id, name, from, config, disk, asks}.
  */
 const CONFIGS = (() => {
-  const E = typeof Engine !== 'undefined' ? Engine : require('./engine.js'), RULES = typeof ADVISE !== 'undefined' ? ADVISE : require('./advice.js'), shares = RULES.shares, copy = x => JSON.parse(JSON.stringify(x));
+  const E = typeof Engine !== 'undefined' ? Engine : require('../shared/engine.js'), RULES = typeof ADVISE !== 'undefined' ? ADVISE : require('./advice.js'), shares = RULES.shares, copy = x => JSON.parse(JSON.stringify(x));
   const text = config => JSON.stringify(config, null, 4), tree = config => E.parse(text(config));
 
   /* The address of a file: where the share puts "$uri". */

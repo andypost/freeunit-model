@@ -8,7 +8,7 @@
  * What the engine does not know (scripts in the configuration, "destination") gives no advice instead of a guess.
  */
 const ADVISE = (() => {
-  const E = typeof Engine !== 'undefined' ? Engine : require('./engine.js');
+  const E = typeof Engine !== 'undefined' ? Engine : require('../shared/engine.js');
   /* Every action that gives out files, with its place, also one inside a "fallback". */
   function shares(config) {
     const out = [], look = (a, path) => { if (a?.share) out.push({action: a, path}); if (a?.fallback) look(a.fallback, path + '/fallback'); };

@@ -1,6 +1,6 @@
 'use strict';
-/* The way back to the map of the city, for the pages of the game. Copy the file into the page folder and put
-   <script src="city.js"></script> after the markup: a round link appears before the choice of the language. */
+/* The way back to the map of the city, for the pages of the game. Put
+   <script src="../shared/city.js"></script> after the markup: a round link appears before the choice of the language. */
 (() => {
   const MAP = '../index.html', NAME = {en: 'Map of the city', ru: 'Карта города', uk: 'Мапа міста', de: 'Stadtplan', fr: 'Plan de la ville', es: 'Mapa de la ciudad'};
   const lang = document.getElementById('lang'); if (!lang) return;
