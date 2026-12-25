@@ -9,8 +9,8 @@ and fairness assumptions in that model.
 The specifications cite FreeUnit master
 [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a)
 (2026-12-13). File and line references in the module comments are at that
-commit. FreeUnitIdleStop and FreeUnitRestart cite `0ae73b76`; see
-their sections.
+commit. FreeUnitIdleStop, FreeUnitRestart and FreeUnitReqPool cite
+`0ae73b76`; see their sections.
 
 ## Run the checks
 
@@ -301,6 +301,52 @@ omits a process that dies in a request, a failed start, the ten resend
 retries, the idle timer, the doorbells of the old socket and the removal of
 the application.
 
+## Request memory when the last process dies
+
+[FreeUnitReqPool](tla/FreeUnitReqPool.tla) follows the references to the
+memory pool of a request (`r->mem_pool`) while the last process of an
+application dies and the router sweeps the requests that wait
+(freeunit#895). It cites master `0ae73b76`. The passing side is commit
+`e7178763` of
+[freeunit#1151](https://github.com/freeunitorg/freeunit/pull/1151), which is
+open.
+
+The task of a posted handler is a part of the request. On master
+`nxt_router_app_requeue_handler()` releases the pool and then reads the task
+to start a new process. When the engine has already ended the request, that
+release is the last one, and the read is a use after free.
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [master](tla/FreeUnitReqPool_master.cfg) | master | does a handler use a freed request? | violates `NoUseAfterFree` (trace of 9 states) |
+| [master_open](tla/FreeUnitReqPool_master_open.cfg) | master | same, and no client closes | violates `NoUseAfterFree` (trace of 13 states) |
+| [pull request](tla/FreeUnitReqPool.cfg) | pull request | same as master, and is each pool freed in the end? | no error (20,255 distinct states) |
+| [noref](tla/FreeUnitReqPool_noref.cfg) | mutant `WorkOwnsRef` | a posted handler has no reference of its own | violates `NoUseAfterFree` (trace of 6 states) |
+
+The steps and the C functions, all in `src/nxt_router.c` unless noted:
+
+| Step | C code |
+| --- | --- |
+| `W_Claim` | `nxt_app_queue_recv_claim()` (`src/nxt_app_queue.h`) and the acknowledgement of the process |
+| `W_Die` | the process exits; the router does not know it yet |
+| `M_Sweep` | `nxt_router_app_port_close()` |
+| `M_Ready` | `nxt_router_app_port_ready()`, `nxt_router_app_resend_post()` |
+| `E_Ack` | `nxt_router_req_headers_ack_handler()` |
+| `E_Respond` | `nxt_router_response_ready_handler()`, or the error 500 or 503 after the acknowledgement |
+| `E_ClientClose` | `nxt_router_http_request_done()`, `nxt_request_rpc_data_unlink()` |
+| `E_Timer` | `nxt_router_http_request_release()` |
+| `E_ConnDone` | `nxt_http_request_close_handler()` (`src/nxt_http_request.c`) |
+| `E_Requeue`, `E_ReleaseEarly`, `E_Count`, `E_Use` | `nxt_router_app_requeue_handler()` |
+| `E_Resend` | `nxt_router_app_resend()` |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`; each run takes some seconds. The
+model has two requests on an engine each, `"max": 1` and at most two deaths.
+It omits the acknowledgement deadline, the shutdown of an engine, a start
+that fails, a full queue in the resend, a configuration change and the
+references to the application. The works of an engine run in any order, which
+is wider than the C code. The order of `master_open` is the one that a debug
+build of master crashes in.
+
 ## Manifest
 
 [MANIFEST.md](MANIFEST.md) lists each property of the models, the C
@@ -308,7 +354,7 @@ symbols it binds to, the assumptions of its configurations and the mutant
 configuration that must fail. A row is `closed` only when a named mutant
 fails. A passing model closes no row.
 
-`manifest.py` prints one line per row: the row id, the model commit, the C
+`manifest.py` prints one line per row: the row id, the model tree, the C
 sha, the C symbols, the assumptions and the mutant. It runs offline and
 needs Python 3 and git. Give it a clone of FreeUnit that has the shas:
 

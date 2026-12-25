@@ -2,7 +2,7 @@
 """Print the rows of formal/MANIFEST.md and check them against the C tree.
 
 The script runs offline.  It reads the manifest, prints one line per row
-(row id, model commit, C sha, C symbols, assumptions, mutant, status) and
+(row id, model tree, C sha, C symbols, assumptions, mutant, status) and
 checks:
 
   - the C sha in the manifest header is the pin in formal/README.md;
@@ -11,7 +11,8 @@ checks:
     (git grep -w, a symbol name, never a line number);
   - each mutant configuration that a row names is a file in formal/tla;
   - a row with status "closed" names a mutant; no row says "verified";
-  - formal/tla did not change since the model commit of the header.
+  - formal/tla is the tree of the header, as `git add` left it:
+    git write-tree --prefix=formal/tla/
 
 Usage:
   formal/manifest.py --c-tree PATH [--manifest FILE] [--readme FILE]
@@ -108,7 +109,7 @@ def main():
         print("error: %s" % e, file=sys.stderr)
         return 2
 
-    model = header_value(text, "Model commit")
+    model = header_value(text, "Model tree")
     csha = header_value(text, "C sha")
     pin = readme_pin(readme)
     drift = []
@@ -117,7 +118,7 @@ def main():
     if not rows:
         cant.append("no rows in %s" % a.manifest)
     if not model or not csha:
-        cant.append("the header needs 'Model commit:' and 'C sha:'")
+        cant.append("the header needs 'Model tree:' and 'C sha:'")
     if not pin:
         cant.append("no sha in the 'C revision' section of %s" % a.readme)
     if csha and pin and not same_sha(csha, pin):
@@ -133,12 +134,10 @@ def main():
                     "symbols not checked")
 
     if model and git(ROOT, "rev-parse", "--git-dir").returncode == 0:
-        if git(ROOT, "cat-file", "-e", model + "^{commit}").returncode != 0:
-            print("note: model commit %s is not in this clone; "
-                  "formal/tla not compared" % model, file=sys.stderr)
-        elif git(ROOT, "diff", "--quiet", model, "--",
-                 "formal/tla").returncode != 0:
-            drift.append("formal/tla changed since model commit %s" % model)
+        tree = git(ROOT, "write-tree", "--prefix=formal/tla/").stdout.strip()
+        if not same_sha(tree, model) or \
+                git(ROOT, "diff", "--quiet", "--", "formal/tla").returncode:
+            drift.append("formal/tla is not the model tree %s" % model)
 
     seen = set()
     for r in rows:
