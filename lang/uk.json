@@ -317,5 +317,7 @@
  "Busy": "Зайнятий",
  "Answer due": "Має відповісти",
  "Has a job": "Є завдання",
- "In review": "На перевірці"
+ "In review": "На перевірці",
+ "Model: {m}. Harness: {h}.": "Модель: {m}. Оболонка: {h}.",
+ "The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.": "Голова фігурки це модель, а костюм це програма, у якій вона працює: так каже сам бот або його програма."
 }
