@@ -312,5 +312,10 @@
  "$uri is the address of the letter: /logo.png becomes the file /www/logo.png.": "$uri означає адресу листа: /logo.png перетворюється на файл /www/logo.png.",
  "Without the slash at the end the rule for /api/* does not fit, so the letter goes on to the last rule. One sign decides.": "Без скісної риски в кінці правило для /api/* не підходить, і лист доходить до останнього правила. Вирішує один знак.",
  "Send one letter, and the lamp of this place lights up.": "Надішліть один лист, і ліхтар цього місця засвітиться.",
- "Open one of the bots, and the lamp of this place lights up.": "Відкрийте одного з ботів, і ліхтар цього місця засвітиться."
+ "Open one of the bots, and the lamp of this place lights up.": "Відкрийте одного з ботів, і ліхтар цього місця засвітиться.",
+ "And {n} more": "І ще {n}",
+ "Busy": "Зайнятий",
+ "Answer due": "Має відповісти",
+ "Has a job": "Є завдання",
+ "In review": "На перевірці"
 }
