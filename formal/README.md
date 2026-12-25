@@ -446,6 +446,34 @@ surfaces in the town game.
 6. macOS. With no credentials the dropped port is still not answered:
    the `nocred` configuration. The changelog must not claim more than
    the code does there.
+## The controller and the router at start
+
+[FreeUnitController](tla/FreeUnitController.tla) follows the two halves
+the controller needs before it sends the configuration: the NEW_PORT
+announcement of the router port and the router's PROCESS_READY greeting.
+It cites FreeUnit master `5e2df4d` (2026-12-24), not the pin. Either
+order works. The router greets at its start if it knows the controller
+port and on every NEW_PORT of the controller, so the controller port
+reaching the router is a third losable half, and a restarted controller
+is greeted again. No half is re-sent on a timer and no timer watches
+the set, so a lost half leaves the router alive and the controller
+waiting: at the first start the control API never opens, after a
+router restart it is open but the new router has no configuration. A duplicate
+greeting is not guarded and sends the configuration again. The fix
+variant is a watchdog that re-asks for the missing half, plus a
+once-per-generation guard. A re-asked half is not lost again in the
+model: bounded loss is an assumption of the fix, not a mechanism.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitController.cfg) | no loss, two router generations | no error; `ConfOncePerGen`, `NoConfWithoutBoth`, `NoStuckHalf` and `AllDone` (`<>[]Done`) hold (28 distinct states) |
+| [loss](tla/FreeUnitController_loss.cfg) | a half can be lost, the current code | violates `NoStuckHalf`: one half lost, the other in, nothing moves |
+| [watchdog](tla/FreeUnitController_watchdog.cfg) | loss plus the watchdog fix | no error (292 distinct states); `NoStuckHalf` is not checked here, it would be vacuous under Watchdog, `AllDone` carries the row |
+| [duplicate](tla/FreeUnitController_duplicate.cfg) | a half arrives twice, no guard; no current path produces this, protection against a future retransmit | violates `ConfOncePerGen` |
+| [dupguard](tla/FreeUnitController_dupguard.cfg) | duplicate plus the guard | no error (11 distinct states) |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Code was read at `5e2df4d`, not run.
 
 ## Manifest
 
