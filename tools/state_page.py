@@ -46,6 +46,7 @@ PRIVATE = re.compile(
 TIME = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ')
 DATE = re.compile(r'\d{4}-\d\d-\d\d')
 SHA = re.compile(r'[0-9a-f]{40}')
+PICKED = re.compile(r'cherry picked from commit ([0-9a-f]{40})')
 URL = re.compile(r'https://github\.com/(freeunitorg|andypost)/[\w./#-]+')
 WORD = re.compile(r'[\w.-]{1,40}')
 TITLE = re.compile(r'[^\n]{1,300}')
@@ -78,7 +79,11 @@ SCHEMA = {
         'candidate': Maybe({
             'number': int, 'url': URL, 'draft': bool, 'head': SHA,
             'checks': {'passed': int, 'failed': int, 'pending': int, 'skipped': int}})}),
-    'milestones': [{'title': MILESTONE, 'due': Maybe(DATE), 'url': URL, 'open': [ITEM]}],
+    'milestones': [{'title': MILESTONE, 'due': Maybe(DATE), 'url': URL, 'open': [ITEM],
+                    # Merged pull requests. "backport" are those in the release branch or
+                    # its candidate, and is null for a milestone without a candidate.
+                    'merged': [ITEM], 'backport': Maybe([ITEM])}],
+    'unsorted': [ITEM],
     'bug_statistics': {
         'as_of': TIME, 'fixed': int, 'unlabelled_commits': int, 'method': URL,
         'by_year': Map(int), 'by_month_2026': Map(int), 'by_class': Map(int),
@@ -161,12 +166,17 @@ def collect(args):
     raw['milestones'] = [pick(m, 'number', 'title', 'due_on', 'html_url', 'open_issues',
                               'closed_issues')
                          for m in gh_all(f'{server}/milestones?state=open')]
-    raw['issues'] = {}
-    for m in raw['milestones']:
-        raw['issues'][m['title']] = [
-            {**pick(i, 'number', 'title', 'html_url'), 'login': i['user']['login'],
-             'pull': 'pull_request' in i, 'draft': bool(i.get('draft'))}
-            for i in gh_all(f'{server}/issues?state=open&milestone={m["number"]}')]
+    raw['issues'] = {m['title']: [] for m in raw['milestones']}
+    raw['unsorted'] = []
+    for i in gh_all(f'{server}/issues?state=open'):
+        home = raw['issues'][i['milestone']['title']] if i['milestone'] else raw['unsorted']
+        home.append({**pick(i, 'number', 'title', 'html_url'), 'login': i['user']['login'],
+                     'pull': 'pull_request' in i, 'draft': bool(i.get('draft'))})
+    raw['merged'] = [
+        {**pick(p, 'number', 'title', 'html_url'), 'login': p['user']['login'],
+         'milestone': p['milestone'] and p['milestone']['title'],
+         'base': p['base']['ref'], 'commit': p['merge_commit_sha']}
+        for p in gh_all(f'{server}/pulls?state=closed') if p['merged_at']]
 
     following = next_milestone(raw['milestones'])
     names = ['master']
@@ -179,8 +189,14 @@ def collect(args):
                 if p['base']['ref'] == line and p['user']['login'] in TRUSTED:
                     runs = gh_all(f'{server}/commits/{p["head"]["sha"]}/check-runs',
                                   'check_runs')
+                    # From the last release, so that the release branch counts, too.
+                    told = [c['commit']['message'] for c in gh_all(
+                        f'{server}/compare/{last_release(raw)["tag_name"]}...'
+                        f'{p["head"]["sha"]}', 'commits')]
                     raw['candidates'].append({
                         **pick(p, 'number', 'html_url', 'draft'), 'head': p['head']['sha'],
+                        'picked': [sha for m in told for sha in PICKED.findall(m)],
+                        'subjects': [m.split('\n')[0] for m in told],
                         'checks': [c['conclusion'] or 'pending' for c in runs]})
         names.append(line)
     raw['branches'] = {}
@@ -219,6 +235,12 @@ def collect(args):
 
 # build
 
+def last_release(raw):
+    done = [r for r in raw['releases'] if VERSION.fullmatch(r['tag_name'])
+            and not r['draft'] and not r['prerelease']]
+    return max(done, key=lambda r: tuple(map(int, r['tag_name'].split('.'))))
+
+
 def next_milestone(milestones):
     """The open patch or minor release with the earliest due date."""
     dated = [m for m in milestones if m['due_on'] and MILESTONE.fullmatch(m['title'])]
@@ -235,6 +257,34 @@ def title_of(item):
     if item['login'] not in TRUSTED or PRIVATE.search(title):
         return None
     return title[:300]
+
+
+def item_of(i, pull, draft):
+    return {'number': i['number'], 'type': 'pull' if pull else 'issue', 'title': title_of(i),
+            'draft': draft, 'url': i['html_url']}
+
+
+def items_of(found):
+    return [item_of(i, i['pull'], i['draft'])
+            for i in sorted(found, key=lambda i: -i['number'])]
+
+
+def merged_for(milestone, raw, candidate):
+    """The merged pull requests of a milestone: (not in the backport, in it or None).
+
+    A pull request is in the backport when the candidate has a cherry-pick of its last
+    commit, whatever its milestone is. One of this milestone is also there when it was
+    merged into the release branch, or when a commit since the last release has its
+    title: a few older picks do not name their source."""
+    merged = sorted(raw['merged'], key=lambda p: -p['number'])
+    mine = [p for p in merged if p['milestone'] == milestone['title']]
+    if not candidate:
+        return [item_of(p, True, False) for p in mine], None
+    picked, subjects = set(candidate['picked']), set(candidate['subjects'])
+    there = [p for p in merged if p['commit'] in picked or p in mine
+             and (p['base'] == line_of(milestone) or p['title'] in subjects)]
+    return ([item_of(p, True, False) for p in mine if p not in there],
+            [item_of(p, True, False) for p in there])
 
 
 def count_bugs(stats):
@@ -285,31 +335,32 @@ def reduce(raw):
     now = raw['taken_at']
     stale = (datetime.datetime.strptime(now, '%Y-%m-%dT%H:%M:%SZ')
              + datetime.timedelta(hours=STALE_HOURS)).strftime('%Y-%m-%dT%H:%M:%SZ')
-    done = [r for r in raw['releases'] if VERSION.fullmatch(r['tag_name'])
-            and not r['draft'] and not r['prerelease']]
-    last = max(done, key=lambda r: tuple(map(int, r['tag_name'].split('.'))))
+    last = last_release(raw)
     due = lambda m: m['due_on'] and m['due_on'][:10]
 
-    milestones = [{
-        'title': m['title'], 'due': due(m), 'url': m['html_url'],
-        'open': [{'number': i['number'], 'type': 'pull' if i['pull'] else 'issue',
-                  'title': title_of(i), 'draft': i['draft'], 'url': i['html_url']}
-                 for i in sorted(raw['issues'][m['title']], key=lambda i: -i['number'])]}
-        for m in raw['milestones'] if MILESTONE.fullmatch(m['title'])]
+    following, release = next_milestone(raw['milestones']), None
+    newest = max(raw['candidates'], key=lambda c: c['number'], default=None)
+    milestones = []
+    for m in raw['milestones']:
+        if MILESTONE.fullmatch(m['title']):
+            merged, backport = merged_for(m, raw, newest if m is following else None)
+            milestones.append({
+                'title': m['title'], 'due': due(m), 'url': m['html_url'],
+                'open': items_of(raw['issues'][m['title']]),
+                'merged': merged, 'backport': backport})
     milestones.sort(key=lambda m: tuple(map(int, m['title'].split('.'))))
 
-    following, release = next_milestone(raw['milestones']), None
     if following:
         candidate = None
-        if raw['candidates']:
-            c = max(raw['candidates'], key=lambda c: c['number'])
-            n = collections.Counter(c['checks'])
+        if newest:
+            n = collections.Counter(newest['checks'])
             quiet = n['skipped'] + n['neutral']
             candidate = {
-                'number': c['number'], 'url': c['html_url'], 'draft': c['draft'],
-                'head': c['head'],
+                'number': newest['number'], 'url': newest['html_url'],
+                'draft': newest['draft'], 'head': newest['head'],
                 'checks': {'passed': n['success'], 'pending': n['pending'], 'skipped': quiet,
-                           'failed': len(c['checks']) - n['success'] - n['pending'] - quiet}}
+                           'failed': len(newest['checks']) - n['success'] - n['pending']
+                           - quiet}}
         release = {'milestone': following['title'], 'due': due(following),
                    'branch': line_of(following),
                    'open_items': following['open_issues'],
@@ -335,6 +386,7 @@ def reduce(raw):
         'branches': raw['branches'],
         'next_release': release,
         'milestones': milestones,
+        'unsorted': items_of(raw['unsorted']),
         'bug_statistics': {
             'as_of': stats['taken_at'], 'fixed': sum(tables['class'].values()),
             'unlabelled_commits': missing,
@@ -390,7 +442,12 @@ def render(s):
                 f'{"draft" if c["draft"] else "ready for review"}, head {short(c["head"])} |')
             out.append(f'| Checks of the candidate | {k["passed"]} passed, {k["failed"]} '
                        f'failed, {k["pending"]} pending, {k["skipped"]} skipped |')
-        items = next(m['open'] for m in s['milestones'] if m['title'] == r['milestone'])
+        stone = next(m for m in s['milestones'] if m['title'] == r['milestone'])
+        if stone['backport'] is not None:
+            out.append(f'| Pull requests in the backport | {len(stone["backport"])}, and '
+                       f'{len(stone["merged"])} merged but not in it yet |')
+        out.append(f'| Open items with no milestone | {len(s["unsorted"])} |')
+        items = stone['open']
         out += ['', f'### Open in {r["milestone"]}', '', '| Item | Type | Title |',
                 '| --- | --- | --- |']
         for i in items:

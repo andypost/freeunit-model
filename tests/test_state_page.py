@@ -27,6 +27,11 @@ def milestone(title, due, number=1):
             'closed_issues': 2, 'html_url': f'{GH}/milestone/{number}'}
 
 
+def merged(number, stone='1.37.11', base='master', title='fix: x', commit=SHA):
+    return {'number': number, 'title': title, 'login': 'andypost', 'milestone': stone,
+            'base': base, 'commit': commit, 'html_url': f'{GH}/pull/{number}'}
+
+
 def release(tag, **flags):
     return {'tag_name': tag, 'published_at': NOW, 'draft': False, 'prerelease': False,
             'html_url': f'{GH}/releases/tag/{tag}', **flags}
@@ -42,7 +47,13 @@ def raw():
                        milestone('1.37.11', '2026-12-31T00:00:00Z'),
                        milestone('ideas', None, 3)],
         'issues': {'1.37.11': [item(7, 'fix: one')], '1.38': [], 'ideas': []},
+        'unsorted': [item(5, 'an idea', pull=False), item(9, 'try', draft=True)],
+        'merged': [merged(1), merged(2, commit='b' * 40), merged(3, base='1.37', commit='c' * 40),
+                   merged(4, title='docs: old pick', commit='d' * 40), merged(6, stone=None),
+                   merged(10, '1.38', commit='e' * 40),
+                   merged(11, None, title='docs: old pick', commit='f' * 40)],
         'candidates': [{'number': 8, 'html_url': f'{GH}/pull/8', 'draft': True, 'head': SHA,
+                        'picked': [SHA], 'subjects': ['docs: old pick'],
                         'checks': ['success', 'pending', 'skipped', 'neutral', 'failure',
                                    'timed_out']}],
         'branches': {'master': {'commit': SHA, 'date': NOW}},
@@ -71,6 +82,26 @@ def test_release_facts(raw):
     r = s['next_release']
     assert (r['milestone'], r['branch'], r['due']) == ('1.37.11', '1.37', '2026-12-31')
     assert r['candidate']['checks'] == {'passed': 1, 'pending': 1, 'skipped': 2, 'failed': 2}
+
+
+def test_merged_pull_requests_and_the_backport(raw):
+    s = sp.reduce(raw)
+    numbers = lambda found: found if found is None else [i['number'] for i in found]
+    patch, minor = s['milestones']
+    assert numbers(patch['backport']) == [6, 4, 3, 1]
+    assert numbers(patch['merged']) == [2]
+    assert (numbers(minor['backport']), numbers(minor['merged'])) == (None, [10])
+    assert [(i['number'], i['type'], i['draft']) for i in s['unsorted']] == [
+        (9, 'pull', True), (5, 'issue', False)]
+    page = sp.render(s)
+    assert '| Pull requests in the backport | 4, and 1 merged but not in it yet |' in page
+    assert '| Open items with no milestone | 2 |' in page
+
+
+def test_no_candidate_means_no_backport(raw):
+    raw['candidates'] = []
+    patch = sp.reduce(raw)['milestones'][0]
+    assert patch['backport'] is None and len(patch['merged']) == 4
 
 
 def test_branch_of_a_minor_release():
