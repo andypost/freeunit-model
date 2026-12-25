@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d",
- "model": "77332b45a3",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875",
+ "model": "f2d0bad694",
  "date": "2026-12-25",
  "rows": [
   {
@@ -602,6 +602,278 @@
    "property": "Every request is answered once, keep-alive and the upgrade terminate HTTP cleanly",
    "invariant": "AnsweredOnce, Progress",
    "code": "5e2df4d"
+  },
+  {
+   "id": "LF-1",
+   "at": "router>shm",
+   "status": "closed",
+   "property": "A worker that asked the router for a port or a segment gets the answer or exits",
+   "invariant": "AnswerOrExit",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LF-2",
+   "at": "main",
+   "status": "closed",
+   "property": "A new worker that main did not hear does not stay",
+   "invariant": "StartEnds",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LF-3",
+   "at": "router",
+   "status": "closed",
+   "property": "A worker whose descriptor the router lost leaves service",
+   "invariant": "BrokenLeaves",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LF-4",
+   "at": "router",
+   "status": "closed",
+   "property": "A waiting request is taken although a replaced worker still runs, and \"processes\" stays in \"max\"",
+   "invariant": "Served, SlotsBounded",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LF-5",
+   "at": "router",
+   "status": "closed",
+   "property": "With \"spare\" 0, successors that no waiting request needs start at most one an interval",
+   "invariant": "NoStartRow",
+   "code": "65c54c875"
+  },
+  {
+   "id": "MR-1",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "At a restart the new prototype can always mount",
+   "invariant": "MountSucceeds",
+   "code": "65c54c875"
+  },
+  {
+   "id": "MR-2",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "After both, one mount stays on each destination",
+   "invariant": "OneStays",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LS-1",
+   "at": "router",
+   "status": "closed",
+   "property": "No listener and no connection is on a closed socket",
+   "invariant": "NoClosedInUse",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LS-2",
+   "at": "router",
+   "status": "closed",
+   "property": "The router does not forget a socket that it holds open",
+   "invariant": "NoLostListener",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LS-3",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "A success is not answered while a removed socket with nothing in flight is open",
+   "invariant": "PortFreeAfterReply",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LS-4",
+   "at": "main>conf",
+   "status": "open",
+   "property": "A kept address is accepted on during the change, and the router does not fail to bind an address that it holds and does not drain",
+   "invariant": "KeptServed, NoSelfBind",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LR-1",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "A process that was starting at SIGUSR1 handles each later socket message",
+   "invariant": "QuietDelivered",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LR-2",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "Every ready process writes to the current log file",
+   "invariant": "NewFile",
+   "code": "65c54c875"
+  },
+  {
+   "id": "LR-3",
+   "at": "router",
+   "status": "open",
+   "property": "The router access log writes to the current file at rest",
+   "invariant": "AccessNew",
+   "code": "65c54c875"
+  },
+  {
+   "id": "BD-1",
+   "at": "shm>w1",
+   "status": "closed",
+   "property": "The body is read before a new request, and in the end",
+   "invariant": "BodyBeforeNext, BodyRead",
+   "code": "65c54c875"
+  },
+  {
+   "id": "BD-2",
+   "at": "shm>w1",
+   "status": "closed",
+   "property": "A body that comes at once is not dropped",
+   "invariant": "BodyNotDropped",
+   "code": "65c54c875"
+  },
+  {
+   "id": "BD-3",
+   "at": "w1",
+   "status": "closed",
+   "property": "A request is ended once, also when a body part cannot be allocated",
+   "invariant": "DoneOnce",
+   "code": "65c54c875"
+  },
+  {
+   "id": "WS-1",
+   "at": "router>world",
+   "status": "closed",
+   "property": "No data frame of the application follows a CLOSE",
+   "invariant": "NoDataAfterClose",
+   "code": "65c54c875"
+  },
+  {
+   "id": "WS-2",
+   "at": "router>world",
+   "status": "closed",
+   "property": "The router's 1011 CLOSE does not follow the application's CLOSE",
+   "invariant": "OneClose",
+   "code": "65c54c875"
+  },
+  {
+   "id": "WS-3",
+   "at": "router>world",
+   "status": "closed",
+   "property": "No CLOSE of code 1011 and no PONG goes inside a frame of the application",
+   "invariant": "NothingInsideFrame",
+   "code": "65c54c875"
+  },
+  {
+   "id": "WS-4",
+   "at": "router>world",
+   "status": "closed",
+   "property": "A frame that gets no shared memory is answered with a CLOSE, if no CLOSE or part of a frame went before",
+   "invariant": "ShmFailureAnswered",
+   "code": "65c54c875"
+  },
+  {
+   "id": "WS-5",
+   "at": "router>world",
+   "status": "closed",
+   "property": "A connection whose request is closed reads nothing",
+   "invariant": "NoReadAfterClose",
+   "code": "65c54c875"
+  },
+  {
+   "id": "WS-6",
+   "at": "router>shm",
+   "status": "closed",
+   "property": "The application is told of the end, or the router still tries",
+   "invariant": "AppTold",
+   "code": "65c54c875"
+  },
+  {
+   "id": "SM-1",
+   "at": "w1>shm",
+   "status": "closed",
+   "property": "A process that waits for shared memory can still be woken",
+   "invariant": "NoLostWakeup",
+   "code": "65c54c875"
+  },
+  {
+   "id": "SM-2",
+   "at": "shm>router",
+   "status": "closed",
+   "property": "The router uses no segment that it has unmapped, also after the process dies",
+   "invariant": "NoUseAfterUnmap",
+   "code": "65c54c875"
+  },
+  {
+   "id": "SM-3",
+   "at": "shm",
+   "status": "open",
+   "property": "A chunk has one owner, and the segments of a dead process are unmapped after the last buffer",
+   "invariant": "OneOwner, NoSegmentLeft",
+   "code": "65c54c875"
+  },
+  {
+   "id": "TC-1",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "A reconfiguration finds each bundle that it names",
+   "invariant": "NoMissingFile",
+   "code": "65c54c875"
+  },
+  {
+   "id": "TC-2",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "No delete removes a bundle that conf.json names",
+   "invariant": "StoredLoadable",
+   "code": "65c54c875"
+  },
+  {
+   "id": "TC-3",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "After a 200 the configuration of the router has the uploaded bundle",
+   "invariant": "ServesAcked",
+   "code": "65c54c875"
+  },
+  {
+   "id": "TC-4",
+   "at": "router>world",
+   "status": "closed",
+   "property": "A handshake uses no freed TLS context",
+   "invariant": "NoUseAfterFree",
+   "code": "65c54c875"
+  },
+  {
+   "id": "TC-5",
+   "at": "router",
+   "status": "open",
+   "property": "An old configuration lives only for its connections",
+   "invariant": "OldFreed",
+   "code": "65c54c875"
+  },
+  {
+   "id": "CK-1",
+   "at": "router",
+   "status": "closed",
+   "property": "The idle timer stops no process before its timeout, also over a clock wrap",
+   "invariant": "NotEarly",
+   "code": "65c54c875"
+  },
+  {
+   "id": "CK-2",
+   "at": "router",
+   "status": "closed",
+   "property": "The time 0 in idle_start marks a spare port only",
+   "invariant": "ZeroIsSpare",
+   "code": "65c54c875"
+  },
+  {
+   "id": "CK-3",
+   "at": "router",
+   "status": "open",
+   "property": "An idle process has a timer that ends at its deadline",
+   "invariant": "ArmedRight",
+   "code": "65c54c875"
   }
  ]
 }
