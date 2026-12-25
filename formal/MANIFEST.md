@@ -1,6 +1,6 @@
 # Model manifest
 
-Model commit: `b791e65036`
+Model commit: `1ee60c0873`
 C sha: `944a356d5`
 Date: 2026-12-22
 
