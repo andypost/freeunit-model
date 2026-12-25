@@ -137,10 +137,10 @@ class AppQueue:
         Simulates queue draining and the re-arming of the one-reader doorbell
         (`notified` reset to 0) when the queue is emptied, as master does in
         nxt_app_queue_recv_claim() (src/nxt_app_queue.h:266-279 at FreeUnit
-        master 944a356d5): a worker that is already awake, or that dies
+        master f4c3d9de9): a worker that is already awake, or that dies
         before it reads the READ_QUEUE datagram, would otherwise leave the
         flag at 1.  libunit also clears the flag when it reads a READ_QUEUE
-        (src/nxt_unit.c:9410-9411); see AppWorker._check_next_work().
+        (src/nxt_unit.c:9576-9577); see AppWorker._check_next_work().
         """
         if not self.queue:
             return None

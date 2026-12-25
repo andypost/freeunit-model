@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Tuple, Union
 # --- Geometry & Protocol Constants ---
 #
 # Every value below is taken from FreeUnit master
-# 42251f7c9e366df31a2e70a5da3679a2fa855b3d; the comment names the defining
+# f4c3d9de91e0657464e5ea6eb2fbcd3986386738; the comment names the defining
 # line.  A constant that is not in master is not defined here.
 
 # Shared memory segment geometry (src/nxt_port_memory_int.h:24-32).
@@ -38,7 +38,7 @@ NXT_PORT_MMAPS_MAX = 65536
 # Port message framing (src/nxt_port.h:280, src/nxt_port_memory_int.h:153-157).
 NXT_PORT_MSG_SIZE = 16
 NXT_PORT_MMAP_MSG_SIZE = 12
-# Datagram budget of a port (src/nxt_main_process.c:1398-1399).
+# Datagram budget of a port (src/nxt_main_process.c:1434-1435).
 NXT_PORT_MAX_SIZE = 16 * 1024
 NXT_PORT_MAX_SHARE = 64 * 1024
 
@@ -52,7 +52,7 @@ NXT_PORT_QUEUE_SIZE = NXT_NNCQ_SIZE
 NXT_PORT_QUEUE_MSG_SIZE = 31
 
 # A header name has at most 255 bytes on either side of the port boundary.
-# Read at FreeUnit master f87172a9f: nxt_unit_field_t.name_length is a
+# Read at FreeUnit master f4c3d9de9: nxt_unit_field_t.name_length is a
 # uint8_t (src/nxt_unit_field.h:27).  The HTTP parser refuses a longer
 # request name with NXT_HTTP_PARSE_TOO_LARGE_FIELD (NXT_HTTP_MAX_FIELD_NAME
 # 0xFF, src/nxt_http_parse.c:28, 578-579, 598-599), which is a 431.  Each
@@ -77,7 +77,7 @@ NXT_UNIT_SHM_RETRY = 60                          # :47, seconds
 NXT_UNIT_DRAIN_YIELDS = 100
 NXT_UNIT_DRAIN_TIMEOUT_MS = 1000
 # The acknowledgement deadline of a request when "limits": {"timeout"} is 0
-# (src/nxt_router.h:160 at FreeUnit master 944a356d5, commit cea341c).
+# (src/nxt_router.h:160 at FreeUnit master f4c3d9de9, commit cea341c).
 NXT_APP_ACK_TIMEOUT_MS = 5000
 NXT_HAVE_SIGNALFD = 1
 
@@ -374,7 +374,7 @@ class FieldNameTooLong(ValueError):
 
 def check_field_names(headers: List["HttpHeaderField"], side: str) -> None:
     """Refuse a header name that does not fit the uint8_t name_length
-    (src/nxt_unit_field.h:27 at FreeUnit master f87172a9f)."""
+    (src/nxt_unit_field.h:27 at FreeUnit master f4c3d9de9)."""
     for h in headers:
         n = len(h.name.encode("utf-8"))
         if n > NXT_UNIT_FIELD_NAME_MAX:
@@ -580,7 +580,7 @@ class UnitResponse:
     # to libunit.  write_sizes lists the sizes of successive
     # nxt_unit_response_write() calls (None: one write of the whole body);
     # flush_header_first models an application flush() before any body byte,
-    # which sends the response header on its own (src/nxt_php_sapi.c:1724).
+    # which sends the response header on its own (src/nxt_php_sapi.c:2017).
     write_sizes: Optional[List[int]] = None
     flush_header_first: bool = False
 
@@ -682,7 +682,7 @@ class UnitResponse:
             offset += field_size
 
         # Body bytes in the header buffer are only what piggyback_content_length
-        # says (nxt_unit_response_add_content, src/nxt_unit.c:3204-3245); the
+        # says (nxt_unit_response_add_content, src/nxt_unit.c:3267-3308); the
         # field name/value strings that follow the fields are not content.
         content = b""
         if cresp.piggyback_content_length > 0 and cresp.piggyback_content_offset:

@@ -131,7 +131,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
             print(f"    ! [{v.invariant_id}] {v.description}")
         return 1
     else:
-        print("[+] ALL 6 CORE INVARIANTS SATISFIED (Zero leaks, FIFO ordering, Deadlock freedom).")
+        print("[+] No violation of INV-1, INV-3, INV-4 and INV-5 in this schedule.")
         return 0
 
 

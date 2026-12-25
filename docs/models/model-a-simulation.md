@@ -43,7 +43,7 @@ The listener accepts connections round-robin across engines as a stand-in for th
 
 ## The Response Path (libunit to router)
 
-Checked against FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3d`. The worker (`engine/worker.py`) sends the response **one port message per application write**, exactly as `libunit` does; it never builds the whole response first.
+Checked against FreeUnit master `f4c3d9de91e0657464e5ea6eb2fbcd3986386738`. The worker (`engine/worker.py`) sends the response **one port message per application write**, exactly as `libunit` does; it never builds the whole response first.
 
 ```mermaid
 sequenceDiagram
@@ -70,14 +70,14 @@ sequenceDiagram
 
 | Step | Master | Model |
 |---|---|---|
-| Header buffer | `nxt_unit_response_init()` sizes it from the fields and raises it to `NXT_UNIT_RESPONSE_PLAIN_ALLOC` = 1008 bytes (`src/nxt_unit.c:2949-2951`) | `AppWorker.header_buf_size()` |
-| First write | `nxt_unit_response_write_nb()`: if the header buffer is plain-sized (<= 1024) and the write exceeds the room left, the header goes alone; otherwise the part that fits rides as piggyback content; `nxt_unit_response_send()` sends it without the last flag (`src/nxt_unit.c:3873-3900`, `3249-3287`) | `_continue_response()` / `_response_send()` |
-| Later writes | one buffer per write, up to `PORT_MMAP_DATA_SIZE` each (`src/nxt_unit.c:3904-3933`) | `_mmap_buf_send()` |
-| Memory choice | `nxt_unit_get_outgoing_buf()` (`src/nxt_unit.c:5805-5912`): <= 15 bytes (`NXT_UNIT_QUEUE_PLAIN_SIZE`) or any plain-sized buffer on the socket is plain memory; <= 1024 bytes probes shared memory and falls back to plain; > 1024 bytes needs a chunk | `_get_outgoing_buf()` |
-| Out of shared memory | a buffer that may be plain never waits; a larger one sends `OOSM` and blocks in `recv` for `SHM_ACK` (`nxt_unit_mmap_get`, `src/nxt_unit.c:5296-5346`; `nxt_unit_wait_shm_ack`, `:5402-5470`). The router acks at once if it already sees a free chunk (`nxt_router_oosm_handler`, `src/nxt_router.c:9679-9755`) and otherwise when it frees a chunk (`nxt_port_mmap_buf_completion`, `src/nxt_port_memory.c:240-252`) | `SharedMemoryPool.wait_shm_ack()`, `router_oosm_handler()`, `_on_shm_ack()` |
-| End of response | `nxt_unit_request_done()`: a header never sent goes now with `last=1` (`nxt_unit_buf_send_done`); otherwise an empty `DATA` message with `last=1` (`src/nxt_unit.c:4980-5033`) | `_request_done()` |
-| Channel | `nxt_unit_req_send()`: a message of <= 31 bytes (16-byte header + 12-byte mmap record, or <= 15 bytes of plain data) goes through the port queue when the request is queued or the last shm allocation worked; else the socket (`src/nxt_unit.c:8662-8716`) | `_req_send()`, `ReqQueueState` |
-| Chunk release | the worker frees the request chunks when it releases the request (`src/nxt_unit.c:2621-2627`) and the unused tail of a response buffer after the send (`:3661-3680`); the router frees a header chunk with no piggyback right after the parse (`src/nxt_router.c:6543-6555`) and body chunks when the client write completes (`nxt_port_mmap_buf_completion`) | `_request_info_release()`, `Router.on_worker_response_msg()` |
+| Header buffer | `nxt_unit_response_init()` sizes it from the fields and raises it to `NXT_UNIT_RESPONSE_PLAIN_ALLOC` = 1008 bytes (`src/nxt_unit.c:3012-3014`) | `AppWorker.header_buf_size()` |
+| First write | `nxt_unit_response_write_nb()`: if the header buffer is plain-sized (<= 1024) and the write exceeds the room left, the header goes alone; otherwise the part that fits rides as piggyback content; `nxt_unit_response_send()` sends it without the last flag (`src/nxt_unit.c:3944-3971`, `3249-3287`) | `_continue_response()` / `_response_send()` |
+| Later writes | one buffer per write, up to `PORT_MMAP_DATA_SIZE` each (`src/nxt_unit.c:3975-4004`) | `_mmap_buf_send()` |
+| Memory choice | `nxt_unit_get_outgoing_buf()` (`src/nxt_unit.c:5937-6061`): <= 15 bytes (`NXT_UNIT_QUEUE_PLAIN_SIZE`) or any plain-sized buffer on the socket is plain memory; <= 1024 bytes probes shared memory and falls back to plain; > 1024 bytes needs a chunk | `_get_outgoing_buf()` |
+| Out of shared memory | a buffer that may be plain never waits; a larger one sends `OOSM` and blocks in `recv` for `SHM_ACK` (`nxt_unit_mmap_get`, `src/nxt_unit.c:5334-5485`; `nxt_unit_wait_shm_ack`, `:5402-5470`). The router acks at once if it already sees a free chunk (`nxt_router_oosm_handler`, `src/nxt_router.c:11311-11387`) and otherwise when it frees a chunk (`nxt_port_mmap_buf_completion`, `src/nxt_port_memory.c:240-252`) | `SharedMemoryPool.wait_shm_ack()`, `router_oosm_handler()`, `_on_shm_ack()` |
+| End of response | `nxt_unit_request_done()`: a header never sent goes now with `last=1` (`nxt_unit_buf_send_done`); otherwise an empty `DATA` message with `last=1` (`src/nxt_unit.c:5089-5142`) | `_request_done()` |
+| Channel | `nxt_unit_req_send()`: a message of <= 31 bytes (16-byte header + 12-byte mmap record, or <= 15 bytes of plain data) goes through the port queue when the request is queued or the last shm allocation worked; else the socket (`src/nxt_unit.c:8946-9000`) | `_req_send()`, `ReqQueueState` |
+| Chunk release | the worker frees the request chunks when it releases the request (`src/nxt_unit.c:2684-2690`) and the unused tail of a response buffer after the send (`:3661-3680`); the router frees a header chunk with no piggyback right after the parse (`src/nxt_router.c:7043-7054`) and body chunks when the client write completes (`nxt_port_mmap_buf_completion`) | `_request_info_release()`, `Router.on_worker_response_msg()` |
 
 Example: `echo "Hello"` is two messages (header with piggyback, then the empty last message). A 50 KiB page written in 4 KiB flushes is 15 messages (header alone, 13 writes, empty last). `unit-model benchmark-optimizations` prints both.
 

@@ -1,38 +1,38 @@
 """Application Worker Process Runtime Simulation (nxt_unit.c, libunit).
 
-Checked against FreeUnit master 42251f7c9e366df31a2e70a5da3679a2fa855b3d.
+Checked against FreeUnit master f4c3d9de91e0657464e5ea6eb2fbcd3986386738.
 
 Models:
 - The worker loop: the shared queue is drained before the socket is read.
 - Request unpacking from shared memory and REQ_HEADERS_ACK
-  (src/nxt_unit.c:2017, 2269).
+  (src/nxt_unit.c:2043, 2317).
 - The response path, message by message, as libunit sends it:
   * nxt_unit_response_init() allocates the header buffer, at least
-    NXT_UNIT_RESPONSE_PLAIN_ALLOC = 1008 bytes (src/nxt_unit.c:2949-2951).
-  * nxt_unit_response_write_nb() (src/nxt_unit.c:3849-3936): while the header
+    NXT_UNIT_RESPONSE_PLAIN_ALLOC = 1008 bytes (src/nxt_unit.c:3012-3014).
+  * nxt_unit_response_write_nb() (src/nxt_unit.c:3920-4007): while the header
     is unsent, the first write goes behind the fields as piggyback content
     when it fits the room left in the header buffer; if the buffer is a plain
     one (<= 1024 bytes) and the write does not fit, the header goes alone.
     nxt_unit_response_send() then sends the header buffer, without the last
-    flag (src/nxt_unit.c:3249-3287).  Every later write is one more DATA
+    flag (src/nxt_unit.c:3312-3361).  Every later write is one more DATA
     message in a buffer of its own.
-  * nxt_unit_get_outgoing_buf() (src/nxt_unit.c:5805-5912) picks the memory:
+  * nxt_unit_get_outgoing_buf() (src/nxt_unit.c:5937-6061) picks the memory:
     up to NXT_UNIT_QUEUE_PLAIN_SIZE = 15 bytes, or any plain-sized buffer on
     the socket, is plain memory; a buffer up to NXT_UNIT_MAX_PLAIN_SIZE =
     1024 probes shared memory and falls back to plain when no chunk is free;
     a larger buffer sends OOSM and waits for SHM_ACK
-    (nxt_unit_mmap_get, src/nxt_unit.c:5296-5346).
-  * nxt_unit_request_done() (src/nxt_unit.c:4980-5033): a header never sent
+    (nxt_unit_mmap_get, src/nxt_unit.c:5334-5485).
+  * nxt_unit_request_done() (src/nxt_unit.c:5089-5142): a header never sent
     goes now with the last flag (nxt_unit_buf_send_done); otherwise an empty
     DATA message with the last flag ends the stream.
-  * nxt_unit_req_send() (src/nxt_unit.c:8662-8716): a message that fits a
+  * nxt_unit_req_send() (src/nxt_unit.c:8946-9000): a message that fits a
     queue item (<= 31 bytes: a 16-byte header plus 12-byte mmap record, or up
     to 15 bytes of plain data) goes through the port queue when the request
     is queued, or the last shared memory allocation worked; otherwise the
     socket.  A request on the socket stays there until its last message.
 - Chunk release points: the worker releases the request chunks when it
-  releases the request (src/nxt_unit.c:2621-2627) and the unused tail of a
-  response buffer right after the send (src/nxt_unit.c:3661-3680); the
+  releases the request (src/nxt_unit.c:2684-2690) and the unused tail of a
+  response buffer right after the send (src/nxt_unit.c:3732-3751); the
   router releases the sent response chunks (nxt_port_mmap_buf_completion).
 - A response header name over 255 bytes, refused by the language module
   (see MODULE_KINDS and _refuse_long_field_names()).
@@ -79,20 +79,20 @@ from unit_model.engine.shm_pool import SharedMemoryPool
 
 
 # The language module of the worker, and what it does with a response header
-# name over NXT_UNIT_FIELD_NAME_MAX bytes.  Read at FreeUnit master f87172a9f:
+# name over NXT_UNIT_FIELD_NAME_MAX bytes.  Read at FreeUnit master f4c3d9de9:
 #
 # "module_response": the module sends its own 500, no fields, no body.
 #     nxt_php_send_headers() calls nxt_unit_response_init(req, 500, 0, 0)
 #     and returns SAPI_HEADER_SEND_FAILED (src/nxt_php_sapi.c:2096-2108);
 #     the request then ends with nxt_unit_request_done(req, NXT_UNIT_OK)
 #     (src/nxt_php_sapi.c:1931), which sends that header with the last flag
-#     (src/nxt_unit.c:5050-5056).
+#     (src/nxt_unit.c:5121-5127).
 # "rpc_error": the module fails the request; nxt_unit_request_done() with
-#     an error sends RPC_ERROR (src/nxt_unit.c:5029-5031, 5065-5066) and the
+#     an error sends RPC_ERROR (src/nxt_unit.c:5100-5102, 5136-5137) and the
 #     router answers 503 (nxt_router_response_error_handler(),
-#     src/nxt_router.c:7085-7108).  WSGI start_response() raises ValueError
+#     src/nxt_router.c:7398-7421).  WSGI start_response() raises ValueError
 #     (src/python/nxt_python_wsgi.c:1031-1039); ASGI add_field raises
-#     ValueError (src/python/nxt_python_asgi.c:1447-1456); PSGI returns
+#     ValueError (src/python/nxt_python_asgi.c:1466-1475); PSGI returns
 #     NXT_UNIT_ERROR (src/perl/nxt_perl_psgi.c:848-854); Rack fails
 #     nxt_ruby_hash_info() (src/ruby/nxt_ruby.c:917-923, 987-991) and the
 #     request ends with NXT_UNIT_ERROR (src/ruby/nxt_ruby.c:653-659).
@@ -277,8 +277,8 @@ class AppWorker:
 
             if pmsg.type == PortMsgType.READ_QUEUE:
                 # A READ_QUEUE is a doorbell, not a message: clear the flag
-                # and read the queue again (src/nxt_unit.c:9410-9416 at
-                # FreeUnit master 944a356d5).  Taking an item does not clear
+                # and read the queue again (src/nxt_unit.c:9576-9582 at
+                # FreeUnit master f4c3d9de9).  Taking an item does not clear
                 # it; draining the queue does (AppQueue.recv()).
                 self.app_queue.notification_received()
                 if self.app_queue.is_empty():
@@ -320,9 +320,9 @@ class AppWorker:
         nchunks = max(1, math.ceil(mmsg.size / PORT_MMAP_CHUNK_SIZE))
         self.current_request_chunks = (mmsg.mmap_id, mmsg.chunk_id, nchunks)
 
-        # REQ_HEADERS_ACK (src/nxt_unit.c:2017): the router learns which
+        # REQ_HEADERS_ACK (src/nxt_unit.c:2043): the router learns which
         # process took the request.  It never goes through the queue
-        # (src/nxt_unit.c:8698).
+        # (src/nxt_unit.c:8938-8939).
         ack_msg = PortMsg(
             stream=stream,
             pid=self.worker_id,
@@ -377,8 +377,8 @@ class AppWorker:
     @staticmethod
     def header_buf_size(resp: UnitResponse) -> int:
         """nxt_unit_response_init(): nxt_unit_response_buf_size()
-        (src/nxt_unit.c:302-327) raised to NXT_UNIT_RESPONSE_PLAIN_ALLOC
-        (src/nxt_unit.c:2949-2951)."""
+        (src/nxt_unit.c:307-332) raised to NXT_UNIT_RESPONSE_PLAIN_ALLOC
+        (src/nxt_unit.c:3012-3014)."""
         import ctypes
 
         fields_size = sum(
@@ -433,7 +433,7 @@ class AppWorker:
 
         Returns the response to send, or None when the request has ended
         another way.  The kinds and their master code are listed at
-        MODULE_KINDS (read at FreeUnit master f87172a9f).  The model checks
+        MODULE_KINDS (read at FreeUnit master f4c3d9de9).  The model checks
         before nxt_unit_response_init(); WSGI, PSGI and Rack check there too,
         while PHP, ASGI and Node.js have the buffer already, and libunit frees
         it when the request is released.
@@ -477,7 +477,7 @@ class AppWorker:
 
         # "rpc_error": nxt_unit_request_done(req, NXT_UNIT_ERROR) skips the
         # response and sends a bare RPC_ERROR message with the last flag
-        # (src/nxt_unit.c:5059-5071), then releases the request.
+        # (src/nxt_unit.c:5130-5142), then releases the request.
         ctx = ResponseContext(resp=resp)
         self._resp = ctx
         msg = PortMsg(
@@ -510,7 +510,7 @@ class AppWorker:
             ctx.header_buf = buf
 
         # An application flush() before any output sends the header alone
-        # (nxt_php_flush, src/nxt_php_sapi.c:1724-1748).
+        # (nxt_php_flush, src/nxt_php_sapi.c:2017-2041).
         if ctx.resp.flush_header_first and not ctx.header_sent:
             self._response_send(ctx, b"")
 
@@ -519,7 +519,7 @@ class AppWorker:
 
             if not ctx.header_sent:
                 # nxt_unit_response_write_nb, "response is not sent yet"
-                # branch (src/nxt_unit.c:3873-3900).
+                # branch (src/nxt_unit.c:3944-3971).
                 header_only = len(self.header_bytes(ctx.resp, b""))
                 room = ctx.header_buf.capacity - header_only
                 if ctx.header_buf.capacity <= NXT_UNIT_MAX_PLAIN_SIZE and len(w) > room:
@@ -534,7 +534,7 @@ class AppWorker:
                     ctx.pending_writes.popleft()
                 continue
 
-            # One more buffer per write (src/nxt_unit.c:3904-3933).
+            # One more buffer per write (src/nxt_unit.c:3975-4004).
             part_size = min(len(w), PORT_MMAP_DATA_SIZE)
             min_part = min(part_size, PORT_MMAP_CHUNK_SIZE)
             buf = self._get_outgoing_buf(ctx, part_size, min_part)
@@ -552,7 +552,7 @@ class AppWorker:
 
     def _response_send(self, ctx: ResponseContext, piggyback: bytes) -> None:
         """nxt_unit_response_send: header fields plus piggyback content, no
-        last flag (src/nxt_unit.c:3249-3287)."""
+        last flag (src/nxt_unit.c:3312-3361)."""
         assert ctx.header_buf is not None
         data = self.header_bytes(ctx.resp, piggyback)
         if piggyback:
@@ -569,7 +569,7 @@ class AppWorker:
         ctx.header_sent = True
 
     def _request_done(self, ctx: ResponseContext) -> None:
-        """nxt_unit_request_done (src/nxt_unit.c:4980-5033)."""
+        """nxt_unit_request_done (src/nxt_unit.c:5089-5142)."""
         if ctx.done_sent:
             return
         ctx.done_sent = True
@@ -588,7 +588,7 @@ class AppWorker:
             ctx.header_sent = True
         else:
             # An empty DATA message with the last flag; it always fits the
-            # queue (src/nxt_unit.c:5027-5030, 8653).
+            # queue (src/nxt_unit.c:5136-5139, 8935-8936).
             msg = PortMsg(
                 stream=self.current_stream or 0,
                 pid=self.worker_id,
@@ -610,7 +610,7 @@ class AppWorker:
     def _request_info_release(self) -> None:
         """nxt_unit_request_info_release: the request's incoming (request)
         buffers are freed, which sets their chunks free in the router's
-        segment (src/nxt_unit.c:2621-2627, 3661-3680)."""
+        segment (src/nxt_unit.c:2684-2690, 3732-3751)."""
         if self.current_request_chunks is not None:
             mmap_id, chunk_id, n = self.current_request_chunks
             self.shm_pool.free(mmap_id, chunk_id, n)
@@ -635,7 +635,7 @@ class AppWorker:
     def _get_outgoing_buf(
         self, ctx: ResponseContext, size: int, min_size: int
     ) -> Optional[OutgoingBuf]:
-        """nxt_unit_get_outgoing_buf (src/nxt_unit.c:5805-5912).
+        """nxt_unit_get_outgoing_buf (src/nxt_unit.c:5937-6061).
 
         Returns None when the writer blocks for SHM_ACK; _on_shm_ack resumes.
         """
@@ -653,8 +653,8 @@ class AppWorker:
 
         nchunks = math.ceil(size / PORT_MMAP_CHUNK_SIZE)
         # A buffer that may be plain needs all its chunks; a larger one takes
-        # a shorter run down to min_size (src/nxt_unit.c:5889-5897 at master
-        # f87172a9f).
+        # a shorter run down to min_size (src/nxt_unit.c:5982-5990 at master
+        # f4c3d9de9).
         min_nchunks = nchunks if plain_ok else math.ceil(min_size / PORT_MMAP_CHUNK_SIZE)
         alloc = self.shm_pool.allocate(nchunks * PORT_MMAP_CHUNK_SIZE, probe=plain_ok,
                                        min_chunks=min_nchunks)
@@ -664,7 +664,7 @@ class AppWorker:
                 return self._plain_buf(ctx, size, reason="shm_probe_miss")
 
             # Out of shared memory: OOSM to the router, then block in recv
-            # until SHM_ACK (src/nxt_unit.c:5296-5346, 5402-5470).
+            # until SHM_ACK (src/nxt_unit.c:5334-5485, 5516-5586).
             self.shm_state = NXT_UNIT_SHM_FULL
             self.total_oosm_waits += 1
             ctx.waiting_shm_ack = True
@@ -681,10 +681,10 @@ class AppWorker:
 
         self.shm_state = NXT_UNIT_SHM_OK
         # The run can be shorter than asked for; the buffer ends where the
-        # chunks end (src/nxt_unit.c:5926-5927).
+        # chunks end (src/nxt_unit.c:6019-6020).
         nchunks = alloc.chunk_count
         # A buffer that could have been plain gets no more room than asked
-        # for (src/nxt_unit.c:5876-5884).
+        # for (src/nxt_unit.c:6012-6020).
         capacity = size if plain_ok else nchunks * PORT_MMAP_CHUNK_SIZE
         self.loop.record_trace(
             f"worker_{self.worker_id}",
@@ -704,7 +704,7 @@ class AppWorker:
 
     def _plain_buf(self, ctx: ResponseContext, size: int, reason: str) -> OutgoingBuf:
         # A plain message over a queue item moves an unqueued request to the
-        # socket for good (src/nxt_unit.c:5887-5892).
+        # socket for good (src/nxt_unit.c:6032-6036).
         if size > NXT_UNIT_QUEUE_PLAIN_SIZE and ctx.queue_state == ReqQueueState.UNQUEUED:
             ctx.queue_state = ReqQueueState.SOCKET
         self.loop.record_trace(
@@ -730,7 +730,7 @@ class AppWorker:
     def _mmap_buf_send(
         self, ctx: ResponseContext, buf: OutgoingBuf, data: bytes, last: bool
     ) -> None:
-        """nxt_unit_mmap_buf_send (src/nxt_unit.c:3529-3640): one DATA message
+        """nxt_unit_mmap_buf_send (src/nxt_unit.c:3600-3711): one DATA message
         per buffer, as a 12-byte mmap record or as plain data behind the
         header."""
         use_mmap = buf.shm and len(data) > 0
@@ -754,15 +754,15 @@ class AppWorker:
 
         if buf.shm:
             # The router owns the chunks that carry data; the worker gives
-            # back the rest of the allocation (src/nxt_unit.c:3579-3596,
-            # 3661-3680).
+            # back the rest of the allocation (src/nxt_unit.c:3650-3667,
+            # 3732-3751).
             sent_chunks = math.ceil(len(data) / PORT_MMAP_CHUNK_SIZE) if data else 0
             if sent_chunks < buf.nchunks:
                 self.shm_pool.free(buf.mmap_id, buf.chunk_id + sent_chunks, buf.nchunks - sent_chunks)
             buf.nchunks = 0
 
     def _req_send(self, ctx: ResponseContext, msg: PortMsg, payload: bytes) -> None:
-        """nxt_unit_req_send (src/nxt_unit.c:8662-8716): queue or socket."""
+        """nxt_unit_req_send (src/nxt_unit.c:8946-9000): queue or socket."""
         if ctx.queue_state == ReqQueueState.FAILED:
             return
         msg_size = NXT_PORT_MSG_SIZE + len(payload)
@@ -851,7 +851,7 @@ class AppWorker:
         """Simulate abrupt worker termination via SIGKILL.
 
         The segments of the dead process pair are unmapped by the router
-        (nxt_port_mmaps_destroy, src/nxt_runtime.c:1687, src/nxt_router.c:8419);
+        (nxt_port_mmaps_destroy, src/nxt_runtime.c:1699, src/nxt_router.c:9956);
         in the single pool of the model that is a release of the chunks the
         worker still held.
         """

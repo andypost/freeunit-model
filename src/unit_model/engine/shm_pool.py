@@ -1,31 +1,31 @@
 """Shared-Memory Chunk Allocator (nxt_port_memory.c, nxt_unit.c).
 
-Checked against FreeUnit master 42251f7c9e366df31a2e70a5da3679a2fa855b3d.
+Checked against FreeUnit master f4c3d9de91e0657464e5ea6eb2fbcd3986386738.
 
 Models:
 - 16 KiB chunks in 10 MiB segments, 640 chunks per segment
   (src/nxt_port_memory_int.h:24-32).
 - A free_map bitmap with busy/free states, scanned for a contiguous run
-  (nxt_unit_mmap_get, src/nxt_unit.c:5225-5290).
+  (nxt_unit_mmap_get, src/nxt_unit.c:5357-5400).
 - The segment limit of a process pair.  In master this is the "shm" setting
   of the application divided by the segment size (lib->shm_mmap_limit,
-  src/nxt_unit.c:5296), at most NXT_PORT_MMAP_MAX_SEGMENTS = 410
+  src/nxt_unit.c:5415), at most NXT_PORT_MMAP_MAX_SEGMENTS = 410
   (src/nxt_port_memory_int.h:49); NXT_PORT_MMAPS_MAX = 65536 is the size of
   the segment table (src/nxt_port_memory_int.h:75).
 - Out-of-shared-memory (OOSM): a non-probing allocation that finds no free
-  chunk raises the hdr->oosm flag (src/nxt_unit.c:5280-5290).  The release
+  chunk raises the hdr->oosm flag (src/nxt_unit.c:5402-5409).  The release
   of a chunk by the peer clears the flag and broadcasts SHM_ACK
   (nxt_port_mmap_buf_completion, src/nxt_port_memory.c:240-252); a waiting
-  writer resumes on the ack (nxt_unit_wait_shm_ack, src/nxt_unit.c:5402).
+  writer resumes on the ack (nxt_unit_wait_shm_ack, src/nxt_unit.c:5516).
 - The router answers an OOSM message by acking at once when it already sees
-  a free chunk (nxt_router_oosm_handler, src/nxt_router.c:9679-9755).
+  a free chunk (nxt_router_oosm_handler, src/nxt_router.c:11311-11387).
 
 Simplification: one pool stands for both directions (router -> worker request
 chunks and worker -> router response chunks); master has one segment set per
 process pair and direction.  The free_map is shared, so either side can set
 chunks free: the worker releases request chunks when it releases the request
-(src/nxt_unit.c:2621-2627), the router releases response chunks when it has
-sent them to the client (src/nxt_port_memory.c:167-240).
+(src/nxt_unit.c:2684-2690), the router releases response chunks when it has
+sent them to the client (src/nxt_port_memory.c:167-275).
 """
 
 from __future__ import annotations
@@ -118,14 +118,14 @@ class SharedMemoryPool:
 
         probe=True is nxt_unit_mmap_get(..., probe) for a buffer that may
         fall back to plain memory: a miss does not raise hdr->oosm and the
-        caller never waits (src/nxt_unit.c:5281-5283, 5856-5860).
+        caller never waits (src/nxt_unit.c:5402-5409, 5989-5991).
 
-        min_chunks is min_n of nxt_unit_mmap_get() (src/nxt_unit.c:5298-5326
-        at master f87172a9f): the existing segments give the first free run
+        min_chunks is min_n of nxt_unit_mmap_get() (src/nxt_unit.c:5357-5400
+        at master f4c3d9de9): the existing segments give the first free run
         of at least min_chunks chunks, up to the chunks needed.  The
         allocation then has fewer chunks than asked for, and its size is
         what those chunks hold.  A new segment gets all the chunks needed
-        (nxt_unit_new_mmap(), src/nxt_unit.c:5393).
+        (nxt_unit_new_mmap(), src/nxt_unit.c:5469).
         """
         if self.mutex_locked:
             self.lock_contentions += 1
@@ -292,7 +292,7 @@ class SharedMemoryPool:
             self.loop.schedule(100, self.name, "shm_ack_delivered", cb)
 
     def router_oosm_handler(self) -> bool:
-        """nxt_router_oosm_handler (src/nxt_router.c:9679-9755).
+        """nxt_router_oosm_handler (src/nxt_router.c:11311-11387).
 
         On an OOSM message the router scans the free maps; a free chunk
         anywhere means a release raced the message, and the ack goes out now.

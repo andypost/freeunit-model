@@ -89,9 +89,9 @@ def test_queued_request_of_dead_worker_is_sent_again_with_its_buffer():
 
     In master the router keeps the request buffer in req_rpc_data->msg_info
     until the request ends (nxt_router_app_prepare_request(),
-    src/nxt_router.c:9286 at master f87172a9f).  A request still in the
+    src/nxt_router.c:10243 at master f4c3d9de9).  A request still in the
     queue is taken by another process, or retracted and sent again from the
-    same buffer (nxt_router_app_resend(), src/nxt_router.c:8712, 8743-8744).
+    same buffer (nxt_router_app_resend(), src/nxt_router.c:9270, 9333-9334).
     No second request buffer is allocated, and none is lost.
     """
     loop, shm, listener, router, (w1, w2) = _router_with_workers([1, 2])
@@ -123,9 +123,9 @@ def test_queued_request_of_sole_dead_worker_frees_its_buffer():
     """Killing the only process right after dispatch leaks no chunk.
 
     The request was not taken, so the router retracts it
-    (nxt_router_msg_retract(), src/nxt_router.c:1400-1440 at master
-    f87172a9f).  When the request ends, nxt_router_msg_cancel()
-    (src/nxt_router.c:1481-1509) clears is_port_mmap_sent on a retracted
+    (nxt_router_msg_retract(), src/nxt_router.c:1421-1461 at master
+    f4c3d9de9).  When the request ends, nxt_router_msg_cancel()
+    (src/nxt_router.c:1502-1530) clears is_port_mmap_sent on a retracted
     buffer, so nxt_port_mmap_buf_completion() frees all of its chunks.
     """
     loop, shm, listener, router, (w1,) = _router_with_workers([1])

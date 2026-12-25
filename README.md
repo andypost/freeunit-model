@@ -176,7 +176,7 @@ pytest -v
 
 The regression suite verifies core invariants across dual-channel message inversion, response framing as `libunit` does it, worker crashes, OOSM recovery, framework state isolation, WebSocket framing, TLS session resumption and shutdown, epoll edge-triggered FSM, doorbell bounds, and scheduled synthetic runs. Modules that describe proposals rather than FreeUnit master (HTTP/2, which is in open FreeUnit pull requests; TLS 0-RTT early data; K1 baton pass; K2 framing; lock-free SHM slabs) are marked as such in the docs.
 
-The model is checked against FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3d`; see `docs/models/` for the file:line references.
+The model is checked against FreeUnit master `f4c3d9de91e0657464e5ea6eb2fbcd3986386738`; see `docs/models/` for the file:line references.
 
 ---
 

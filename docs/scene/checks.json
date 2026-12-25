@@ -1,0 +1,367 @@
+{
+ "code": "944a356d5, e749e9bf, 0ae73b76",
+ "model": "4b1b165342",
+ "date": "2026-12-22",
+ "rows": [
+  {
+   "id": "IPC-1",
+   "at": "router>shm",
+   "status": "open",
+   "property": "Workers dequeue requests in FIFO order, the doorbell count stays bounded, and every enqueued request is taken",
+   "invariant": "FIFOPreserved, DoorbellBounded, Liveness",
+   "code": "944a356d5"
+  },
+  {
+   "id": "NNCQ-1",
+   "at": "shm",
+   "status": "open",
+   "property": "The cycle arithmetic of both NNCQ rings does not collide at the index wrap, and the queue makes progress",
+   "invariant": "NoCycleCollision, QueuedInCycle, Progress, deadlock",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RT-1",
+   "at": "shm>w1",
+   "status": "open",
+   "property": "A request runs at most once, a retracted request never runs, the router answers once, and a slot is in one place",
+   "invariant": "ExclusiveOwnership, RetractedNeverRun, AnsweredOnce, SlotsExclusive",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RT-2",
+   "at": "w1>shm",
+   "status": "open",
+   "property": "The router handles the messages of a request in send order, and holds at most one datagram with no marker",
+   "invariant": "OrderOK, OneSuspended",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RT-3",
+   "at": "shm",
+   "status": "open",
+   "property": "No lost wake-up and no lost message: no request waits with every worker asleep, no port is stalled, markers and nitems balance",
+   "invariant": "NoAppStall, NoStrandedRequest, NoPortStall, MarkersBalanced, NitemsBalanced, deadlock",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RT-4",
+   "at": "router>world",
+   "status": "open",
+   "property": "Every request eventually gets its response",
+   "invariant": "AllDone",
+   "code": "944a356d5"
+  },
+  {
+   "id": "PM-1",
+   "at": "shm>router",
+   "status": "closed",
+   "property": "A READ_SOCKET mark in the ring always has its datagram",
+   "invariant": "StrictNoOrphanMark",
+   "code": "944a356d5"
+  },
+  {
+   "id": "PM-2",
+   "at": "shm>router",
+   "status": "open",
+   "property": "With a dead peer, a mark with no datagram is left only after a send failed outright and the error handler ran",
+   "invariant": "NoOrphanMark",
+   "code": "944a356d5"
+  },
+  {
+   "id": "PM-3",
+   "at": "w2>shm",
+   "status": "open",
+   "property": "The messages of one sender reach the reader in send order",
+   "invariant": "PerSenderOrder",
+   "code": "944a356d5"
+  },
+  {
+   "id": "PM-4",
+   "at": "shm>router",
+   "status": "open",
+   "property": "fd_messages counts the queued descriptor messages and stays under the bound; no reservation is left; no duplicate delivery; every accepted message is delivered",
+   "invariant": "FdCount, FdBound, NoReservationLeft, OneSuspended, NoDupDelivery, Delivery",
+   "code": "944a356d5"
+  },
+  {
+   "id": "PM-5",
+   "at": "shm>router",
+   "status": "closed",
+   "property": "A datagram that the reader holds back is delivered at the place of its mark, also when a peer sends datagrams ahead of their marks",
+   "invariant": "MarkOrder",
+   "code": "944a356d5"
+  },
+  {
+   "id": "PM-6",
+   "at": "w2>shm",
+   "status": "closed",
+   "property": "The reader does not wait on the socket for ever after it dropped or could not suspend a datagram that came ahead of its mark",
+   "invariant": "deadlock",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SS-1",
+   "at": "shm",
+   "status": "closed",
+   "property": "The router and a worker never both free one slot",
+   "invariant": "NoDoubleFree",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SS-2",
+   "at": "shm",
+   "status": "open",
+   "property": "No slot leaks out of free_items",
+   "invariant": "NoLeak",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SS-3",
+   "at": "shm",
+   "status": "open",
+   "property": "A free slot holds no request, and a slot holds one request",
+   "invariant": "FreeIsFree, OneRequestPerSlot",
+   "code": "944a356d5"
+  },
+  {
+   "id": "AR-1",
+   "at": "router",
+   "status": "closed",
+   "property": "The application is freed once, and the posted free never finds app_joint->app NULL",
+   "invariant": "FreeOnce",
+   "code": "944a356d5"
+  },
+  {
+   "id": "AR-2",
+   "at": "router",
+   "status": "closed",
+   "property": "No step uses the application after its free",
+   "invariant": "NoUseAfterFree",
+   "code": "944a356d5"
+  },
+  {
+   "id": "AR-3",
+   "at": "router",
+   "status": "open",
+   "property": "The count matches the held references, no start after the free, no increment from zero, and the application is eventually freed",
+   "invariant": "RefsMatch, NoLateStart, NoIncFromZero, EventuallyFreed",
+   "code": "944a356d5"
+  },
+  {
+   "id": "CW-1",
+   "at": "router>world",
+   "status": "closed",
+   "property": "The size_t write limit of one pass does not wrap",
+   "invariant": "NoWrap",
+   "code": "e749e9bf"
+  },
+  {
+   "id": "CW-2",
+   "at": "router>world",
+   "status": "open",
+   "property": "A pass sends at most the limit, yields at the limit, and the write ends",
+   "invariant": "PassBound, YieldAtLimit, EventuallyDone",
+   "code": "e749e9bf"
+  },
+  {
+   "id": "ID-1",
+   "at": "router",
+   "status": "closed",
+   "property": "A port is out of the idle lists while its worker runs a request",
+   "invariant": "PortBusyWhileRunning",
+   "code": "944a356d5"
+  },
+  {
+   "id": "ID-2",
+   "at": "w1",
+   "status": "open",
+   "property": "The idle accounting stays consistent: no reap while running, idle count, one list, reaper assert, not detached when idle, reaped stays out",
+   "invariant": "NoReapWhileRunning, IdleCount, AtMostOneList, ReaperAssert, NotDetachedWhenIdle, ReapedStaysOut",
+   "code": "944a356d5"
+  },
+  {
+   "id": "ID-3",
+   "at": "router",
+   "status": "open",
+   "property": "Every abandoned request settles, and no port stays detached for ever",
+   "invariant": "AbandonSettles, DetachedEnds",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RP-1",
+   "at": "w2",
+   "status": "closed",
+   "property": "A response or ACK that the worker sent before it exited is not lost to REMOVE_PID",
+   "invariant": "ResponseKept",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RP-2",
+   "at": "proto>w2",
+   "status": "open",
+   "property": "The removal of the process runs in the end",
+   "invariant": "RemovalRuns",
+   "code": "944a356d5"
+  },
+  {
+   "id": "RP-3",
+   "at": "w2",
+   "status": "open",
+   "property": "The process is removed once, and every request is answered",
+   "invariant": "RemovedOnce, AllAnswered",
+   "code": "944a356d5"
+  },
+  {
+   "id": "IS-1",
+   "at": "router",
+   "status": "closed",
+   "property": "A request that the application can finish gets no error because the idle timer stops its process (freeunit#1102)",
+   "invariant": "NoLostRequest",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "IS-2",
+   "at": "router",
+   "status": "closed",
+   "property": "app->processes does not go below zero, and the counters match the processes and their contexts (freeunit#1103)",
+   "invariant": "NoWrap, CountsMatch, SlotBound",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "IS-3",
+   "at": "router",
+   "status": "closed",
+   "property": "A request that waits is answered, also when a stopped process does not exit",
+   "invariant": "Served",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "IS-4",
+   "at": "proto>w2",
+   "status": "closed",
+   "property": "For each slot at most two processes live that no client waits for",
+   "invariant": "LiveBound",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "IS-5",
+   "at": "w1",
+   "status": "closed",
+   "property": "A process that lost its slot exits once no client waits for it",
+   "invariant": "SlotFreeExits",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "IS-6",
+   "at": "router",
+   "status": "closed",
+   "property": "With a blocking application a process starts only when a request waits",
+   "invariant": "StartForWait",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "IS-7",
+   "at": "router>world",
+   "status": "open",
+   "property": "The router ends no open WebSocket",
+   "invariant": "WsKept",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RS-1",
+   "at": "router>shm",
+   "status": "closed",
+   "property": "The router does not use the queue of a closed shared port, and the references of each shared port match",
+   "invariant": "NoClosedQueue, RefsMatch",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RS-2",
+   "at": "router>shm",
+   "status": "closed",
+   "property": "Each request that waits at a restart is answered",
+   "invariant": "Served",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RS-3",
+   "at": "router",
+   "status": "closed",
+   "property": "app->resend_pending counts the requests on their way between the lists",
+   "invariant": "ResendCount",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RS-4",
+   "at": "shm>w1",
+   "status": "open",
+   "property": "A request runs at most once and gets no error, and a work item is not posted again before it runs",
+   "invariant": "RunsOnce, NoError, WorkOnce",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RQ-1",
+   "at": "router",
+   "status": "closed",
+   "property": "No handler uses a request after its memory pool is free",
+   "invariant": "NoUseAfterFree",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RQ-2",
+   "at": "router",
+   "status": "open",
+   "property": "Each pool is freed in the end, a list holds a reference to each of its requests, and one death gives at most one start",
+   "invariant": "AllFreed, LinkHeld, OneStart, NoStartInSweep, AnsweredOnce",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RL-1",
+   "at": "router",
+   "status": "closed",
+   "property": "No function of the router uses a request after its memory pool is free",
+   "invariant": "NoUseAfterFree",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RL-2",
+   "at": "router",
+   "status": "closed",
+   "property": "The retain count of the pool is the number of its holders; app->resend_pending counts the requests between the lists",
+   "invariant": "RefsMatch, ResendCount",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RL-3",
+   "at": "router",
+   "status": "closed",
+   "property": "A process takes a request at most once",
+   "invariant": "RunAtMostOnce",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "RL-4",
+   "at": "router",
+   "status": "closed",
+   "property": "No process starts while an engine still decides about a swept request",
+   "invariant": "NoStartWhileRequeuing",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "PM-7",
+   "at": "shm>router",
+   "status": "closed",
+   "property": "The reader drops no message of a sender that puts the mark first, also after datagrams that never get a mark",
+   "invariant": "NoHonestLoss",
+   "code": "0ae73b76"
+  },
+  {
+   "id": "PM-8",
+   "at": "shm>router",
+   "status": "closed",
+   "property": "The change of PM-7 keeps the order of late marks, and the reader does not wait for ever",
+   "invariant": "MarkOrder, deadlock",
+   "code": "0ae73b76"
+  }
+ ]
+}
