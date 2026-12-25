@@ -43,7 +43,7 @@ const CONFIGS = (() => {
     const lost = !!script && !fw.disk.includes(from.root.replace(/\/$/, '') + script); if (lost) add('There is no such script, so PHP answers 404.', {});
     if (r.end.kind === 'status') add('The router answers {n} by itself, the application does not hear of it.', {n: r.end.status});
     const secret = r.end.kind === 'file' && open(fw, config).includes(target); if (secret) add('Careful: this is the source of a script, open for everybody.', {});
-    return {key: E.key(r.end), end: r.end, rule, fallback, say, secret, lost};
+    return {key: E.key(r.end), end: r.end, rule, fallback, say, secret, lost, path: r.request.path};
   }
   /* Requests of the framework that get another answer than with the configuration of the documentation. */
   const changed = (fw, config) => fw.asks.map(ask => ({ask, before: walk(fw, fw.config, ask), after: walk(fw, config, ask)})).filter(x => x.before.key !== x.after.key);
@@ -87,7 +87,8 @@ Say in at most three short sentences what you changed and why. Then give the who
     for (const ask of asks) {
       const old = walk(fw, fw.config, ask), now = walk(fw, config, ask);
       if (now.secret) return no('It still gives out the source of a script: {a}', {a: ask});
-      if (old.key !== now.key && !old.secret) return no('It breaks a request: {a}', {a: ask});
+      /* an application also has to get the same address: after a "rewrite" it would start another script or none */
+      if ((old.key !== now.key || now.end.kind === 'app' && old.path !== now.path) && !old.secret) return no('It breaks a request: {a}', {a: ask});
     }
     return {config, count: asks.length, odd};
   }

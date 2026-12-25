@@ -11,14 +11,14 @@
   const still_ = await fetch('data/still.json').then(r => r.json()).catch(() => ({wide: {w: 1600, h: 1200, at: {}}, square: {w: 900, h: 900, at: {}}}));
   city = Houses.join(city, Flags.trying); Houses.stand(still_, city);   /* the houses of ../houses, with those on trial that this visitor asked for */
   const all = [...city.people, ...city.places], by = Object.fromEntries(all.map(p => [p.id, p]));
-  const state = p => p.link || p.book || p.crew || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
+  const state = p => p.link || p.book || p.crew || p.bot || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
   const GROUPS = {open: 'Open to everyone', shut: 'Not open to visitors yet', none: 'No page yet'};
   const nameOf = p => typeof p.name === 'string' ? T(p.name) : p.name[I18N.code] || p.name.en;
   let chosen = null;
 
   /* ---- whom the visitor has seen: one record in the store of the game for each, made by the first click on "Open" ---- */
   const records = await Store.all().catch(() => []), mine = type => records.filter(r => r.by === 'city-map' && r.type === type);
-  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => !p.fresh && (p.link || p.book || p.crew || p.pages.some(x => x.url)));   /* a house on trial changes no count */
+  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => !p.fresh && (p.link || p.book || p.crew || p.bot || p.pages.some(x => x.url)));   /* a house on trial changes no count */
   /* houses entered by their own address, from a letter or a bookmark: written down by the house itself */
   let came = []; try { came = JSON.parse(localStorage.getItem('fu-came') || '[]'); } catch (e) { /* no storage */ }
   if (!Array.isArray(came)) came = [];
@@ -85,8 +85,8 @@
 
   /* ---- the board of the bots: the titles of their jobs, read from the desk while the card is open, at most once a minute ---- */
   const crew = by.bots ? by.bots.crew : [], jobs = {}; let askedAt = 0, bot = null;
-  function boardOf(p) {
-    const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, T('Open one of the bots, and the lamp of this place lights up.')));
+  function boardOf(p, one) {
+    const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, one ? T('Open the table of this bot, and the lamp of this place lights up.') : T('Open one of the bots, and the lamp of this place lights up.')));
     for (const c of p.crew) {
       const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
       s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); redraw(); }); box.append(d);
@@ -96,6 +96,8 @@
     box.append(el('p', 'small', T('The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.')));
     box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
   }
+  /* an agent that lives in the town: who thinks for it, and its table, the same as on the board */
+  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [row, boardOf({id: p.id, crew: [c]}, true)]; }
   /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
   const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
   /* the marks over a bot, one for every job in hand and four at most; a cup for a bot with nothing to do, and an own mark where the desk is silent, also when older data is there */
@@ -108,10 +110,10 @@
     if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); return [...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])];
   }
   const made = c => c.harness ? [el('p', 'small', T('Model: {m}. Harness: {h}.', {m: c.model, h: c.harness}))] : [];   /* who thinks and where: the head and the suit of the figure */
-  function board() {
-    const box = document.querySelector('.crew'); if (!box) return;
+  function board() { for (const box of document.querySelectorAll('.crew')) tables(box, crew.filter(c => box.querySelector(`[data-bot="${c.id}"]`))); }
+  function tables(box, crew) {
     const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), all_ = crew.flatMap(c => [...(jobs[c.id] ? jobs[c.id].hand.map(x => x.state) : []), ...(word(c.id) === 'free' ? ['free'] : [])]);
-    sum.replaceChildren(...[...Object.keys(HAND), 'free'].filter(k => all_.includes(k)).map(k => { const s = el('span', k, T(HAND[k] || WORDS.free) + ' '); s.append(el('b', '', String(all_.filter(x => x === k).length))); return s; })); sum.hidden = !sum.firstChild;
+    sum.replaceChildren(...[...Object.keys(HAND), 'free'].filter(k => all_.includes(k)).map(k => { const s = el('span', k, T(HAND[k] || WORDS.free) + ' '); s.append(el('b', '', String(all_.filter(x => x === k).length))); return s; })); sum.hidden = !sum.firstChild || crew.length < 2;
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
     for (const c of crew) {
       const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
@@ -126,8 +128,9 @@
   const HAND = {asked: 'We wait for its answer', taken: 'Taken', job: 'Job', sent: 'Waits for our check'};
   const WORDS = {again: 'Once more', free: 'Free', none: 'No data'}, called = x => T(x.again ? WORDS.again : HAND[x.state]);
   const word = id => jobs[id] === undefined ? '' : !jobs[id] || jobs[id].old ? 'none' : Object.keys(STAND).find(k => jobs[id].hand.some(x => x.state === k)) || 'free';
+  const atTable = () => chosen && (chosen === 'bots' || by[chosen].bot);
   async function ask() {
-    board(); if (chosen !== 'bots' || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
+    board(); if (!atTable() || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
     await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); if (j.name !== c.id) throw new Error(c.id + ': not its page'); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
       if (j.job && j.title && !hand.some(x => x.job === j.job)) hand.push({job: j.job, title: j.title, state: 'job', again: done.some(x => x.state !== 'accepted' && x.title === j.title)}); jobs[c.id] = {hand: hand.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), next: list(j.next).slice(0, 3), done}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }));
     board(); redraw();
@@ -148,6 +151,7 @@
       const own = p.link.in || {}, langs = ['en', ...Object.keys(own)]; box.append(enter(p.id, p.link.title, own[I18N.code] || p.link.url, true));
       if (!langs.includes(I18N.code)) box.append(el('p', 'small', T('Languages: {list}', {list: langs.join(', ')})));
     } else if (p.crew) box.append(boardOf(p));
+    else if (p.bot) box.append(...agentOf(p));
     else if (p.book) box.append(bookOf(p));
     else if (!p.pages.length) box.append(el('p', 'small', T('There is nowhere to go in yet.')));
     d.append(box);
@@ -286,7 +290,7 @@
   function choose(id, scroll) {
     chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
     $('whole').hidden = !id || !world && id !== 'bots'; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
-    if (id === 'bots') ask(); if (id && scroll) show(id);
+    if (atTable()) ask(); if (id && scroll) show(id);
   }
   /* after everything in the card is there, or its button stays below the edge */
   function show(id) { document.querySelector(`.who[data-id="${id}"]`).scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
@@ -314,7 +318,7 @@
   }
   const point = id => { if (id === hovered) return; hovered = id; $('stage').style.cursor = id ? 'pointer' : ''; redraw(); };
   $('stage').addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(e.buttons || e.target.closest('button') ? null : column(e)); }); $('stage').addEventListener('pointerleave', () => point(null));
-  function pickBot(id) { bot = bot === id ? null : id; board(); redraw(); const d = document.querySelector(`[data-bot="${id}"]`); if (d && bot && !narrow.matches) d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
+  function pickBot(id) { bot = bot === id ? null : id; if (!seen.has('bots')) mark('bots'); board(); redraw(); const d = document.querySelector(`[data-bot="${id}"]`); if (d && bot && !narrow.matches) d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === (chosen || greet && 'courier') ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
@@ -412,5 +416,5 @@
   window.__city = {touch, spot, stop() {}};
   if (!world) return;
   Object.assign(cam, goal()); go();
-  window.__city = {touch, spot, marks: folk.marks, pose: folk.pose, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+  window.__city = {touch, spot, marks: folk.marks, pose: folk.pose, home: folk.home, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
 })();
