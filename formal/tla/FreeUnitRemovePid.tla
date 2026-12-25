@@ -38,6 +38,22 @@
 (* the old removal on the main engine (nxt_router_remove_pid_finish(),     *)
 (* src/nxt_router.c:2694 at ef98e37f9).                                    *)
 (*                                                                         *)
+(* An engine that drains.  A smaller "listen_threads" takes an engine out  *)
+(* of nxt_router->engines at once, but its thread runs until its last      *)
+(* request ends.  On master the removal posts                              *)
+(* nxt_router_app_process_remove_pid() only to the engines in the list.    *)
+(* When a worker dies with a request that has its ACK on an engine that    *)
+(* drains, nothing fails that request.  With no "timeout" in the "limits"  *)
+(* of the application the client waits for ever (NoStuckAcked).  Three     *)
+(* switches, FALSE is master and the pull request:                         *)
+(*   WorkerCrash     the worker can exit at any moment, with requests that *)
+(*                   it did not finish.                                    *)
+(*   PostToDraining  a candidate change, not on master: the router keeps   *)
+(*                   an engine that drains in a list until its thread      *)
+(*                   exits, and the removal posts to it too.               *)
+(*   WalkDraining    the read walk of the pull request also goes to the    *)
+(*                   engines that drain.  An idea, in no code.             *)
+(*                                                                         *)
 (* Facts from the C code that the model uses:                              *)
 (*   - nxt_event_engine_post() appends to a locked FIFO                    *)
 (*     (nxt_locked_work_queue_add(), src/nxt_work_queue.c:230), and the    *)
@@ -65,7 +81,8 @@
 (*   - One worker.  Request r belongs to engine r.  A dead engine (its     *)
 (*     thread failed at start) has no request.                             *)
 (*   - The worker sends the ACK and the response of each request, then it  *)
-(*     exits.  The model has no request that the worker did not finish.   *)
+(*     exits.  Only with WorkerCrash the model has a request that the      *)
+(*     worker did not finish.                                              *)
 (*   - An engine port is one FIFO of messages.  The ring, the socket and   *)
 (*     the doorbell of the port are in FreeUnitRoundTrip.tla.  The model   *)
 (*     takes it that nxt_port_read_pending() reads every message that is   *)
@@ -99,8 +116,12 @@ CONSTANTS
                         \*   engine removes the process
     \* Mutations, only to check that the properties can fail.
     PendingStart,       \* the first value of the counter.  1 in C
-    QuitJumpsQueue      \* TRUE: a QUIT goes to the head of the work queue,
+    QuitJumpsQueue,     \* TRUE: a QUIT goes to the head of the work queue,
                         \*   not to the tail.  FALSE in C
+    \* An engine that drains, see the header.
+    WorkerCrash,        \* the worker can exit with unfinished requests
+    PostToDraining,     \* the removal also posts to the engines that drain
+    WalkDraining        \* the read walk also goes to the engines that drain
 
 Engines == 1..NEngines
 Reqs    == Engines \ DeadEngines
@@ -111,6 +132,7 @@ ASSUME
     /\ DeadEngines \subseteq Engines
     /\ ConfRemoval \in {"none", "after", "any"}
     /\ {ReadBeforeRemove, QuitJumpsQueue} \subseteq BOOLEAN
+    /\ {WorkerCrash, PostToDraining, WalkDraining} \subseteq BOOLEAN
     /\ PendingStart \in {0, 1}
 
 VARIABLES
@@ -145,6 +167,10 @@ Final == {"ok", "e500", "e503", "lost"}
 Bad   == {"e500", "e503", "lost"}
 
 Msg(k, r) == [k |-> k, r |-> r]
+
+\* The engines that a configuration took out of nxt_router->engines and
+\* whose thread did not exit.
+Draining == {e \in Engines : e \notin inList /\ epc[e] # "exited"}
 
 -----------------------------------------------------------------------------
 TypeOK ==
@@ -203,12 +229,13 @@ W_Send(r) ==
     /\ UNCHANGED <<wpc, rpid, mpc, walkTodo, rpTodo, finQ, pending, inList,
                    wq, epc, shut, portKnown, procKnown, removals, res>>
 
-\* The worker exits after its last response.  The main process sees the
+\* The worker exits after its last response, or at any moment with
+\* WorkerCrash.  The main process sees the
 \* exit and sends REMOVE_PID to the router main port.  The router cannot
 \* see the step between the two, so they are one step here.
 W_Exit ==
     /\ wpc = "run"
-    /\ \A r \in Reqs : sent[r] = 2
+    /\ WorkerCrash \/ \A r \in Reqs : sent[r] = 2
     /\ wpc' = "exited"
     /\ rpid' = "queued"
     /\ UNCHANGED <<sent, mpc, walkTodo, rpTodo, finQ, pending, inList,
@@ -229,7 +256,8 @@ M_TakeRemovePid ==
     /\ rpid' = "taken"
     /\ IF ReadBeforeRemove
          THEN /\ mpc' = "walk"
-              /\ walkTodo' = inList
+              /\ walkTodo' = inList \cup (IF WalkDraining THEN Draining
+                                                           ELSE {})
               /\ pending' = PendingStart
          ELSE /\ mpc' = "rmport"
               /\ UNCHANGED <<walkTodo, pending>>
@@ -277,7 +305,7 @@ M_RemovePort ==
     /\ mpc = "rmport"
     /\ portKnown' = FALSE
     /\ removals' = removals + 1
-    /\ rpTodo' = inList
+    /\ rpTodo' = inList \cup (IF PostToDraining THEN Draining ELSE {})
     /\ mpc' = "rmpost"
     /\ UNCHANGED <<wpc, sent, rpid, walkTodo, finQ, pending, inList, wq, port,
                    epc, shut, procKnown, res>>
@@ -474,6 +502,10 @@ FairSpec ==
 \* (the peer removed before the response), never a lost response (no
 \* shared memory).
 ResponseKept == \A r \in Reqs : res[r] \notin Bad
+
+\* At the end of a run no request waits with its ACK for a worker that is
+\* gone: the removal failed it (503), or it has its response.
+NoStuckAcked == Quiet => \A r \in Reqs : res[r] # "acked"
 
 \* The removal runs at most once.
 RemovedOnce == removals <= 1
