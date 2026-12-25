@@ -9,8 +9,8 @@ and fairness assumptions in that model.
 The specifications cite FreeUnit master
 [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a)
 (2026-12-13). File and line references in the module comments are at that
-commit. FreeUnitIdleStop, FreeUnitRestart and FreeUnitReqPool cite
-`0ae73b76`; see their sections.
+commit. FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and
+FreeUnitRequestLife cite `0ae73b76`; see their sections.
 
 ## Run the checks
 
@@ -346,6 +346,38 @@ that fails, a full queue in the resend, a configuration change and the
 references to the application. The works of an engine run in any order, which
 is wider than the C code. The order of `master_open` is the one that a debug
 build of master crashes in.
+
+## Life of a request in the router
+
+[FreeUnitRequestLife](tla/FreeUnitRequestLife.tla) follows a request from
+the dispatch to an application until its memory pool is free. It is wider
+than FreeUnitReqPool: it has the loop of an engine (poll, signal, timers and
+posted works), the acknowledgement deadline, the steps of a resend, with a
+queue that is full one time, a start that fails, a process
+that dies after the acknowledgement (REMOVE_PID), and a count of references
+in place of a set. It cites master `0ae73b76`; the passing side is
+`e7178763` of freeunit#1151. The comment of each action names its C
+function. When a step uses a freed request, `uaf` holds the name of that
+function.
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [master](tla/FreeUnitRequestLife_master.cfg) | master | 1 request: does a function use a freed request? | violates `NoUseAfterFree` (trace of 13 states) |
+| [master_open](tla/FreeUnitRequestLife_master_open.cfg) | master | same, no client closes, no deadline | violates `NoUseAfterFree` (trace of 15 states) |
+| [pull request](tla/FreeUnitRequestLife.cfg) | pull request | 1 request, 2 deaths | no error (49,417 distinct states) |
+| [two](tla/FreeUnitRequestLife_two.cfg) | pull request | 2 requests on one engine | no error (4,037,286 distinct states) |
+| [engines](tla/FreeUnitRequestLife_engines.cfg) | pull request | 2 requests on 2 engines, no deadline | no error (2,030,947 distinct states) |
+| [noretract](tla/FreeUnitRequestLife_noretract.cfg) | mutant `RetractFirst` | a request that a process took is sent again | violates `RunAtMostOnce` (trace of 18 states) |
+| [leak](tla/FreeUnitRequestLife_leak.cfg) | mutant `UnlinkReleases` | the unlink keeps the reference of the link | violates `RefsMatch` (trace of 4 states) |
+| [resend](tla/FreeUnitRequestLife_resend.cfg) | mutant `ResendLast` | the resend releases the pool before its last use | violates `NoUseAfterFree` (trace of 20 states) |
+| [swept](tla/FreeUnitRequestLife_swept.cfg) | mutant `CheckUnlinked` | the resend ignores that a sweep took the request | violates `RefsMatch` (trace of 19 states) |
+| [starts](tla/FreeUnitRequestLife_starts.cfg) | mutant `HoldStart` | the new process does not wait for the sweep | violates `NoStartWhileRequeuing` (trace of 7 states) |
+
+A request that hangs and a pool that leaks show as a deadlock, so leave the
+deadlock check on. The module header lists what is not in the model: the
+body, WebSocket and detached work, idle timers, two contexts, shared memory,
+restart and removal of an application, `max` above 1, the shutdown of an engine,
+and the buffers that hold the pool while they are sent.
 
 ## Manifest
 
