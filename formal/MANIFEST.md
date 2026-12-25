@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `6e22c21ff3`
+Model tree: `fa29904f44`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -102,6 +102,8 @@ header names it.
 | PL-2 | unknown | A port that has a holder is not freed | `HolderKeeps` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_router_free_app`, `nxt_runtime_port_remove`, `nxt_process_close_ports` | as PL-1; a holder at the free of the application is a message that waits for the socket | `FreeUnitPortLife_holder.cfg` (FreeRemoves FALSE) fails `HolderKeeps` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
 | PL-3 | unknown | An engine that holds a port writes to a mapped queue and an open descriptor | `WriteOnLive` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_close`, `nxt_port_use`, `nxt_port_socket_write2` | as PL-1; a write is two steps: the engine reads the queue address and the descriptor, then it uses them | `FreeUnitPortLife_unmapped.cfg` (CloseKeeps FALSE, the code before 4142fd5e of freeunit#1169) fails `WriteOnLive` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
 | PL-4 | unknown | The count of a port is the number of its references, a freed port is in no table, and the ports are freed at the end | `RefsMatch`, `FreedIsOut`, `NoLeak` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_use`, `nxt_runtime_port_add`, `nxt_router_app_port_close` | as PL-1 | none; the mutant configurations do not check these properties | open | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| UR-1 | unknown | At the end the libunit reader holds no datagram back and waits for none | `NoneHeld` | `FreeUnitUnitRecv.cfg` | `f4c3d9de9` | `nxt_unit_ctx_port_recv`, `nxt_unit_is_socket_quit`, `nxt_runtime_port_send_quit` | the candidate change (QuitFirst TRUE) is the passing side, and it is in no code; one router thread with 4 sends; 2 QUIT datagrams with no mark; a router never writes a QUIT to the socket of a port with a ring; no READ_QUEUE wake-ups; the reader goes on after a QUIT; no failure of the reader | `FreeUnitUnitRecv_master.cfg` (QuitFirst FALSE, master) fails `NoneHeld` | closed | [FreeUnitUnitRecv.tla](tla/FreeUnitUnitRecv.tla) header |
+| UR-2 | unknown | The caller gets every message of the router, in the order of the sends, and the reader never holds two datagrams | `InOrder`, `NeverTooMany`, `AllGot` | `FreeUnitUnitRecv.cfg`, `FreeUnitUnitRecv_master_noquit.cfg` | `f4c3d9de9` | `nxt_unit_ctx_port_recv`, `nxt_unit_port_recv` | as UR-1; weak fairness of the senders and of the reader; `FreeUnitUnitRecv_master_noquit.cfg` is master with no QUIT in the socket | none | open | [FreeUnitUnitRecv.tla](tla/FreeUnitUnitRecv.tla) header |
 
 ## TLC results of 2026-12-22
 
@@ -284,3 +286,18 @@ freeunit#1145 (7115a2a6) and freeunit#1169 (4142fd5e).
 | `FreeUnitPortLife_stale.cfg` | violates `NoStaleEntry` |
 | `FreeUnitPortLife_holder.cfg` | violates `HolderKeeps` |
 | `FreeUnitPortLife_unmapped.cfg` | violates `WriteOnLive` |
+
+## TLC results of 2026-12-23, UnitRecv
+
+TLC 2026.12.16, `-workers 1`, the UnitRecv configurations at model commit
+`1fe589a723`. FreeUnitUnitRecv is new. It has the reader of a libunit
+context port and a QUIT that comes with no READ_SOCKET mark.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitUnitRecv.cfg` | no error (990 states) |
+| `FreeUnitUnitRecv_master_noquit.cfg` | no error (76 states) |
+| `FreeUnitUnitRecv_master.cfg` | violates `NoneHeld` |
+
+`FreeUnitUnitRecv.cfg` is a candidate change, not master and not a pull
+request.
