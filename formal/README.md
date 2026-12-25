@@ -399,6 +399,131 @@ and the buffers that hold the pool while they are sent.
 [scene/](scene/README.md) turns a TLC error trace into a scenario of the
 [3D scene](https://andypost.github.io/freeunit-model/scene/). The first one is
 an idle worker race of FreeUnitIdle.
+## A start whose port the router cannot take
+
+[FreeUnitStartRefused](tla/FreeUnitStartRefused.tla) follows the start of
+one process in [freeunit#1232](https://github.com/freeunitorg/freeunit/pull/1232).
+Main or a prototype announces the child to the router with NEW_PORT and the
+stream of the start. If the router has no free descriptor for the port, or
+cannot map its queue, it refuses the port. The starter marks the start
+failed, puts the stream back and kills the child; the REMOVE_PID of the
+death ends the start with an error. FreeUnitRoundTrip starts where this
+model ends, with a port that the router took: the start itself was outside
+its abstraction.
+
+One starter, two starts one at a time, "max": 1. A new start comes only
+after the answer of the last one; a child of an earlier start can still be
+alive. The refusal message is not lost, the kill works and
+`isolated_pid > 0`. Credentials are an assumption, not a mechanism: the
+model does not check the sender gate, the pid namespace or the descriptor
+accounting. It is a model of the specification, not of the C code.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitStartRefused.cfg) | the pull request | no error; `AnsweredOnce`, `NoUnreachableLiveProcess`, `NoForeignKill`, `NoStaleKill`, `ProcessBound` and `AllDone` hold (37 distinct states) |
+| [nokill](tla/FreeUnitStartRefused_nokill.cfg) | the error alone, the child stays | violates `NoUnreachableLiveProcess` |
+| [nostream](tla/FreeUnitStartRefused_nostream.cfg) | the stream is not put back | violates `AllDone`: REMOVE_PID does not end the start |
+| [foreign](tla/FreeUnitStartRefused_foreign.cfg) | a foreign refusal is taken as the router's | violates `NoForeignKill` |
+| [stale](tla/FreeUnitStartRefused_stale.cfg) | a late refusal for a reused stream is taken for the child in hand | violates `NoStaleKill` |
+| [nocred](tla/FreeUnitStartRefused_nocred.cfg) | no sender credentials, as on macOS | violates `AllDone`: a known gap, not a mutant |
+| [starterdies](tla/FreeUnitStartRefused_starterdies.cfg) | the peer rule is off and the starter dies | violates `AllDone`: the mutant for the peer rule |
+| [peer](tla/FreeUnitStartRefused_peer.cfg) | the starter dies, REMOVE_PID answers its start | no error for `AllDone` (77 distinct states); `ProcessBound` is the known price until the child exits |
+| [fallback](tla/FreeUnitStartRefused_fallback.cfg) | the refusal cannot be delivered, the router answers | violates `NoUnreachableLiveProcess`: known at c7f4de0f |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Every run completed with 0 states left, except the invariant violations,
+which stop at the first one.
+
+Not in the model: a NEW_PORT to another recipient (main, a prototype, the
+controller) that is lost with no answer, and a truncated message of
+another type that carries a descriptor. The checklist below has them.
+
+### Checklist: refusal surfaces to check next
+
+These are hypotheses to check, in this order. None of them is a defect
+found. The model and this checklist can also be used to analyse the same
+surfaces in the town game.
+
+1. Other recipients of a port. For each NEW_PORT that does not go to the
+   router (main, a prototype, the controller): if the recipient cannot
+   take the port, does the sender learn it, and does the start end?
+2. Truncated messages of other types. For each message type that carries
+   a descriptor (GET_PORT, PORT_ACK, REMOVE_PID, an RPC message): if the
+   descriptor does not arrive, is there an answer, and does a waiter
+   hang?
+3. The starter dies while the refusal is in flight. The peer rule
+   answers the start; who kills the child, and how long does it hold
+   the "max" bound?
+4. Stream reuse. A late refusal after the stream was reused must not
+   kill the healthy child of the later start: the pid in the body, not
+   the stream alone, has to name the child.
+5. Pid namespace and credentials. The router pid as the starter sees it,
+   the 0 of a pid namespace, and a sender with no credentials at all.
+6. macOS. With no credentials the dropped port is still not answered:
+   the `nocred` configuration. The changelog must not claim more than
+   the code does there.
+## The controller and the router at start
+
+[FreeUnitController](tla/FreeUnitController.tla) follows the two halves
+the controller needs before it sends the configuration: the NEW_PORT
+announcement of the router port and the router's PROCESS_READY greeting.
+It cites FreeUnit master `5e2df4d` (2026-12-24), not the pin. Either
+order works. The router greets at its start if it knows the controller
+port and on every NEW_PORT of the controller, so the controller port
+reaching the router is a third losable half, and a restarted controller
+is greeted again. No half is re-sent on a timer and no timer watches
+the set, so a lost half leaves the router alive and the controller
+waiting: at the first start the control API never opens, after a
+router restart it is open but the new router has no configuration. A duplicate
+greeting is not guarded and sends the configuration again. The fix
+variant is a watchdog that re-asks for the missing half, plus a
+once-per-generation guard. A re-asked half is not lost again in the
+model: bounded loss is an assumption of the fix, not a mechanism.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitController.cfg) | no loss, two router generations | no error; `ConfOncePerGen`, `NoConfWithoutBoth`, `NoStuckHalf` and `AllDone` (`<>[]Done`) hold (28 distinct states) |
+| [loss](tla/FreeUnitController_loss.cfg) | a half can be lost, the current code | violates `NoStuckHalf`: one half lost, the other in, nothing moves |
+| [watchdog](tla/FreeUnitController_watchdog.cfg) | loss plus the watchdog fix | no error (292 distinct states); `NoStuckHalf` is not checked here, it would be vacuous under Watchdog, `AllDone` carries the row |
+| [duplicate](tla/FreeUnitController_duplicate.cfg) | a half arrives twice, no guard; no current path produces this, protection against a future retransmit | violates `ConfOncePerGen` |
+| [dupguard](tla/FreeUnitController_dupguard.cfg) | duplicate plus the guard | no error (11 distinct states) |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Code was read at `5e2df4d`, not run.
+## HTTP router protocol
+
+[FreeUnitHTTP](tla/FreeUnitHTTP.tla) follows one HTTP/1.1 connection in
+the router: keep-alive, pipelining, a draining listener, proxying to a
+slow client and the WebSocket upgrade. It cites FreeUnit master
+`5e2df4d` (2026-12-24), not the pin. Code was read, not run.
+
+Two defects, each with a counterexample. A pipelined request bypasses
+draining: the idle paths check `c->listen->draining`, the pipelining
+branch of `nxt_h1p_keepalive()` calls `nxt_h1p_conn_request_init()`
+directly and that function has no draining check, so a client that keeps
+pipelining keeps starting requests on a draining listener and the drain
+ends only when the client stops. The pipelining branch is inherited;
+the idle checks are the fork's, so this is an incomplete fork fix. The
+proxy has no backpressure: `nxt_http_proxy_send_body()` queues a chunk
+to the client and re-arms the upstream read at once, so a fast upstream
+and a slow client grow the write queue without bound. That pair of
+re-arms is inherited. Keep-alive and the upgrade are clean: a 101
+terminates HTTP on the connection and the drain waits for the WebSocket
+to close.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitHTTP_baseline.cfg) | the current code | violates `BoundedBuffer` (buf 3 over Bound 2); checked alone, violates `NoStartAfterDrain` |
+| [only_drainguard](tla/FreeUnitHTTP_only_drainguard.cfg) | draining check in the pipelining branch | `NoStartAfterDrain` holds, `BoundedBuffer` still violated |
+| [only_backpressure](tla/FreeUnitHTTP_only_backpressure.cfg) | upstream read re-armed from completion only | `BoundedBuffer` holds, `NoStartAfterDrain` still violated |
+| [fix](tla/FreeUnitHTTP_fix.cfg) | both fixes | no error; `AnsweredOnce`, `Progress` and `DrainTerminates` hold (236 distinct states) |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Fairness excludes the client sending: the client stopping is what ends
+a drain in C today. Not in the model: WebSocket frames after the 101,
+chunked framing, several connections, upload backpressure, HTTP/2. The
+workload bounds the pipeline, so "the drain never ends" is the
+extrapolation of the counterexample, not a checked property.
 
 ## Manifest
 

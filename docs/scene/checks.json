@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76",
- "model": "fb6e894a88",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d",
+ "model": "246b3feb58",
  "date": "2026-12-25",
  "rows": [
   {
@@ -437,7 +437,7 @@
   },
   {
    "id": "PL-3",
-   "at": "router",
+   "at": "router>shm",
    "status": "closed",
    "property": "An engine that holds a port writes to a mapped queue and an open descriptor",
    "invariant": "WriteOnLive",
@@ -469,7 +469,7 @@
   },
   {
    "id": "ST-1",
-   "at": "main",
+   "at": "main>proto",
    "status": "closed",
    "property": "The main process does not exit before its children",
    "invariant": "MainLast",
@@ -477,7 +477,7 @@
   },
   {
    "id": "ST-2",
-   "at": "w1",
+   "at": "router",
    "status": "closed",
    "property": "A request is lost only after a NORMAL QUIT or at the deadline of the router",
    "invariant": "GracefulKeeps",
@@ -485,7 +485,7 @@
   },
   {
    "id": "ST-3",
-   "at": "router",
+   "at": "main>proto",
    "status": "closed",
    "property": "SIGTERM in a graceful stop ends the wait of the router before its deadline",
    "invariant": "RouterStops",
@@ -493,7 +493,7 @@
   },
   {
    "id": "ST-4",
-   "at": "main",
+   "at": "main>proto",
    "status": "open",
    "property": "The signals stop the server: the main process exits",
    "invariant": "Stops",
@@ -501,11 +501,107 @@
   },
   {
    "id": "RP-4",
-   "at": "w2",
+   "at": "router",
    "status": "closed",
    "property": "At the end no request waits with its ACK for a worker that is gone",
    "invariant": "NoStuckAcked",
    "code": "f4c3d9de9"
+  },
+  {
+   "id": "SR-1",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "An answered start leaves no live child that no request can reach, and \"max\": 1 holds over repeated starts",
+   "invariant": "NoUnreachableLiveProcess, ProcessBound",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-2",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "Every start is answered once, and in the end",
+   "invariant": "AnsweredOnce, AllDone",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-3",
+   "at": "router",
+   "status": "closed",
+   "property": "A refusal that is not from the router, or a late refusal for a reused stream, kills no child",
+   "invariant": "NoForeignKill, NoStaleKill",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-4",
+   "at": "main>proto",
+   "status": "open",
+   "property": "The start ends when there are no sender credentials",
+   "invariant": "AllDone",
+   "code": "944a356d5"
+  },
+  {
+   "id": "SR-5",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "The death of the starter answers its start with an error",
+   "invariant": "AllDone",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "SR-6",
+   "at": "router",
+   "status": "open",
+   "property": "An undeliverable refusal is answered by the router and the child stays",
+   "invariant": "NoUnreachableLiveProcess",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "CT-1",
+   "at": "ctl>router",
+   "status": "open",
+   "property": "With no loss the controller sends the configuration once per router generation and the control API listens, in either arrival order and over a router restart",
+   "invariant": "ConfOncePerGen, NoConfWithoutBoth, AllDone",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "CT-2",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "A lost port announcement or a lost PROCESS_READY does not leave the controller waiting for ever",
+   "invariant": "NoStuckHalf, AllDone",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "CT-3",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "A duplicate half does not send the configuration twice",
+   "invariant": "ConfOncePerGen",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "HTTP-1",
+   "at": "router>world",
+   "status": "closed",
+   "property": "No request starts on a draining listener",
+   "invariant": "NoStartAfterDrain, DrainTerminates",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "HTTP-2",
+   "at": "router>world",
+   "status": "closed",
+   "property": "The proxy write queue to a slow client stays bounded",
+   "invariant": "BoundedBuffer",
+   "code": "5e2df4d"
+  },
+  {
+   "id": "HTTP-3",
+   "at": "router>world",
+   "status": "open",
+   "property": "Every request is answered once, keep-alive and the upgrade terminate HTTP cleanly",
+   "invariant": "AnsweredOnce, Progress",
+   "code": "5e2df4d"
   }
  ]
 }
