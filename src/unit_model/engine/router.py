@@ -6,7 +6,7 @@ Models:
 - RPC lvlhsh stream registry: tracks active streams, reply ports, and in-flight responses.
 - Dual-channel message dispatch: App Queue (<=31B) vs Socket fallback + Shared Memory chunks.
 - Response handling as nxt_router_response_ready_handler does it
-  (src/nxt_router.c:6568-6938 at FreeUnit master 944a356d5; 6437-6764 at 42251f7c):
+  (src/nxt_router.c:6878-7246 at FreeUnit master f4c3d9de9):
   the first DATA message carries the header, which is parsed, then the
   compression decision is made (nxt_http_comp_check_acceptable,
   nxt_http_comp_apply_compression) and the header is sent to the client once;
@@ -107,18 +107,18 @@ class Router:
         self.worker_rr_index: Dict[str, int] = {}
         # Requests retracted when the last process of an application died,
         # waiting for the replacement (app->requeue_req, src/nxt_router.c:
-        # 8387-8445 and 8543-8600 at FreeUnit master 944a356d5).
+        # 8872-8930 and 9039-9109 at FreeUnit master f4c3d9de9).
         self.requeue_req: Dict[str, List[Tuple[RpcStream, MmapMsg]]] = {}
         # Starts a replacement process for an application.  None: the model
         # cannot start one, which master handles as a failed start (the
         # parked requests are answered 503).
         self.on_start_process: Optional[Callable[[str], None]] = None
-        # app_id -> number of targets (app->targets_count, src/nxt_router.c:3635
-        # at FreeUnit master f87172a9f).  An app without "targets" has one
+        # app_id -> number of targets (app->targets_count, src/nxt_router.c:3774
+        # at FreeUnit master f4c3d9de9).  An app without "targets" has one
         # target, index 0.  See on_listener_request().
         self.app_targets: Dict[str, int] = {}
-        # app_id -> app->threads (src/nxt_router.c:3627, 9368 at master
-        # 944a356d5).
+        # app_id -> app->threads (src/nxt_router.c:3766, 10325 at master
+        # f4c3d9de9).
         self.app_threads: Dict[str, int] = {}
 
     def set_app_threads(self, app_id: str, threads: int) -> None:
@@ -128,8 +128,8 @@ class Router:
     def depth_bound(self, app_id: str) -> int:
         """The doorbell bound that the router passes to send_bound().
 
-        nxt_router_app_prepare_request() (src/nxt_router.c:9365-9389 at
-        FreeUnit master 944a356d5) takes max(processes * threads,
+        nxt_router_app_prepare_request() (src/nxt_router.c:10322-10346 at
+        FreeUnit master f4c3d9de9) takes max(processes * threads,
         port_hash_count): each registered context reads the shared queue.
         port_hash_count counts the main port of each process and each
         context port that the router registered (comment at :9376-9386).
@@ -167,7 +167,7 @@ class Router:
 
         # nxt_router_app_port_ready() posts every parked request to its own
         # engine and sends it again from its own buffer (src/nxt_router.c:
-        # 8615-8650 at master 944a356d5).
+        # 9113-9168 at master f4c3d9de9).
         for rpc, mmsg in self.requeue_req.pop(app_id, []):
             if rpc.stream_id not in self.engines[rpc.engine_id].active_streams:
                 continue
@@ -187,12 +187,12 @@ class Router:
         and re-dispatches those items to the remaining workers.
 
         The router keeps the request buffer until the request ends
-        (req_rpc_data->msg_info.buf, src/nxt_router.c:9286 at master
-        f87172a9f).  An item that was not taken goes out again from that same
-        buffer (nxt_router_app_resend(), src/nxt_router.c:8712, 8743-8744).
+        (req_rpc_data->msg_info.buf, src/nxt_router.c:10243 at master
+        f4c3d9de9).  An item that was not taken goes out again from that same
+        buffer (nxt_router_app_resend(), src/nxt_router.c:9270, 9333-9334).
         When the last process dies, master (commit d7b8e49,
-        nxt_router_app_port_close(), src/nxt_router.c:8387-8445 at master
-        944a356d5) reserves one replacement process and retracts each
+        nxt_router_app_port_close(), src/nxt_router.c:8872-8930 at master
+        f4c3d9de9) reserves one replacement process and retracts each
         request that waits for an acknowledgement.  A request whose retract
         wins (the dead process never claimed it) is parked in
         app->requeue_req and sent again when the replacement registers
@@ -200,7 +200,7 @@ class Router:
         503 and not run again.  The model starts the replacement through
         on_start_process.  Without that hook no process can start, which
         master treats as a failed start: the parked requests are answered
-        503, and nxt_router_msg_cancel() (src/nxt_router.c:1481-1509)
+        503, and nxt_router_msg_cancel() (src/nxt_router.c:1502-1530)
         frees the chunks of each retracted buffer.
         """
         for app_id, worker_list in self.workers.items():
@@ -310,9 +310,9 @@ class Router:
         if action == RouteAction.PASS:
             if req.app_target >= self.app_targets.get(app_id, 1):
                 # A target the application does not have.  Read at FreeUnit
-                # master f87172a9f: nxt_router_application_init() returns
+                # master f4c3d9de9: nxt_router_application_init() returns
                 # NXT_DECLINED when the name is not in app->targets
-                # (src/nxt_router.c:4508-4515), and nxt_http_pass_query()
+                # (src/nxt_router.c:4658-4665), and nxt_http_pass_query()
                 # answers NXT_DECLINED with nxt_http_request_error(404)
                 # (src/nxt_http_route.c:1488-1493).  No request goes to the
                 # application.  Master looks the target up by name; the
@@ -378,7 +378,7 @@ class Router:
             return
 
         # The worker releases these chunks when it releases the request
-        # (src/nxt_unit.c:2621-2627); the router does not touch them again.
+        # (src/nxt_unit.c:2684-2690); the router does not touch them again.
 
         # Build nxt_port_mmap_msg_t
         mmap_msg = mmsg if mmsg is not None else self.shm_pool.to_mmap_msg(alloc)
@@ -415,10 +415,10 @@ class Router:
             if need_notify:
                 # Send READ_QUEUE doorbell over the worker's socket.  This is
                 # master's branch for a port that is not the shared one
-                # (src/nxt_router.c:9414-9419).  The shared port's doorbell,
+                # (src/nxt_router.c:10371-10376).  The shared port's doorbell,
                 # skipped while its socket is backlogged
-                # (nxt_port_socket_doorbell(), src/nxt_port_socket.c:307,
-                # 598-601), is not modeled: the model has no shared port.
+                # (nxt_port_socket_doorbell(), src/nxt_port_socket.c:325,
+                # 616-619), is not modeled: the model has no shared port.
                 doorbell_msg = PortMsg(
                     stream=0,
                     pid=0,
@@ -442,8 +442,8 @@ class Router:
         """Arm the deadline of a request with no acknowledgement yet.
 
         Master arms it for every parked request (commit cea341c,
-        nxt_router_app_ack_deadline(), src/nxt_router.c:1443-1454 at master
-        944a356d5).  The model has no "limits": {"timeout"}, so the
+        nxt_router_app_ack_deadline(), src/nxt_router.c:1464-1475 at master
+        f4c3d9de9).  The model has no "limits": {"timeout"}, so the
         deadline is NXT_APP_ACK_TIMEOUT.
         """
         rpc.ack_expiries = 0
@@ -465,7 +465,7 @@ class Router:
 
         Master disables r->timer when the acknowledgement arrives and
         "limits": {"timeout"} is 0 (nxt_router_req_headers_ack_handler(),
-        src/nxt_router.c:7049-7056 at master 944a356d5).  The request end
+        src/nxt_router.c:7362-7369 at master f4c3d9de9).  The request end
         removes it too.  The cancelled event leaves the loop, so a finished
         run does not advance the clock to the deadline.
         """
@@ -475,7 +475,7 @@ class Router:
 
     def _ack_timeout(self, rpc: RpcStream) -> None:
         """nxt_router_app_timeout() with "timeout": 0 (src/nxt_router.c:
-        9880-9990 at master 944a356d5).
+        10837-10985 at master f4c3d9de9).
 
         The acknowledgement disarms the timer.  A request still in the queue
         waits for capacity: the timer is armed again.  A request that a
@@ -550,7 +550,7 @@ class Router:
                 self.shm_pool.free(mmsg.mmap_id, mmsg.chunk_id, n)
 
         if rpc is None:
-            # A request the router gave up on (src/nxt_router.c:6463-6479):
+            # A request the router gave up on (src/nxt_router.c:6903-6917):
             # the buffer is completed by the port and nothing is answered.
             self.loop.record_trace(
                 f"engine_{engine_id}",
@@ -569,7 +569,7 @@ class Router:
         conn = rpc.conn
         if rpc.conn.closing:
             # r->error: nothing more goes to the client; the chunk is
-            # released and the stream is unlinked (src/nxt_router.c:6481-6484).
+            # released and the stream is unlinked (src/nxt_router.c:6919-6922).
             release_chunks()
             self._disarm_ack_timer(rpc)
             del engine.active_streams[pmsg.stream]
@@ -578,8 +578,8 @@ class Router:
 
         if pmsg.type == PortMsgType.RPC_ERROR:
             # nxt_unit_request_done() with an error sends RPC_ERROR
-            # (src/nxt_unit.c:5065-5066); nxt_router_response_error_handler()
-            # answers 503 (src/nxt_router.c:7085-7107 at master f87172a9f).
+            # (src/nxt_unit.c:5136-5137); nxt_router_response_error_handler()
+            # answers 503 (src/nxt_router.c:7398-7420 at master f4c3d9de9).
             release_chunks()
             self._fail_stream(rpc, 503)
             return
@@ -596,7 +596,7 @@ class Router:
             rpc.status = parsed.status
 
             # Compression is decided here, once, before the header goes out
-            # (src/nxt_router.c:6569-6586).  The model has no compressor
+            # (src/nxt_router.c:7068-7087).  The model has no compressor
             # configured, so the decision is always "identity".
             rpc.coding = "identity"
             self.loop.record_trace(
@@ -612,19 +612,19 @@ class Router:
             body = parsed.content
             if not body:
                 # The header buffer is empty after the parse: completed through
-                # the fast work queue, before any body part (src/nxt_router.c:6543-6555).
+                # the fast work queue, before any body part (src/nxt_router.c:7043-7054).
                 release_chunks()
                 if pmsg.last:
                     # The last buffer was chained behind the header, so the
-                    # client response ends here (src/nxt_router.c:6626-6636
-                    # and 6820 at master f87172a9f).
+                    # client response ends here (src/nxt_router.c:6936-6946
+                    # and 7130 at master f4c3d9de9).
                     self.listener.send_http_body(conn, b"", last=True, stream=pmsg.stream)
                     self._finish_stream(rpc)
                 else:
                     self.loop.record_trace(f"engine_{engine_id}", "response_header_only_msg", stream=pmsg.stream)
                 return
             # The piggyback part goes through the compressor like the parts
-            # that follow it (src/nxt_router.c:6589-6610).
+            # that follow it (src/nxt_router.c:7089-7112).
             rpc.body_bytes += len(body)
             self.listener.send_http_body(
                 conn, body, last=pmsg.last, stream=pmsg.stream, on_done=release_chunks
@@ -633,7 +633,7 @@ class Router:
                 self._finish_stream(rpc)
             return
 
-        # Streaming: every later message is a body part (src/nxt_router.c:6512-6540).
+        # Streaming: every later message is a body part (src/nxt_router.c:7008-7035).
         if data:
             rpc.body_bytes += len(data)
             self.listener.send_http_body(
@@ -661,7 +661,7 @@ class Router:
 
     def _fail_stream(self, rpc: RpcStream, status: int) -> None:
         """nxt_http_request_error: a 503 if the header is unsent, else the
-        connection closes with a truncated response (src/nxt_router.c:6676)."""
+        connection closes with a truncated response (src/nxt_router.c:7202)."""
         engine = self.engines[rpc.engine_id]
         if not rpc.header_sent:
             resp = UnitResponse(status=status, content=b"")

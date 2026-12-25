@@ -102,7 +102,7 @@ sequenceDiagram
 ### 3. Shared Memory Pool (`src/unit_model/engine/shm_pool.py`)
 - Request and response bodies are transferred via pre-allocated shared memory segments partitioned into 16 KiB chunks.
 - Allocations are protected by `mmaps->mutex`.
-- Implements Out-Of-Shared-Memory (OOSM) backpressure as `libunit` does: a buffer of at most 1024 bytes probes for a chunk and falls back to plain memory; a larger one sends `OOSM` and blocks until `SHM_ACK` (`src/nxt_unit.c:5296-5346`, `5402-5470`), which the router broadcasts when it frees a chunk or already sees one free.
+- Implements Out-Of-Shared-Memory (OOSM) backpressure as `libunit` does: a buffer of at most 1024 bytes probes for a chunk and falls back to plain memory; a larger one sends `OOSM` and blocks until `SHM_ACK` (`src/nxt_unit.c:5334-5485`, `5402-5470`), which the router broadcasts when it frees a chunk or already sees one free.
 
 ### 4. App Worker Runtime (`src/unit_model/engine/worker.py`)
 - Built on `libunit` C client library.

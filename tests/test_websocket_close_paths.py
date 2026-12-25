@@ -1,4 +1,4 @@
-"""WebSocket close and read paths of FreeUnit master 944a356d5.
+"""WebSocket close and read paths of FreeUnit master f4c3d9de9.
 
 - 0e9c026 / 04cdb98: CLOSE 1011 when the router cannot get memory for a
   frame or cannot hand it to the application.

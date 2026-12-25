@@ -48,11 +48,11 @@ flowchart TD
 
 ## The 6 Core Invariants
 
-The invariants describe FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3d`. INV-1, INV-3, INV-4 and INV-5 are checked by `InvariantChecker.verify_trace()` on the recorded trace; INV-2 and INV-6 are asserted by the chaos and framework tests.
+The invariants describe FreeUnit master `f4c3d9de91e0657464e5ea6eb2fbcd3986386738`. INV-1, INV-3, INV-4 and INV-5 are checked by `InvariantChecker.verify_trace()` on the recorded trace; INV-2 and INV-6 are asserted by the chaos and framework tests.
 
 ### 1. `INV-1-HEADER-ONCE` (Header once, before any body byte)
 - **Statement**: For every stream the router sends the status line and fields to the client exactly once, and before any body byte; body parts follow in message order.
-- **Master**: `nxt_router_response_ready_handler` parses the header on the first message and sends it before the body parts (`src/nxt_router.c:6543-6618`); later messages take the `r->header_sent` branch and only append body (`:6512-6540`).
+- **Master**: `nxt_router_response_ready_handler` parses the header on the first message and sends it before the body parts (`src/nxt_router.c:7036-7130`); later messages take the `r->header_sent` branch and only append body (`:6512-6540`).
 - **Adversarial pressure**: socket datagrams are delayed relative to queue descriptors; a header-after-body or a second header is a violation.
 
 ### 2. `INV-2-NO-UAF` (Process Lifecycle & No Use-After-Free)
@@ -62,10 +62,10 @@ The invariants describe FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3
 ### 3. `INV-3-NO-LEAK` (Shared-Memory Conservation)
 - **Statement**: Once the system is quiescent, no shared memory chunk is still marked busy:
   $$\text{AllocatedChunks}(\text{quiescent}) = 0$$
-- **Master release points**: the worker releases request chunks when it releases the request (`src/nxt_unit.c:2621-2627`) and the unused tail of a response buffer after the send (`:3661-3680`); the router releases response chunks when the buffer completes after the client write (`nxt_port_mmap_buf_completion`, `src/nxt_port_memory.c:167-240`), or at once for a header buffer that carries no piggyback content (`src/nxt_router.c:6543-6555`).
+- **Master release points**: the worker releases request chunks when it releases the request (`src/nxt_unit.c:2684-2690`) and the unused tail of a response buffer after the send (`:3661-3680`); the router releases response chunks when the buffer completes after the client write (`nxt_port_mmap_buf_completion`, `src/nxt_port_memory.c:167-275`), or at once for a header buffer that carries no piggyback content (`src/nxt_router.c:7043-7054`).
 
 ### 4. `INV-4-PROGRESS` (Response Completes)
-- **Statement**: Every dispatched stream ends with the message that carries the last flag (`stream_completed`) or with an error status (503 before the header, a closed connection after it: `nxt_http_request_error`, `src/nxt_router.c:6676`).
+- **Statement**: Every dispatched stream ends with the message that carries the last flag (`stream_completed`) or with an error status (503 before the header, a closed connection after it: `nxt_http_request_error`, `src/nxt_router.c:7202`).
 
 ### 5. `INV-5-FSM-SAFETY` (No I/O after close)
 - **Statement**: A connection in `CLOSED` state receives no header, body part or flush.
@@ -77,11 +77,11 @@ The invariants describe FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3
 
 ## Open Questions and Proposals (not in master)
 
-The items below are **proposals**. They are not in FreeUnit master `42251f7c9e366df31a2e70a5da3679a2fa855b3d` and the model does not assert them. They are listed so that nobody reads them as a description of master.
+The items below are **proposals**. They are not in FreeUnit master `f4c3d9de91e0657464e5ea6eb2fbcd3986386738` and the model does not assert them. They are listed so that nobody reads them as a description of master.
 
 ### Compression hold invariants (HOLD-1 .. HOLD-6)
 
-Master decides compression on the first response message and sends the header at once (`nxt_http_comp_check_acceptable`, `nxt_http_comp_apply_compression`, `src/nxt_router.c:6569-6586`); it never holds body bytes back to decide. A router that held the first bytes until it knows whether the body reaches `min_length` would have to keep these invariants:
+Master decides compression on the first response message and sends the header at once (`nxt_http_comp_check_acceptable`, `nxt_http_comp_apply_compression`, `src/nxt_router.c:7068-7087`); it never holds body bytes back to decide. A router that held the first bytes until it knows whether the body reaches `min_length` would have to keep these invariants:
 
 - **HOLD-1** Held state: the header is not sent, the held bytes are fewer than `min_length`, and the last message has not arrived.
 - **HOLD-2** The header is sent exactly once and before any body byte (INV-1 continues to hold while bytes are held).
