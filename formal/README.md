@@ -343,6 +343,12 @@ body, WebSocket and detached work, idle timers, two contexts, shared memory,
 restart and removal of an application, `max` above 1, the shutdown of an engine,
 and the buffers that hold the pool while they are sent.
 
+## Trace in the 3D scene
+
+[scene/](scene/README.md) turns a TLC error trace into a scenario of the
+[3D scene](https://andypost.github.io/freeunit-model/scene/). The first one is
+an idle worker race of FreeUnitIdle.
+
 ## Manifest
 
 [MANIFEST.md](MANIFEST.md) lists each property of the models, the C

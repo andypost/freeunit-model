@@ -1,0 +1,355 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 123 and seed -5518676889575362774 with 1 worker on 4 cores with 3420MB heap and 64MB offheap memory
+Parsing file FreeUnitIdle.tla
+Parsing file Integers.tla
+Parsing file Sequences.tla
+Parsing file FiniteSets.tla
+Parsing file TLC.tla
+Parsing file Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module FreeUnitIdle
+Starting... 
+Computing initial states...
+Finished computing initial states: 2 distinct states generated.
+Error: Invariant NoReapWhileRunning is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "none")
+/\ q = (r1 :> "inqueue")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "queued",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> FALSE,
+        err |-> FALSE ] )
+/\ hist = (r1 :> [ack |-> FALSE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 1),
+  spare |-> (w1 :> 1 @@ w2 :> 0),
+  n |-> 2,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> None)
+
+State 2: <Claim line 275, col 5 to line 280, col 67 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "none")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "queued",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> FALSE,
+        err |-> FALSE ] )
+/\ hist = (r1 :> [ack |-> FALSE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 1),
+  spare |-> (w1 :> 1 @@ w2 :> 0),
+  n |-> 2,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 3: <SendAck line 287, col 5 to line 291, col 64 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "ack")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "queued",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> FALSE,
+        err |-> FALSE ] )
+/\ hist = (r1 :> [ack |-> FALSE, last |-> FALSE])
+/\ chan = (r1 :> <<"ack">>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 1),
+  spare |-> (w1 :> 1 @@ w2 :> 0),
+  n |-> 2,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 4: <SendMid line 296, col 5 to line 300, col 64 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "queued",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> FALSE,
+        err |-> FALSE ] )
+/\ hist = (r1 :> [ack |-> FALSE, last |-> FALSE])
+/\ chan = (r1 :> <<"ack", "mid">>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 1),
+  spare |-> (w1 :> 1 @@ w2 :> 0),
+  n |-> 2,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 5: <Recv line 339, col 5 to line 385, col 52 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 1,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "acked",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> FALSE,
+        err |-> FALSE ] )
+/\ hist = (r1 :> [ack |-> TRUE, last |-> FALSE])
+/\ chan = (r1 :> <<"mid">>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 0),
+  spare |-> (w1 :> 0 @@ w2 :> 1),
+  n |-> 1,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 6: <Recv line 339, col 5 to line 385, col 52 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 1,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "acked",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> TRUE,
+        err |-> FALSE ] )
+/\ hist = (r1 :> [ack |-> TRUE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 0),
+  spare |-> (w1 :> 0 @@ w2 :> 1),
+  n |-> 1,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 7: <ClientClose line 406, col 5 to line 412, col 73 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 1,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "acked",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> TRUE,
+        err |-> TRUE ] )
+/\ hist = (r1 :> [ack |-> TRUE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 0),
+  spare |-> (w1 :> 0 @@ w2 :> 1),
+  n |-> 1,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 8: <RequestDone line 418, col 5 to line 422, col 64 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 1,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "acked",
+        ab |-> None,
+        pc |-> "unlink",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> TRUE,
+        err |-> TRUE ] )
+/\ hist = (r1 :> [ack |-> TRUE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 0),
+  spare |-> (w1 :> 0 @@ w2 :> 1),
+  n |-> 1,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 9: <Unlink line 391, col 5 to line 400, col 64 of module FreeUnitIdle>
+/\ reapedBusy = FALSE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "unlinked",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> TRUE,
+        err |-> TRUE ] )
+/\ hist = (r1 :> [ack |-> TRUE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 1 @@ w2 :> 0),
+  spare |-> (w1 :> 0 @@ w2 :> 1),
+  n |-> 2,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> FALSE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+State 10: <Reap line 461, col 5 to line 467, col 52 of module FreeUnitIdle>
+/\ reapedBusy = TRUE
+/\ wsent = (r1 :> "mid1")
+/\ q = (r1 :> "claimed")
+/\ pt = ( w1 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> FALSE ] @@
+  w2 :>
+      [ closed |-> FALSE,
+        active |-> 0,
+        detached |-> FALSE,
+        detRouter |-> 0,
+        inApp |-> TRUE ] )
+/\ rq = ( r1 :>
+      [ phase |-> "unlinked",
+        ab |-> None,
+        pc |-> "none",
+        rmPeer |-> FALSE,
+        cexp |-> FALSE,
+        sending |-> TRUE,
+        err |-> TRUE ] )
+/\ hist = (r1 :> [ack |-> TRUE, last |-> FALSE])
+/\ chan = (r1 :> <<>>)
+/\ acc = [ idle |-> (w1 :> 0 @@ w2 :> 0),
+  spare |-> (w1 :> 0 @@ w2 :> 1),
+  n |-> 1,
+  bad |-> FALSE ]
+/\ wk = (w1 :> [st |-> "run", quit |-> TRUE] @@ w2 :> [st |-> "run", quit |-> FALSE])
+/\ owner = (r1 :> w1)
+
+730 states generated, 377 distinct states found, 84 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 2).
+Finished
