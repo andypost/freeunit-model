@@ -53,3 +53,4 @@ formal/tla/*_TTrace_*
 
 # Written by tools/state_page.py when the site is published
 docs/state/state.json
+docs/state/titles.json

@@ -54,6 +54,7 @@ jobs:
           if git fetch --depth=1 origin state; then
             git show FETCH_HEAD:state.json > docs/state/state.json
             git show FETCH_HEAD:index.md > docs/state/index.md
+            git show FETCH_HEAD:titles.json > docs/state/titles.json || rm docs/state/titles.json
           fi
 
       - name: Build documentation with MkDocs Material
@@ -114,7 +115,7 @@ jobs:
         run: |
           cd state
           git init -q -b state
-          git add index.md state.json
+          git add index.md state.json titles.json
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -q -m "Project state"
