@@ -9,7 +9,8 @@ and fairness assumptions in that model.
 The specifications cite FreeUnit master
 [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a)
 (2026-12-13). File and line references in the module comments are at that
-commit.
+commit. FreeUnitIdleStop and FreeUnitRestart cite `0ae73b76`; see
+their sections.
 
 ## Run the checks
 
@@ -173,6 +174,112 @@ In the fix the router retracts and answers 503, but the worker whose claim
 fails frees the slot. When that worker died between its dequeue and its
 claim, nobody frees the slot: `fix_kill_leak` shows the trace. How to
 recover that slot is an open question for the design.
+
+## Idle timer, process start and the processes that do not exit
+
+[FreeUnitIdleStop](tla/FreeUnitIdleStop.tla) checks the stop of an idle
+process by the router's idle timer, the start of a process in its place and
+the requests that wait meanwhile. It extends what FreeUnitIdle leaves out:
+the process start, the contexts of a process and WebSockets. It cites
+FreeUnit master
+[`0ae73b76`](https://github.com/freeunitorg/freeunit/tree/0ae73b76)
+(2026-12-20), which has
+[freeunit#1111](https://github.com/freeunitorg/freeunit/pull/1111). The code
+before that pull request is `fb6cb2fa`. The fix is the branch `fix/idle-timer-bounds`
+at `00baee7c`, which is not merged.
+
+"Fix" in the table is the fix with every switch TRUE. A mutant sets one
+switch to FALSE. The module header lists the switches.
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [1102](tla/FreeUnitIdleStop_1102.cfg) | before #1111 | freeunit#1102: is a request lost when the timer stops the process that just took it? | violates `NoLostRequest` (trace of 6 states) |
+| [1103](tla/FreeUnitIdleStop_1103.cfg) | before #1111 | freeunit#1103: two contexts, does `app->processes` go below zero? | violates `NoWrap` (trace of 9 states) |
+| [1103_dead](tla/FreeUnitIdleStop_1103_dead.cfg) | before #1111 | does the application start processes after that? | violates `NoDeadAfterWrap` (trace of 13 states) |
+| [wait_master](tla/FreeUnitIdleStop_wait_master.cfg) | master | `"max": 1`, blocking application, the client of an endless request left: is the next request answered? | violates `Served` (trace of 7 states) |
+| [wait](tla/FreeUnitIdleStop_wait.cfg) | fix | same | no error (60 distinct states) |
+| [wait_nolimit](tla/FreeUnitIdleStop_wait_nolimit.cfg) | mutant `LimitWait` | the timer keeps the idle process for as long as a request waits | violates `Served` (trace of 7 states) |
+| [stuck_master](tla/FreeUnitIdleStop_stuck_master.cfg) | master | asynchronous application, endless requests whose clients left: do live processes stay bounded? | violates `LiveBound` (trace of 18 states) |
+| [stuck](tla/FreeUnitIdleStop_stuck.cfg) | fix | same, and does each process exit? | no error (1,406 distinct states) |
+| [stuck_ctx](tla/FreeUnitIdleStop_stuck_ctx.cfg) | fix | same with two contexts | no error (11,305 distinct states) |
+| [stuck_ctx_mainport](tla/FreeUnitIdleStop_stuck_ctx_mainport.cfg) | mutant `QuitAllPorts` | the last QUIT goes to the main port only | violates `SlotFreeExits` (trace of 20 states) |
+| [stuck_nowait](tla/FreeUnitIdleStop_stuck_nowait.cfg) | mutant `QuitWhileWait` | the last QUIT is held back while a request waits | violates `LiveBound` (trace of 18 states) |
+| [stuck_nolast](tla/FreeUnitIdleStop_stuck_nolast.cfg) | mutant `LastQuit` | there is no last QUIT | violates `SlotFreeExits` (trace of 9 states) |
+| [ws_master](tla/FreeUnitIdleStop_ws_master.cfg) | master | two contexts, `"max": 2`, a stopping process took a WebSocket: are later requests answered? | violates `Served` (trace of 15 states) |
+| [ws](tla/FreeUnitIdleStop_ws.cfg) | fix | same; the WebSocket stays open | no error (22,955 distinct states) |
+| [ws_max1](tla/FreeUnitIdleStop_ws_max1.cfg) | fix | same with `"max": 1` | no error (7,245 distinct states) |
+| [busy_master](tla/FreeUnitIdleStop_busy_master.cfg) | master | a stopping process took an endless request, the client stays: are later requests answered? | violates `Served` (trace of 13 states) |
+| [busy](tla/FreeUnitIdleStop_busy.cfg) | fix | same | no error (434 distinct states) |
+| [busy_nofree](tla/FreeUnitIdleStop_busy_nofree.cfg) | mutant `FreeWhenWait` | the slot of a stopped process that still works is not given back | violates `Served` (trace of 13 states) |
+| [deadline](tla/FreeUnitIdleStop_deadline.cfg) | fix | as `busy`, and the endless request gets 503 at its deadline | no error (633 distinct states) |
+| [deadline_held](tla/FreeUnitIdleStop_deadline_held.cfg) | mutant `EndAbandoned` | the last QUIT waits for that request | violates `SlotFreeExits` (trace of 23 states) |
+| [threads](tla/FreeUnitIdleStop_threads.cfg) | fix | blocking application with two threads, the main one is busy for a time: is a request lost, and does a process start only when a request waits? | no error (18,013 distinct states) |
+| [threads_nocount](tla/FreeUnitIdleStop_threads_nocount.cfg) | mutant `CountWork` | a process without a slot does not count its requests | violates `StartForWait` (trace of 16 states) |
+| [mix](tla/FreeUnitIdleStop_mix.cfg) | fix | `"max": 2`, an endless request and a WebSocket together | no error (7,944 distinct states) |
+| [spare](tla/FreeUnitIdleStop_spare.cfg) | fix | `"max": 2, "spare": 1`, requests that end | no error (4,120 distinct states) |
+| [late](tla/FreeUnitIdleStop_late.cfg) | fix | two contexts, an endless request and a WebSocket | no error (8,803 distinct states) |
+| [untimed](tla/FreeUnitIdleStop_untimed.cfg) | fix | waits end at any moment: accounting, and no lost request | no error (414,597 distinct states) |
+| [untimed_ws](tla/FreeUnitIdleStop_untimed_ws.cfg) | fix | same with a WebSocket and `"max": 2` | no error (865,411 distinct states) |
+| [untimed_unread](tla/FreeUnitIdleStop_untimed_unread.cfg) | mutant `ReadFirst` | the last QUIT does not wait until the contexts read the first one | violates `NoLostRequest` (trace of 9 states) |
+| [gap_blocking](tla/FreeUnitIdleStop_gap_blocking.cfg) | fix, known gap | a blocking application that never returns: does the process exit? | violates `SlotFreeExits` (trace of 16 states) |
+| [gap_spare](tla/FreeUnitIdleStop_gap_spare.cfg) | fix, known gap | as `wait`, with `"spare": 1`: the timer takes no spare process (also on master and before #1111) | violates `Served` (trace of 7 states) |
+| [gap_1013](tla/FreeUnitIdleStop_gap_1013.cfg) | fix and freeunit#1013 | as `wait`: the process is detached and not idle | violates `Served` (trace of 7 states) |
+| [gap_late](tla/FreeUnitIdleStop_gap_late.cfg) | fix, known gap | as `late`, and a WebSocket frame comes to a context that has stopped: its queue is never empty | violates `SlotFreeExits` (trace of 22 states) |
+| [gap_relay](tla/FreeUnitIdleStop_gap_relay.cfg) | fix, known gap | as `untimed`, and the main context waits between the read of the QUIT and its broadcast | violates `NoLostRequest` (trace of 10 states) |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`. A run that TLC stops at an
+invariant shows a shortest trace. The trace of a temporal property is not
+always the shortest one.
+
+The timer gives the slot of a process back while the process lives, so
+`"max"` does not bound live processes. `LiveBound` checks this rule: for each
+slot at most two processes live that no client waits for, the one that holds
+the slot and one that handles its last QUIT.
+
+What the results do not say:
+
+- There is no clock. Except in the `untimed` and `gap_relay` runs, a wait of
+  2 s or 5 s ends only when the router and libunit have nothing to do. A
+  router that is slow for seconds is not covered.
+- The bounds are 2 or 3 requests, 1 or 2 contexts and at most 4 live
+  processes. "Without a bound" for `stuck_master` is a conclusion from the
+  code: each such request adds one process, and the model shows the first
+  steps.
+- No crash, no failed start, no QUIT that cannot be sent, no
+  `"limits": {"requests"}`, no detached work of the application (PHP), no
+  configuration change and no shutdown.
+- A blocking application that never returns reads no QUIT. No version of the
+  router code ends it: `gap_blocking`.
+
+## Restart of an application with waiting requests
+
+[FreeUnitRestart](tla/FreeUnitRestart.tla) checks the replacement of the
+shared port when an application restarts while requests wait in its queue.
+It cites master `0ae73b76`. The passing side is
+[freeunit#1136](https://github.com/freeunitorg/freeunit/pull/1136) at
+`8c7efab5`, which is open. Checked: the router does not use the queue of a
+closed port (`NoClosedQueue`), a request runs at most once (`RunsOnce`),
+gets no error (`NoError`) and is answered in the end (`Served`), the
+references of each shared port match (`RefsMatch`), a work item is not
+posted two times (`WorkOnce`), and `app->resend_pending` goes back to zero
+(`ResendCount`).
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [master](tla/FreeUnitRestart_master.cfg) | master | restart with a waiting request: does the router use an unmapped queue? | violates `NoClosedQueue` (trace of 4 states) |
+| [pull request](tla/FreeUnitRestart.cfg) | pull request | 3 requests, one can leave, 2 restarts | no error (145,775 distinct states) |
+| [full](tla/FreeUnitRestart_full.cfg) | pull request | the new queue can be full | no error (17,981 distinct states) |
+| [max2](tla/FreeUnitRestart_max2.cfg) | pull request | `"max": 2`, one endless request | no error (19,466 distinct states) |
+| [unmap](tla/FreeUnitRestart_unmap.cfg) | mutant `KeepOpen` | the requests are sent again, the old queue is unmapped at once | violates `NoClosedQueue` (trace of 4 states) |
+| [noresend](tla/FreeUnitRestart_noresend.cfg) | mutant `ResendAll` | the old queue stays, its requests are not sent again | violates `Served` (trace of 8 states) |
+| [mark](tla/FreeUnitRestart_mark.cfg) | mutant `MarkInWork` | `r->resend_app` is set at the post | violates `ResendCount` (trace of 6 states) |
+| [gap_ctx](tla/FreeUnitRestart_gap_ctx.cfg) | pull request, known gap | two contexts, `"max": 2`: the contexts of the old process count as readers of the new queue | violates `Served` (trace of 10 states) |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`. The model has two restarts,
+blocking processes with one or two contexts, and at most three requests. It
+omits a process that dies in a request, a failed start, the ten resend
+retries, the idle timer, the doorbells of the old socket and the removal of
+the application.
 
 ## Manifest
 

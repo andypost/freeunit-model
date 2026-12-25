@@ -4,10 +4,11 @@ on:
   push:
     branches: [ "main" ]
   # The state page changes when other repositories change, so it is read again on a
-  # timer. GitHub can delay or drop a run, and it turns the timer off after 60 days with
-  # no activity here; the page then says that it is out of date.
+  # timer. GitHub delays and drops such runs: of the first seven hourly ones, one ran. So
+  # the timer asks three times an hour, to lose less. GitHub turns it off after 60 days
+  # with no activity here. In both cases the page says that it is out of date.
   schedule:
-    - cron: '23 * * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -53,6 +54,7 @@ jobs:
           if git fetch --depth=1 origin state; then
             git show FETCH_HEAD:state.json > docs/state/state.json
             git show FETCH_HEAD:index.md > docs/state/index.md
+            git show FETCH_HEAD:titles.json > docs/state/titles.json || rm docs/state/titles.json
           fi
 
       - name: Build documentation with MkDocs Material
@@ -113,7 +115,7 @@ jobs:
         run: |
           cd state
           git init -q -b state
-          git add index.md state.json
+          git add index.md state.json titles.json
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -q -m "Project state"
