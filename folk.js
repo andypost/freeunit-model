@@ -96,12 +96,14 @@ function buildFolk(world, city) {
     bots.forEach((x, k) => { x.o = put(f.body, m => { x.suit(m, x.id); x.head(m); }, boardAt(k), 0, 1); x.o.scale.setScalar(1.12); x.o.rotation.y = -boardAt(k) * .04; x.tags = [[3.96, -1.08], [3.48, -1.08], [2.6, -1.06], [2.02, -1.06, .74], [-.32, 1.5]].map(([y, z, aside = 0]) => { const t = new T3.Object3D(); t.position.set(boardAt(k) + aside, y, z); f.body.add(t); return t; }); });
     const h = halo(0xffc45a, 9, .5); h.position.set(0, 1, -.4); g.add(h);
   }
+  /* an agent that lives in the town: the same figure as before the board, on its own plot, with its sign on the plate there */
+  function settle(f, id) { const x = bots.find(b => b.id === id); put(f.body, m => badge(m, id, .8, 1.72, -.52, .4)); x.out = put(f.body, m => { x.suit(m, id); x.head(m); }, -.45, .08, .15); x.out.scale.setScalar(1.12); }
   const folk = {}, hit = [], hot = [];
   for (const p of [...city.people, ...city.places]) {
     const g = new T3.Group(), body = new T3.Group(), up = p.up || 0; g.position.set(p.at[0], up || .06, p.at[1]); g.add(body); scene.add(g);
     const f = folk[p.id] = {g, body, p, tall: 2.5, turn: .25 - p.at[0] * .02};
     if (p.crew) crew(f, g, p);
-    else if (p.figure) { put(body, m => Figure.mesh(m, p.figure)); f.tall = p.figure.tall; }   /* a house of ../houses */
+    else if (p.figure) { put(body, m => Figure.mesh(m, p.figure)); f.tall = p.figure.tall; if (p.bot) settle(f, p.bot); }   /* a house of ../houses */
     else if (p.id === 'router') f.tall = 6.2;             /* the room itself stands in world.js */
     else if (p.id === 'elder') {                          /* circle, triangle and square */
       put(body, m => { m.box(1, .9, .8, 0x2c5f9e, 0, .45, 0, {b: .05}); m.cone(.75, 1, 4, C.gold, 0, 1.35, 0, {ry: Math.PI / 4}); m.ball(.42, C.red, 0, 2.05, 0, {}, 2); for (const s of [-.14, .14]) m.box(.08, .11, .05, C.dark, s, 2.1, .4); }); f.tall = 3;
@@ -118,7 +120,7 @@ function buildFolk(world, city) {
     if (YARD[p.id]) put(g, YARD[p.id]);
     if (up && !p.crew) put(g, m => { let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; m.ball(.9 + r() * .5, C.white, Math.cos(a) * 1.9, -.75, Math.sin(a) * 1.1, {sy: .6}, 2); } m.ball(2, C.snow, 0, -.95, 0, {sy: .5}, 2); m.box(.6, .5, .5, C.pale, 1.4, -.02, .1, {b: .04}); m.box(.6, .5, .5, C.gold, -1.4, -.02, 0, {b: .04}); });
     /* the light at the feet says it without words, the label says it with words */
-    const open = !!p.link || !!p.book || !!p.crew || p.pages.some(x => x.open), own = !!p.link || p.pages.length > 0;
+    const open = !!p.link || !!p.book || !!p.crew || !!p.bot || p.pages.some(x => x.open), own = !!p.link || !!p.bot || p.pages.length > 0;
     if (own) { const h = halo(open ? 0xffc45a : 0x6fdcc4, open ? 4.6 : 2.6, open ? .85 : .5); h.position.y = open ? 1.2 : .8; g.add(h); hot.push({h, base: open ? .85 : .5, open}); }
     const box = new T3.Mesh(new T3.SphereGeometry(p.crew ? 4 : p.book ? 2.9 : 1.35, 8, 6), new T3.MeshBasicMaterial({visible: false})); box.position.y = p.book ? 1.8 : 1.1; box.userData.id = p.id; g.add(box); hit.push(box);
   }
@@ -126,7 +128,7 @@ function buildFolk(world, city) {
   /* a street lamp beside every house: dark until the player has been there, then it burns for good */
   const lamps = {}, dark = new T3.MeshBasicMaterial({color: 0x31504d}), lit = new T3.MeshBasicMaterial({color: 0xffd873}), bulb = new T3.SphereGeometry(.21, 10, 8);
   for (const id in folk) {
-    const {g, p} = folk[id], up = p.up || 0; if (!p.link && !p.book && !p.crew && !p.pages.length) continue;
+    const {g, p} = folk[id], up = p.up || 0; if (!p.link && !p.book && !p.crew && !p.bot && !p.pages.length) continue;
     const post = new T3.Group(), side = id === 'courier' ? -1.3 : p.crew ? -4.3 : p.book ? -3.5 : 1.45; post.position.set(p.at[0] + side, up || .02, p.at[1] + (p.crew ? .7 : p.book ? 1.9 : -.55)); scene.add(post);
     put(post, m => { m.cyl(.07, .1, 1.9, 8, C.iron, 0, .95, 0); m.box(.3, .06, .3, C.iron, 0, 1.92, 0); m.cone(.26, .22, 4, C.snow, 0, 2.46, 0, {ry: Math.PI / 4}); });
     const ball = new T3.Mesh(bulb, dark), glow = halo(0xffc45a, 3.4, .95); ball.position.y = 2.14; glow.position.y = 2.14; glow.visible = false; post.add(ball, glow); lamps[id] = {post, ball, glow, up: up ? g : null};
@@ -169,7 +171,7 @@ function buildFolk(world, city) {
     /* how a bot stands is how it stands with it: it looks at the board when a job lies ready, nods over one it took, sways while an answer is due, looks round for the one who checks, dozes without data. When something changed, it hops once. */
     bots.forEach((x, k) => { const w = (x.cells || [])[0], t = calm ? 0 : clock + k * 1.7, sin = Math.sin; if (x.news) { x.news = false; x.hop = clock + k * .12; } const q = calm ? 1 : (clock - x.hop) / .8, hop = q > 0 && q < 1 ? sin(q * Math.PI) : 0;
       const [rx, ry, rz] = w === 'taken' ? [.05 + sin(t * 1.6) * .05, 0, 0] : w === 'asked' ? [0, 0, sin(t) * .08] : w === 'job' ? [0, .7 + sin(t * .7) * .1, 0] : w === 'sent' ? [0, sin(t * .6) * .3, 0] : w === 'none' ? [.1, 0, .14] : [0, sin(t * .4) * .1, 0];
-      x.o.position.y = hop * .5; x.o.rotation.set(rx, -boardAt(k) * .04 + ry, rz); if (x.marks) x.marks.children.forEach(o => o.scale.setScalar(o.userData.size * (1 + hop * .3))); });
+      x.o.position.y = hop * .5; x.o.rotation.set(rx, -boardAt(k) * .04 + ry, rz); if (x.out) { x.out.position.y = .08 + hop * .5; x.out.rotation.set(rx, ry, rz); } if (x.marks) x.marks.children.forEach(o => o.scale.setScalar(o.userData.size * (1 + hop * .3))); });
     ring.visible = !!chosen && !folk[chosen].p.crew; if (ring.visible) { const c = folk[chosen].g.position; ring.position.set(c.x, c.y + .12, c.z); ring.scale.setScalar(LOOK[chosen] || chosen === 'elder' || chosen === 'courier' ? 1 : folk[chosen].p.book ? 3.4 : 1.5); }
   }
   /* the first walk: a garland of small lights from stop to stop */
@@ -185,7 +187,7 @@ function buildFolk(world, city) {
   const poke = id => { folk[id].touched = clockNow; };
   function light(seen, found, all) { for (const id in lamps) { const on = seen.has(id), l = lamps[id]; l.ball.material = on ? lit : dark; l.glow.visible = on; } hang(found); crown.visible = all; }
   const place = new T3.Vector3();
-  return {draw, path, poke, light, hand: (id, cells) => hand(id, cells), marks: () => bots.map(x => (x.cells || []).join(' ')), pose: () => bots.map(({o}) => [o.position.y, o.rotation.x, o.rotation.y, o.rotation.z].map(q => +q.toFixed(3))), host: on => { host = on; }, bots: () => [0, 1, 2, 3, 4].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
+  return {draw, path, poke, light, hand: (id, cells) => hand(id, cells), marks: () => bots.map(x => (x.cells || []).join(' ')), home: () => bots.filter(x => x.out && x.out.position.y > 0).map(x => [x.id, ...(x.cells || [])].join(' ')), pose: () => bots.map(({o}) => [o.position.y, o.rotation.x, o.rotation.y, o.rotation.z].map(q => +q.toFixed(3))), host: on => { host = on; }, bots: () => [0, 1, 2, 3, 4].flatMap(n => bots.map(x => { const q = x.tags[n].getWorldPosition(place); return [q.x, q.y, q.z]; })), tree: new T3.Vector3(TREE[0], 1.2, TREE[1]), mailAt: () => folk.postwoman && folk.postwoman.at, choose: id => { chosen = id; }, spot: id => folk[id].g.position, toy: k => { const p = toys[k] && toys[k].g.position; return p && [p.x, p.y + .4, p.z]; }, top: id => { const o = folk[id], c = o.g.position; return [c.x, c.y + o.tall, c.z]; },
     /* the id of a resident, 'toy:<number>', 'tree' or null */
     pick: (x, y) => { ray.setFromCamera({x, y}, world.camera); const h = ray.intersectObjects([...hit, ...toys.map(t => t.grip), trunk]).map(h => h.object.userData.id); return h.find(id => id !== 'tree') || h[0] || null; }};
 }

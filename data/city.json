@@ -349,6 +349,14 @@
   "reading-room": [
    "Pages rustle behind the window."
   ],
+  "dot": [
+   "The sign reads: a plot for Dot, the house comes later.",
+   "Dot reads the code line by line and writes down what it finds."
+  ],
+  "muse": [
+   "The sign reads: a plot for Muse, the house comes later.",
+   "Muse walks through the town with the eyes of a newcomer and writes down what it finds."
+  ],
   "prompt-workshop": [
    "The ink on one of the sheets is still wet."
   ]
@@ -1101,7 +1109,12 @@
      "model": "Dot",
      "role": "code and tests",
      "color": "#2fa7c9",
-     "does": "Reads code and tests line by line, and asks the residents of the town whether they tell the truth"
+     "does": "Reads code and tests line by line, and asks the residents of the town whether they tell the truth",
+     "sign": {
+      "name": "Dot",
+      "letters": "Do",
+      "color": "#d8402f"
+     }
     },
     {
      "id": "muse",
@@ -1109,7 +1122,12 @@
      "model": "Muse",
      "role": "models, town, documentation",
      "color": "#8a5cc2",
-     "does": "Checks our models, walks through the town and reads the documentation with the eyes of a newcomer"
+     "does": "Checks our models, walks through the town and reads the documentation with the eyes of a newcomer",
+     "sign": {
+      "name": "Muse",
+      "letters": "Mu",
+      "color": "#7a4c2c"
+     }
     },
     {
      "id": "grok",
@@ -1117,7 +1135,12 @@
      "model": "Grok",
      "role": "search on the web",
      "color": "#d9772f",
-     "does": "Searches the web for what people say about FreeUnit"
+     "does": "Searches the web for what people say about FreeUnit",
+     "sign": {
+      "name": "Grok",
+      "letters": "Gr",
+      "color": "#3f8a2e"
+     }
     },
     {
      "id": "hermes",
@@ -1127,7 +1150,12 @@
      "role": "text against code",
      "color": "#3f9a58",
      "does": "Compares what is written with the code",
-     "says": "1.37.3: five entries of CHANGES checked against the code, all of them hold, no difference"
+     "says": "1.37.3: five entries of CHANGES checked against the code, all of them hold, no difference",
+     "sign": {
+      "name": "DeepSeek",
+      "letters": "DS",
+      "color": "#3d5a63"
+     }
     },
     {
      "id": "dsh",
@@ -1136,7 +1164,12 @@
      "harness": "dsh",
      "role": "thorough reviews",
      "color": "#8a5a3c",
-     "does": "Digs deep: reviews changes and brings proof"
+     "does": "Digs deep: reviews changes and brings proof",
+     "sign": {
+      "name": "DeepSeek",
+      "letters": "DS",
+      "color": "#3d5a63"
+     }
     },
     {
      "id": "pi",
@@ -1145,7 +1178,12 @@
      "harness": "Pi",
      "role": "pages against code",
      "color": "#c23b4e",
-     "does": "New in the team: compares the pages with the code"
+     "does": "New in the team: compares the pages with the code",
+     "sign": {
+      "name": "Nemotron",
+      "letters": "Ne",
+      "color": "#a8702c"
+     }
     }
    ],
    "acts": []
@@ -1332,6 +1370,586 @@
     }
    ],
    "acts": []
+  },
+  {
+   "id": "dot",
+   "version": 1,
+   "kind": "agent",
+   "bot": "dot",
+   "at": [
+    2.7,
+    -0.55
+   ],
+   "name": "Dot",
+   "home": "On a plot behind the yard",
+   "does": "Dot is the second agent that lives in the town. The plot is still empty: we have asked Dot how its house should look.",
+   "figure": {
+    "tall": 2.6,
+    "parts": [
+     [
+      "box",
+      [
+       2.3,
+       0.08,
+       1.9
+      ],
+      "soil",
+      [
+       0,
+       0.02,
+       0
+      ],
+      {
+       "b": 0.03
+      }
+     ],
+     [
+      "box",
+      [
+       2,
+       0.05,
+       1.6
+      ],
+      "cobble",
+      [
+       0,
+       0.06,
+       0
+      ],
+      {
+       "b": 0.02
+      }
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       -1.1,
+       0.31,
+       -0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       -1.1,
+       0.31,
+       0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       1.1,
+       0.31,
+       -0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       1.1,
+       0.31,
+       0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       2.2,
+       0.06,
+       0.06
+      ],
+      "pale",
+      [
+       0,
+       0.48,
+       -0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.06,
+       0.06,
+       1.8
+      ],
+      "pale",
+      [
+       -1.1,
+       0.48,
+       0
+      ]
+     ],
+     [
+      "box",
+      [
+       0.06,
+       0.06,
+       1.8
+      ],
+      "pale",
+      [
+       1.1,
+       0.48,
+       0
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       1.5,
+       0.12
+      ],
+      "wood3",
+      [
+       0.8,
+       0.75,
+       -0.62
+      ]
+     ],
+     [
+      "box",
+      [
+       0.95,
+       0.95,
+       0.08
+      ],
+      "wood2",
+      [
+       0.8,
+       1.72,
+       -0.56
+      ],
+      {
+       "b": 0.03
+      }
+     ],
+     [
+      "box",
+      [
+       0.75,
+       0.1,
+       0.2
+      ],
+      "wood",
+      [
+       -0.62,
+       0.13,
+       -0.62
+      ],
+      {
+       "ry": 0
+      }
+     ],
+     [
+      "box",
+      [
+       0.75,
+       0.1,
+       0.2
+      ],
+      "wood",
+      [
+       -0.62,
+       0.23,
+       -0.56
+      ],
+      {
+       "ry": 0.12
+      }
+     ],
+     [
+      "box",
+      [
+       0.75,
+       0.1,
+       0.2
+      ],
+      "wood",
+      [
+       -0.62,
+       0.33,
+       -0.5
+      ],
+      {
+       "ry": 0.24
+      }
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.6,
+       0.16,
+       0.55
+      ]
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.88,
+       0.16,
+       0.55
+      ]
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.6,
+       0.32,
+       0.55
+      ]
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.88,
+       0.32,
+       0.55
+      ]
+     ]
+    ]
+   },
+   "acts": [],
+   "pages": []
+  },
+  {
+   "id": "muse",
+   "version": 1,
+   "kind": "agent",
+   "bot": "muse",
+   "at": [
+    -1.7,
+    1.5
+   ],
+   "name": "Muse",
+   "home": "On a plot left of the yard",
+   "does": "Muse is the first agent that lives in the town. The plot is still empty: we have asked Muse how its house should look.",
+   "figure": {
+    "tall": 2.6,
+    "parts": [
+     [
+      "box",
+      [
+       2.3,
+       0.08,
+       1.9
+      ],
+      "soil",
+      [
+       0,
+       0.02,
+       0
+      ],
+      {
+       "b": 0.03
+      }
+     ],
+     [
+      "box",
+      [
+       2,
+       0.05,
+       1.6
+      ],
+      "cobble",
+      [
+       0,
+       0.06,
+       0
+      ],
+      {
+       "b": 0.02
+      }
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       -1.1,
+       0.31,
+       -0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       -1.1,
+       0.31,
+       0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       1.1,
+       0.31,
+       -0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       0.62,
+       0.12
+      ],
+      "wood3",
+      [
+       1.1,
+       0.31,
+       0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       2.2,
+       0.06,
+       0.06
+      ],
+      "pale",
+      [
+       0,
+       0.48,
+       -0.9
+      ]
+     ],
+     [
+      "box",
+      [
+       0.06,
+       0.06,
+       1.8
+      ],
+      "pale",
+      [
+       -1.1,
+       0.48,
+       0
+      ]
+     ],
+     [
+      "box",
+      [
+       0.06,
+       0.06,
+       1.8
+      ],
+      "pale",
+      [
+       1.1,
+       0.48,
+       0
+      ]
+     ],
+     [
+      "box",
+      [
+       0.12,
+       1.5,
+       0.12
+      ],
+      "wood3",
+      [
+       0.8,
+       0.75,
+       -0.62
+      ]
+     ],
+     [
+      "box",
+      [
+       0.95,
+       0.95,
+       0.08
+      ],
+      "wood2",
+      [
+       0.8,
+       1.72,
+       -0.56
+      ],
+      {
+       "b": 0.03
+      }
+     ],
+     [
+      "box",
+      [
+       0.75,
+       0.1,
+       0.2
+      ],
+      "wood",
+      [
+       -0.62,
+       0.13,
+       -0.62
+      ],
+      {
+       "ry": 0
+      }
+     ],
+     [
+      "box",
+      [
+       0.75,
+       0.1,
+       0.2
+      ],
+      "wood",
+      [
+       -0.62,
+       0.23,
+       -0.56
+      ],
+      {
+       "ry": 0.12
+      }
+     ],
+     [
+      "box",
+      [
+       0.75,
+       0.1,
+       0.2
+      ],
+      "wood",
+      [
+       -0.62,
+       0.33,
+       -0.5
+      ],
+      {
+       "ry": 0.24
+      }
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.6,
+       0.16,
+       0.55
+      ]
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.88,
+       0.16,
+       0.55
+      ]
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.6,
+       0.32,
+       0.55
+      ]
+     ],
+     [
+      "box",
+      [
+       0.26,
+       0.16,
+       0.16
+      ],
+      "brick",
+      [
+       0.88,
+       0.32,
+       0.55
+      ]
+     ]
+    ]
+   },
+   "acts": [],
+   "pages": []
   },
   {
    "id": "prompt-workshop",
