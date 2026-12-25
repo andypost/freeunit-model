@@ -87,7 +87,7 @@ nav:
   - Performance & Optimizations:
       - Optimization Proposals (K1, K2): benchmarks/optimizations.md
       - Lock-Free SHM Slabs: benchmarks/lockfree-shm.md
-  - Strategic Roadmap: roadmap.md
+  - Roadmap: roadmap.md
   - Versions: versions.md
   - Articles & Posts:
       - Formal Model Announcement: blog/announcing-freeunit-model.md
