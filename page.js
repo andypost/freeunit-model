@@ -9,6 +9,7 @@
   catch (e) { console.warn(e); $('error').textContent = T('The data did not load: {why}', {why: e.message}); return; }
 
   const still_ = await fetch('data/still.json').then(r => r.json()).catch(() => ({wide: {w: 1600, h: 1200, at: {}}, square: {w: 900, h: 900, at: {}}}));
+  city = Houses.join(city, Flags.trying); Houses.stand(still_, city);   /* the houses of ../houses, with those on trial that this visitor asked for */
   const all = [...city.people, ...city.places], by = Object.fromEntries(all.map(p => [p.id, p]));
   const state = p => p.link || p.book || p.crew || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
   const GROUPS = {open: 'Open to everyone', shut: 'Not open to visitors yet', none: 'No page yet'};
@@ -17,7 +18,7 @@
 
   /* ---- whom the visitor has seen: one record in the store of the game for each, made by the first click on "Open" ---- */
   const records = await Store.all().catch(() => []), mine = type => records.filter(r => r.by === 'city-map' && r.type === type);
-  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => p.link || p.book || p.crew || p.pages.some(x => x.url));
+  const seen = new Set(mine('visit').map(r => r.data.of)), visitable = all.filter(p => !p.fresh && (p.link || p.book || p.crew || p.pages.some(x => x.url)));   /* a house on trial changes no count */
   /* houses entered by their own address, from a letter or a bookmark: written down by the house itself */
   let came = []; try { came = JSON.parse(localStorage.getItem('fu-came') || '[]'); } catch (e) { /* no storage */ }
   if (!Array.isArray(came)) came = [];
@@ -154,6 +155,7 @@
     return d;
   }
   function list() {
+    Houses.banner($('trial'), city.places, T, Flags);
     const near = document.activeElement && document.activeElement.closest('.who'), focus = near && near.dataset.id;
     $('list').replaceChildren(...Object.keys(GROUPS).flatMap(k => { const in_ = all.filter(p => state(p) === k); if (!in_.length) return []; const h = el('h2', k); h.append(el('span', 'mark'), T(GROUPS[k]), el('small', '', String(in_.length))); return [h, ...in_.map(card)]; }));
     lights(); if (focus) { const s = document.querySelector(`.who[data-id="${focus}"] summary`); if (s) s.focus({preventScroll: true}); }
@@ -374,7 +376,7 @@
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const v = flat() && picture(), read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
+    const v = flat() && picture(); Houses.lay(v, $('stage')); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
     const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
     const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
     tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;

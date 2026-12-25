@@ -8,7 +8,32 @@
 const all = ['en', 'ru', 'es', 'de', 'fr', 'uk']; if (!all.includes(w)) w = navigator.languages.map(l => l.slice(0, 2).toLowerCase()).find(l => all.includes(l)) || 'en';
 if (w !== 'en') { const h = document.head, s = document.createElement('style'), show = () => { s.remove(); o.disconnect(); }, o = new MutationObserver(show);
 s.textContent = 'body{visibility:hidden}'; h.append(s); o.observe(document.documentElement, {attributeFilter: ['lang']}); setTimeout(show, 2500);
-for (const n of ['index', w]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'lang/' + n + '.json'; h.append(l); } } }</script><script>{ const q = new URLSearchParams(location.search), w = q.has('flat') ? true : q.has('3d') ? false : null; try { if (w !== null) localStorage.setItem('fu-flat', w ? '1' : ''); window.FLAT = !!localStorage.getItem('fu-flat'); } catch (e) { window.FLAT = !!w; } }</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('bell')) localStorage.setItem(k, JSON.stringify([...l, 'bell'])); } catch (e) { /* no storage */ }</script>
+for (const n of ['index', w]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'lang/' + n + '.json'; h.append(l); } } }</script><script>'use strict';
+/* The switches of the town, in one place and with one rule: ?NAME switches on, ?NAME=off switches off, and the browser keeps the choice until the next one.
+   A new switch is one line in ALL. The build puts this file into the head of every page, so a page may ask at once: Flags.flat, Flags.trying('mill'). */
+const Flags = (() => {
+  const ALL = {
+    flat: {off: '3d'},     /* a still picture in place of 3D; ?3d is the old word for ?flat=off */
+    try: {list: true}      /* parts on trial, by name: ?try=mill,toolshed or ?try=all; nobody else sees them */
+  };
+  const KEY = name => 'fu-' + name, words = s => [...new Set(String(s || '').toLowerCase().split(/[\s,]+/).filter(w => /^[a-z0-9][a-z0-9-]{0,39}$/.test(w) && w !== 'off'))];
+  const clean = (name, v) => ALL[name].list ? words(v).join(',') : v && v !== 'off' ? '1' : '';
+  /* What an address and the memory of the browser say together. Pure: search is the part from "?", kept is {name: text}. The answer is what to keep from now on. */
+  function read(search, kept = {}) {
+    const q = new URLSearchParams(search), out = {};
+    for (const [name, {off, list}] of Object.entries(ALL)) out[name] = clean(name, q.has(name) ? q.get(name) || (list ? '' : '1') : off && q.has(off) ? '' : kept[name]);
+    return out;
+  }
+  const store = f => { try { return f(localStorage); } catch (e) { return undefined; /* no storage: the address alone decides */ } };
+  let now = {}; const use = v => { now = v; for (const name in ALL) store(s => s.setItem(KEY(name), v[name])); };
+  if (typeof location !== 'undefined') use(read(location.search, Object.fromEntries(Object.keys(ALL).map(name => [name, store(s => s.getItem(KEY(name)))]))));
+  const names = v => words(v), has = (v, id) => names(v).some(w => w === id || w === 'all');
+  return {ALL, read, has, get flat() { return !!now.flat; }, trying: id => has(now.try, id),
+    /* a button of a page: keep the choice and open the same page without the switch in its address */
+    set(name, v) { use({...now, [name]: clean(name, v)}); const u = new URL(location.href); for (const n of [name, ALL[name].off]) if (n) u.searchParams.delete(n); if (!store(s => (s.getItem(KEY(name)), true))) u.searchParams.set(name, v || 'off'); history.replaceState(null, '', u); location.reload(); }};
+})();
+if (typeof module !== 'undefined') module.exports = Flags; else window.FLAT = Flags.flat;
+</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('bell')) localStorage.setItem(k, JSON.stringify([...l, 'bell'])); } catch (e) { /* no storage */ }</script>
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
 :root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;color-scheme:dark}
