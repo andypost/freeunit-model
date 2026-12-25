@@ -112,7 +112,7 @@
   /* what lies on the table of a bot, as a list: for its card and for the hint over the board */
   function table(c) {
     const w = word(c.id), hand = jobs[c.id] ? jobs[c.id].hand : [], ul = el('ul', 'hand'), row = (state, text, ...more) => { const li = el('li', state); li.append(el('b', '', text), ...more); ul.append(li); };
-    if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))] : []));
+    if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'}))] : []));
     if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); return [...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])];
   }
   const made = c => c.harness ? [el('p', 'small', T('Model: {m}. Harness: {h}.', {m: c.model, h: c.harness}))] : [];   /* who thinks and where: the head and the suit of the figure */
@@ -350,14 +350,14 @@
     const {s, k, x0, y0, near} = picture(), [x, y] = s.at[who.startsWith('toy:') ? 'tree' : who] || (near ? [0, 0] : [s.w / 2, s.h / 2]);
     return {x: Math.max(20, Math.min(size.w - 20, x0 + x * k)), y: Math.max(30, Math.min(size.h - 6, y0 + y * k)), z: near && !s.at[who] ? 1 : 0};
   }
-  /* the still picture behind the names, how large it is drawn and where it begins: the whole town, or the board of the bots from near, never cut at its sides */
+  /* the still picture behind the names, how large it is drawn and where it begins: the whole town, or the board of the bots from near, its cloud never cut at the sides */
   function picture() {
-    const near = chosen === 'bots' && still_.bots, s = near || still_[narrow.matches ? 'square' : 'wide'], w = size.w / s.w, k = Math.min(Math.max(w, size.h / s.h), near ? w * 1.4 : 1 / 0);
+    const near = chosen === 'bots' && still_.bots, s = near || still_[narrow.matches ? 'square' : 'wide'], w = size.w / s.w, k = Math.min(Math.max(near ? w * 1.18 : w, size.h / s.h), near ? w * 1.4 : 1 / 0);
     return {s, k, x0: (size.w - s.w * k) / 2, y0: (size.h - s.h * k) / (near ? 2 : 4), near: !!near};
   }
   function goal() {
     const c = look ? folk.tree : chosen && folk.spot(chosen), a = size.w / size.h;
-    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? chosen === 'router' ? 17 : chosen === 'bots' ? Math.max(17, 15 / a) : 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? !look && chosen === 'router' ? .82 : !look && chosen === 'bots' ? .22 : .5 : a < .9 ? .95 : .72) + user.pitch))};
+    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? chosen === 'router' ? 17 : chosen === 'bots' ? Math.max(14.8, 15 / a) : 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? !look && chosen === 'router' ? .82 : !look && chosen === 'bots' ? .22 : .5 : a < .9 ? .95 : .72) + user.pitch))};
   }
   /* how far to stand so that everybody is in the picture */
   let far = 50;
