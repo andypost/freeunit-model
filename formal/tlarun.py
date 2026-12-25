@@ -33,6 +33,7 @@ import argparse
 import fcntl
 import json
 import os
+import pwd
 import re
 import shutil
 import signal
@@ -140,9 +141,17 @@ def mem_available():
 
 
 def cache_dir():
-    d = os.path.join(os.path.expanduser("~"), ".cache", "tlarun")
-    os.makedirs(d, exist_ok=True)
-    return d
+    # The home of the password file, not $HOME: a tool that sets HOME to its
+    # work folder must still meet the same lock.
+    for home in (pwd.getpwuid(os.getuid()).pw_dir, os.path.expanduser("~")):
+        d = os.path.join(home, ".cache", "tlarun")
+        try:
+            os.makedirs(d, exist_ok=True)
+        except OSError:
+            continue
+        if os.access(d, os.W_OK):
+            return d
+    fail("no writable ~/.cache/tlarun")
 
 
 def sandbox(work):
