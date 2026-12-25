@@ -383,6 +383,69 @@ and the buffers that hold the pool while they are sent.
 [scene/](scene/README.md) turns a TLC error trace into a scenario of the
 [3D scene](https://andypost.github.io/freeunit-model/scene/). The first one is
 an idle worker race of FreeUnitIdle.
+## A start whose port the router cannot take
+
+[FreeUnitStartRefused](tla/FreeUnitStartRefused.tla) follows the start of
+one process in [freeunit#1232](https://github.com/freeunitorg/freeunit/pull/1232).
+Main or a prototype announces the child to the router with NEW_PORT and the
+stream of the start. If the router has no free descriptor for the port, or
+cannot map its queue, it refuses the port. The starter marks the start
+failed, puts the stream back and kills the child; the REMOVE_PID of the
+death ends the start with an error. FreeUnitRoundTrip starts where this
+model ends, with a port that the router took: the start itself was outside
+its abstraction.
+
+One starter, two starts one at a time, "max": 1. A new start comes only
+after the answer of the last one; a child of an earlier start can still be
+alive. The refusal message is not lost, the kill works and
+`isolated_pid > 0`. Credentials are an assumption, not a mechanism: the
+model does not check the sender gate, the pid namespace or the descriptor
+accounting. It is a model of the specification, not of the C code.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitStartRefused.cfg) | the pull request | no error; `AnsweredOnce`, `NoUnreachableLiveProcess`, `NoForeignKill`, `NoStaleKill`, `ProcessBound` and `AllDone` hold (37 distinct states) |
+| [nokill](tla/FreeUnitStartRefused_nokill.cfg) | the error alone, the child stays | violates `NoUnreachableLiveProcess` |
+| [nostream](tla/FreeUnitStartRefused_nostream.cfg) | the stream is not put back | violates `AllDone`: REMOVE_PID does not end the start |
+| [foreign](tla/FreeUnitStartRefused_foreign.cfg) | a foreign refusal is taken as the router's | violates `NoForeignKill` |
+| [stale](tla/FreeUnitStartRefused_stale.cfg) | a late refusal for a reused stream is taken for the child in hand | violates `NoStaleKill` |
+| [nocred](tla/FreeUnitStartRefused_nocred.cfg) | no sender credentials, as on macOS | violates `AllDone`: a known gap, not a mutant |
+| [starterdies](tla/FreeUnitStartRefused_starterdies.cfg) | the peer rule is off and the starter dies | violates `AllDone`: the mutant for the peer rule |
+| [peer](tla/FreeUnitStartRefused_peer.cfg) | the starter dies, REMOVE_PID answers its start | no error for `AllDone` (77 distinct states); `ProcessBound` is the known price until the child exits |
+| [fallback](tla/FreeUnitStartRefused_fallback.cfg) | the refusal cannot be delivered, the router answers | violates `NoUnreachableLiveProcess`: known at c7f4de0f |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Every run completed with 0 states left, except the invariant violations,
+which stop at the first one.
+
+Not in the model: a NEW_PORT to another recipient (main, a prototype, the
+controller) that is lost with no answer, and a truncated message of
+another type that carries a descriptor. The checklist below has them.
+
+### Checklist: refusal surfaces to check next
+
+These are hypotheses to check, in this order. None of them is a defect
+found. The model and this checklist can also be used to analyse the same
+surfaces in the town game.
+
+1. Other recipients of a port. For each NEW_PORT that does not go to the
+   router (main, a prototype, the controller): if the recipient cannot
+   take the port, does the sender learn it, and does the start end?
+2. Truncated messages of other types. For each message type that carries
+   a descriptor (GET_PORT, PORT_ACK, REMOVE_PID, an RPC message): if the
+   descriptor does not arrive, is there an answer, and does a waiter
+   hang?
+3. The starter dies while the refusal is in flight. The peer rule
+   answers the start; who kills the child, and how long does it hold
+   the "max" bound?
+4. Stream reuse. A late refusal after the stream was reused must not
+   kill the healthy child of the later start: the pid in the body, not
+   the stream alone, has to name the child.
+5. Pid namespace and credentials. The router pid as the starter sees it,
+   the 0 of a pid namespace, and a sender with no credentials at all.
+6. macOS. With no credentials the dropped port is still not answered:
+   the `nocred` configuration. The changelog must not claim more than
+   the code does there.
 
 ## Manifest
 
