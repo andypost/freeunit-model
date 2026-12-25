@@ -101,6 +101,7 @@ function buildFolk(world, city) {
     const g = new T3.Group(), body = new T3.Group(), up = p.up || 0; g.position.set(p.at[0], up || .06, p.at[1]); g.add(body); scene.add(g);
     const f = folk[p.id] = {g, body, p, tall: 2.5, turn: .25 - p.at[0] * .02};
     if (p.crew) crew(f, g, p);
+    else if (p.figure) { put(body, m => Figure.mesh(m, p.figure)); f.tall = p.figure.tall; }   /* a house of ../houses */
     else if (p.id === 'router') f.tall = 6.2;             /* the room itself stands in world.js */
     else if (p.id === 'elder') {                          /* circle, triangle and square */
       put(body, m => { m.box(1, .9, .8, 0x2c5f9e, 0, .45, 0, {b: .05}); m.cone(.75, 1, 4, C.gold, 0, 1.35, 0, {ry: Math.PI / 4}); m.ball(.42, C.red, 0, 2.05, 0, {}, 2); for (const s of [-.14, .14]) m.box(.08, .11, .05, C.dark, s, 2.1, .4); }); f.tall = 3;
@@ -113,12 +114,6 @@ function buildFolk(world, city) {
       put(body, m => { m.cone(1.5, 2.2, 8, 0x5a3d8e, 0, 1.1, 0); m.box(.7, 1.1, .1, C.gold, 0, .5, 1.12, {rx: -.55}); m.ball(.22, C.gold, 0, 2.4, 0); for (let k = 0; k < 6; k++) m.ball(.09, C.gold, Math.sin(k * 1.05 + .4) * 1.02, .85, Math.cos(k * 1.05 + .4) * 1.02); }); f.tall = 3;
     } else if (p.id === 'tasks') {                   /* an observatory */
       put(body, m => { m.cyl(1.2, 1.3, 1.5, 14, C.cream, 0, .75, 0); m.ball(1.22, 0x2c5870, 0, 1.5, 0, {sy: .9}, 2); m.box(.34, 1.1, .5, C.gold, 0, 2.1, .7, {rx: .7}); m.cyl(.14, .14, 1.3, 10, C.copper, 0, 2.45, 1, {rx: .8}); m.box(.5, .9, .1, C.wood2, 0, .45, 1.27); }); f.tall = 3.2;
-    } else if (p.id === 'toolshed') {                /* a shed with a saw and a hammer on the wall */
-      put(body, m => { m.box(1.9, 1.3, 1.3, C.pine, 0, .65, 0, {b: .04}); m.box(2.2, .16, 1.7, C.snow, 0, 1.5, 0, {rx: .16}); m.box(.6, .95, .08, C.wood3, -.45, .5, .68); m.box(.5, .08, .06, C.iron, .5, .95, .7); m.box(.07, .5, .06, C.wood, .5, .75, .7); m.box(.3, .5, .3, C.wood2, 1.25, .25, .5, {b: .03}); }); f.tall = 2.5;
-    } else if (p.id === 'mill') {                    /* a windmill: the machine of the visitor turns for us */
-      put(body, m => { m.cone(1.15, 3.2, 10, C.cream, 0, 1.3, 0); m.cone(.62, .7, 10, C.brick, 0, 2.75, 0); m.box(.5, .8, .1, C.wood3, 0, .4, .98, {rx: -.2}); m.ball(.13, C.iron, 0, 2.2, .72); for (const a of [.5, 2.07, 3.64, 5.21]) m.box(.3, 1.35, .05, C.wood2, Math.sin(a) * .78, 2.2 + Math.cos(a) * .78, .76, {rz: -a}); }); f.tall = 3.4;
-    } else if (p.id === 'prompt-workshop') {         /* a hut with sheets of paper on a line */
-      put(body, m => { m.box(2.2, 1.3, 1.6, C.wood2, 0, .65, 0, {b: .04}); for (const z of [-1, 1]) m.box(2.6, .16, 1.25, C.snow, 0, 1.62, z * .5, {rx: z * .62}); m.box(.55, .9, .08, C.wood3, -.55, .45, .82); m.box(.7, .5, .08, C.gold, .5, .8, .82); m.box(2.3, .04, .04, C.iron, 0, 1.3, 1.25); for (const x of [-.8, 0, .8]) m.box(.42, .55, .03, C.cream, x, 1.02, 1.25); }); f.tall = 2.9;
     }
     if (YARD[p.id]) put(g, YARD[p.id]);
     if (up && !p.crew) put(g, m => { let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; m.ball(.9 + r() * .5, C.white, Math.cos(a) * 1.9, -.75, Math.sin(a) * 1.1, {sy: .6}, 2); } m.ball(2, C.snow, 0, -.95, 0, {sy: .5}, 2); m.box(.6, .5, .5, C.pale, 1.4, -.02, .1, {b: .04}); m.box(.6, .5, .5, C.gold, -1.4, -.02, 0, {b: .04}); });
