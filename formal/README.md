@@ -159,6 +159,42 @@ fails frees the slot. When that worker died between its dequeue and its
 claim, nobody frees the slot: `fix_kill_leak` shows the trace. How to
 recover that slot is an open question for the design.
 
+## Configuration change
+
+[FreeUnitConfig](tla/FreeUnitConfig.tla) follows a PUT through the control
+plane at FreeUnit master
+[`e752b88a`](https://github.com/freeunitorg/freeunit/tree/e752b88a)
+(2026-12-23): the controller, the router, the listen sockets that main
+creates, the store child of main and the restart of a dead controller. It
+is the base for the work that separates the control API from the core. It
+has two PUTs, a TCP address and a Unix socket. Its header lists what it
+does not have: a router restart, partial updates, applications and
+certificates.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitConfig.cfg) | a controller death, a failed store | no error (655 distinct states) |
+| [move](tla/FreeUnitConfig_move.cfg) | the second PUT drops a listener | no error (641 distinct states) |
+| [bind](tla/FreeUnitConfig_bind.cfg) | another program takes the TCP address | no error (81 distinct states) |
+| [live](tla/FreeUnitConfig_live.cfg) | fairness | every PUT is answered or its connection is lost (930 distinct states) |
+| [early200](tla/FreeUnitConfig_early200.cfg) | the 200 before the store, as before freeunit#698 | violates `Durable` |
+| [nostorewait](tla/FreeUnitConfig_nostorewait.cfg) | a new controller does not wait for the store child | violates `QuietDisk` |
+| [refuse](tla/FreeUnitConfig_refuse.cfg) | the router refuses a configuration during an apply | violates `QuietAgree` |
+| [overtake](tla/FreeUnitConfig_overtake.cfg) | a new configuration starts before the waiting one | violates `QuietAgree` |
+| [nounlink](tla/FreeUnitConfig_nounlink.cfg) | a failed apply keeps its Unix socket files | violates `QuietSockets` |
+| [gap_restart](tla/FreeUnitConfig_gap_restart.cfg) | master, another program takes a freed address | violates `QuietAgree`: a known gap |
+
+TLC `2026.12.16`, `-workers 1`.
+
+The gap: the router runs a configuration that is not stored, and the
+controller dies. The new controller sends the stored configuration. When the
+router cannot apply it, the controller takes the default, empty one, while
+the router keeps the configuration that it runs. `GET /config` then shows no
+listener, and the next partial PUT builds on the empty configuration and
+closes the listeners that serve. A `unitd` built from `e752b88a` does this
+with a failed store, a second program on the old address and `SIGKILL` of
+the controller.
+
 ## Idle timer, process start and the processes that do not exit
 
 [FreeUnitIdleStop](tla/FreeUnitIdleStop.tla) checks the stop of an idle
