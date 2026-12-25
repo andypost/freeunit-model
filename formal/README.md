@@ -474,6 +474,40 @@ model: bounded loss is an assumption of the fix, not a mechanism.
 
 TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
 Code was read at `5e2df4d`, not run.
+## HTTP router protocol
+
+[FreeUnitHTTP](tla/FreeUnitHTTP.tla) follows one HTTP/1.1 connection in
+the router: keep-alive, pipelining, a draining listener, proxying to a
+slow client and the WebSocket upgrade. It cites FreeUnit master
+`5e2df4d` (2026-12-24), not the pin. Code was read, not run.
+
+Two defects, each with a counterexample. A pipelined request bypasses
+draining: the idle paths check `c->listen->draining`, the pipelining
+branch of `nxt_h1p_keepalive()` calls `nxt_h1p_conn_request_init()`
+directly and that function has no draining check, so a client that keeps
+pipelining keeps starting requests on a draining listener and the drain
+ends only when the client stops. The pipelining branch is inherited;
+the idle checks are the fork's, so this is an incomplete fork fix. The
+proxy has no backpressure: `nxt_http_proxy_send_body()` queues a chunk
+to the client and re-arms the upstream read at once, so a fast upstream
+and a slow client grow the write queue without bound. That pair of
+re-arms is inherited. Keep-alive and the upgrade are clean: a 101
+terminates HTTP on the connection and the drain waits for the WebSocket
+to close.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitHTTP_baseline.cfg) | the current code | violates `BoundedBuffer` (buf 3 over Bound 2); checked alone, violates `NoStartAfterDrain` |
+| [only_drainguard](tla/FreeUnitHTTP_only_drainguard.cfg) | draining check in the pipelining branch | `NoStartAfterDrain` holds, `BoundedBuffer` still violated |
+| [only_backpressure](tla/FreeUnitHTTP_only_backpressure.cfg) | upstream read re-armed from completion only | `BoundedBuffer` holds, `NoStartAfterDrain` still violated |
+| [fix](tla/FreeUnitHTTP_fix.cfg) | both fixes | no error; `AnsweredOnce`, `Progress` and `DrainTerminates` hold (236 distinct states) |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Fairness excludes the client sending: the client stopping is what ends
+a drain in C today. Not in the model: WebSocket frames after the 101,
+chunked framing, several connections, upload backpressure, HTTP/2. The
+workload bounds the pipeline, so "the drain never ends" is the
+extrapolation of the counterexample, not a checked property.
 
 ## Manifest
 
