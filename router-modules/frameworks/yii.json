@@ -1,0 +1,68 @@
+{
+ "id": "yii",
+ "name": "Yii 2",
+ "from": {
+  "page": "howto/yii",
+  "commit": "d68f8bf"
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "match": {
+     "uri": [
+      "!/assets/*",
+      "*.php",
+      "*.php/*"
+     ]
+    },
+    "action": {
+     "pass": "applications/yii/direct"
+    }
+   },
+   {
+    "action": {
+     "share": "/www/yii/web$uri",
+     "fallback": {
+      "pass": "applications/yii/index"
+     }
+    }
+   }
+  ],
+  "applications": {
+   "yii": {
+    "type": "php",
+    "targets": {
+     "direct": {
+      "root": "/www/yii/web/"
+     },
+     "index": {
+      "root": "/www/yii/web/",
+      "script": "index.php"
+     }
+    }
+   }
+  }
+ },
+ "disk": [
+  "/www/yii/web/index.php",
+  "/www/yii/web/css/site.css",
+  "/www/yii/web/robots.txt",
+  "/www/yii/web/assets/a1b2/app.js",
+  "/www/yii/web/assets/note.php",
+  "/www/yii/config/web.php"
+ ],
+ "asks": [
+  "/site/about",
+  "/css/site.css",
+  "/assets/a1b2/app.js",
+  "/robots.txt",
+  "/index.php?r=site/about",
+  "/assets/note.php",
+  "/config/web.php"
+ ]
+}

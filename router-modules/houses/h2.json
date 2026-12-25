@@ -1,0 +1,58 @@
+{
+ "format": "fu-house/1",
+ "id": "h2",
+ "version": 1,
+ "kind": "module",
+ "name": "HTTP/2",
+ "does": "Many requests share one connection. It needs TLS and the option \"http2\".",
+ "builds": {"release": "none", "static": "inside", "files": "http2.proto.so"},
+ "facts": [
+  {
+   "say": "Without the file the server writes an alert into the log and goes on with HTTP/1.1.",
+   "src": "freeunit#1200, src/nxt_http_request.c: nxt_http_init()"
+  },
+  {"say": "A protocol whose module is not loaded is not offered to the browser.", "src": "freeunit#1200, src/nxt_router.c"}
+ ],
+ "about": "Reads frames. HPACK, its header parser, replaces common words with short codes. Many requests share one connection. In a prototype with 16 requests at once the router spends 3.4 µs of processor time on an empty answer, with HTTP/1 11.9 µs. With a 100 KB file or one request at a time HTTP/2 costs more than HTTP/1.",
+ "scene": {
+  "kind": "protocol",
+  "way": "rails",
+  "carrier": "wagon",
+  "gate": "tls",
+  "streams": "together",
+  "loss": "all",
+  "entry": [{"hot": ["client"], "say": "HTTP/2 lays rails on the same kind of bridge. Three requests leave one after another and do not wait for answers."}],
+  "handling": [
+   {
+    "at": ["Parse", -0.3],
+    "hot": ["h2"],
+    "say": "HPACK reads short codes instead of long names. The stream number tells whose wagon it is: here it is the colour."
+   },
+   {"at": ["table", -0.1], "hot": ["table", "core"], "say": "Behind the house every stream is a request of its own, the same as from HTTP/1."}
+  ],
+  "answer": [
+   {
+    "at": ["First", -2],
+    "hot": ["h2", "client"],
+    "say": "The answers share the rails: a red box, a yellow one, a green one. Nobody waits for the end of a neighbour."
+   }
+  ],
+  "wire": {
+   "hex": "000017 01 05 00000001  82 87 44 05 2f63616b65 41 0c 73686f702e6578616d706c65",
+   "note": "32 bytes. 82 means \"method: GET\", 87 means \"scheme: https\"."
+  }
+ },
+ "figure": {
+  "tall": 4,
+  "parts": [
+   ["box", [2.8, 2.3, 2.4], "#d6ebe4", [0, 1.15, 0]],
+   ["cone", [2.2, 1.2, 4], "#2f7f78", [0, 2.9, 0]],
+   ["box", [0.8, 1.3, 0.1], "#5d3a22", [0, 0.65, 1.25]],
+   ["box", [0.5, 0.5, 0.1], "#ffcf70", [-0.95, 1.35, 1.25]],
+   ["box", [0.5, 0.5, 0.1], "#ffcf70", [0.95, 1.35, 1.25]],
+   ["box", [0.26, 0.26, 0.1], "#c8452f", [-0.36, 1.95, 1.27]],
+   ["box", [0.26, 0.26, 0.1], "#e0a52c", [0, 1.95, 1.27]],
+   ["box", [0.26, 0.26, 0.1], "#3f8f5a", [0.36, 1.95, 1.27]]
+  ]
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "id": "drupal",
+ "name": "Drupal",
+ "from": {
+  "page": "howto/drupal",
+  "commit": "d68f8bf"
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "match": {
+     "uri": [
+      "!*/.well-known/*",
+      "/vendor/*",
+      "/core/profiles/demo_umami/modules/demo_umami_content/default_content/*",
+      "*.engine",
+      "*.inc",
+      "*.install",
+      "*.make",
+      "*.module",
+      "*.po",
+      "*.profile",
+      "*.sh",
+      "*.theme",
+      "*.tpl",
+      "*.twig",
+      "*.xtmpl",
+      "*.yml",
+      "*/.*",
+      "*/Entries*",
+      "*/Repository",
+      "*/Root",
+      "*/Tag",
+      "*/Template",
+      "*/composer.json",
+      "*/composer.lock",
+      "*/web.config",
+      "*sql",
+      "*.bak",
+      "*.orig",
+      "*.save",
+      "*.swo",
+      "*.swp",
+      "*~"
+     ]
+    },
+    "action": {
+     "return": 404
+    }
+   },
+   {
+    "match": {
+     "uri": [
+      "/core/authorize.php",
+      "/core/core.api.php",
+      "/core/globals.api.php",
+      "/core/install.php",
+      "/core/modules/statistics/statistics.php",
+      "~^/core/modules/system/tests/https?\\.php",
+      "/core/rebuild.php",
+      "/index.php",
+      "/index.php/*",
+      "/update.php",
+      "/update.php/*"
+     ]
+    },
+    "action": {
+     "pass": "applications/drupal/direct"
+    }
+   },
+   {
+    "match": {
+     "uri": [
+      "!/index.php",
+      "!/index.php/*",
+      "*.php"
+     ]
+    },
+    "action": {
+     "return": 404
+    }
+   },
+   {
+    "action": {
+     "share": "/www/drupal/web$uri",
+     "response_headers": {
+      "Cache-Control": "max-age=31536000"
+     },
+     "fallback": {
+      "pass": "applications/drupal/index"
+     }
+    }
+   }
+  ],
+  "applications": {
+   "drupal": {
+    "type": "php",
+    "targets": {
+     "direct": {
+      "root": "/www/drupal/web/"
+     },
+     "index": {
+      "root": "/www/drupal/web/",
+      "script": "index.php"
+     }
+    }
+   }
+  }
+ },
+ "disk": [
+  "/www/drupal/web/index.php",
+  "/www/drupal/web/core/misc/drupal.js",
+  "/www/drupal/web/core/install.php",
+  "/www/drupal/web/robots.txt",
+  "/www/drupal/web/.htaccess",
+  "/www/drupal/web/core/core.services.yml",
+  "/www/drupal/web/sites/default/settings.php"
+ ],
+ "asks": [
+  "/node/1",
+  "/core/misc/drupal.js",
+  "/robots.txt",
+  "/index.php/node/1",
+  "/core/install.php",
+  "/core/core.services.yml",
+  "/sites/default/settings.php"
+ ]
+}

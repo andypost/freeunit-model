@@ -1,0 +1,29 @@
+{
+ "format": "fu-house/1",
+ "id": "tls",
+ "version": 1,
+ "kind": "module",
+ "name": "TLS",
+ "does": "The lock of the gate. It opens the encryption and asks which protocol the browser wants.",
+ "builds": {"release": "inside", "static": "inside", "files": "openssl3.tls.so"},
+ "facts": [
+  {"say": "With two files and no name the server takes neither.", "src": "freeunit#1175, src/nxt_core_module.c: nxt_core_module_load()"},
+  {
+   "say": "Without a lock a listener with \"tls\" is refused. Listeners without TLS work.",
+   "src": "freeunit#1163, src/nxt_conf_validation.c: nxt_conf_vldt_tls()"
+  }
+ ],
+ "figure": {
+  "tall": 4,
+  "parts": [
+   ["box", [0.7, 2.6, 0.8], "#a9a59c", [-1.2, 1.3, 0]],
+   ["box", [0.7, 2.6, 0.8], "#a9a59c", [1.2, 1.3, 0]],
+   ["box", [3.4, 0.5, 0.9], "#8b867c", [0, 2.75, 0]],
+   ["cone", [0.6, 0.7, 4], "#a8432f", [-1.2, 3.35, 0]],
+   ["cone", [0.6, 0.7, 4], "#a8432f", [1.2, 3.35, 0]],
+   ["torus", [0.3, 0.09], "#d9a531", [0, 1.85, 0.3]],
+   ["box", [0.9, 0.75, 0.3], "#e0b040", [0, 1.4, 0.4]],
+   ["box", [0.14, 0.3, 0.1], "#333b45", [0, 1.4, 0.6]]
+  ]
+ }
+}

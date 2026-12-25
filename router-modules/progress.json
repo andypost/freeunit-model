@@ -1,0 +1,46 @@
+{
+  "format": "fu-progress/1",
+  "at": "2026-12-25",
+  "release": "1.37.3",
+  "sites": {
+    "tls": [
+      {"n": "TLS inside the server", "state": "release"},
+      {"n": "TLS as a module", "state": "open", "pr": "freeunitorg/freeunit#1163", "v": "1.39"},
+      {"n": "Choice of the protocol in the TLS module (ALPN)", "state": "open", "pr": "freeunitorg/freeunit#1200", "v": "1.39"}
+    ],
+    "quic": [
+      {"n": "QUIC over UDP", "state": "plan"}
+    ],
+    "h1": [
+      {"n": "HTTP/1 in the server", "state": "release"},
+      {"n": "HTTP/1 behind the common table of protocols", "state": "open", "pr": "freeunitorg/freeunit#1175", "v": "1.39"},
+      {"n": "Fuzz test of the HTTP/1 parser", "state": "open", "pr": "freeunitorg/freeunit#1170", "v": "1.39"}
+    ],
+    "h2": [
+      {"n": "HTTP/2 over TLS", "state": "open", "pr": "freeunitorg/freeunit#463", "v": "1.39"},
+      {"n": "Time limits for slow requests", "state": "open", "pr": "freeunitorg/freeunit#467", "v": "1.39"},
+      {"n": "Clean end of a connection", "state": "open", "pr": "freeunitorg/freeunit#470", "v": "1.39"},
+      {"n": "HTTP/2 as a module behind the common table", "state": "open", "pr": "freeunitorg/freeunit#1200", "v": "1.39"}
+    ],
+    "h3": [
+      {"n": "QPACK, the header parser", "state": "trial"},
+      {"n": "HTTP/3 module, so far without QUIC", "state": "trial"}
+    ],
+    "table": [
+      {"n": "Header fields apart from the HTTP/1 parser", "state": "open", "pr": "freeunitorg/freeunit#1175", "v": "1.39"},
+      {"n": "One table for HPACK and QPACK too", "state": "trial"}
+    ],
+    "core": [
+      {"n": "Routes, static files, proxy, applications", "state": "release"},
+      {"n": "One stream object for HTTP/2 and HTTP/3", "state": "open", "pr": "freeunitorg/freeunit#1200", "v": "1.39"},
+      {"n": "Pause per stream, up to the application", "state": "open", "pr": "freeunitorg/freeunit#1200", "v": "1.39"}
+    ],
+    "warm": [
+      {"n": "Worker mode for PHP", "state": "open", "pr": "freeunitorg/freeunit#1050", "v": "1.38"},
+      {"n": "Pause before a failed worker starts again", "state": "open", "pr": "freeunitorg/freeunit#919", "v": "1.38"},
+      {"n": "Clean state between requests", "state": "open", "pr": "freeunitorg/freeunit#1178", "v": "1.38"},
+      {"n": "Drupal 12 in worker mode", "state": "open", "pr": "freeunitorg/freeunit-exp#205"},
+      {"n": "Worker mode in a release", "state": "plan"}
+    ]
+  }
+}
