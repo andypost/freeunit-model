@@ -7,7 +7,7 @@
  *   scene.add(kit.slot());                 the place for a module; set the module at y = kit.SEAT
  *   kit.setNight(true);
  *
- * One unit is one block, y is up, the front looks to +z, as in request-journey/world.js, where the mesher and the colours come from.
+ * One unit is one block, y is up, the front looks to +z, as in shared/world.js, where the mesher and the colours come from.
  * A group holds one mesh per part, named after it: foot, body, face, shackle, snow, scaffold, and the parts of the features
  * clients, conf, tickets, ktls. "<part>.glow" is the lit part of it. The looks follow facts.js.
  */
@@ -25,7 +25,7 @@ function createTlsModels(T3, FACTS) {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const jit = (hex, a = .05) => new T3.Color(hex).offsetHSL(0, 0, (rnd() - .5) * a);
 
-  /* ---------------- merged geometry, from request-journey/world.js ---------------- */
+  /* ---------------- merged geometry, from shared/world.js ---------------- */
   class Mesher {
     constructor() { this.pos = []; this.nor = []; this.col = []; }
     tri(a, b, c, n, col) { for (const v of [a, b, c]) { this.pos.push(v.x, v.y, v.z); this.nor.push(n.x, n.y, n.z); this.col.push(col.r, col.g, col.b); } }

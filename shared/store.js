@@ -1,5 +1,5 @@
 'use strict';
-/* The game's store in the browser, format "fu-store/1". Copy this file into the page folder.
+/* The game's store in the browser, format "fu-store/1".
    One IndexedDB database "fu-store" with one list "records". Every artifact on claude.ai has its own address, so its own
    store: a file made by "Save to a file" carries records from page to page. On one site all pages share one store.
 

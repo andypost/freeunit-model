@@ -1,5 +1,5 @@
 'use strict';
-/* The block mesher and the colours of the town, taken unchanged from request-journey/world.js. */
+/* The block mesher and the colours of the town, taken unchanged from shared/world.js. */
 const BLOCKS = (() => {
   const T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z);
   /* ---------------- colours ---------------- */

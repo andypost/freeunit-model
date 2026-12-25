@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Drawing of the island. Reads PLACES, P, cell, IN, OUT, BIN, BOUT from story.js.
- * createWorld(canvas) returns the world; world.draw(state, time) draws one frame.
+ * createWorld(canvas) returns the world: update(state, time) sets the scene, render() draws one frame.
  */
 function createWorld(canvas) {
   const T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z);
@@ -993,10 +993,27 @@ function createWorld(canvas) {
     }
     return best;
   }
+  /* Everybody who can be touched and where they stand: before the places, so that a tap on a person never opens the house behind them. */
+  const FOLK = {cour: 'cour', disp: 'disp', s1: 'smith', s2: 'smith', s3: 'smith'};
+  function head(who) {
+    if (who === 'snowman') return [1, 1.75, -5.2];
+    const p = actors[who].g.position;
+    return [p.x, p.y + 2.1, p.z];
+  }
+  function touch(px, py) {
+    let best = null, bd = 1e9;
+    for (const who of [...Object.keys(FOLK), 'snowman']) {
+      if (who !== 'snowman' && !actors[who].g.visible) continue;
+      const [x, y, z] = head(who), top = project([x, y, z]), foot = project([x, y - 2, z]);
+      const reach = Math.max(24, (foot.y - top.y) * .55), d = Math.hypot(px - top.x, py - (top.y + foot.y) / 2);
+      if (top.z < 1 && d < reach && d < bd) { bd = d; best = who; }
+    }
+    return best && {who: best, name: FOLK[best] || best};
+  }
   /* The still picture lies behind the canvas (#stage in the page). It is seen until the first frame, when the browser takes 3D away, and when the visitor chose it. */
   const stage = canvas.parentElement, render = () => { renderer.render(scene, camera); stage.classList.toggle('live', !renderer.getContext().isContextLost()); };
   canvas.addEventListener('webglcontextlost', () => stage.classList.remove('live'));
   setTheme(false);
-  return {setTheme, setHoliday, update, resize, aim, project, pick, render, camera, renderer,
+  return {setTheme, setHoliday, update, resize, aim, project, pick, touch, head, render, camera, renderer,
     kit: {scene, Mesher, C, actor, person, halo, solid, matStatic, matGlass, room}};
 }
