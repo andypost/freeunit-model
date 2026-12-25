@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `4d5de15b38`
+Model tree: `459e87b05b`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -61,9 +61,9 @@ header names it.
 | SS-1 | unknown | The router and a worker never both free one slot | `NoDoubleFree` | `FreeUnitSlotState.cfg` | `f4c3d9de9` | none | binds to the design text of freeunit#896 (docs/design/ipc-request-handoff.md at c8d6a3e63, 4.2 and 4.3), not to C: C has no slot states at the pin; 2 slots; 3 requests; 2 workers; the deadline can expire at any step; the scan of the queue is atomic and exact; rings are FIFOs with no wrap; the acknowledgement ends the request | `FreeUnitSlotState_design.cfg` and `FreeUnitSlotState_design_cancel.cfg` (RouterFreesUnfound TRUE, the design text) fail `NoDoubleFree` | closed | [README](README.md#request-slot-states-of-the-138-design) |
 | SS-2 | unknown | No slot leaks out of free_items | `NoLeak` | `FreeUnitSlotState.cfg` | `f4c3d9de9` | none | as SS-1; no worker dies | none; `FreeUnitSlotState_fix_kill_leak.cfg` (Kill TRUE) fails `NoLeak` on the fix itself: the open question of the design, not a mutant | open | [README](README.md#request-slot-states-of-the-138-design) |
 | SS-3 | unknown | A free slot holds no request, and a slot holds one request | `FreeIsFree`, `OneRequestPerSlot` | `FreeUnitSlotState.cfg`, `FreeUnitSlotState_fix_kill.cfg` | `f4c3d9de9` | none | as SS-1; fix_kill lets workers die and turns the deadlock check off | none committed; the comment of `FreeUnitSlotState_design.cfg` says `FreeIsFree` fails one step earlier, but no configuration checks it | open | [README](README.md#request-slot-states-of-the-138-design) |
-| AR-1 | unknown | The application is freed once, and the posted free never finds app_joint->app NULL | `FreeOnce` | `FreeUnitAppRef.cfg` | `944a356d5` | `nxt_router_app_use`, `nxt_router_app_port_close`, `nxt_router_app_port_ready`, `nxt_router_free_app`, `nxt_router_start_app_process` | pull request freeunit#1052 at 2cd91dc79 is the passing side; one application, one request, one exiting worker; at most 2 starts; the main engine is one thread and its posted work is a FIFO; socket events come between posted works in any order; the start handler is two steps; the free is one step; the mutex of the application is not modeled | `FreeUnitAppRef_master.cfg`, `FreeUnitAppRef_close_only.cfg`, `FreeUnitAppRef_ready_only.cfg` (CloseGate or ReadyGate FALSE) fail `FreeOnce` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
-| AR-2 | unknown | No step uses the application after its free | `NoUseAfterFree` | `FreeUnitAppRef.cfg` | `944a356d5` | `nxt_router_app_port_release`, `nxt_router_adjust_idle_timer`, `nxt_router_free_app` | as AR-1; the idle post is a free choice; its +1 and its post are one step | `FreeUnitAppRef_master_uaf.cfg` (both gates FALSE) fails `NoUseAfterFree` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
-| AR-3 | unknown | The count matches the held references, no start after the free, no increment from zero, and the application is eventually freed | `RefsMatch`, `NoLateStart`, `NoIncFromZero`, `EventuallyFreed` | `FreeUnitAppRef.cfg` | `944a356d5` | `nxt_router_app_use`, `nxt_router_free_app` | as AR-1; EventuallyFreed under weak fairness of Next, no symmetry | none; the mutant configurations do not check these properties | open | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
+| AR-1 | unknown | The application is freed once, and the posted free never finds app_joint->app NULL | `FreeOnce` | `FreeUnitAppRef.cfg` | `f4c3d9de9` | `nxt_router_app_use`, `nxt_router_app_port_close`, `nxt_router_app_port_ready`, `nxt_router_free_app`, `nxt_router_start_app_process`, `nxt_router_app_use_unless_zero`, `nxt_router_app_release_posted` | master is the passing side: freeunit#1052 is merged as 6b65e2158; the two handlers release with nxt_router_app_release_posted() (PostedRelease TRUE), and `FreeUnitAppRef_inline.cfg` (the free at once, as at head 2cd91dc79) passes too; one application, one request, one exiting worker; at most 2 starts; the main engine is one thread and its posted work is a FIFO; socket events come between posted works in any order; the start handler is two steps; the free is one step; the mutex of the application is not modeled | `FreeUnitAppRef_before.cfg` (the code before 6b65e2158), `FreeUnitAppRef_close_only.cfg`, `FreeUnitAppRef_ready_only.cfg` (CloseGate or ReadyGate FALSE) fail `FreeOnce` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
+| AR-2 | unknown | No step uses the application after its free | `NoUseAfterFree` | `FreeUnitAppRef.cfg` | `f4c3d9de9` | `nxt_router_app_port_release`, `nxt_router_adjust_idle_timer`, `nxt_router_free_app` | as AR-1; the idle post is a free choice; its +1 and its post are one step | `FreeUnitAppRef_before_uaf.cfg` (both gates FALSE, the code before 6b65e2158) fails `NoUseAfterFree` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
+| AR-3 | unknown | The count matches the held references, no start after the free, no increment from zero, and the application is eventually freed | `RefsMatch`, `NoLateStart`, `NoIncFromZero`, `EventuallyFreed` | `FreeUnitAppRef.cfg` | `f4c3d9de9` | `nxt_router_app_use`, `nxt_router_free_app` | as AR-1; EventuallyFreed under weak fairness of Next, no symmetry | none; the mutant configurations do not check these properties | open | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
 | CW-1 | unknown | The size_t write limit of one pass does not wrap | `NoWrap` | `FreeUnitConnWrite.cfg` | `f4c3d9de9` | `nxt_conn_io_write`, `nxt_conn_io_sendfile` | line numbers of e749e9bf, the commit of freeunit#1095 on master; the cited lines are the same at the pin; limit 4 modulo 16 (10 MiB modulo 2^64 in C); header of 1 byte; file part of 9 bytes; the socket takes 1 to the request per call; no TLS sendbuf, no errors, no write timeout | `FreeUnitConnWrite_master.cfg` (Bounded FALSE, before freeunit#1095) fails `NoWrap` | closed | [README](README.md#connection-write-limit) |
 | CW-2 | unknown | A pass sends at most the limit, yields at the limit, and the write ends | `PassBound`, `YieldAtLimit`, `EventuallyDone` | `FreeUnitConnWrite.cfg` | `f4c3d9de9` | `nxt_conn_io_write`, `nxt_conn_io_sendfile` | as CW-1; EventuallyDone under weak fairness of Send and NextPass | none; `FreeUnitConnWrite_master.cfg` checks `PassBound` and `YieldAtLimit` but stops at `NoWrap` first | open | [README](README.md#connection-write-limit) |
 | ID-1 | unknown | A port is out of the idle lists while its worker runs a request | `PortBusyWhileRunning` | `FreeUnitIdle.cfg` | `944a356d5` | `nxt_router_app_port_busy`, `nxt_router_app_port_idle`, `nxt_router_app_abandon`, `nxt_router_http_request_done`, `nxt_router_response_ready_handler` | pull request freeunit#1013 at ffd9c3849 is the passing side; 2 workers; 2 requests; 1 spare; 1 thread; ClaimedExpiry FALSE: the deadline does not expire twice between the claim and the ACK of a live worker; the client close needs a response message that the router sent (plain HTTP/1 on epoll; TLS and other engines not checked); one port per worker; no process start; requests interleave freely | `FreeUnitIdle_master.cfg` (every abandon switch FALSE) fails `PortBusyWhileRunning`; `FreeUnitIdle_gap.cfg` (ClaimedExpiry TRUE) fails it on the pull request too: a known gap | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
@@ -226,3 +226,25 @@ and the state count that it had before.
 `FreeUnitRoundTrip.cfg` and `FreeUnitRoundTrip_notimer.cfg` were not run.
 The AppRef, PortMark and Idle modules still cite `944a356d5` at this commit,
 and their configurations were not run again.
+
+The AppRef, PortMark and Idle modules still cited `944a356d5` at that
+commit, and their configurations were not run then.
+
+## TLC results of 2026-12-23, AppRef
+
+TLC 2026.12.16, `-workers 1`, the AppRef configurations at model commit
+`05acae1684`. FreeUnitAppRef now describes master after freeunit#1052
+(6b65e2158).
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitAppRef.cfg` | no error (21,781 states) |
+| `FreeUnitAppRef_inline.cfg` | no error (21,781 states) |
+| `FreeUnitAppRef_before.cfg` | violates `FreeOnce` |
+| `FreeUnitAppRef_close_only.cfg` | violates `FreeOnce` |
+| `FreeUnitAppRef_ready_only.cfg` | violates `FreeOnce` |
+| `FreeUnitAppRef_before_uaf.cfg` | violates `NoUseAfterFree` |
+
+`FreeUnitAppRef_before.cfg` and `FreeUnitAppRef_before_uaf.cfg` are the
+`FreeUnitAppRef_master.cfg` and `FreeUnitAppRef_master_uaf.cfg` of the
+results of 2026-12-19. They describe the code before 6b65e2158.

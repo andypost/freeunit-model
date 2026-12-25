@@ -1,66 +1,78 @@
 ----------------------------- MODULE FreeUnitAppRef -----------------------------
 (***************************************************************************)
 (* The reference count of one application in the router, app->use_count,  *)
-(* as of master 944a356d5, and the change of pull request                  *)
-(* https://github.com/freeunitorg/freeunit/pull/1052 at head 2cd91dc79     *)
-(* (2cd91dc798e607acd0c033ad11c0432cd696e452).  The base of the pull       *)
-(* request has the same src/nxt_router.c as the pin.  Line numbers         *)
-(* without "at" are of master 944a356d5.  Line numbers with "at 2cd91dc79" *)
-(* are of the pull request head.  All of them are in src/nxt_router.c      *)
-(* unless a file is named.                                                 *)
+(* as of master f4c3d9de9.  The line numbers are of that commit, in        *)
+(* src/nxt_router.c unless a file is named.                                *)
 (*                                                                         *)
-(* The mechanism.  nxt_router_app_use() (7857) adds to the count.  The     *)
+(* Master has the change of pull request                                   *)
+(* https://github.com/freeunitorg/freeunit/pull/1052 since commit          *)
+(* 6b65e2158 (2026-12-20).  The switches of the model select the code      *)
+(* before that commit (the earlier pin 944a356d5) or master.               *)
+(*                                                                         *)
+(* The mechanism.  nxt_router_app_use() (8202) adds to the count.  The     *)
 (* drop that reaches zero frees the application.  On the engine of the     *)
 (* application (app->engine, the main engine of the router) the free runs  *)
 (* at once.  On a worker engine nxt_router_free_app() is posted to the     *)
 (* main engine as app->joint->free_app_work.  Until that work runs, the    *)
 (* main engine can still find the application with a count of zero:       *)
 (*   - through port->app, when the REMOVE_PID of an exited worker closes   *)
-(*     its port (nxt_port.c:174, nxt_router_app_port_close() 8302);        *)
+(*     its port (nxt_port.c:184, nxt_router_app_port_close() 8755);        *)
 (*   - through app_joint->app, in the reply to a process start             *)
-(*     (nxt_router_app_port_ready() 7112).  The start holds a reference to *)
-(*     the joint, not to the application (854).                            *)
+(*     (nxt_router_app_port_ready() 7425).  The start holds a reference to *)
+(*     the joint, not to the application (867).                            *)
 (* A worker process holds no reference to its application.  Only a        *)
-(* detached worker does (the "detached" reference, dropped at 8513).       *)
+(* detached worker does (the "detached" reference, dropped at 9005).       *)
 (*                                                                         *)
-(* On master both handlers take references with a plain increment.  The   *)
-(* replacement start in nxt_router_start_app_process() takes +1 (1366).    *)
-(* nxt_port_post() to the router port runs the start handler at once on   *)
-(* the main engine (nxt_port.c:1434), and the handler drops its reference *)
-(* (900).  From zero, that drop reaches zero again and frees the           *)
-(* application there.  The posted free then runs with app_joint->app NULL *)
-(* (8953) and the router crashes.  The idle timer post in                  *)
-(* nxt_router_app_port_release() (8265) takes +1 from zero and queues      *)
-(* adjust_idle_work behind the posted free: the posted free frees the      *)
-(* application, and nxt_router_adjust_idle_timer() then uses it.           *)
+(* Before 6b65e2158 both handlers took references with a plain increment.  *)
+(* The replacement start in nxt_router_start_app_process() takes +1        *)
+(* (1387).  nxt_port_post() to the router port runs the start handler at   *)
+(* once on the main engine (nxt_port.c:1490), and the handler drops its    *)
+(* reference (913).  From zero, that drop reached zero again and freed the *)
+(* application there.  The posted free then ran with app_joint->app NULL   *)
+(* (9888) and the router crashed.  The idle timer post in                  *)
+(* nxt_router_app_port_release() (8692) took +1 from zero and queued       *)
+(* adjust_idle_work behind the posted free: the posted free freed the      *)
+(* application, and nxt_router_adjust_idle_timer() then used it.           *)
 (*                                                                         *)
-(* The pull request adds nxt_router_app_use_unless_zero() (at 2cd91dc79    *)
-(* 7950), a loop of a load and a compare-and-swap that fails at zero.      *)
-(* nxt_router_app_port_close() holds such a reference over the whole      *)
-(* handler and starts nothing without it (at 2cd91dc79 8485, 8631).        *)
+(* Master has nxt_router_app_use_unless_zero() (8265), a loop of a load    *)
+(* and a compare-and-swap that fails at zero.                              *)
+(* nxt_router_app_port_close() holds such a reference over the whole       *)
+(* handler and starts nothing without it (8848, 9009).                     *)
 (* nxt_router_app_port_ready() takes one after the app == NULL check and   *)
-(* tells the new process to quit when it fails (at 2cd91dc79 7196, 7367).  *)
-(* Two switches, one per commit of the pull request:                       *)
-(*   CloseGate  the gate in nxt_router_app_port_close() (commit 1);        *)
-(*   ReadyGate  the gate in nxt_router_app_port_ready() (commit 2).        *)
-(* FALSE is master 944a356d5, TRUE is the pull request head.               *)
+(* tells the new process to quit when it fails (7471, 7648).               *)
+(* Two switches, one per handler:                                          *)
+(*   CloseGate  the gate in nxt_router_app_port_close();                   *)
+(*   ReadyGate  the gate in nxt_router_app_port_ready().                   *)
+(* TRUE is master.  FALSE is the code before 6b65e2158.                    *)
+(*                                                                         *)
+(* The two handlers of master give their references back with              *)
+(* nxt_router_app_release_posted() (8234).  A release that reaches zero    *)
+(* there always posts the free to app->engine, also on that engine.  The   *)
+(* C comment gives the reason: nxt_router_app_port_close() runs inside the *)
+(* port loop of nxt_process_close_ports(), and a free inside the handler   *)
+(* closes and releases ports that the loop can still visit.  Switch        *)
+(* PostedRelease selects it.  FALSE is nxt_router_app_use(task, app, -1),  *)
+(* which frees at once on the main engine: the code before 6b65e2158, and  *)
+(* also head 2cd91dc79 of the pull request, which this model described     *)
+(* before the merge.  The port loop is not in the model, so the model does *)
+(* not show why the free must be posted.                                   *)
 (*                                                                         *)
 (* References in the model ("Held"):                                       *)
 (*   cfgLink   the link in router->apps.  nxt_router_apps_sort() drops it  *)
-(*             on the main engine (5601).                                  *)
+(*             on the main engine (5875).                                  *)
 (*   cfgHash   the apps_hash of the old router configuration.             *)
 (*             nxt_router_conf_release() drops it on the engine that       *)
-(*             releases the last socket joint (6378).  The model puts it   *)
+(*             releases the last socket joint (6665).  The model puts it   *)
 (*             on a worker engine.                                         *)
-(*   req       one request on a worker engine (9209, dropped at 8180).     *)
+(*   req       one request on a worker engine (10166, dropped at 1607).    *)
 (*   det       the detached reference of the first worker, if it is        *)
-(*             detached (dropped in nxt_router_app_port_close() 8513).     *)
-(*   idleRefs  the reference of each adjust_idle_work post (8265, 8172),   *)
-(*             dropped at the end of nxt_router_adjust_idle_timer() (8912).*)
+(*             detached (dropped in nxt_router_app_port_close() 9005).     *)
+(*   idleRefs  the reference of each adjust_idle_work post (8692, 8594),   *)
+(*             dropped at the end of nxt_router_adjust_idle_timer() (9834).*)
 (*   mStart    the reference of a start in progress on the main engine    *)
-(*             (1366 or 7216, dropped at 900).                             *)
+(*             (1387 or 7552, dropped at 913).                             *)
 (*   mGate     the reference of nxt_router_app_use_unless_zero() in the    *)
-(*             handler that runs on the main engine (pull request only).   *)
+(*             handler that runs on the main engine (a gate that is TRUE). *)
 (*                                                                         *)
 (* The main engine is one thread.  It runs one handler at a time, and the  *)
 (* steps of a handler are the steps between which a worker engine can drop *)
@@ -78,13 +90,13 @@
 (*     start of the current generation.                                    *)
 (*   - nxt_router_app_can_start() and nxt_router_app_need_start() are     *)
 (*     "fewer than MaxStarts starts so far".  The replay of the waiting    *)
-(*     start of a prototype is not limited, as in C (7215).                *)
+(*     start of a prototype is not limited, as in C (7551).                *)
 (*   - The idle post in the reply of a current worker is a free choice     *)
-(*     (nxt_router_app_port_idle() 7982 decides it in C).  Its +1 and its  *)
+(*     (nxt_router_app_port_idle() 8390 decides it in C).  Its +1 and its  *)
 (*     post are one step: both run on one thread, and the reference is     *)
 (*     taken before the work can be seen.  The same holds for the idle     *)
 (*     post at the end of a request.                                       *)
-(*   - The start handler (705) is two steps: +1 and the send are split,    *)
+(*   - The start handler (718) is two steps: +1 and the send are split,    *)
 (*     and the send and the drop are split.  Its read of app->proto_port,  *)
 (*     the RPC registration and the joint reference are one step with the  *)
 (*     send.                                                               *)
@@ -94,10 +106,12 @@
 (*     app_joint->app NULL is a crash.  A second post of free_app_work    *)
 (*     while it is still queued corrupts the queue; it is a crash too.    *)
 (*   - The joint count, the start timer, nxt_router_app_port_error(), the  *)
-(*     requeue sweep in nxt_router_app_port_close() (8424), the idle      *)
-(*     timer (8918), nxt_router_detached_apply() and the prototype's own   *)
-(*     exit are not in the model.  The mutex of the application is not in  *)
-(*     the model: it does not guard use_count.                             *)
+(*     requeue sweep in nxt_router_app_port_close() (8909), the idle       *)
+(*     timer (9840) and the start that it makes with its own               *)
+(*     nxt_router_app_use_unless_zero() reference (9805-9823),             *)
+(*     nxt_router_detached_apply() and the prototype's own exit are not in *)
+(*     the model.  The mutex of the application is not in the model: it    *)
+(*     does not guard use_count.                                           *)
 (*   - A use after free is a step that reads or writes the application     *)
 (*     after the free ran.  The posted free with app_joint->app NULL is    *)
 (*     not counted as a use after free: it is the crash.                   *)
@@ -111,9 +125,13 @@ CONSTANTS
     ReadyGate,      \* nxt_router_app_port_ready() takes its reference with
                     \*   nxt_router_app_use_unless_zero() and tells the new
                     \*   process to quit without it
+    PostedRelease,  \* the two handlers give their references back with
+                    \*   nxt_router_app_release_posted(): the last release
+                    \*   posts the free and does not run it
     MaxStarts       \* the bound of nxt_router_app_can_start()
 
 ASSUME CloseGate \in BOOLEAN /\ ReadyGate \in BOOLEAN /\ MaxStarts \in Nat
+ASSUME PostedRelease \in BOOLEAN
 
 Kinds == {"old", "cur", "proto"}
 
@@ -166,10 +184,10 @@ Live == crash = "none"
 (* Helpers.                                                                *)
 (***************************************************************************)
 
-\* nxt_router_free_app() (8946).  It takes app = app_joint->app (8953).  NULL
-\* is the crash of the pull request body: pthread_mutex_lock(0) in
+\* nxt_router_free_app() (9881).  It takes app = app_joint->app (9888).  NULL
+\* is the crash that freeunit#1052 describes: pthread_mutex_lock(0) in
 \* nxt_router_app_get_port_for_quit().  Otherwise it closes the worker ports
-\* and clears port->app (8971-8978), and clears app_joint->app (9027).
+\* and clears port->app (9901-9923), and clears app_joint->app (9971).
 FreeEff ==
     /\ frees' = frees + 1
     /\ IF jointApp
@@ -183,21 +201,36 @@ FreeEff ==
 
 NoFree == UNCHANGED <<frees, freed, jointApp, w0, extra, crash>>
 
-\* nxt_router_app_use(task, app, -1) on the main engine (7857).  The main
-\* engine is app->engine, so a drop to zero frees at once (7869).
+\* nxt_router_app_use(task, app, -1) on the main engine (8202).  The main
+\* engine is app->engine, so a drop to zero frees at once (8214).
 DropMain ==
     /\ uc' = uc - 1
     /\ uaf' = (uaf \/ freed)
     /\ zeroSeen' = (zeroSeen \/ uc = 1)
     /\ IF uc = 1 THEN FreeEff ELSE NoFree
 
-\* nxt_event_engine_post(app->engine, &app->joint->free_app_work) (7866).
+\* nxt_event_engine_post(app->engine, &app->joint->free_app_work) (8211).
 PostFree ==
     IF InFifo("free")
        THEN /\ crash' = "doublepost"
             /\ UNCHANGED fifo
        ELSE /\ fifo' = Append(fifo, "free")
             /\ UNCHANGED crash
+
+\* The release of a reference in nxt_router_app_port_close() and
+\* nxt_router_app_port_ready().  Master: nxt_router_app_release_posted()
+\* (8234), the fetch-and-add and, at zero, the post of the free (8236-8238).
+\* The free itself does not run here.  With PostedRelease FALSE it is
+\* nxt_router_app_use(task, app, -1), as DropMain.
+DropHandler ==
+    IF PostedRelease
+       THEN /\ uc' = uc - 1
+            /\ uaf' = (uaf \/ freed)
+            /\ zeroSeen' = (zeroSeen \/ uc = 1)
+            /\ IF uc = 1 THEN PostFree ELSE UNCHANGED <<fifo, crash>>
+            /\ UNCHANGED <<frees, freed, jointApp, w0, extra>>
+       ELSE /\ DropMain
+            /\ UNCHANGED fifo
 
 ResetMain ==
     /\ mpc' = "idle"
@@ -247,7 +280,7 @@ Init ==
 (***************************************************************************)
 
 \* The request ends and its port goes idle: nxt_router_app_port_release()
-\* takes +1 and posts adjust_idle_work (8265-8267).  The request still holds
+\* takes +1 and posts adjust_idle_work (8692-8694).  The request still holds
 \* its own reference.
 ReqIdle ==
     /\ Live
@@ -263,7 +296,7 @@ ReqIdle ==
                    jointApp, crash, zeroSeen, late, starts, mpc, mW, mK, mc,
                    mGate, mStart, mRet>>
 
-\* The request drops its reference (8180): the fetch-and-add of 7861.
+\* The request drops its reference (1607): the fetch-and-add of 8206.
 ReqDrop ==
     /\ Live
     /\ req \in {"run", "end"}
@@ -275,7 +308,7 @@ ReqDrop ==
                    idleRefs, freed, frees, jointApp, crash, late, starts, mpc,
                    mW, mK, mc, mGate, mStart, mRet>>
 
-\* The worker engine is not app->engine: the free is posted (7866).
+\* The worker engine is not app->engine: the free is posted (8211).
 ReqPost ==
     /\ Live
     /\ req = "post"
@@ -285,7 +318,7 @@ ReqPost ==
                    idleRefs, freed, frees, jointApp, uaf, zeroSeen, late,
                    starts, mpc, mW, mK, mc, mGate, mStart, mRet>>
 
-\* The old configuration is released: nxt_router_apps_hash_use(-1) (6378).
+\* The old configuration is released: nxt_router_apps_hash_use(-1) (6665).
 CfgHashDrop ==
     /\ Live
     /\ cfgHash = "held"
@@ -311,7 +344,7 @@ CfgHashPost ==
 (***************************************************************************)
 
 \* A new configuration without the application: nxt_router_apps_sort()
-\* unlinks it (5601, 7876).
+\* unlinks it (5875, 8284).
 CfgLinkDrop ==
     /\ Live
     /\ mpc = "idle"
@@ -321,7 +354,7 @@ CfgLinkDrop ==
     /\ UNCHANGED <<cfgHash, req, det, infl, fifo, idleQueued, idleRefs, late,
                    starts, mpc, mW, mK, mc, mGate, mStart, mRet>>
 
-\* The posted free runs (8946).
+\* The posted free runs (9881).
 RunFree ==
     /\ Live
     /\ mpc = "idle"
@@ -335,11 +368,11 @@ RunFree ==
 
 (***************************************************************************)
 (* Main engine: the posted adjust_idle_work, nxt_router_adjust_idle_timer() *)
-(* (8799).                                                                 *)
+(* (9627).                                                                 *)
 (***************************************************************************)
 
-\* It reads app->joint and locks app->mutex (8817-8821), and clears
-\* adjust_idle_work.data (8824).
+\* It reads app->joint and locks app->mutex (9646-9651), and clears
+\* adjust_idle_work.data (9654).
 IdleRun ==
     /\ Live
     /\ mpc = "idle"
@@ -353,7 +386,7 @@ IdleRun ==
                    freed, frees, jointApp, crash, zeroSeen, late, starts, mW,
                    mK, mc, mGate, mStart, mRet>>
 
-\* The drop of the idle reference (8912).
+\* The drop of the idle reference (9834).
 IdleDrop ==
     /\ Live
     /\ mpc = "i2"
@@ -364,13 +397,13 @@ IdleDrop ==
                    starts, mGate, mStart>>
 
 (***************************************************************************)
-(* Main engine: nxt_router_app_port_close() (8302), on the REMOVE_PID of an *)
-(* exited worker (nxt_port.c:1369, 174).                                   *)
+(* Main engine: nxt_router_app_port_close() (8755), on the REMOVE_PID of an *)
+(* exited worker (nxt_port.c:1424, 184).                                   *)
 (***************************************************************************)
 
-\* The port leaves app->port_hash (8333), processes goes down (8354).  On
-\* master the start decision (8379) follows.  With CloseGate the gate comes
-\* first (at 2cd91dc79 8485).
+\* The port leaves app->port_hash (8791), processes goes down (8819).  With
+\* CloseGate the gate comes next (8848), and then the start decision (8863).
+\* Before 6b65e2158 the start decision followed at once.
 CloseBegin(w) ==
     /\ Live
     /\ mpc = "idle"
@@ -387,7 +420,7 @@ CloseBegin(w) ==
                    idleRefs, freed, frees, jointApp, crash, zeroSeen, late,
                    starts, mK, mc, mGate, mStart>>
 
-\* nxt_router_app_use_unless_zero(): the load (at 2cd91dc79 7955).
+\* nxt_router_app_use_unless_zero(): the load (8270).
 CloseLoad ==
     /\ Live
     /\ mpc = "c2"
@@ -397,9 +430,8 @@ CloseLoad ==
                    idleQueued, idleRefs, freed, frees, jointApp, crash, uaf,
                    zeroSeen, late, starts, mW, mK, mGate, mStart, mRet>>
 
-\* The zero test and the compare-and-swap (at 2cd91dc79 7957-7963).  On
-\* success "alive" is set and the start decision follows (at 2cd91dc79
-\* 8487).  At zero nothing starts.
+\* The zero test and the compare-and-swap (8272-8278).  On success "alive"
+\* is set and the start decision follows (8863).  At zero nothing starts.
 CloseCas ==
     /\ Live
     /\ mpc = "c3"
@@ -416,38 +448,38 @@ CloseCas ==
                    idleQueued, idleRefs, freed, frees, jointApp, crash, uaf,
                    zeroSeen, late, starts, mW, mK, mc, mStart, mRet>>
 
-\* The detached reference of the exited worker (8513).
+\* The detached reference of the exited worker (9005-9007).
 CloseDet ==
     /\ Live
     /\ mpc = "c8"
     /\ mpc' = "c9"
     /\ IF mW = "w0" /\ det
           THEN /\ det' = FALSE
-               /\ DropMain
+               /\ DropHandler
           ELSE UNCHANGED <<det, uc, uaf, zeroSeen, frees, freed, jointApp,
-                           w0, extra, crash>>
-    /\ UNCHANGED <<cfgLink, cfgHash, req, infl, fifo, idleQueued, idleRefs,
+                           w0, extra, crash, fifo>>
+    /\ UNCHANGED <<cfgLink, cfgHash, req, infl, idleQueued, idleRefs,
                    late, starts, mW, mK, mc, mGate, mStart, mRet>>
 
-\* The drop of "alive" (at 2cd91dc79 8631).
+\* The release of "alive" (9009-9011).
 CloseEnd ==
     /\ Live
     /\ mpc = "c9"
     /\ IF mGate
           THEN /\ mGate' = FALSE
-               /\ DropMain
+               /\ DropHandler
           ELSE UNCHANGED <<mGate, uc, uaf, zeroSeen, frees, freed, jointApp,
-                           w0, extra, crash>>
+                           w0, extra, crash, fifo>>
     /\ ResetMain
-    /\ UNCHANGED <<cfgLink, cfgHash, req, det, infl, fifo, idleQueued,
+    /\ UNCHANGED <<cfgLink, cfgHash, req, det, infl, idleQueued,
                    idleRefs, late, starts, mStart>>
 
 (***************************************************************************)
-(* Main engine: a start.  nxt_router_start_app_process() (1347) takes +1   *)
-(* (1366) and nxt_port_post() runs the start handler at once (nxt_port.c:  *)
-(* 1434).  The prototype replay calls the handler after its own +1 (7216). *)
-(* The handler sends START_PROCESS (790) and drops the reference at "skip" *)
-(* (900).                                                                  *)
+(* Main engine: a start.  nxt_router_start_app_process() (1368) takes +1   *)
+(* (1387) and nxt_port_post() runs the start handler at once (nxt_port.c:  *)
+(* 1490).  The prototype replay calls the handler after its own +1 (7552). *)
+(* The handler sends START_PROCESS (803) and drops the reference at "skip" *)
+(* (913).                                                                  *)
 (***************************************************************************)
 
 StartUse ==
@@ -483,10 +515,10 @@ StartDrop ==
                    idleRefs, late, starts, mW, mK, mc, mGate, mRet>>
 
 (***************************************************************************)
-(* Main engine: nxt_router_app_port_ready() (7112), the reply to a start.  *)
+(* Main engine: nxt_router_app_port_ready() (7425), the reply to a start.  *)
 (***************************************************************************)
 
-\* app = app_joint->app (7138).  NULL: QUIT (7142-7148).
+\* app = app_joint->app (7451).  NULL: QUIT (7455-7461).
 ReadyBegin(k) ==
     /\ Live
     /\ mpc = "idle"
@@ -500,7 +532,7 @@ ReadyBegin(k) ==
                    idleQueued, idleRefs, freed, frees, jointApp, crash, uaf,
                    zeroSeen, late, starts, mW, mc, mGate, mStart, mRet>>
 
-\* nxt_router_app_use_unless_zero(): the load (at 2cd91dc79 7196).
+\* nxt_router_app_use_unless_zero() (7471): the load (8270).
 ReadyLoad ==
     /\ Live
     /\ mpc = "r2"
@@ -511,7 +543,7 @@ ReadyLoad ==
                    zeroSeen, late, starts, mW, mK, mGate, mStart, mRet>>
 
 \* The zero test and the compare-and-swap.  At zero the process is told to
-\* quit (at 2cd91dc79 7200).
+\* quit (7475).
 ReadyCas ==
     /\ Live
     /\ mpc = "r3"
@@ -529,12 +561,12 @@ ReadyCas ==
                    idleQueued, idleRefs, freed, frees, jointApp, crash, uaf,
                    zeroSeen, late, starts, mStart>>
 
-\* The three branches, after app->mutex is taken (7150).
-\*   "proto": the prototype is adopted (7205) and the waiting start is
-\*            replayed (7215-7220).
-\*   "old":   restarted (7264).  The process is told to quit, and a
-\*            replacement starts if one is needed (7267-7280).
-\*   "cur":   the worker is adopted (7286-7290); resend (7299).
+\* The three branches, after app->mutex is taken (7486).
+\*   "proto": the prototype is adopted (7541) and the waiting start is
+\*            replayed (7551-7556).
+\*   "old":   restarted (7600).  The process is told to quit, and a
+\*            replacement starts if one is needed (7603-7616).
+\*   "cur":   the worker is adopted (7622-7626); resend (7635).
 ReadyBranch ==
     /\ Live
     /\ mpc = "r4"
@@ -555,9 +587,9 @@ ReadyBranch ==
                    idleRefs, freed, frees, jointApp, crash, zeroSeen, starts,
                    mW, mK, mc, mGate, mStart>>
 
-\* nxt_router_app_port_release(NXT_APR_NEW_PORT) (7308): the port goes
+\* nxt_router_app_port_release(NXT_APR_NEW_PORT) (7644): the port goes
 \* idle and, when nxt_router_app_port_idle() says so, +1 and the post of
-\* adjust_idle_work (8265-8267).
+\* adjust_idle_work (8692-8694).
 ReadyIdlePost ==
     /\ Live
     /\ mpc = "r5"
@@ -580,17 +612,17 @@ ReadyNoIdle ==
                    idleQueued, idleRefs, freed, frees, jointApp, crash, uaf,
                    zeroSeen, late, starts, mW, mK, mc, mGate, mStart, mRet>>
 
-\* The drop of the gate reference at "done" (at 2cd91dc79 7365-7367).
+\* The release of the gate reference at "done" (7646-7648).
 ReadyEnd ==
     /\ Live
     /\ mpc = "rdone"
     /\ IF mGate
           THEN /\ mGate' = FALSE
-               /\ DropMain
+               /\ DropHandler
           ELSE UNCHANGED <<mGate, uc, uaf, zeroSeen, frees, freed, jointApp,
-                           w0, extra, crash>>
+                           w0, extra, crash, fifo>>
     /\ ResetMain
-    /\ UNCHANGED <<cfgLink, cfgHash, req, det, infl, fifo, idleQueued,
+    /\ UNCHANGED <<cfgLink, cfgHash, req, det, infl, idleQueued,
                    idleRefs, late, starts, mStart>>
 
 (***************************************************************************)
