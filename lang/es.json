@@ -312,5 +312,10 @@
  "$uri is the address of the letter: /logo.png becomes the file /www/logo.png.": "$uri es la dirección de la carta: /logo.png se convierte en el archivo /www/logo.png.",
  "Without the slash at the end the rule for /api/* does not fit, so the letter goes on to the last rule. One sign decides.": "Sin la barra del final, la regla para /api/* no encaja, y la carta sigue hasta la última regla. Un solo signo decide.",
  "Send one letter, and the lamp of this place lights up.": "Envía una carta y se encenderá el farol de este lugar.",
- "Open one of the bots, and the lamp of this place lights up.": "Abre uno de los bots y se encenderá el farol de este lugar."
+ "Open one of the bots, and the lamp of this place lights up.": "Abre uno de los bots y se encenderá el farol de este lugar.",
+ "And {n} more": "Y {n} más",
+ "Busy": "Ocupado",
+ "Answer due": "Falta respuesta",
+ "Has a job": "Con tarea",
+ "In review": "En revisión"
 }

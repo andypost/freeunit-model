@@ -96,29 +96,33 @@
   }
   /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
   const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
-  /* the sheets on the board of a bot: one for every job in hand, or a plain one for the job that lies ready; nothing for a bot that is free */
-  const states = id => { const j = jobs[id]; return j && j.hand.length ? j.hand.map(x => x.state) : j && !j.title ? [] : ['job']; };
+  /* the marks over a bot, one for every job in hand and four at most; a cup for a bot with nothing to do, and an own mark where the desk is silent, also when older data is there */
+  const MOST = 4, cells = id => { const w = word(id), l = w && w !== 'none' ? jobs[id].hand.slice(0, MOST).map(x => x.state) : []; return l.length || !w ? l : [w]; };
+  for (const [k, [color, line]] of Object.entries(MARKS)) { const r = document.documentElement.style; r.setProperty('--' + k, color); r.setProperty(`--${k}-mark`, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${line}' fill='none' stroke='#000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}")`); }
   function board() {
     const box = document.querySelector('.crew'); if (!box) return;
-    const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), count = k => crew.reduce((n, c) => n + (jobs[c.id] ? jobs[c.id].hand.filter(x => x.state === k).length : 0), 0);
-    sum.hidden = !crew.some(c => jobs[c.id] && jobs[c.id].hand.length); sum.replaceChildren(...Object.keys(HAND).map(k => { const s = el('span', k, T(HAND[k]) + ' '); s.append(el('b', '', String(count(k)))); return s; }));
+    const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), all_ = crew.flatMap(c => [...(jobs[c.id] ? jobs[c.id].hand.map(x => x.state) : []), ...(word(c.id) === 'free' ? ['free'] : [])]);
+    sum.replaceChildren(...[...Object.keys(HAND), 'free'].filter(k => all_.includes(k)).map(k => { const s = el('span', k, T(HAND[k] || WORDS.free) + ' '); s.append(el('b', '', String(all_.filter(x => x === k).length))); return s; })); sum.hidden = !sum.firstChild;
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
     for (const c of crew) {
       const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
-      const w = word(c.id), hand = j ? j.hand : [], last = w === 'none' && j ? '. ' + T('Last seen:') + ' ' : '';
-      now.replaceChildren(...(w && (last || !hand.length) ? [el('i', w === 'none' ? 'none' : '', T(WORDS[w])), last] : []), ...(hand.length ? [hand.reduce((ul, x) => { const li = el('li', x.state); li.append(el('b', '', T(HAND[x.state])), title(x)); if (Date.parse(x.since)) li.append(el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))); ul.append(li); return ul; }, el('ul', 'hand'))] : j && j.title ? [last ? '' : ': ', title(j)] : [])); work.replaceChildren();
-      if (folk && j) folk.hand(c.id, states(c.id));
+      const w = word(c.id), hand = j ? j.hand : [], ul = el('ul', 'hand'), row = (state, text, ...more) => { const li = el('li', state); li.append(el('b', '', text), ...more); ul.append(li); };
+      if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))] : []));
+      if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); now.replaceChildren(...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])); work.replaceChildren();
+      if (folk) folk.hand(c.id, cells(c.id));
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
       if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
     }
   }
   /* what lies on the table of a bot, in words. Whether it works at this moment nobody can see from here, and the board does not pretend to know. */
-  const HAND = {asked: 'We wait for its answer', taken: 'Taken', sent: 'Waits for our check'};
-  const WORDS = {job: 'Job', again: 'Once more', free: 'Free', none: 'No data'};
-  function word(id) { const j = jobs[id]; return j === undefined ? '' : !j || j.old ? 'none' : !j.title ? 'free' : j.done.some(x => x.state !== 'accepted' && x.title === j.title) ? 'again' : 'job'; }
+  const STAND = {taken: 'Busy', asked: 'Answer due', job: 'Has a job', sent: 'In review', free: 'Free', none: 'No data'};   /* on the board, in two words */
+  const HAND = {asked: 'We wait for its answer', taken: 'Taken', job: 'Job', sent: 'Waits for our check'};
+  const WORDS = {again: 'Once more', free: 'Free', none: 'No data'}, called = x => T(x.again ? WORDS.again : HAND[x.state]);
+  const word = id => jobs[id] === undefined ? '' : !jobs[id] || jobs[id].old ? 'none' : Object.keys(STAND).find(k => jobs[id].hand.some(x => x.state === k)) || 'free';
   async function ask() {
     board(); if (chosen !== 'bots' || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
-    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); jobs[c.id] = {title: j.job && j.title, hand: Array.isArray(j.hand) ? j.hand.filter(x => x && x.title && HAND[x.state]).sort((a, b) => Object.keys(HAND).indexOf(a.state) - Object.keys(HAND).indexOf(b.state)) : [], next: list(j.next).slice(0, 3), done: list(j.done).slice(0, 5)}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }));
+    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
+      if (j.job && j.title && !hand.some(x => x.job === j.job)) hand.push({job: j.job, title: j.title, state: 'job', again: done.some(x => x.state !== 'accepted' && x.title === j.title)}); jobs[c.id] = {hand: hand.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), next: list(j.next).slice(0, 3), done}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }));
     board(); redraw();
   }
   if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', ask); }
@@ -257,7 +261,7 @@
   const own_ = () => Play.letters(toys, lampsLit()).map(k => ({id: 'own-' + k, ...city.letters.own[k]})).filter(l => !got.has(l.id)), mail_ = () => [...own_(), ...city.letters.news.filter(l => !got.has(l.id))];
   function hint(kind) { if (hinted.has(kind)) return; hinted.add(kind); waiting.push({hint: kind, text: city.letters.hints[kind]}); post(); }
   function post() {
-    const n = mail_().length + waiting.length, b = $('post'), dear = waiting.length > 0 || own_().some(l => l.id !== 'own-welcome'); b.hidden = !!letter || !n; b.classList.toggle('new', dear); b.textContent = '✉ ' + (dear ? T('The Postwoman has a letter for you') : T('Letters: {n}', {n})); if (waiting.length) $('now').textContent = T('The Postwoman has a letter for you');
+    const n = mail_().length + waiting.length, b = $('post'), dear = waiting.length > 0 || own_().some(l => l.id !== 'own-welcome'); b.hidden = !!letter || !n; b.classList.toggle('new', dear); b.replaceChildren(el('i', 'sent'), dear ? T('The Postwoman has a letter for you') : T('Letters: {n}', {n})); if (waiting.length) $('now').textContent = T('The Postwoman has a letter for you');
     const box = $('letter'); box.hidden = !letter; if (!letter) return;
     const h = el('h2', '', letter.from ? T('Letter from: {name}', {name: nameOf(by[letter.from])}) : T('A letter to you')), row = el('div', 'row'); h.tabIndex = -1; box.replaceChildren(h, el('p', '', T(letter.text)));
     if (letter.url) { const a = el('a', '', T('Where this is written')); a.href = letter.url; a.target = '_blank'; a.rel = 'noopener'; box.append(el('p', 'small', T('As of {date}', {date: new Date(city.letters.at).toLocaleDateString(I18N.code, {dateStyle: 'long'})})), a); }
@@ -287,10 +291,11 @@
   try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
   catch (e) { console.warn(e); world = folk = null; }
   $('view').addEventListener('webglcontextlost', redraw);   /* after the world has heard of it: the still picture takes over at once */
-  /* on the board, when one stands in front of it: the name, the state in a word, and what the bot is good at; the card says the same to a reader aloud */
-  const tight = () => $('labels').classList.contains('tight'), tags = ['name', 'word', 'role'].flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, text: () => { if (k !== 'word') return k === 'name' ? tight() ? c.name.split(' ')[0] : c.name : T(c.role); const n = jobs[c.id] ? jobs[c.id].hand.length : 0; return n > 4 ? '+' + (n - 4) : n || !word(c.id) ? '' : T(WORDS[word(c.id)]); },
-    /* the still picture shows an empty board: the sheets lie over it, as large as in the scene, where one step from board to board is 2.2 */
-    sheets: k === 'word' && (unit => { const n = states(c.id).slice(0, 4), box = el('span', 'sheets n' + n.length); box.style.fontSize = unit + 'px'; box.append(...n.map(x => el('i', x))); s.replaceChildren(box, el('b', '', s.textContent)); })}; }));
+  /* on the board, when one stands in front of it: the name, how it stands with the bot, the marks and the number of those that found no room; under the bot the job itself, in Russian as on the desk, elsewhere or without a job what it is good at. That a job was sent back stands only in the card.
+     The card says the same to a reader aloud. The scene draws the marks itself; over the still picture they lie as large as there, where one step from board to board is 2.2 */
+  const over = id => Math.max(0, (word(id) && word(id) !== 'none' ? jobs[id].hand.length : 0) - MOST);
+  const TAGS = {name: (c, tight) => tight ? c.name.split(' ')[0] : c.name, word: c => { const w = word(c.id); return w && el('b', w, T(STAND[w])); }, marks: (c, tight, unit) => unit && cells(c.id).map(x => el('i', x)), more: c => over(c.id) ? '+' + over(c.id) : '', role: c => { const w = word(c.id), x = I18N.code === 'ru' && w && w !== 'none' && jobs[c.id].hand.find(x => x.state === w); return el('span', '', x ? x.title : T(c.role)); }};
+  const tags = Object.keys(TAGS).flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, k, c}; }));
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === (chosen || greet && 'courier') ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
@@ -355,7 +360,9 @@
     const v = flat() && picture(), read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
     const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
     const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
-    tags.forEach(({s, text, sheets}, k) => { const q = read[k]; s.hidden = !q; if (!q) return; s.textContent = text(); if (v && sheets) sheets(step / 2.2); s.classList.toggle('plus', s.textContent[0] === '+'); s.classList.toggle('bare', s.textContent === T(WORDS.free)); s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-50%)`; });
+    tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;
+      if (s.dataset.key !== key) { s.dataset.key = key; s.replaceChildren(...[TAGS[k](c, step < 84, unit)].flat().filter(Boolean)); s.classList.toggle('two', cells(c.id).length > 2); s.style.fontSize = k === 'marks' ? unit + 'px' : k === 'word' ? Math.min(12, step / 9.8) + 'px' : ''; s.style.maxWidth = k === 'role' ? Math.min(112, step - 4) + 'px' : ''; }
+      s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,${k === 'role' ? '-14px' : '-50%'})`; });
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
@@ -385,5 +392,5 @@
   window.__city = {touch, spot, stop() {}};
   if (!world) return;
   Object.assign(cam, goal()); go();
-  window.__city = {touch, spot, hand: folk.hand, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+  window.__city = {touch, spot, marks: folk.marks, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
 })();
