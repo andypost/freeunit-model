@@ -88,7 +88,7 @@
     const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, T('Open one of the bots, and the lamp of this place lights up.')));
     for (const c of p.crew) {
       const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
-      s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); }); box.append(d);
+      s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); redraw(); }); box.append(d);
     }
     box.append(el('p', 'small', T('The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.')));
     if (I18N.code !== 'ru') box.append(el('p', 'small', T('The titles of the jobs are in Russian.')));
@@ -99,6 +99,12 @@
   /* the marks over a bot, one for every job in hand and four at most; a cup for a bot with nothing to do, and an own mark where the desk is silent, also when older data is there */
   const MOST = 4, cells = id => { const w = word(id), l = w && w !== 'none' ? jobs[id].hand.slice(0, MOST).map(x => x.state) : []; return l.length || !w ? l : [w]; };
   for (const [k, [color, line]] of Object.entries(MARKS)) { const r = document.documentElement.style; r.setProperty('--' + k, color); r.setProperty(`--${k}-mark`, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${line}' fill='none' stroke='#000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}")`); }
+  /* what lies on the table of a bot, as a list: for its card and for the hint over the board */
+  function table(c) {
+    const w = word(c.id), hand = jobs[c.id] ? jobs[c.id].hand : [], ul = el('ul', 'hand'), row = (state, text, ...more) => { const li = el('li', state); li.append(el('b', '', text), ...more); ul.append(li); };
+    if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))] : []));
+    if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); return [...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])];
+  }
   function board() {
     const box = document.querySelector('.crew'); if (!box) return;
     const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), all_ = crew.flatMap(c => [...(jobs[c.id] ? jobs[c.id].hand.map(x => x.state) : []), ...(word(c.id) === 'free' ? ['free'] : [])]);
@@ -106,9 +112,7 @@
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
     for (const c of crew) {
       const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
-      const w = word(c.id), hand = j ? j.hand : [], ul = el('ul', 'hand'), row = (state, text, ...more) => { const li = el('li', state); li.append(el('b', '', text), ...more); ul.append(li); };
-      if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))] : []));
-      if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); now.replaceChildren(...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])); work.replaceChildren();
+      now.replaceChildren(...table(c)); work.replaceChildren();
       if (folk) folk.hand(c.id, cells(c.id));
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
       if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
@@ -121,7 +125,7 @@
   const word = id => jobs[id] === undefined ? '' : !jobs[id] || jobs[id].old ? 'none' : Object.keys(STAND).find(k => jobs[id].hand.some(x => x.state === k)) || 'free';
   async function ask() {
     board(); if (chosen !== 'bots' || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : [];
-    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
+    await Promise.all(crew.map(async c => { try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); if (j.name !== c.id) throw new Error(c.id + ': not its page'); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
       if (j.job && j.title && !hand.some(x => x.job === j.job)) hand.push({job: j.job, title: j.title, state: 'job', again: done.some(x => x.state !== 'accepted' && x.title === j.title)}); jobs[c.id] = {hand: hand.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), next: list(j.next).slice(0, 3), done}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }));
     board(); redraw();
   }
@@ -296,6 +300,17 @@
   const over = id => Math.max(0, (word(id) && word(id) !== 'none' ? jobs[id].hand.length : 0) - MOST);
   const TAGS = {name: (c, tight) => tight ? c.name.split(' ')[0] : c.name, word: c => { const w = word(c.id); return w && el('b', w, T(STAND[w])); }, marks: (c, tight, unit) => unit && cells(c.id).map(x => el('i', x)), more: c => over(c.id) ? '+' + over(c.id) : '', role: c => { const w = word(c.id), x = I18N.code === 'ru' && w && w !== 'none' && jobs[c.id].hand.find(x => x.state === w); return el('span', '', x ? x.title : T(c.role)); }};
   const tags = Object.keys(TAGS).flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, k, c}; }));
+  /* the hint: what the bot under the pointer does, or the one that was picked on the board or in its card; the card says the same to a reader aloud */
+  const tip = el('div', 'tip'); let hovered = null, columns = null; tip.setAttribute('aria-hidden', 'true'); $('labels').append(tip);
+  const column = e => { const r = $('stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = columns ? columns.top.findIndex((q, i) => Math.abs(x - q.x) < columns.step / 2 && y > q.y - columns.step && y < columns.foot[i].y + 24) : -1; return k < 0 ? null : crew[k].id; };
+  function explain(step, read) {
+    columns = read.length ? {step, top: read.slice(0, crew.length), foot: read.slice(-crew.length)} : null; const id = columns && (hovered || bot), k = crew.findIndex(c => c.id === id); tip.hidden = k < 0; if (k < 0) return;
+    const c = crew[k], key = JSON.stringify([id, jobs[id], I18N.code]); if (tip.dataset.key !== key) { tip.dataset.key = key; const role = el('p', '', T(c.role)); tip.replaceChildren(el('strong', '', c.name), role, ...table(c)); }
+    const q = columns.foot[k], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)))}px,${Math.round(Math.max(4, Math.min(size.h - h - 4, q.y - 10)))}px)`;
+  }
+  const point = id => { if (id === hovered) return; hovered = id; $('stage').style.cursor = id ? 'pointer' : ''; redraw(); };
+  $('stage').addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(e.buttons || e.target.closest('button') ? null : column(e)); }); $('stage').addEventListener('pointerleave', () => point(null));
+  function pickBot(id) { bot = bot === id ? null : id; board(); redraw(); const d = document.querySelector(`[data-bot="${id}"]`); if (d && bot && !narrow.matches) d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === (chosen || greet && 'courier') ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
@@ -363,6 +378,7 @@
     tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;
       if (s.dataset.key !== key) { s.dataset.key = key; s.replaceChildren(...[TAGS[k](c, step < 84, unit)].flat().filter(Boolean)); s.classList.toggle('two', cells(c.id).length > 2); s.style.fontSize = k === 'marks' ? unit + 'px' : k === 'word' ? Math.min(12, step / 9.8) + 'px' : ''; s.style.maxWidth = k === 'role' ? Math.min(112, step - 4) + 'px' : ''; }
       s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,${k === 'role' ? '-14px' : '-50%'})`; });
+    explain(step, read);
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
@@ -385,7 +401,7 @@
     const f = fingers.get(e.pointerId); if (!f) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (fingers.size === 2) { moved = 99; const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .005; user.pitch = Math.max(-.6, Math.min(.6, user.pitch + dy * .004)); }
   });
-  view.addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (moved < 8) { const r = view.getBoundingClientRect(), id = flat() ? near(e.clientX - r.left, e.clientY - r.top) : folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } });
+  view.addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (moved < 8 && column(e)) pickBot(column(e)); else if (moved < 8) { const r = view.getBoundingClientRect(), id = flat() ? near(e.clientX - r.left, e.clientY - r.top) : folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } });
   view.addEventListener('pointercancel', e => fingers.delete(e.pointerId));
   view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
   new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); if (r.width && r.height) { size = {w: r.width, h: r.height}; if (world) { world.resize(size.w, size.h); if (!chosen && !user.yaw && !user.pitch) fit(); } redraw(); } }).observe($('stage'));
