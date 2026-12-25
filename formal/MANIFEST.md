@@ -1,6 +1,6 @@
 # Model manifest
 
-Model commit: `6e565d482b`
+Model tree: `6a046a1ec4`
 C sha: `944a356d5`
 Date: 2026-12-22
 
@@ -83,6 +83,8 @@ header names it.
 | RS-2 | unknown | Each request that waits at a restart is answered | `Served` | `FreeUnitRestart.cfg`, `FreeUnitRestart_full.cfg`, `FreeUnitRestart_max2.cfg` | `0ae73b76` | `nxt_router_app_resend`, `nxt_router_app_port_ready`, `nxt_router_app_port_close` | as RS-1; weak fairness of the engines, the main thread, the processes and each request that can end | `FreeUnitRestart_noresend.cfg` (ResendAll FALSE) fails `Served`; `FreeUnitRestart_gap_ctx.cfg` (2 contexts) fails it on the pull request too: a known gap | closed | [README](README.md#restart-of-an-application-with-waiting-requests) |
 | RS-3 | unknown | app->resend_pending counts the requests on their way between the lists | `ResendCount` | `FreeUnitRestart.cfg`, `FreeUnitRestart_full.cfg`, `FreeUnitRestart_max2.cfg` | `0ae73b76` | `nxt_router_app_resend_post`, `nxt_router_app_resend_done` | as RS-1 | `FreeUnitRestart_mark.cfg` (MarkInWork FALSE) fails `ResendCount` | closed | [README](README.md#restart-of-an-application-with-waiting-requests) |
 | RS-4 | unknown | A request runs at most once and gets no error, and a work item is not posted again before it runs | `RunsOnce`, `NoError`, `WorkOnce` | `FreeUnitRestart.cfg`, `FreeUnitRestart_full.cfg`, `FreeUnitRestart_max2.cfg` | `0ae73b76` | `nxt_app_queue_cancel`, `nxt_app_queue_recv_claim`, `nxt_router_app_requeue_handler` | as RS-1 | none | open | [README](README.md#restart-of-an-application-with-waiting-requests) |
+| RQ-1 | unknown | No handler uses a request after its memory pool is free | `NoUseAfterFree` | `FreeUnitReqPool.cfg` | `0ae73b76` | `nxt_router_app_requeue_handler`, `nxt_router_app_port_close`, `nxt_router_app_resend`, `nxt_router_http_request_release`, `nxt_http_request_close_handler` | pull request freeunit#1151 at e7178763 is the passing side; 2 requests, each on its own engine; max 1; at most 2 deaths; a start succeeds; the works of an engine run in any order; no deadline, no engine shutdown, no full queue, no configuration change | `FreeUnitReqPool_master.cfg`, `FreeUnitReqPool_master_open.cfg` (ReleaseLast FALSE) and `FreeUnitReqPool_noref.cfg` (WorkOwnsRef FALSE) fail `NoUseAfterFree` | closed | [README](README.md#request-memory-when-the-last-process-dies) |
+| RQ-2 | unknown | Each pool is freed in the end, a list holds a reference to each of its requests, and one death gives at most one start | `AllFreed`, `LinkHeld`, `OneStart`, `NoStartInSweep`, `AnsweredOnce` | `FreeUnitReqPool.cfg` | `0ae73b76` | `nxt_request_rpc_data_unlink`, `nxt_router_app_resend_post`, `nxt_router_app_port_ready` | as RQ-1; weak fairness of the main thread, the engines and the claim | none | open | [README](README.md#request-memory-when-the-last-process-dies) |
 | PM-7 | unknown | The reader drops no message of a sender that puts the mark first, also after datagrams that never get a mark | `NoHonestLoss` | `FreeUnitPortMark_unmarked_takeover.cfg` | `0ae73b76` | `nxt_port_queue_read_handler` | branch fix/port-read-ahead at 6df36de1 is the passing side; ring of 3; socket of 2; two datagrams with no mark (kind U), then 3 big messages of one correct sender; no deadlock check: the last datagram stays suspended until a later one comes; the libunit reader has no such change and is not in this row | `FreeUnitPortMark_unmarked_ordered.cfg` (ReaderFix `"ordered"`, master) fails `NoHonestLoss`; `FreeUnitPortMark_unmarked_order.cfg` fails `PerSenderOrder` on both: a known gap | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-8 | unknown | The change of PM-7 keeps the order of late marks, and the reader does not wait for ever | `MarkOrder`, deadlock | `FreeUnitPortMark_toomany_takeover.cfg`, `FreeUnitPortMark_suspfail_takeover.cfg` | `0ae73b76` | `nxt_port_queue_read_handler` | as PM-5, with ReaderFix `"takeover"` | `FreeUnitPortMark_toomany_neg.cfg` fails `MarkOrder`; `FreeUnitPortMark_toomany_base.cfg` and `FreeUnitPortMark_suspfail_base.cfg` deadlock | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 
@@ -94,6 +96,9 @@ in the table of the [README](README.md#idle-timer-process-start-and-the-processe
 
 The results of the FreeUnitRestart configurations are in the table of the
 [README](README.md#restart-of-an-application-with-waiting-requests).
+
+The results of the FreeUnitReqPool configurations are in the table of the
+[README](README.md#request-memory-when-the-last-process-dies).
 
 The new FreeUnitPortMark configurations:
 
@@ -134,7 +139,7 @@ case does, so PM-5 closes on `FreeUnitPortMark_toomany_neg.cfg` alone.
 
 ## TLC results of 2026-12-19
 
-TLC 2.19 (`5a47802`), `-workers 2`, the configurations at the model commit.
+TLC 2.19 (`5a47802`), `-workers 2`, the configurations of that time.
 Each mutant and gap configuration ran, and each reported the violation in
 the table. The baseline configurations of IPC, NNCQ, ConnWrite, SlotState,
 RemovePid, AppRef, PortMark and Idle completed with no error.
