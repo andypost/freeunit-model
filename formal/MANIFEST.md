@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `a5c73122fe`
+Model tree: `69db05a1cc`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -108,6 +108,7 @@ header names it.
 | ST-2 | unknown | A request is lost only after a NORMAL QUIT or at the deadline of the router | `GracefulKeeps` | `FreeUnitStop_drain.cfg` | `f4c3d9de9` | `nxt_signal_quit_handler`, `nxt_runtime_stop_all_processes`, `nxt_unit_quit` | pull request freeunit#1172 is the passing side (open); as ST-1; SIGQUIT and then SIGTERM; Deadline FALSE | `FreeUnitStop_graceful.cfg` (Drain FALSE, master, one SIGQUIT) fails `GracefulKeeps` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
 | ST-3 | unknown | SIGTERM in a graceful stop ends the wait of the router before its deadline | `RouterStops` | `FreeUnitStop_drain.cfg`, `FreeUnitStop_drain_hung.cfg`, `FreeUnitStop_both_cutfirst.cfg` | `f4c3d9de9` | `nxt_main_process_sigterm_handler`, `nxt_runtime_stop_all_processes`, `nxt_signal_quit_handler` | pull request freeunit#1172 is the passing side (open), alone or with freeunit#1173 when the test of #1172 runs first (CutFirst TRUE); as ST-1; Deadline FALSE | `FreeUnitStop_both.cfg` (both pull requests, the test of #1173 first) fails `RouterStops` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
 | ST-4 | unknown | The signals stop the server: the main process exits | `Stops` | `FreeUnitStop.cfg`, `FreeUnitStop_ignore.cfg`, `FreeUnitStop_drain.cfg`, `FreeUnitStop_second_hung.cfg` | `f4c3d9de9` | `nxt_runtime_quit`, `nxt_main_process_sigchld_handler`, `nxt_unit_quit` | as ST-1; an application that returns, but in `FreeUnitStop_second_hung.cfg` (master, two SIGTERM), where the second signal stops the main process | none; with an application that hangs `FreeUnitStop_hung.cfg` (master, one signal), `FreeUnitStop_ignore_hung.cfg` (#1173) and `FreeUnitStop_both_hung.cfg` (both) fail `Stops`: known gaps, not mutants | open | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| RP-4 | unknown | At the end no request waits with its ACK for a worker that is gone | `NoStuckAcked` | `FreeUnitRemovePid_drain.cfg`, `FreeUnitRemovePid_drain_pr_post.cfg` | `f4c3d9de9` | `nxt_router_remove_pid_handler`, `nxt_router_app_process_remove_pid`, `nxt_router_engines_post` | a candidate change is the passing side (PostToDraining TRUE: the removal also posts to the engines that drain); it is not on master; alone or with freeunit#1051; one worker that can exit with unfinished requests (WorkerCrash); 2 engines, request r on engine r; a configuration takes at most one engine out, at any moment; no "timeout" limit of the application; allocation and post succeed | `FreeUnitRemovePid_drain_master.cfg` (PostToDraining FALSE, master) fails `NoStuckAcked`; `FreeUnitRemovePid_drain_pr.cfg` (freeunit#1051 alone) fails it too; `FreeUnitRemovePid_drain_fixed.cfg` (master, no engine taken out) passes | closed | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
 
 ## TLC results of 2026-12-22
 
@@ -328,3 +329,27 @@ master, with freeunit#1172 and with freeunit#1173. Both are open.
 | `FreeUnitStop_both_hung.cfg` | violates `Stops` (gap) |
 
 The model is small. It is a table of what each signal does, with a check.
+
+## TLC results of 2026-12-23, RemovePid with an engine that drains
+
+TLC 2026.12.16, `-workers 1`, the RemovePid configurations at model commit
+`ffb4e5bc91`. FreeUnitRemovePid now has a worker that can exit with unfinished
+requests, and the engines that a configuration took out of the list.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitRemovePid_drain_master.cfg` | violates `NoStuckAcked` |
+| `FreeUnitRemovePid_drain.cfg` | no error (15,751 states) |
+| `FreeUnitRemovePid_drain_fixed.cfg` | no error (2,655 states) |
+| `FreeUnitRemovePid_drain_pr.cfg` | violates `NoStuckAcked` |
+| `FreeUnitRemovePid_drain_pr_post.cfg` | no error (6,147 states) |
+| `FreeUnitRemovePid_drain_pr_walk.cfg` | no error (1,223 states) |
+
+The five configurations that were there have the three new switches FALSE.
+Their results and state counts are the same as before: 221 and 421 states
+with no error, and the same three violations.
+
+`FreeUnitRemovePid_drain_pr_walk.cfg` is `FreeUnitRemovePid_gap_conf.cfg`
+with PostToDraining and WalkDraining TRUE. `ResponseKept` holds there, so
+the two switches close that gap in the model. Both are candidates, in no
+pull request.
