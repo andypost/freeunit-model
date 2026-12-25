@@ -58,6 +58,8 @@ const Play = (() => {
     const a = points[i], b = points[i + 1]; if (!b || q < a.t + a.stand) return {at: a.at, of: a.of, turn: null};
     const f = Math.min(1, (q - a.t - a.stand) / (b.t - a.t - a.stand)); return {at: [a.at[0] + (b.at[0] - a.at[0]) * f, a.at[1] + (b.at[1] - a.at[1]) * f], of: null, turn: Math.atan2(b.at[0] - a.at[0], b.at[1] - a.at[1])};
   }
-  return {dayOf, riddle, finds, paint, letters, round, where, DOOR};
+  /* the lamp of an agent's house: how it stands with the bot, and with it the colour that its house has chosen; null is a dark lamp. asks: it blinks, because we wait for an answer */
+  const stands = first => ({taken: 'busy', job: 'busy', asked: 'asks'})[first] || first || '', shine = (glow, first) => glow[stands(first)] || null;
+  return {stands, shine, dayOf, riddle, finds, paint, letters, round, where, DOOR};
 })();
 if (typeof module !== 'undefined') module.exports = Play;
