@@ -1,0 +1,963 @@
+# FreeUnitTown
+
+> A free browser game about the FreeUnit application server: a winter town where every resident shows one part of the server or of the work on it. No sign-in, no installation.
+
+FreeUnit is the community continuation of NGINX Unit, an open source application server for PHP, Python, Node.js, Go, Ruby, Perl, Java and WebAssembly.
+
+- Page for people: https://freeunit.andypost.dev/town/
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D. The pages speak English, Russian, Spanish, German, French and Ukrainian. The address is the same for all languages: the browser chooses, and a list on the page changes it.
+
+## The first walk
+
+Five stops for a newcomer, no programming needed.
+
+1. [The journey of a request](https://freeunit.andypost.dev/town/request-journey/index.md): Watch one request travel from the browser to an application and back. The first story, "Application", is enough.
+2. [FreeUnit in 3D](https://freeunit.andypost.dev/town/freeunit-3d/index.md): Watch the scenario "Request" to its end: it shows from above how a server answers. Look closely at the step before the last: there the answer is only a file.
+3. [Configuration map](https://freeunit.andypost.dev/town/config-map/index.md): Open the examples "A road to nowhere" and "The wrong folder". Send a request in each and repair both.
+4. [The Lamplighter](https://freeunit.andypost.dev/town/lamplighter-rounds/index.md): Choose "The Changeling's prank" and let the Lamplighter walk his round.
+5. [The first spell](https://freeunit.andypost.dev/town/first-spell/index.md): Make your own seal and sign the letter. Then press "Change one letter" and look at the seal.
+
+## All houses
+
+- [The Lamplighter](https://freeunit.andypost.dev/town/lamplighter-rounds/index.md): Compares the captions on the houses with the source code of the server. A lit lamp means the function is still the same, a dark one means the caption has to be read again.
+- [The journey of a request](https://freeunit.andypost.dev/town/request-journey/index.md): Walks with a request from the browser to your code and back, and explains every step on the way.
+- [Inside the worker](https://freeunit.andypost.dev/town/worker-worlds/index.md): Follows one Drupal 12 page step by step through a PHP worker, and eight requests at once through Python, Node.js and Go.
+- [Configuration map](https://freeunit.andypost.dev/town/config-map/index.md): Shows the configuration as roads and leads a test request along them. Compares a configuration of nginx with one of FreeUnit.
+- [Elder](https://freeunit.andypost.dev/town/elder/index.md): Shows how a repair gets into a version, and what the next version of FreeUnit holds already.
+- [The Storekeeper](https://freeunit.andypost.dev/town/keeper/index.md): Looks after what FreeUnit takes from others. Shows what is fresh, what waits and what has grown old, and sorts the letters of Dependabot.
+- [The Bell-ringer](https://freeunit.andypost.dev/town/bell/index.md): Compares the list of changes with its source, word by word. The bell rings only when everything agrees.
+- [The Cellar Guard](https://freeunit.andypost.dev/town/cellar/index.md): Reads a text before it goes out and stops private details: addresses, names of machines, home folders.
+- [The Weighmaster](https://freeunit.andypost.dev/town/scales/index.md): Compares two series of speed measurements and says honestly whether one is faster or it is only noise.
+- [Watchman](https://freeunit.andypost.dev/town/watchman/index.md): Looks from the tower at the checks of all open changes: where the light is green, where it is red and where it is too old to trust.
+- [Sweeper](https://freeunit.andypost.dev/town/sweeper/index.md): Sweeps the snow off the open tasks and shows which of them move, which have gone quiet and which are forgotten.
+- [Guest with a suitcase](https://freeunit.andypost.dev/town/guest/index.md): Builds the server from scratch on a clean machine, as a newcomer does, and says at every step what was missing.
+- [Changeling](https://freeunit.andypost.dev/town/changeling/index.md): Swaps things in the houses of the other residents and counts who notices. This shows which checks can be trusted.
+- [Bug Catcher](https://freeunit.andypost.dev/town/bug-catcher/index.md): Takes a real fix out, runs the test and puts the fix back. So you see that the test catches the bug.
+- [Doubter](https://freeunit.andypost.dev/town/doubter/index.md): Takes what AI models said about the code in public reviews and shows the check that proved it right or wrong.
+- [Postwoman](https://freeunit.andypost.dev/town/postwoman/index.md): Sorts the newest open changes into boxes by the files they touch, whatever the title says.
+- [FreeUnit in 3D](https://freeunit.andypost.dev/town/freeunit-3d/index.md): The whole server as clouds of light. The shape shows the role of each part.
+- [The first spell](https://freeunit.andypost.dev/town/first-spell/index.md): For newcomers: make a seal of your own, sign a letter and cast the first spell with a small practice model.
+- [Reading room](https://freeunit.andypost.dev/town/reading-room/index.md): Changes that wait for a reader. Read the text of one change and tell its author what is clear and what is not.
+- [Prompt workshop](https://freeunit.andypost.dev/town/prompt-workshop/index.md): Choose a task and a model and get a prompt that suits it. Copy it, or try it with your own OpenRouter account.
+
+---
+
+# The Lamplighter
+
+> Compares the captions on the houses with the source code of the server. A lit lamp means the function is still the same, a dark one means the caption has to be read again.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Lamplighter.
+
+- Page for people: https://freeunit.andypost.dev/town/lamplighter-rounds/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# The journey of a request
+
+> Walks with a request from the browser to your code and back, and explains every step on the way.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Courier.
+
+- Page for people: https://freeunit.andypost.dev/town/request-journey/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+## The places
+
+- Clients: The world outside: browsers, phones, other programs. Their requests reach only the router.
+- Gate: The port the router listens on. With TLS on, the encryption is taken off here, inside the router.
+- Router: The main station. It accepts connections, parses HTTP and decides where to go next: to an application, for a file or to another server. It has several threads, each with its own event loop.
+- Shared memory: A yard that both the router and the workers can see. A 10 MB segment is divided into cells of 16 KB. The data stays in place, nobody sends it through a socket.
+- Queues: Two chutes for short notes. The router calls the workers through one, the workers answer through the other. A note says where the data lies and how much of it there is.
+- Worker: The forge where your code runs: PHP, Python, Ruby, Go and others. It is a separate process, so its crash does not take the server down.
+- Worker: A forge like the first one. When its smith is free, they take the next note from the common queue.
+- New worker: A copy of the prototype. It appears when there are too few smiths and the limit "max" is not reached yet.
+- Prototype: The model forge. The language module is loaded here once, and every worker is a copy of this process. The prototype takes no requests itself.
+- Main process: The watch tower. The only process that keeps its privileges: it starts the others and opens ports. It takes no part in requests.
+- Controller: The office. It checks a new configuration and passes it to the router. It never sees traffic.
+- Files: The library: pictures, styles, scripts. The router comes here itself, and the smiths are not involved.
+- Access log: The woodpile of the chronicler. The access log is turned on in the configuration: then there is one line for each request.
+- Another server: The island next door. The router passes a request there when a rule says "proxy".
+
+## Story "Application": POST /order, answer 200 OK
+
+1. A client wants to place an order. The courier crosses the bridge, and the router thread sleeps until the kernel reports a connection. ([nxt_conn_listen_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_conn_accept.c#L152))
+2. The router reads the request to the end itself: first the headers, then the body. A slow client holds nobody up. ([nxt_h1p_conn_request_header_parse](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L658))
+3. The turntable is the routes. The router checks the rules in order, and the first match wins. Here it leads to the application. ([nxt_http_route_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_route.c#L1667))
+4. The router puts the request into cells of shared memory. The courier waits at the router: the client and the application never see each other. ([nxt_router_prepare_msg](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L10092))
+5. Only a short note goes down the chute: where the request lies and how big it is. The bell wakes a smith, that is a worker, who may have fallen asleep. ([nxt_router_app_queue_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L9942))
+6. Whoever is free takes the note. The smith confirms at once: "I have it". Now the router knows who is in charge of the order. ([nxt_unit_send_req_headers_ack](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_unit.c#L2307))
+7. The smith reads the request right in the cells, without moving it. Then your code runs, and the forge has a separate memory of its own. ([nxt_unit_run](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_unit.c#L6767))
+8. The response goes into its own cells, and a note goes to the router. A very small response fits into the note itself. ([nxt_unit_response_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_unit.c#L3287))
+9. The router has read the note and collects the response. The smith is already free and does not wait for the client to download it all. ([nxt_router_response_ready_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L6751))
+10. The courier carries the response home. As far as the courier knows, the router did it all. Nobody mentioned the forges. ([nxt_h1p_request_header_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L1832))
+11. The response is out, and only now the router writes a line to the access log, if it is on. The cells are free again. The connection stays open and waits for the next request. ([nxt_http_request_close_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_request.c#L1238))
+
+## Story "WebSocket": GET /chat, answer 101, the road is open
+
+1. The courier brings an ordinary HTTP request that asks to switch: "Upgrade: websocket" and a key. ([nxt_conn_listen_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_conn_accept.c#L152))
+2. The router reads the request and checks the protocol version and the key. ([nxt_h1p_header_process](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L764))
+3. Then it goes to the application like any request: the data into shared memory, a note into the common queue. A free smith takes it and confirms. ([nxt_router_process_http_request](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L9778))
+4. The smith agrees and answers with the code 101 Switching Protocols. ([nxt_unit_response_upgrade](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_unit.c#L3440))
+5. The router passes 101 to the client. The connection does not end here: a road opens and stays. ([nxt_h1p_websocket_start](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L2056))
+6. The client sends a message, called a frame. The router checks it, puts it into shared memory and calls exactly this smith through a port of their own, not through the common queue. ([nxt_http_websocket_client](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_websocket.c#L54))
+7. The smith can write at any time, without being asked. Messages go both ways at once. One smith can hold many such roads. ([nxt_unit_websocket_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_unit.c#L5076))
+8. Silence. After 30 quiet seconds (the "keepalive_interval" setting) the router sends a ping: is the client alive? It does not ask the smith. The pong comes back as an ordinary frame, all the way to the forge. ([nxt_h1p_conn_ws_keepalive](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto_websocket.c#L228))
+9. Goodbye. The client sends a close frame, it reaches the smith, and the smith answers with one more. The road goes dark and the connection closes. ([nxt_h1p_conn_ws_frame_process](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto_websocket.c#L674))
+10. Only now the router writes a line to the access log, one for the whole conversation, if the log is on. The smith is already free of this road. ([nxt_http_request_close_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_request.c#L1238))
+
+## Story "File": GET /logo.png, answer 200 OK
+
+1. A client asks for a picture. The courier crosses the bridge, and the router thread sleeps until the kernel reports a connection. ([nxt_conn_listen_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_conn_accept.c#L152))
+2. The router reads the request to the end itself: first the headers, then the body. A plain GET has no body. A slow client holds nobody up. ([nxt_h1p_conn_request_header_parse](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L658))
+3. The first rule that matches says "share": the answer lies on the disk. The turntable points to the library. ([nxt_http_route_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_route.c#L1667))
+4. The router goes for the file itself and checks whether it may be served. No shared memory is needed, and the smiths do not even look up. ([nxt_http_static_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_static.c#L593))
+5. The file goes to the client in parts, as fast as the client can take them. ([nxt_http_static_body_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_static.c#L2006))
+6. The response is out, and only now the router writes a line to the access log, if it is on. The connection stays open and waits for the next request. ([nxt_http_request_close_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_request.c#L1238))
+
+## Story "Another server": GET /shop, answer 200 OK
+
+1. A client asks for a page of the shop. The courier crosses the bridge, and the router thread sleeps until the kernel reports a connection. ([nxt_conn_listen_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_conn_accept.c#L152))
+2. The router reads the request to the end itself: first the headers, then the body. A slow client holds nobody up. ([nxt_h1p_conn_request_header_parse](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L658))
+3. The rule says "proxy": another server is in charge of this. The turntable points to the far bridge. ([nxt_http_route_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_route.c#L1667))
+4. The router opens a connection of its own to the neighbour and passes the request on. The client's courier goes no further than the router. ([nxt_http_proxy_header_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_proxy.c#L203))
+5. The neighbour answers. If it refuses, the client gets 502. If it keeps silent too long, 504. ([nxt_http_proxy_header_read](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_proxy.c#L247))
+6. The client sees one address and does not know that the answer came from the island next door. ([nxt_h1p_request_header_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L1832))
+7. The response is out, and only now the router writes a line to the access log, if it is on. The connection stays open and waits for the next request. ([nxt_http_request_close_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_request.c#L1238))
+
+## Story "Direct reply": GET /old, answer 301 to a new address
+
+1. A client asks for an old page. The courier crosses the bridge, and the router thread sleeps until the kernel reports a connection. ([nxt_conn_listen_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_conn_accept.c#L152))
+2. The router reads the request to the end itself: first the headers, then the body. A slow client holds nobody up. ([nxt_h1p_conn_request_header_parse](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L658))
+3. The rule "return" answers on the spot: code 301 and a new address. There is nowhere to go, this is the shortest way. ([nxt_http_return](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_return.c#L75))
+4. The courier turns back at once. ([nxt_h1p_request_header_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L1832))
+5. The response is out, and only now the router writes a line to the access log, if it is on. The connection stays open and waits for the next request. ([nxt_http_request_close_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_request.c#L1238))
+
+## Story "All busy": GET /report, answer 200 OK
+
+1. A client asks for a report. The courier crosses the bridge, and the router thread sleeps until the kernel reports a connection. ([nxt_conn_listen_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_conn_accept.c#L152))
+2. The request is read, and the rule leads to the application. But both forges are already hammering, and no smith is free. ([nxt_router_app_port_get](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L9697))
+3. The limit "max" is not reached yet, so the router asks the prototype for one more. By default "max" is 1, and then it could only wait. ([nxt_router_start_app_process_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L713))
+4. Meanwhile the request goes into shared memory and the note into the queue. There it waits for the first smith who is free. ([nxt_router_app_queue_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L9942))
+5. The prototype makes a copy of itself: this is a fork. The language module is already loaded in it, so the forge is ready sooner than one built from scratch. ([nxt_proto_start_process_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_application.c#L1297))
+6. The new smith looks into the common queue, takes the note and gets to work. ([nxt_unit_run](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_unit.c#L6767))
+7. The rest is as usual: the response into shared memory, a note to the router. When it gets quiet, the extra smith is let go. ([nxt_router_response_ready_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_router.c#L6751))
+8. The client waited a little longer than usual, but the report has arrived. ([nxt_h1p_request_header_send](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_h1proto.c#L1832))
+9. The response is out, and only now the router writes a line to the access log, if it is on. The connection stays open and waits for the next request. ([nxt_http_request_close_handler](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_http_request.c#L1238))
+
+---
+
+# Inside the worker
+
+> Follows one Drupal 12 page step by step through a PHP worker, and eight requests at once through Python, Node.js and Go.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Courier.
+
+- Page for people: https://freeunit.andypost.dev/town/worker-worlds/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+## One Drupal 12 page in PHP, step by step
+
+1. **The worker wakes up** The process was already there, waiting. PHP starts a fresh world for this request, and Drupal starts in it: finds its classes, reads the settings, takes its list of services. [nxt_php_sapi.c](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_php_sapi.c#L1158), [DrupalKernel.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/DrupalKernel.php#L973)
+2. **Is the whole page ready?** Not in the cache: Drupal looks for a finished copy of the page. There is none: the recipe was edited, and all copies with this recipe were thrown away. The request goes deeper. In the cache: There is a finished copy. The request turns back at the door: no routing, no controller, no templates. Otherwise: The visitor is signed in, so a common copy will not do: the page has personal parts. The request goes deeper. [PageCache.php](https://github.com/drupal/core/blob/12.0.1/modules/page_cache/src/StackMiddleware/PageCache.php#L106)
+3. **The inner layers** The request passes more layers around the kernel, one inside another. The last of them loads the code of the modules. [DrupalKernel.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/DrupalKernel.php#L577)
+4. **Who asks, and in which language?** The Symfony kernel calls out the event "a request has come". Modules answer in turn: one looks who the visitor is, another chooses the language. [HttpKernel.php](https://github.com/symfony/http-kernel/blob/v8.2.2/HttpKernel.php#L174), [AuthenticationSubscriber.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/EventSubscriber/AuthenticationSubscriber.php#L60)
+5. **Whose address is it?** The router finds which part of Drupal answers for this address, and checks at once whether the visitor may see it. [AccessAwareRouter.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/Routing/AccessAwareRouter.php#L68)
+6. **Is there a page with gaps?** Not in the cache: The second cache keeps pages with gaps in place of the personal parts. This page is not there either. It has to be made. In the cache: The second cache keeps pages with gaps in place of the personal parts. It is there! The controller and the templates of the recipe can rest. Only the gaps are left. Otherwise: The second cache keeps pages with gaps in place of the personal parts. For this page it cannot help. [DynamicPageCacheSubscriber.php](https://github.com/drupal/core/blob/12.0.1/modules/dynamic_page_cache/src/EventSubscriber/DynamicPageCacheSubscriber.php#L96)
+7. **The controller answers** The controller is the code that answers for this address. It does not write HTML. It returns a render array: a description of what should be on the page. [HttpKernel.php](https://github.com/symfony/http-kernel/blob/v8.2.2/HttpKernel.php#L200), [NodeViewController.php](https://github.com/drupal/core/blob/12.0.1/modules/node/src/Controller/NodeViewController.php#L60)
+8. **The recipe is made anew** The renderer walks through the description. It looks for every piece in the cache first. The recipe was edited, so it is made again; its photo and the cards of other recipes are ready. [Renderer.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/Render/Renderer.php#L253)
+9. **Blocks around the recipe** Now the page gets its regions: header, menu, footer. Blocks that depend on the visitor are not made yet. Drupal leaves gaps for them. [BlockPageVariant.php](https://github.com/drupal/core/blob/12.0.1/modules/block/src/Plugin/DisplayVariant/BlockPageVariant.php#L109)
+10. **Templates give HTML** Twig templates turn the description into the text of the page. The page is whole, but with gaps. [HtmlRenderer.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/Render/MainContent/HtmlRenderer.php#L74)
+11. **The page with gaps goes on the shelf** Now it fits everyone with the same rights: nothing personal is in it. The next visitor with the same rights can get it from here. [DynamicPageCacheSubscriber.php](https://github.com/drupal/core/blob/12.0.1/modules/dynamic_page_cache/src/EventSubscriber/DynamicPageCacheSubscriber.php#L122)
+12. **Ready pieces for the gaps** Gaps: N. Drupal asks the cache for all of them at once and finds N. [CachedStrategy.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/Render/Placeholder/CachedStrategy.php#L23)
+13. **The last gaps are filled** Pieces that were not in the cache are made now: N. Some are never stored, because they are cheap or differ for everyone. [HtmlResponseAttachmentsProcessor.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/Render/HtmlResponseAttachmentsProcessor.php#L247)
+14. **Styles and scripts** Drupal now knows everything on the page, so it writes the links to the needed CSS and JavaScript. [HtmlResponseAttachmentsProcessor.php](https://github.com/drupal/core/blob/12.0.1/lib/Drupal/Core/Render/HtmlResponseAttachmentsProcessor.php#L282)
+15. **Back through the layers** Not in the cache: The answer goes out through the same layers. On the way the finished page is put into the first cache. The next guest will get it at once. Otherwise: The answer goes out through the same layers. It is not put into the common cache: it is meant for one person. [PageCache.php](https://github.com/drupal/core/blob/12.0.1/modules/page_cache/src/StackMiddleware/PageCache.php#L196)
+16. **The answer leaves** PHP hands the page to FreeUnit through shared memory and says: that is all. The visitor has the answer, although the worker is not free yet. [HttpKernelRunner.php](https://github.com/symfony/runtime/blob/v8.2.1/Runner/Symfony/HttpKernelRunner.php#L39), [nxt_php_sapi.c](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_php_sapi.c#L288)
+17. **Work after the answer** Drupal does what can wait: here it checks whether it is time for the regular chores, cron. Nobody waits for this, but a long chore keeps the worker busy. [HttpKernel.php](https://github.com/symfony/http-kernel/blob/v8.2.2/HttpKernel.php#L118), [AutomatedCron.php](https://github.com/drupal/core/blob/12.0.1/modules/automated_cron/src/EventSubscriber/AutomatedCron.php#L32)
+18. **The worker waits again** The PHP world of this request is gone, with all its variables. The process, the compiled code and the shelves stay. The next request may come. [nxt_php_sapi.c](https://github.com/freeunitorg/freeunit/blob/0ae73b761a21c3f2fb2d778ce8764e4cac8734ae/src/nxt_php_sapi.c#L1926)
+
+## Python worker
+
+Python has two ways to talk to a server. WSGI: one thread, one request at a time. ASGI: one thread that switches to other requests while one of them waits.
+
+## Node.js worker
+
+Your program is started as it is. FreeUnit puts its own module in place of "http", so the code does not notice that there is no port to listen on.
+
+## Go worker
+
+Your compiled program is started as it is. Every request gets its own goroutine, a very light thread, and Go spreads them over the processor cores.
+
+## WSGI, 1 thread: configuration and way of a request
+
+```
+{
+  "type": "python",
+  "path": "/www",
+  "module": "wsgi",
+  "threads": 1
+}
+```
+
+1. Birth: Each worker starts its own Python and loads your module once, before the first request.
+2. The queue: The router puts the request into shared memory and a short note into the queue of the application. The free worker takes the note.
+3. Who watches the queue: The only thread. It comes back for the next note when the answer is finished.
+4. Translation: The request becomes environ, a Python dictionary with names from the time of CGI.
+5. Your code: The thread takes the Python lock, the GIL, and calls your function.
+6. The answer: The answer is written into shared memory, and the router sends it to the visitor. When all is sent, the worker says: done.
+7. What stays in memory: Everything your program keeps in variables. In our test a counter grew with every request. In PHP it was 1 each time. Handy for a cache, dangerous for one visitor's data.
+
+Eight requests at once that wait: The thread sleeps together with the request, and the others stand in the queue.
+
+Eight requests at once that compute: One after another. The thread is really busy, so there is nothing to win here.
+
+## WSGI, 4 threads: configuration and way of a request
+
+```
+{
+  "type": "python",
+  "path": "/www",
+  "module": "wsgi",
+  "threads": 4
+}
+```
+
+1. Birth: Each worker starts its own Python and loads your module once, before the first request.
+2. The queue: The router puts the request into shared memory and a short note into the queue of the application. The free worker takes the note.
+3. Who watches the queue: Every thread for itself. It comes back for the next note when its answer is finished.
+4. Translation: The request becomes environ, a Python dictionary with names from the time of CGI.
+5. Your code: The thread takes the Python lock, the GIL, and calls your function.
+6. The answer: The answer is written into shared memory, and the router sends it to the visitor. When all is sent, the worker says: done.
+7. What stays in memory: Everything your program keeps in variables. In our test a counter grew with every request. In PHP it was 1 each time. Handy for a cache, dangerous for one visitor's data.
+
+Eight requests at once that wait: Four threads take four requests at once. The other four wait for a free thread.
+
+Eight requests at once that compute: Four at once on paper. But Python lets only one thread compute at a time, so they take turns and each takes longer. More processes help here, not more threads.
+
+## ASGI: configuration and way of a request
+
+```
+{
+  "type": "python",
+  "path": "/www",
+  "module": "asgi",
+  "protocol": "asgi"
+}
+```
+
+1. Birth: Each worker starts its own Python and loads your module once, before the first request.
+2. The queue: The router puts the request into shared memory and a short note into the queue of the application. The free worker takes the note.
+3. Who watches the queue: The event loop of Python. A new note wakes it like any other event.
+4. Translation: The request becomes scope, a dictionary with the address and the headers. The body comes later, in messages.
+5. Your code: Your function becomes a task of the event loop. At every await the loop may go on with another request.
+6. The answer: The answer is written into shared memory, and the router sends it to the visitor. When all is sent, the worker says: done.
+7. What stays in memory: Everything your program keeps in variables. In our test a counter grew with every request. In PHP it was 1 each time. Handy for a cache, dangerous for one visitor's data.
+
+Eight requests at once that wait: All eight wait together. While one waits, the thread takes the next one.
+
+Eight requests at once that compute: One after another. A long calculation holds the only thread, and everybody else waits. More processes help here.
+
+## Node.js: configuration and way of a request
+
+```
+{
+  "type": "external",
+  "working_directory": "/www",
+  "executable": "app.js"
+}
+```
+
+1. Birth: FreeUnit starts Node.js with your file and leaves the way to its queues in an environment variable.
+2. The queue: The router puts the request into shared memory and a short note into the queue of the application. The free worker takes the note.
+3. Who watches the queue: The event loop of Node.js. A new note wakes it like any other event.
+4. Translation: The request becomes the usual request object of Node.js.
+5. Your code: Your handler is called. When it waits, the loop goes on with another request.
+6. The answer: The answer is written into shared memory, and the router sends it to the visitor. When all is sent, the worker says: done.
+7. What stays in memory: Everything your program keeps in variables. In our test a counter grew with every request. In PHP it was 1 each time. Handy for a cache, dangerous for one visitor's data.
+
+Eight requests at once that wait: All eight wait together. While one waits, the event loop takes the next one.
+
+Eight requests at once that compute: One after another. A long calculation holds the event loop, and everybody else waits. More processes help here.
+
+## Go: configuration and way of a request
+
+```
+{
+  "type": "external",
+  "working_directory": "/www",
+  "executable": "app"
+}
+```
+
+1. Birth: FreeUnit starts your program and leaves the way to its queues in an environment variable. Without FreeUnit the same program opens an ordinary port.
+2. The queue: The router puts the request into shared memory and a short note into the queue of the application. The free worker takes the note.
+3. Who watches the queue: A separate goroutine only waits for notes and gives the requests to others.
+4. Translation: The request becomes the usual http.Request.
+5. Your code: Your handler runs in its own goroutine.
+6. The answer: The answer is written into shared memory, and the router sends it to the visitor. When all is sent, the worker says: done.
+7. What stays in memory: Everything your program keeps in variables. In our test a counter grew with every request. In PHP it was 1 each time. Handy for a cache, dangerous for one visitor's data.
+
+Eight requests at once that wait: All eight wait together, each in its own goroutine.
+
+Eight requests at once that compute: All eight move at once: this machine has four cores and Go uses them all.
+
+---
+
+# Configuration map
+
+> Shows the configuration as roads and leads a test request along them. Compares a configuration of nginx with one of FreeUnit.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Ferryman.
+
+- Page for people: https://freeunit.andypost.dev/town/config-map/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Elder
+
+> Shows how a repair gets into a version, and what the next version of FreeUnit holds already.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Elder.
+
+- Page for people: https://freeunit.andypost.dev/town/elder/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/elder/data/work.json (a snapshot of 2026-12-24, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# The Storekeeper
+
+> Looks after what FreeUnit takes from others. Shows what is fresh, what waits and what has grown old, and sorts the letters of Dependabot.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Storekeeper.
+
+- Page for people: https://freeunit.andypost.dev/town/keeper/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/keeper/data/deps.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# The Bell-ringer
+
+> Compares the list of changes with its source, word by word. The bell rings only when everything agrees.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Bell-ringer.
+
+- Page for people: https://freeunit.andypost.dev/town/bell/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# The Cellar Guard
+
+> Reads a text before it goes out and stops private details: addresses, names of machines, home folders.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Cellar Guard.
+
+- Page for people: https://freeunit.andypost.dev/town/cellar/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# The Weighmaster
+
+> Compares two series of speed measurements and says honestly whether one is faster or it is only noise.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Weighmaster.
+
+- Page for people: https://freeunit.andypost.dev/town/scales/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/scales/data/release.tsv
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Watchman
+
+> Looks from the tower at the checks of all open changes: where the light is green, where it is red and where it is too old to trust.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Watchman.
+
+- Page for people: https://freeunit.andypost.dev/town/watchman/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/watchman/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Sweeper
+
+> Sweeps the snow off the open tasks and shows which of them move, which have gone quiet and which are forgotten.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Sweeper.
+
+- Page for people: https://freeunit.andypost.dev/town/sweeper/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/sweeper/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Guest with a suitcase
+
+> Builds the server from scratch on a clean machine, as a newcomer does, and says at every step what was missing.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Guest with a suitcase.
+
+- Page for people: https://freeunit.andypost.dev/town/guest/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/guest/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Changeling
+
+> Swaps things in the houses of the other residents and counts who notices. This shows which checks can be trusted.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Changeling.
+
+- Page for people: https://freeunit.andypost.dev/town/changeling/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/changeling/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Bug Catcher
+
+> Takes a real fix out, runs the test and puts the fix back. So you see that the test catches the bug.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Bug Catcher.
+
+- Page for people: https://freeunit.andypost.dev/town/bug-catcher/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/bug-catcher/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Doubter
+
+> Takes what AI models said about the code in public reviews and shows the check that proved it right or wrong.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Doubter.
+
+- Page for people: https://freeunit.andypost.dev/town/doubter/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/doubter/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Postwoman
+
+> Sorts the newest open changes into boxes by the files they touch, whatever the title says.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Postwoman.
+
+- Page for people: https://freeunit.andypost.dev/town/postwoman/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/postwoman/data/work.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# FreeUnit in 3D
+
+> The whole server as clouds of light. The shape shows the role of each part.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Lookout point.
+
+- Page for people: https://freeunit.andypost.dev/town/freeunit-3d/
+- Languages: en, ru, es, de, fr, uk, zh
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+## The parts of the server
+
+- main: The shell around everything. The only process that keeps its privileges: it starts the others, opens ports and writes to disk for them. It takes no part in requests. Come closer to see who may do what.
+- clients: The world outside. Their requests reach only the router.
+- router: The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.
+- shared memory: Where the router and the workers meet. Requests and responses lie here, and only short messages about them go through the queue.
+- prototype: The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself. ([documentation](https://docs.freeunit.org/configuration/#process-management))
+- worker: Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.
+- worker: A worker like the first one. When it is free, it takes the next request from the shared queue.
+- Control API: The door for the administrator: new configuration arrives here. ([documentation](https://docs.freeunit.org/controlapi/))
+- controller: Checks the configuration and passes it to the router. It never sees traffic. ([documentation](https://docs.freeunit.org/controlapi/))
+- configuration: The configuration on disk. It survives a restart.
+- files: Static files. The router serves them itself, without workers. ([documentation](https://docs.freeunit.org/configuration/#configuration-static))
+- another server: Upstream: the router proxies requests here.
+- logs: What the server writes about itself and about requests. Come closer to see where to look when something breaks. ([documentation](https://docs.freeunit.org/troubleshooting/#troubleshooting-log))
+
+## Inside: router
+
+- event loop: A router thread sleeps until the kernel reports an event. There are usually as many threads as CPU cores. "listen_threads" sets another number. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- connection: An accepted client connection. With TLS, the handshake comes first. Come closer to see it. ([documentation](https://docs.freeunit.org/configuration/#listeners))
+- HTTP parser: The request line and the headers become a request structure. Come closer to see the limits.
+- routes: A chain of actions. Each one takes the request or hands it to the next, for at most 255 hops. ([documentation](https://docs.freeunit.org/configuration/#routes))
+- to an application: pass: the request goes to the workers through shared memory. ([documentation](https://docs.freeunit.org/configuration/#applications))
+- file: share: the router reads the file itself. ([documentation](https://docs.freeunit.org/configuration/#configuration-static))
+- proxy: proxy: the request goes to another server. Come closer to see how a server is chosen. ([documentation](https://docs.freeunit.org/configuration/#configuration-proxy))
+- direct reply: return: a ready status code, with no trip anywhere. ([documentation](https://docs.freeunit.org/configuration/#configuration-return))
+- response: Headers and body are written to the client. A live connection goes back to wait for the next request. Come closer to see what happens to the response.
+
+Source: [nxt_router.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c), [nxt_http_route.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_route.c)
+
+## Inside: shared memory
+
+- writer: The side that hands data over: the router with a request or a worker with a response.
+- 16 KB chunks: The body lies here. A 10 MB data segment is cut into 16 KB chunks.
+- free map: Marks which chunks are taken.
+- queue: Short messages: where a request lies and how big it is.
+- doorbell: A signal through the socket. Needed only if the reader may have fallen asleep.
+- reader: The side that takes the data.
+
+Source: [nxt_port_memory.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_port_memory.c), [nxt_app_queue.h](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_app_queue.h)
+
+## Inside: worker
+
+- libunit: The library on the application side. It reads the queue, assembles the request and writes the response.
+- language module: Translates the request for the application: SAPI, WSGI, ASGI, Rack.
+- your code: The application itself. The router knows nothing about it. Come closer: what you write depends on the language.
+- process memory: Each worker has its own. It disappears together with the worker.
+
+Source: [nxt_unit.h](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.h), [src](https://github.com/freeunitorg/freeunit/tree/master/src)
+
+## Inside: prototype
+
+- request for a process: START_PROCESS from the router: the application needs one more worker.
+- language module: A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router.
+- surroundings: Environment variables, the user, the root directory and other limits. The forks inherit them. Come closer to see isolation.
+- ready process: It takes no requests itself. It waits and forks.
+- fork: A new worker. It starts with a copy of the memory of the prototype and goes its own way.
+- fork: A new worker. It starts with a copy of the memory of the prototype and goes its own way.
+- fork: A new worker. It starts with a copy of the memory of the prototype and goes its own way.
+
+Source: [nxt_application.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_application.c)
+
+## Inside: event loop
+
+- work queues: Small pieces of work that are ready to run. The thread empties them before it sleeps.
+- handler: Runs one piece of work and never waits. If it must wait, it leaves a note for the kernel and returns.
+- sleep in the kernel: epoll on Linux, kqueue on BSD and macOS. The thread sleeps here until an event or the nearest timer.
+- timers: Timeouts of connections, of applications and of idle workers.
+
+Source: [nxt_event_engine.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_event_engine.c), [nxt_timer.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.c)
+
+## Inside: routes
+
+- rewrite: Changes the address of the request, if the action asks for it.
+- conditions: Host, path, method, headers, arguments, cookies, source and more. The first step that matches wins.
+- action: pass, proxy, share or return. pass can lead to another route, and the circle repeats.
+- nothing matched: No step matched: the answer is 404.
+- too many hops: After 255 hops the request ends with an error, so a circle in the configuration cannot run for ever.
+- a little JavaScript: With njs a value in the settings can be a short function: where to pass a request, which header to add, what to log. It is part of the build only if you ask for it. ([documentation](https://docs.freeunit.org/scripting/))
+
+Source: [nxt_http_route.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_route.c), [nxt_http_request.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_request.c)
+
+## Inside: to an application
+
+- packing: Headers and the start of the body are written into shared memory in a form the worker can read at once.
+- application queue: One queue for all workers of the application. Whoever is free takes the next request.
+- need more workers?: If there are too few workers and the limit allows it, the router asks for a new one. Come closer to see how the number of workers changes.
+- confirmation: The worker says that it took the request. From then on the router knows who runs it.
+- waiting: "timeout": a limit for the whole wait, first for a free worker, then for its answer. When it runs out, the client gets 503. Off by default. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts))
+
+Source: [nxt_router.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c), [nxt_app_queue.h](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_app_queue.h)
+
+## Inside: file
+
+- path: The address becomes a file name. It can hold variables, for example the host.
+- borders: chroot, symbolic links, mount points and allowed types: what may be served at all.
+- file on disk: The router reads it itself. No worker is involved.
+- spare way: fallback: another action, if the file cannot be served. For example, the application answers.
+
+Source: [nxt_http_static.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_static.c)
+
+## Inside: sleep in the kernel
+
+- epoll: A list in the kernel: every socket this thread cares about. The thread asks once and sleeps for all of them together.
+- listening port: New connections. All router threads wait on it, and the kernel does not have to wake every one of them (EPOLLEXCLUSIVE).
+- connections: Clients and other servers. The kernel reports a change once, so the handler remembers that the socket is ready.
+- other processes: Messages from main, the controller and the workers come through sockets too.
+- other threads: Another thread of the router puts work into the queue and rings through an eventfd.
+- ready work: One wake-up can bring many events. Each one becomes work for the queues.
+
+Source: [nxt_epoll_engine.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_epoll_engine.c), [nxt_conn_accept.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_conn_accept.c), [nxt_event_engine.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_event_engine.c)
+
+## Inside: timers
+
+- changes: New, moved and cancelled timers are collected here and go into the tree together, before the thread sleeps.
+- timer tree: A red-black tree, ordered by time. The nearest timer is always at the edge.
+- nearest timer: It tells epoll how long the thread may sleep. With no timers, there is no limit.
+- clock: One look at the clock after each wake-up serves all timers of the thread.
+- time is up: Expired timers leave the tree and become work in the queues.
+
+Source: [nxt_timer.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.c), [nxt_timer.h](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.h)
+
+## Inside: controller
+
+- who may enter: On a Unix socket the controller asks the kernel who is calling. It lets in root, the user FreeUnit runs as, and the user or group that you named at the start. ([documentation](https://docs.freeunit.org/howto/security/#secure-socket-and-state))
+- one at a time: Changes go one after another. While one is being applied or written to disk, the next one waits here.
+- JSON: Reads the text. If it is broken, the answer names the line and the column.
+- changed copy: You can send only a part. The controller copies the whole configuration and changes that part in the copy.
+- check: The whole new configuration is checked, not only the changed part. An error names the exact place and can suggest what you meant.
+- router: It builds the new configuration next to the old one. If it cannot, the old one stays at work.
+- current configuration: The copy that is in force now. GET is answered from here, and the router is not disturbed.
+- to disk: main writes the configuration through a short-lived child process and reports back.
+- answer: 200 comes only after the configuration is on disk.
+- status and restart: For counters, or to restart one application, the controller asks the router. Come closer to see what can be measured. ([documentation](https://docs.freeunit.org/statusapi/))
+- certificates and scripts: TLS certificates and JavaScript modules are kept apart from the configuration. It refers to them by name. Come closer to see how a certificate is replaced. ([documentation](https://docs.freeunit.org/certificates/))
+
+Source: [nxt_controller.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_controller.c), [nxt_conf_validation.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_conf_validation.c)
+
+## Inside: files
+
+- folders: Your files as they lie on disk. If the address ends with a slash, the router looks for index.html or the name you set in "index". ([documentation](https://docs.freeunit.org/configuration/#configuration-static))
+- opening: On Linux the kernel can keep the opening inside one folder, and refuse symbolic links and other mount points if you ask for that.
+- size and time: From the size and the time of the last change the router makes the ETag and Last-Modified headers.
+- file type: Found by the extension in a table. You can add your own types to it. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- has it changed?: If the browser already has this version, the answer is 304 with no body, and the file is not read.
+- a part of the file: A client can ask for a range of bytes, for example to go on with a download. The answer is 206.
+- compressed copy: If you turned compression on and the client accepts it, the whole file is compressed into a temporary file first. ([documentation](https://docs.freeunit.org/configuration/#configuration-compression))
+- two buffers: The file goes through memory in pieces of 128 KB, two at a time. A big file never lies in memory as a whole.
+- to the client: The next pieces are read only after the client has taken the earlier ones.
+
+Source: [nxt_http_static.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_static.c), [nxt_http_compression.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_compression.c)
+
+## Inside: libunit
+
+- waiting for work: nxt_unit_run: the worker looks into the shared queue, and sleeps when it is empty. The function returns when FreeUnit says to quit.
+- request: The method, the address and the headers are read in place, in shared memory.
+- handlers: Functions that the module gives to libunit. Only one is required, the one for a request. Others are for a body in parts, WebSocket, a closed connection and quitting.
+- body in parts: The application reads as much as it wants, or line by line.
+- response: Status, headers and body are written straight into shared memory. If there is no free space, libunit waits until the router frees some.
+- WebSocket: After the switch to WebSocket, messages go both ways through the same memory.
+- threads: Each thread of an application gets its own context, and all of them take requests from one queue. Python, Java, Perl and Ruby can use this.
+- a loop of its own: asyncio in Python and Node.js already have an event loop. libunit gives them its socket, and they call it when something arrives.
+
+Source: [nxt_unit.h](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.h), [nxt_unit.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.c)
+
+## Inside: language module
+
+- libunit: Gives each module the request and takes the response back.
+- PHP: The module is a PHP SAPI: PHP itself runs inside the worker, and OPcache stays in memory between requests. ([documentation](https://docs.freeunit.org/configuration/#configuration-php))
+- Python: Speaks WSGI and ASGI. It finds out by itself which of them your application needs, or you say it in "protocol". ([documentation](https://docs.freeunit.org/configuration/#configuration-python))
+- Ruby: Speaks Rack. Hooks can run your code when a worker starts and stops. ([documentation](https://docs.freeunit.org/configuration/#configuration-ruby))
+- Perl: Speaks PSGI, including delayed and streaming responses. ([documentation](https://docs.freeunit.org/configuration/#configuration-perl))
+- Java: A Servlet container of its own: the module starts a JVM in the worker and loads a .war. ([documentation](https://docs.freeunit.org/configuration/#configuration-java))
+- Wasm component: Wasmtime with the wasi:http interface. The recommended way for WebAssembly. ([documentation](https://docs.freeunit.org/webassembly/))
+- older Wasm module: The older Wasm interface with libunit-wasm. The documentation calls it deprecated. ([documentation](https://docs.freeunit.org/configuration/#configuration-wasm))
+- Go: no module: A Go application is a program of its own. It carries libunit inside through the unit.nginx.org/go package. ([documentation](https://docs.freeunit.org/configuration/#configuration-go))
+- Node.js: no module: Node.js runs as a program of its own too. The unit-http package connects it to libunit. ([documentation](https://docs.freeunit.org/configuration/#configuration-nodejs))
+
+Source: [python](https://github.com/freeunitorg/freeunit/tree/master/src/python), [perl](https://github.com/freeunitorg/freeunit/tree/master/src/perl), [ruby](https://github.com/freeunitorg/freeunit/tree/master/src/ruby), [java](https://github.com/freeunitorg/freeunit/tree/master/src/java), [nxt_php_sapi.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_php_sapi.c), [lib.rs](https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs)
+
+## Inside: your code
+
+- common settings: The same for every language: the user, the working directory, environment variables, the number of processes and limits. ([documentation](https://docs.freeunit.org/configuration/#process-management))
+- PHP: Your .php files stay as they are. "root" is the folder, "script" sends every request to one file, as frameworks like it. ([documentation](https://docs.freeunit.org/configuration/#configuration-php))
+- Python: You name a module and the object in it that answers, "application" by default. A virtual environment goes into "home". ([documentation](https://docs.freeunit.org/configuration/#configuration-python))
+- Ruby: "script" points to your config.ru, as with any Rack server. ([documentation](https://docs.freeunit.org/configuration/#configuration-ruby))
+- Perl: "script" points to a .psgi file. ([documentation](https://docs.freeunit.org/configuration/#configuration-perl))
+- Java: "webapp" points to a .war, packed or unpacked. JVM options go into "options". ([documentation](https://docs.freeunit.org/configuration/#configuration-java))
+- Wasm component: One .wasm file in "component". Turn on the Wasm layer to look inside it. ([documentation](https://docs.freeunit.org/webassembly/))
+- Go: Replace http.ListenAndServe with unit.ListenAndServe and build again. Your handlers do not change. ([documentation](https://docs.freeunit.org/configuration/#configuration-go))
+- Node.js: With the loader from unit-http the code stays as it is: "http" is replaced while the program starts. ([documentation](https://docs.freeunit.org/configuration/#configuration-nodejs-loader))
+
+Source: [#applications](https://docs.freeunit.org/configuration/#applications), [](https://docs.freeunit.org/howto/samples/), [test](https://github.com/freeunitorg/freeunit/tree/master/test)
+
+## Inside: connection
+
+- listening port: Connections arrive here. TLS is turned on for each listener on its own. ([documentation](https://docs.freeunit.org/configuration/#configuration-listeners-ssl))
+- first byte: One byte tells TLS from plain HTTP. Plain HTTP sent to a TLS port gets the answer 400.
+- handshake: Client and server agree on a version and on keys. The router thread does it in pieces and serves other connections in between.
+- which site?: The client names the site. An exact name wins, then one like *.example.com, then the first certificate of the list. ([documentation](https://docs.freeunit.org/configuration/#configuration-listeners-ssl))
+- ready certificates: Each certificate of the listener is prepared when the configuration is applied, not when a client comes. ([documentation](https://docs.freeunit.org/certificates/))
+- a known client: A session cache or a ticket saves a part of the next handshake. Both are off until you turn them on. ([documentation](https://docs.freeunit.org/configuration/#configuration-listeners-ssl-sessions))
+- TLS settings: Versions and ciphers, set in "conf_commands". Without them the defaults of OpenSSL on this system apply. ([documentation](https://docs.freeunit.org/configuration/#configuration-listeners-ssl))
+- OpenSSL: Linked into the server. It opens what comes in and seals what goes out, in the memory of the router.
+- plain HTTP: From here on the router sees plain HTTP and remembers that it came through TLS.
+
+Source: [nxt_openssl.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_openssl.c), [nxt_h1proto.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_h1proto.c)
+
+## Inside: certificates and scripts
+
+- renewal: FreeUnit does not ask for certificates itself. An ACME client such as certbot or lego gets a new one and uploads it under the same name. ([documentation](https://docs.freeunit.org/certificates/#configuration-ssl-acme))
+- certificate bundle: One PEM file with the certificate, its chain and the private key, up to 1 MiB. ([documentation](https://docs.freeunit.org/certificates/))
+- does it fit?: The controller makes sure that the key belongs to the certificate. A wrong bundle changes nothing, and the same one again causes no work.
+- main writes: The controller has no rights to this folder. It hands the bundle to main. A child process writes a temporary file and then renames it, so a half-written one never appears.
+- certificates on disk: A folder in the state directory, for main only. The certificates survive a restart.
+- an open file: The router asks main for a bundle by name. It gets one open file, not the folder. main answers only the router.
+- new connections: They get the new certificate at once. Neither FreeUnit nor the applications restart. ([documentation](https://docs.freeunit.org/certificates/#configuration-ssl-replace))
+- old connections: They finish with the certificate they started with.
+- what GET shows: The type of the key, the fingerprint, the chain and the dates. The private key is never shown. ([documentation](https://docs.freeunit.org/certificates/))
+
+Source: [nxt_cert.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_cert.c), [nxt_controller.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_controller.c), [nxt_main_process.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c)
+
+## Inside: main
+
+- main: Usually started as root. It is small and reads no traffic, so there is little here to attack. ([documentation](https://docs.freeunit.org/howto/security/#security-apps))
+- giving up rights: Every new process passes through here: it changes its group and user, blocks new privileges and drops all capabilities. Only then does its own code start.
+- module search: Discovery, the first process to start. It opens every language module in a separate child, reads its version, tells main and quits. A broken module cannot hurt the server.
+- controller: An ordinary user. It checks the configuration but cannot write it to disk itself.
+- router: An ordinary user. It talks to the whole world, so it has no rights of its own and gets open files and sockets from main.
+- applications: Each application can have its own user and group, so one cannot read the files of another. ([documentation](https://docs.freeunit.org/configuration/#configuration-applications))
+- who is asking?: The kernel says which process sent a message, so the sender cannot lie. Only the router may ask for ports and certificates, and only the controller may store the configuration.
+- open ports: main opens port 80 or 443 and hands the ready socket to the router. ([documentation](https://docs.freeunit.org/configuration/#configuration-listeners))
+- saved state: The configuration, certificates and scripts. A child of main writes a temporary file and renames it. ([documentation](https://docs.freeunit.org/howto/security/#security-socket-state))
+
+Source: [nxt_main_process.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c), [nxt_process.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_process.c), [nxt_capability.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_capability.c)
+
+## Inside: surroundings
+
+- isolation: An object in the settings of the application. Everything in it is off until you turn it on. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-isolation))
+- application: The prototype sets this up once, and every worker it forks lives behind the same walls.
+- namespaces: Six walls, each turned on by itself: processes, network, mounts, users, host name and cgroups. The application sees only its own. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-isolation))
+- another root: With the namespace of users, "uidmap" and "gidmap" say who is who. root inside can be an ordinary user outside. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-isolation))
+- its own root directory: "rootfs": for the application this folder is the whole disk. ([documentation](https://docs.freeunit.org/configuration/#conf-rootfs))
+- what is mounted: Files of the language, /proc and /tmp are added to the new root for you. Each can be turned off in "automount". ([documentation](https://docs.freeunit.org/configuration/#conf-rootfs))
+- cgroup: Puts the processes of the application into a group of the kernel, where you can limit memory and CPU. ([documentation](https://docs.freeunit.org/configuration/#conf-app-cgroup))
+- no new privileges: This one is always on, unless "new_privs" says otherwise. Even a setuid program started by the application gains nothing.
+- Docker: The default settings of Docker block most of this. The container needs extra permissions, and the documentation lists them. ([documentation](https://docs.freeunit.org/howto/security/#security-isolation-docker))
+
+Source: [nxt_isolation.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_isolation.c), [nxt_fs_mount.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_fs_mount.c), [nxt_cgroup.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_cgroup.c)
+
+## Inside: status and restart
+
+- your monitoring: Any program that can read JSON over HTTP from the control socket. ([documentation](https://docs.freeunit.org/controlapi/))
+- unitctl: A command line tool that talks to the same Control API: status, list of applications, restart, edit. It is a technical preview. ([documentation](https://docs.freeunit.org/unitctl/))
+- GET /status: One request returns all counters. You can also ask for one part, for example /status/requests. ([documentation](https://docs.freeunit.org/statusapi/))
+- adding up: Each thread of the router counts for itself. When you ask, the router adds the numbers up.
+- connections: Accepted, active, idle and closed. ([documentation](https://docs.freeunit.org/statusapi/))
+- requests: How many requests there were since the start. ([documentation](https://docs.freeunit.org/statusapi/))
+- applications: For each one: how many processes are running, starting and idle, and how many requests are being handled now. ([documentation](https://docs.freeunit.org/statusapi/))
+- language modules: Which languages are installed, their versions and files. ([documentation](https://docs.freeunit.org/statusapi/))
+- traces: If FreeUnit is built with OpenTelemetry, the router sends traces to your collector. The status shows how many were sent and how many failed. ([documentation](https://docs.freeunit.org/configuration/#settings))
+
+Source: [nxt_status.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_status.c), [nxt_router.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c), [unitctl](https://github.com/freeunitorg/freeunit/blob/master/tools/unitctl)
+
+## Inside: logs
+
+- all processes: main, the controller, the router and the applications write into one common log.
+- output of the code: What your code writes to stderr also gets into the log. "stderr" and "stdout" in the settings of the application send it to other files. ([documentation](https://docs.freeunit.org/configuration/#configuration-applications))
+- main log: unit.log. The first place to look when an application does not start. ([documentation](https://docs.freeunit.org/troubleshooting/#troubleshooting-log))
+- levels: From alert to info. alert means that something is broken. ([documentation](https://docs.freeunit.org/troubleshooting/#troubleshooting-log))
+- debug log: Every step of the server. It needs a debug build, unitd-debug, and grows fast. ([documentation](https://docs.freeunit.org/troubleshooting/#troubleshooting-dbg-log))
+- why this route?: "log_route" writes which step of the routes a request chose. Useful when a request goes to the wrong place. ([documentation](https://docs.freeunit.org/troubleshooting/#troubleshooting-router-log))
+- access log: One line for each request. Off until you turn it on. main opens the file and the router writes to it. ([documentation](https://docs.freeunit.org/configuration/#configuration-access-log))
+- your own format: Choose the fields, write JSON, or log only some requests with "if". ([documentation](https://docs.freeunit.org/configuration/#custom-log-format))
+- log rotation: The signal USR1 makes the server open its log files again, so logrotate can move the old ones away. ([documentation](https://docs.freeunit.org/howto/security/#security-logs))
+- memory snapshot: A core dump shows where a process crashed. Attach it when you report a crash, but keep in mind that it holds data from memory. ([documentation](https://docs.freeunit.org/troubleshooting/#troubleshooting-core-dumps))
+
+Source: [nxt_log.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_log.c), [nxt_router_access_log.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router_access_log.c), [nxt_main_process.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c)
+
+## Inside: HTTP parser
+
+- bytes of the client: They come as fast or as slowly as the client sends them.
+- headers: The method, the address and the headers. They are read into a small buffer of the connection.
+- body: A small body stays in memory, a large one goes to a temporary file. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- 30 seconds: "header_read_timeout" and "body_read_timeout". A client that keeps silent longer gets 408. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- 8 MB: "max_body_size". A larger body gets 413. Raise it if people upload files. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- lowest speed: "body_min_rate" ends a request that comes too slowly on purpose. Off by default, since 1.37.0. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- complete request: Only now does it go to the routes. A slow client never holds a worker.
+
+Source: [nxt_h1proto.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_h1proto.c), [nxt_http_parse.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_parse.c)
+
+## Inside: response
+
+- response: From an application, a file or another server.
+- your headers: "response_headers" adds, changes or removes headers. The value can depend on the request. ([documentation](https://docs.freeunit.org/configuration/#configuration-response-headers))
+- compression: gzip, deflate, zstd or brotli, whichever the client accepts and the build has. Set in "compression". ([documentation](https://docs.freeunit.org/configuration/#configuration-compression))
+- sending: In pieces, as fast as the client can take them. The router keeps the rest, and the worker is already free.
+- a slow reader: "send_timeout", 30 seconds: how long a client may take nothing. "send_min_rate" sets the lowest speed. ([documentation](https://docs.freeunit.org/configuration/#settings))
+- the connection stays: The next request can use the same connection. After 30 idle seconds, "idle_timeout", it is closed. ([documentation](https://docs.freeunit.org/configuration/#settings))
+
+Source: [nxt_http_request.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_request.c), [nxt_http_compression.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_compression.c), [nxt_http_set_headers.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_set_headers.c)
+
+## Inside: need more workers?
+
+- waiting requests: They wait in the queue of the application until a worker is free.
+- spare workers: "spare": how many idle workers to keep ready. 1 means that the first request after silence does not wait for a start. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs))
+- upper limit: "max": never more processes than this. The default is 1, so a busy site needs a larger number. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs))
+- start of a worker: The prototype forks. "start_timeout" says how long to wait until the worker is ready. By default there is no limit. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts))
+- extra ones leave: "idle_timeout": after this time a worker above "spare" is stopped. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs))
+- a fresh one instead: "requests": after so many requests the worker is replaced. This helps when the code leaks memory. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts))
+- shared memory limit: "shm": how much shared memory one worker may use, 100 MiB by default. ([documentation](https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts))
+
+Source: [nxt_router.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c)
+
+## Inside: proxy
+
+- request: The route said "proxy" or named a group of servers. ([documentation](https://docs.freeunit.org/configuration/#configuration-proxy))
+- group of servers: "upstreams". They take turns, one after another. ([documentation](https://docs.freeunit.org/configuration/#configuration-upstreams))
+- weights: A server with weight 2 gets twice as many requests as one with weight 1. Weight 0 gets none. ([documentation](https://docs.freeunit.org/configuration/#configuration-upstreams))
+- server, weight 2: Gets two requests out of three in this example. ([documentation](https://docs.freeunit.org/configuration/#configuration-upstreams))
+- server, weight 1: Gets one request out of three. ([documentation](https://docs.freeunit.org/configuration/#configuration-upstreams))
+- no answer: If the server refuses, the client gets 502. If it keeps silent too long, 504.
+
+Source: [nxt_http_proxy.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_proxy.c), [nxt_upstream_round_robin.c](https://github.com/freeunitorg/freeunit/blob/master/src/nxt_upstream_round_robin.c)
+
+## Scenario: Request
+
+1. A client has come. The router accepts the connection and parses the headers.
+2. The request is put into shared memory. Only a short message about it goes into the queue.
+3. A free worker picks it up and computes.
+4. The response comes back through the same memory.
+5. The router answers. The client and the application never saw each other.
+6. For a file, the router goes itself. The workers stay asleep.
+7. Or the request goes on, to another server.
+
+## Scenario: A TLS connection
+
+1. A client comes to a port with TLS. The first byte tells the router that this is not plain HTTP.
+2. The client names the site, and the router shows the certificate for it.
+3. The keys are agreed. From now on everything between the client and the router is encrypted.
+4. Encryption ends in the router. The workers get an ordinary request through shared memory.
+5. The response is encrypted in the router on its way out.
+
+## Scenario: Signals and shared memory
+
+1. Shared memory is a bridge: the router and the worker see the same pages.
+2. The request crosses it in blocks of 16 KB. Nobody sends them through a socket.
+3. A sleeping worker does not see the memory change, so it gets a short bell. If the queue is already busy, no bell is needed.
+4. The response comes back over the same bridge, and now the bell rings at the router.
+5. The bridge can be full. The worker tells the router and waits. When blocks are free again, the router rings back.
+6. A signal is something else: it comes from the kernel. A worker dies, and its parent, the prototype, gets SIGCHLD.
+7. You stop FreeUnit: SIGTERM comes to main. It tells the others to quit with messages, not with signals.
+
+## Scenario: Waiting and timers
+
+1. The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.
+2. Clients, other servers and workers all wake it at the same place.
+3. It wakes up, does all the ready work and goes back to sleep.
+4. But nobody may be silent for ever. For every wait the router sets a timer.
+5. The nearest timer tells epoll how long to sleep.
+6. A client began a request and went silent. After 30 seconds by default the timer fires, and the client gets 408.
+7. There are more idle workers than "spare" asks for. After 15 seconds by default the timer fires, and the extra one goes.
+
+## Scenario: The server starts
+
+1. At first there is only main. It has the rights to do everything and does very little.
+2. It starts a scout that finds the installed languages and quits.
+3. Then the controller and the router appear. Both give up their rights at once.
+4. The saved configuration comes back from disk, and the router gets its ports from main.
+5. The prototype loads the application, forks the workers, and the server is ready.
+
+## Scenario: New configuration
+
+1. New configuration arrives through the Control API.
+2. The controller checks all of it. A mistake here hurts nobody.
+3. The checked configuration goes to the router.
+4. A new map of routes forms next to the old one. The old one lives on with its connections.
+5. New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.
+6. Later the last old connection goes, and the old map goes with it.
+
+## Scenario: A new certificate
+
+1. The old certificate is about to run out. A renewal script uploads a new one under the same name.
+2. The controller checks that the key fits.
+3. main writes it to disk. No other process has the right to do that.
+4. The router prepares the new certificate next to the old one.
+5. New clients get the new one, and old connections finish with the old one. There was no restart.
+
+## Scenario: How are you?
+
+1. Your monitoring asks the Control API for the status.
+2. The controller asks the router, because only the router sees the traffic.
+3. The router adds up connections, requests and the workers of every application.
+4. At the same time it writes a line for each request to the access log, if you turned it on.
+
+## Scenario: Worker crash
+
+1. Both workers are busy.
+2. One crashes. The rest stands: processes do not share their own memory.
+3. The prototype notices the loss, and the router drops the worker from its links.
+4. If a replacement is needed, the prototype splits off a new copy.
+5. The links are the same, but the element is a different one.
+
+## Scenario: Traffic surge
+
+1. There are more requests than hands.
+2. If the application may grow, the router asks for more workers.
+3. All of them drain the queue at once.
+4. The surge is over. The extra workers fall idle and disappear.
+
+## Scenario: The core splits
+
+1. Today a lot is fused into the router.
+2. The plan: move TLS into a separate module.
+3. Other candidates: compression, regex, access log, telemetry.
+4. The router stays a pure junction. This is an idea; the code is not like this yet.
+
+## Scenario: Silence
+
+1. No requests. All clouds are in place, and the links are barely visible.
+
+---
+
+# The first spell
+
+> For newcomers: make a seal of your own, sign a letter and cast the first spell with a small practice model.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: School of spells.
+
+- Page for people: https://freeunit.andypost.dev/town/first-spell/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Reading room
+
+> Changes that wait for a reader. Read the text of one change and tell its author what is clear and what is not.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Reading room.
+
+- Page for people: https://freeunit.andypost.dev/town/reading-room/
+- Languages: en, ru, es, de, fr, uk
+- Data of the page: https://freeunit.andypost.dev/town/reading-room/data/prs.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Prompt workshop
+
+> Choose a task and a model and get a prompt that suits it. Copy it, or try it with your own OpenRouter account.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Prompt workshop.
+
+- Page for people: https://freeunit.andypost.dev/town/prompt-workshop/
+- Languages: en, ru, es, de, fr, uk
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
