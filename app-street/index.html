@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Street of applications</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>{ let w; try { w = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+const all = ['en', 'ru', 'es', 'de', 'fr', 'uk']; if (!all.includes(w)) w = navigator.languages.map(l => l.slice(0, 2).toLowerCase()).find(l => all.includes(l)) || 'en';
+if (w !== 'en') { const h = document.head, s = document.createElement('style'), show = () => { s.remove(); o.disconnect(); }, o = new MutationObserver(show);
+s.textContent = 'body{visibility:hidden}'; h.append(s); o.observe(document.documentElement, {attributeFilter: ['lang']}); setTimeout(show, 2500);
+for (const n of ['index', w]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'lang/' + n + '.json'; h.append(l); } } }</script><script>'use strict';
+/* The switches of the town, in one place and with one rule: ?NAME switches on, ?NAME=off switches off, and the browser keeps the choice until the next one.
+   A new switch is one line in ALL. The build puts this file into the head of every page, so a page may ask at once: Flags.flat, Flags.trying('mill'). */
+const Flags = (() => {
+  const ALL = {
+    flat: {off: '3d'},     /* a still picture in place of 3D; ?3d is the old word for ?flat=off */
+    try: {list: true}      /* parts on trial, by name: ?try=mill,toolshed or ?try=all; nobody else sees them */
+  };
+  const KEY = name => 'fu-' + name, words = s => [...new Set(String(s || '').toLowerCase().split(/[\s,]+/).filter(w => /^[a-z0-9][a-z0-9-]{0,39}$/.test(w) && w !== 'off'))];
+  const clean = (name, v) => ALL[name].list ? words(v).join(',') : v && v !== 'off' ? '1' : '';
+  /* What an address and the memory of the browser say together. Pure: search is the part from "?", kept is {name: text}. The answer is what to keep from now on. */
+  function read(search, kept = {}) {
+    const q = new URLSearchParams(search), out = {};
+    for (const [name, {off, list}] of Object.entries(ALL)) out[name] = clean(name, q.has(name) ? q.get(name) || (list ? '' : '1') : off && q.has(off) ? '' : kept[name]);
+    return out;
+  }
+  const store = f => { try { return f(localStorage); } catch (e) { return undefined; /* no storage: the address alone decides */ } };
+  let now = {}; const use = v => { now = v; for (const name in ALL) store(s => s.setItem(KEY(name), v[name])); };
+  if (typeof location !== 'undefined') use(read(location.search, Object.fromEntries(Object.keys(ALL).map(name => [name, store(s => s.getItem(KEY(name)))]))));
+  const names = v => words(v), has = (v, id) => names(v).some(w => w === id || w === 'all');
+  return {ALL, read, has, get flat() { return !!now.flat; }, trying: id => has(now.try, id),
+    /* a button of a page: keep the choice and open the same page without the switch in its address */
+    set(name, v) { use({...now, [name]: clean(name, v)}); const u = new URL(location.href); for (const n of [name, ALL[name].off]) if (n) u.searchParams.delete(n); if (!store(s => (s.getItem(KEY(name)), true))) u.searchParams.set(name, v || 'off'); history.replaceState(null, '', u); location.reload(); }};
+})();
+if (typeof module !== 'undefined') module.exports = Flags; else window.FLAT = Flags.flat;
+</script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('app-street')) localStorage.setItem(k, JSON.stringify([...l, 'app-street'])); } catch (e) { /* no storage */ }</script>
+<meta name="description" content="Street of applications (Улица приложений): a house for every framework and language that FreeUnit runs. Knock at an address, guess who answers, and see which rule of the configuration decided. The answers come from a real server. In six languages.">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--ink:#f4efe2;--soft:#a9c5bd;--panel:#0e2b2a;--panel2:#17403c;--line:#2f5f58;--gold:#ffc861;--gold-ink:#2a1a02;--ember:#ff9a7a;--teal:#3fe0bd;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:16px/1.5 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--panel);overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 48px}
+#art{display:block;width:100%;height:auto;aspect-ratio:760/150;max-height:150px;border-bottom:2px solid var(--line);background:#06201f}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px}
+h1{font:700 26px/1.1 Unbounded,"Golos Text",sans-serif;margin:0}
+h2{font:500 19px/1.3 Unbounded,"Golos Text",sans-serif;margin:22px 0 8px;overflow-wrap:anywhere}
+h3{font:500 16px/1.3 Unbounded,"Golos Text",sans-serif;margin:20px 0 6px}
+h4{font:600 16px/1.3 "Golos Text",sans-serif;margin:16px 0 4px}
+h2:focus,fieldset:focus,.text [tabindex="-1"]:focus{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
+p{margin:0}p+p{margin-top:8px}
+a{color:var(--gold)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+select,.btn,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px;font-weight:500}
+textarea{display:block;font-weight:400;line-height:1.45;resize:vertical}
+#lang{width:auto;min-height:44px;flex:none}
+.btn{display:block;margin-top:8px;text-align:center}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);border-color:var(--teal);background:var(--panel)}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.btn.plain{width:auto;border-color:transparent;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;padding-left:0;text-align:left}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.small{font-size:14px;color:var(--soft)}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);border-left:6px solid var(--gold);font-size:15px}
+details{margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';color:var(--gold)}[open]>summary::before{content:'▾'}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pick{flex:1 1 150px;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);font-weight:500;text-align:left}
+.pick small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.pick[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.pick:disabled{opacity:.55;cursor:default}
+#money .pick{flex:0 1 90px;text-align:center}
+label{display:block;font-weight:600;margin:14px 0 4px}
+#own{height:150px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#street{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#street button{flex:0 1 132px;padding:8px;border:2px solid var(--line);border-radius:14px;background:#06201f;font-weight:600}
+#street button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+#street canvas{display:block;width:100%;height:96px;object-fit:contain;margin-bottom:4px}
+.pick{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;overflow-wrap:anywhere}
+#who .pick{font-family:inherit;font-size:16px}
+#doors .pick.done::after{content:' ✓';color:var(--teal)}
+#verdict{font-weight:600;margin-top:12px}#verdict.right{color:var(--teal)}#verdict.wrong{color:var(--ember)}
+#way,#steps,#times{margin:8px 0 0;padding-left:24px}#way li,#steps li,#times li{margin-top:8px}
+#facts{margin:0;padding-left:20px}#facts li{margin-top:8px}
+.scene{display:block;width:100%;height:auto;max-width:620px;margin:10px auto 0;border:2px solid var(--line);border-radius:14px;background:#06201f;font-family:inherit}
+#steps li{padding:2px 8px;border-left:4px solid transparent;border-radius:6px}#steps li.now{border-color:var(--gold);background:var(--panel2)}
+#one~.picks{margin-top:8px}.pick.go{font-family:inherit;font-size:16px;text-align:center}
+code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:12px;border-radius:12px;background:#06201f;white-space:pre-wrap}
+@media(max-width:760px){h1{font-size:20px}h2{font-size:17px}.wrap{padding:0 14px 40px}.pick{flex-basis:130px}#street button{flex-basis:104px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="head"><h1>Street of applications</h1><select id="lang" aria-label="Language" hidden></select></div>
+    <p>Behind the router stand the houses where your code lives. Choose a house, knock at an address and guess who will answer.</p>
+  </header>
+  <main>
+    <div id="street" role="group" aria-label="Houses"></div>
+    <section aria-labelledby="name">
+      <h2 id="name" tabindex="-1" data-raw></h2><p id="does" data-raw></p>
+      <h3 id="knock">Knock at an address</h3>
+      <div class="picks" id="doors" role="group" aria-labelledby="knock" data-raw></div>
+      <div id="ask" hidden><h3 id="guess">Who will answer?</h3><div class="picks" id="who" role="group" aria-labelledby="guess" data-raw></div></div>
+      <div id="answer" hidden><p id="verdict" role="status" data-raw></p><ol id="way" data-raw></ol><p class="note" id="says" data-raw></p></div>
+      <h3>What happens inside</h3>
+      <svg class="scene" id="one" viewBox="0 0 360 156" aria-hidden="true"></svg>
+      <div class="picks"><button type="button" class="pick go" id="play1">Send a letter</button><button type="button" class="pick go" id="next">Next step</button></div>
+      <ol id="steps" data-raw></ol>
+      <h3 id="many">Eight letters at once</h3>
+      <p>Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server, shown ten times slower. A dashed frame is one process that its letters share.</p>
+      <div class="picks" id="ways" role="group" aria-labelledby="many" data-raw></div>
+      <svg class="scene" id="crowd" viewBox="0 0 360 156" aria-hidden="true"></svg>
+      <button type="button" class="btn" id="play8">Send eight letters</button>
+      <p class="note" id="crowdsays" data-raw></p><ul id="times" data-raw></ul>
+      <h3>Good to know</h3><ul id="facts" data-raw></ul>
+      <details><summary>The configuration of this house</summary><pre id="config" data-raw></pre></details>
+      <p class="small" style="margin-top:14px">The answers were recorded from a real FreeUnit server with a real application.</p>
+    </section>
+    <p id="error" role="alert" data-raw></p>
+  </main>
+</div>
+<script src="../shared/i18n.js"></script><script>I18N.start('Street of applications');</script>
+<script src="../shared/engine.js"></script>
+<script src="../shared/figure.js"></script>
+<script src="scene.js"></script>
+<script src="page.js"></script>
+<script src="../shared/city.js"></script>
+<script src="../words.js"></script></body>
+</html>

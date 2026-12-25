@@ -1,0 +1,335 @@
+{
+ "format": "fu-house/1",
+ "id": "amphp",
+ "version": 1,
+ "kind": "php",
+ "name": "AMPHP",
+ "does": "PHP that can wait for many things at once. It is a server of its own next door, and FreeUnit stands in front of it as a proxy.",
+ "figure": {
+  "tall": 4,
+  "parts": [
+   [
+    "box",
+    [
+     3.4,
+     2.2,
+     2.6
+    ],
+    "#7b4bb3",
+    [
+     0,
+     1.1,
+     0
+    ]
+   ],
+   [
+    "cone",
+    [
+     2.7,
+     1.3,
+     4
+    ],
+    "#452a6b",
+    [
+     0,
+     2.85,
+     0
+    ],
+    {
+     "ry": 0.785
+    }
+   ],
+   [
+    "box",
+    [
+     0.8,
+     1.3,
+     0.1
+    ],
+    "#5a3a1e",
+    [
+     0,
+     0.65,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     -1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "torus",
+    [
+     0.55,
+     0.13
+    ],
+    "#3fe0bd",
+    [
+     0,
+     3.4,
+     0.3
+    ]
+   ]
+  ]
+ },
+ "beside": {
+  "run": [
+   "php",
+   "server.php"
+  ],
+  "in": "/www/amphp"
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "action": {
+     "share": "/www/amphp/static$uri",
+     "fallback": {
+      "proxy": "http://127.0.0.1:8200"
+     }
+    }
+   }
+  ]
+ },
+ "disk": [
+  "/www/amphp/static/logo.svg",
+  "/www/amphp/server.php"
+ ],
+ "doors": [
+  {
+   "ask": "/",
+   "says": "No such file, so the router passes the letter on to the server next door and brings its answer back.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Hello from AMPHP"
+   }
+  },
+  {
+   "ask": "/logo.svg",
+   "says": "The router gives out the file. The server next door is not asked.",
+   "got": {
+    "status": 200,
+    "type": "image/svg+xml"
+   }
+  },
+  {
+   "ask": "/count",
+   "says": "A surprise for PHP: the counter stays in memory, because this program never ends between two guests.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Visitor 1"
+   }
+  },
+  {
+   "ask": "/server.php",
+   "says": "This PHP file lies beside the folder static/. The router passes the letter on, and AMPHP does not know this page.",
+   "got": {
+    "status": 404,
+    "type": "text/html",
+    "title": "Not found"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "text": "FreeUnit neither starts nor watches this server; that is the job of systemd or a container. While it is down, guests get the answer 502.",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-proxy"
+  },
+  {
+   "text": "It cannot be started as an application of the type “external”: AMPHP never reports to FreeUnit that it is ready. We tried it."
+  },
+  {
+   "text": "Amp also helps inside ordinary PHP: three waits of 0.1 s in one letter took 105 ms together and 300 ms one after another."
+  }
+ ],
+ "scene": {
+  "kind": "app",
+  "entry": [
+   {
+    "title": "The router reads the rules",
+    "code": [
+     "src/nxt_http_route.c",
+     "nxt_http_route_handler",
+     1667
+    ],
+    "say": "There is one rule: first look for a file, then ask the server next door."
+   },
+   {
+    "title": "A door in the wall",
+    "say": "The router connects to 127.0.0.1:8200 and passes the letter through, as any proxy does.",
+    "code": [
+     "src/nxt_http_proxy.c",
+     "nxt_http_proxy",
+     104
+    ]
+   }
+  ],
+  "handling": [
+   {
+    "title": "The event loop",
+    "say": "One PHP process watches all connections and notices the new letter."
+   },
+   {
+    "title": "A fiber of its own",
+    "say": "The letter gets a fiber, a light thread that can stop in the middle. While it waits, the loop serves others."
+   }
+  ],
+  "answer": [
+   {
+    "title": "The answer goes back",
+    "say": "The router sends the page to the guest."
+   },
+   {
+    "title": "The light stays on",
+    "say": "Everything the program keeps in variables is still there for the next letter. Good for a cache, dangerous for the secrets of one guest."
+   }
+  ],
+  "crowd": [
+   {
+    "id": "waits",
+    "title": "Waiting the Amp way",
+    "by": "loop",
+    "all": 104,
+    "rows": [
+     [
+      1.6,
+      101.8,
+      0,
+      102.3
+     ],
+     [
+      1.6,
+      102.0,
+      0,
+      102.9
+     ],
+     [
+      1.6,
+      102.1,
+      0,
+      102.9
+     ],
+     [
+      1.6,
+      102.2,
+      0,
+      103.2
+     ],
+     [
+      1.9,
+      102.4,
+      0,
+      103.4
+     ],
+     [
+      1.9,
+      102.5,
+      0,
+      103.3
+     ],
+     [
+      1.9,
+      102.5,
+      0,
+      103.4
+     ],
+     [
+      1.9,
+      102.6,
+      0,
+      103.5
+     ]
+    ],
+    "says": "All eight wait together in one process, just as with ASGI in Python."
+   },
+   {
+    "id": "blocks",
+    "title": "Waiting the old way",
+    "by": "loop",
+    "all": 805,
+    "rows": [
+     [
+      1.4,
+      101.6,
+      0,
+      102.2
+     ],
+     [
+      101.8,
+      202.0,
+      0,
+      202.7
+     ],
+     [
+      202.3,
+      302.4,
+      0,
+      302.9
+     ],
+     [
+      303.2,
+      403.3,
+      0,
+      403.8
+     ],
+     [
+      403.6,
+      503.7,
+      0,
+      504.2
+     ],
+     [
+      503.9,
+      604.1,
+      0,
+      604.7
+     ],
+     [
+      604.3,
+      704.5,
+      0,
+      705.0
+     ],
+     [
+      704.7,
+      804.9,
+      0,
+      805.4
+     ]
+    ],
+    "says": "One ordinary usleep() or a slow database call without Amp, and the whole house stands still: one letter after another."
+   }
+  ]
+ }
+}
