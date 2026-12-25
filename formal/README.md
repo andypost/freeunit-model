@@ -32,6 +32,16 @@ distinct states. With TLC 2.19 (`5a47802`) the two NNCQ runs explored 80 and
 160 distinct states. The other round-trip configurations can take much
 longer.
 
+To run all configurations and compare each result with
+[expected.txt](expected.txt), the mutants that must fail too:
+
+```sh
+python3 formal/check.py --jar "$TLA2TOOLS"
+```
+
+A new configuration needs a line there. CI runs this check and
+`manifest.py`. The configurations marked `slow` run only with `--all`.
+
 ## Application queue
 
 [FreeUnitIPC](tla/FreeUnitIPC.tla) follows the application queue at
