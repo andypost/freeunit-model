@@ -1,16 +1,15 @@
 # Checking FreeUnit IPC with TLA+
 
-The three specifications use finite workloads. TLC explores the states allowed
+The specifications use finite workloads. TLC explores the states allowed
 by the selected configuration. The results depend on the bounds, atomic steps
 and fairness assumptions in that model.
 
 ## C revision
 
-The specifications cite FreeUnit master
-[`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a)
-(2026-12-13). File and line references in the module comments are at that
-commit. FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and
-FreeUnitRequestLife cite `0ae73b76`; see their sections.
+The specifications cite FreeUnit master [`f4c3d9de9`](https://github.com/freeunitorg/freeunit/tree/f4c3d9de9) (2026-12-23),
+except these: FreeUnitPortMark cites [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d5);
+FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
+`0ae73b76`; see their sections.
 
 ## Run the checks
 
@@ -36,7 +35,7 @@ longer.
 ## Application queue
 
 [FreeUnitIPC](tla/FreeUnitIPC.tla) follows the application queue at
-[FreeUnit 944a356d5](https://github.com/freeunitorg/freeunit/blob/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a/src/nxt_app_queue.h).
+[FreeUnit f4c3d9de9](https://github.com/freeunitorg/freeunit/blob/f4c3d9de91e0657464e5ea6eb2fbcd3986386738/src/nxt_app_queue.h).
 It has no tracking word, so the claim and cancel steps that master added in
 `nxt_app_queue_recv_claim()` are left to FreeUnitRoundTrip.
 A single reader gets a notification when the flag changes from zero to one.
@@ -53,7 +52,7 @@ deadlock.
 ## Queue counters
 
 [FreeUnitNNCQ](tla/FreeUnitNNCQ.tla) models the index and cycle arithmetic of
-the NNCQ rings at FreeUnit 944a356d5, at a small scale. It uses four slots.
+the NNCQ rings at FreeUnit f4c3d9de9, at a small scale. It uses four slots.
 
 - `src/nxt_app_nncq.h`: 32-bit indices and 131072 slots give 32768 cycles.
   The code counts them explicitly. The largest cycle must fit the `uint16_t`
@@ -73,7 +72,7 @@ check the stored cycles.
 ## Router to worker and back
 
 [FreeUnitRoundTrip](tla/FreeUnitRoundTrip.tla) follows a request through
-[FreeUnit 944a356d5](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a).
+[FreeUnit f4c3d9de9](https://github.com/freeunitorg/freeunit/tree/f4c3d9de91e0657464e5ea6eb2fbcd3986386738).
 The router puts a request in the application queue. The worker claims it
 and sends an acknowledgement and response to the router engine. The model
 tracks which messages use the shared ring and which use the socket, including
@@ -102,11 +101,11 @@ header lists the remaining assumptions and links each channel to its C types.
 
 [FreeUnitConnWrite](tla/FreeUnitConnWrite.tla) follows one connection write
 in the router: the loop of `nxt_conn_io_write()` and the plain sendbuf of a
-header and a file part. Unlike the other specifications, it cites FreeUnit
-master
-[`e749e9bf`](https://github.com/freeunitorg/freeunit/tree/e749e9bfa02fe486ed329350de3a06114d72291a)
-(2026-12-17), which has
-[freeunit#1095](https://github.com/freeunitorg/freeunit/pull/1095).
+header and a file part. Its line numbers are of
+[`e749e9bf`](https://github.com/freeunitorg/freeunit/tree/e749e9bfa02fe486ed329350de3a06114d72291a),
+the commit of
+[freeunit#1095](https://github.com/freeunitorg/freeunit/pull/1095) on
+master. The cited lines are the same at the pin.
 
 The loop subtracts each sendbuf result from a `size_t` limit of 10 MiB and
 arms the write timer at 0, so the event loop runs before the next pass.

@@ -1,9 +1,8 @@
 # Model manifest
 
-Model tree: `d9f282e84b`
-Model tree: `d9f282e84b`
-C sha: `944a356d5`
-Date: 2026-12-22
+Model tree: `69db05a1cc`
+C sha: `f4c3d9de9`
+Date: 2026-12-25
 
 This table binds each TLA+ property in `formal/tla` to C symbols and lists
 what the model assumes. It is an index. It does not close the gap between
@@ -47,32 +46,32 @@ header names it.
 
 | ID | Env | Property | Invariant | Config | C sha | C symbols | Assumptions | Mutant | Status | Doc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IPC-1 | unknown | Workers dequeue requests in FIFO order, the doorbell count stays bounded, and every enqueued request is taken | `FIFOPreserved`, `DoorbellBounded`, `Liveness` | `FreeUnitIPC.cfg` | `944a356d5` | `nxt_app_queue_send_bound`, `nxt_app_queue_notify_decision`, `nxt_app_queue_notification_received` | 3 workers; 8 slots; 6 requests; no tracking word, so no claim and no cancel; enqueue and dequeue are single atomic steps; no counter wrap; weak fairness on Next | none | open | [README](README.md#application-queue) |
-| NNCQ-1 | unknown | The cycle arithmetic of both NNCQ rings does not collide at the index wrap, and the queue makes progress | `NoCycleCollision`, `QueuedInCycle`, `Progress`, deadlock | `FreeUnitNNCQ.cfg`, `FreeUnitNNCQ_port.cfg` | `944a356d5` | `nxt_app_nncq_enqueue_pos`, `nxt_app_nncq_cycle_t`, `NXT_APP_NNCQ_CYCLES`, `nxt_nncq_cycle_t` | 4 slots; index wraps at 16 or 32 (2^32 in C); cycle type of 8 or 4 values (2^16 in C); one producer and one consumer, each step atomic; the ASSUME states the two static-assert conditions; no fairness | none | open | [README](README.md#queue-counters) |
-| RT-1 | unknown | A request runs at most once, a retracted request never runs, the router answers once, and a slot is in one place | `ExclusiveOwnership`, `RetractedNeverRun`, `AnsweredOnce`, `SlotsExclusive` | `FreeUnitRoundTrip.cfg`, `FreeUnitRoundTrip_cancel.cfg`, `FreeUnitRoundTrip_notimer.cfg` | `944a356d5` | `nxt_app_queue_recv_claim`, `nxt_router_msg_retract`, `nxt_router_app_timeout`, `nxt_router_app_requeue_handler` | NNCQ rings are linearizable FIFOs with no counter wrap; one router engine port; requests interleave as if each had its own router thread; no shared memory segments, fragments, GET_PORT or start-up; no 1000 ms poll timeout; timers expire at any moment; no worker crash in any configuration (MaxCrashes 0); `nxt_app_queue_depth()` is one read | none committed; switch `ClaimBeforeFree` exists, no configuration sets it FALSE | open | [README](README.md#router-to-worker-and-back) |
-| RT-2 | unknown | The router handles the messages of a request in send order, and holds at most one datagram with no marker | `OrderOK`, `OneSuspended` | `FreeUnitRoundTrip_order.cfg`, `FreeUnitRoundTrip.cfg` | `944a356d5` | `nxt_unit_req_send`, `nxt_unit_req_queue_drain`, `nxt_port_queue_read_handler` | as RT-1; plan S,Q,S in the order configuration; 2 workers; 2 requests; 2 slots | none committed; switches `DrainBeforeSocket`, `MarkerFirst` exist, no configuration sets them FALSE | open | [README](README.md#router-to-worker-and-back) |
-| RT-3 | unknown | No lost wake-up and no lost message: no request waits with every worker asleep, no port is stalled, markers and nitems balance | `NoAppStall`, `NoStrandedRequest`, `NoPortStall`, `MarkersBalanced`, `NitemsBalanced`, deadlock | `FreeUnitRoundTrip_notimer.cfg`, `FreeUnitRoundTrip_depth.cfg` | `944a356d5` | `nxt_app_queue_send_bound`, `nxt_app_queue_notify_decision`, `nxt_port_queue_read_handler`, `nxt_router_app_port_close` | as RT-1; acknowledgement timers off in notimer and depth; depth: 1 worker, 3 requests, depth_bound 2 | none committed; switches `ReaderRecheck`, `RearmOnClose` exist, no configuration sets them FALSE | open | [README](README.md#router-to-worker-and-back) |
-| RT-4 | unknown | Every request eventually gets its response | `AllDone` | `FreeUnitRoundTrip_live.cfg` | `944a356d5` | `nxt_router_response_ready_handler`, `nxt_router_req_headers_ack_handler` | as RT-1; 1 worker; 2 requests; no acknowledgement timers; weak fairness per worker, per request, reader and recovery; no symmetry | none | open | [README](README.md#router-to-worker-and-back) |
+| IPC-1 | unknown | Workers dequeue requests in FIFO order, the doorbell count stays bounded, and every enqueued request is taken | `FIFOPreserved`, `DoorbellBounded`, `Liveness` | `FreeUnitIPC.cfg` | `f4c3d9de9` | `nxt_app_queue_send_bound`, `nxt_app_queue_notify_decision`, `nxt_app_queue_notification_received` | 3 workers; 8 slots; 6 requests; no tracking word, so no claim and no cancel; enqueue and dequeue are single atomic steps; no counter wrap; weak fairness on Next | none | open | [README](README.md#application-queue) |
+| NNCQ-1 | unknown | The cycle arithmetic of both NNCQ rings does not collide at the index wrap, and the queue makes progress | `NoCycleCollision`, `QueuedInCycle`, `Progress`, deadlock | `FreeUnitNNCQ.cfg`, `FreeUnitNNCQ_port.cfg` | `f4c3d9de9` | `nxt_app_nncq_enqueue_pos`, `nxt_app_nncq_cycle_t`, `NXT_APP_NNCQ_CYCLES`, `nxt_nncq_cycle_t` | 4 slots; index wraps at 16 or 32 (2^32 in C); cycle type of 8 or 4 values (2^16 in C); one producer and one consumer, each step atomic; the ASSUME states the two static-assert conditions; no fairness | none | open | [README](README.md#queue-counters) |
+| RT-1 | unknown | A request runs at most once, a retracted request never runs, the router answers once, and a slot is in one place | `ExclusiveOwnership`, `RetractedNeverRun`, `AnsweredOnce`, `SlotsExclusive` | `FreeUnitRoundTrip.cfg`, `FreeUnitRoundTrip_cancel.cfg`, `FreeUnitRoundTrip_notimer.cfg` | `f4c3d9de9` | `nxt_app_queue_recv_claim`, `nxt_router_msg_retract`, `nxt_router_app_timeout`, `nxt_router_app_requeue_handler` | NNCQ rings are linearizable FIFOs with no counter wrap; one router engine port; requests interleave as if each had its own router thread; no shared memory segments, fragments, GET_PORT or start-up; no 1000 ms poll timeout; timers expire at any moment; no worker crash in any configuration (MaxCrashes 0); `nxt_app_queue_depth()` is one read | none committed; switch `ClaimBeforeFree` exists, no configuration sets it FALSE | open | [README](README.md#router-to-worker-and-back) |
+| RT-2 | unknown | The router handles the messages of a request in send order, and holds at most one datagram with no marker | `OrderOK`, `OneSuspended` | `FreeUnitRoundTrip_order.cfg`, `FreeUnitRoundTrip.cfg` | `f4c3d9de9` | `nxt_unit_req_send`, `nxt_unit_req_queue_drain`, `nxt_port_queue_read_handler` | as RT-1; plan S,Q,S in the order configuration; 2 workers; 2 requests; 2 slots | none committed; switches `DrainBeforeSocket`, `MarkerFirst` exist, no configuration sets them FALSE | open | [README](README.md#router-to-worker-and-back) |
+| RT-3 | unknown | No lost wake-up and no lost message: no request waits with every worker asleep, no port is stalled, markers and nitems balance | `NoAppStall`, `NoStrandedRequest`, `NoPortStall`, `MarkersBalanced`, `NitemsBalanced`, deadlock | `FreeUnitRoundTrip_notimer.cfg`, `FreeUnitRoundTrip_depth.cfg` | `f4c3d9de9` | `nxt_app_queue_send_bound`, `nxt_app_queue_notify_decision`, `nxt_port_queue_read_handler`, `nxt_router_app_port_close` | as RT-1; acknowledgement timers off in notimer and depth; depth: 1 worker, 3 requests, depth_bound 2 | none committed; switches `ReaderRecheck`, `RearmOnClose` exist, no configuration sets them FALSE | open | [README](README.md#router-to-worker-and-back) |
+| RT-4 | unknown | Every request eventually gets its response | `AllDone` | `FreeUnitRoundTrip_live.cfg` | `f4c3d9de9` | `nxt_router_response_ready_handler`, `nxt_router_req_headers_ack_handler` | as RT-1; 1 worker; 2 requests; no acknowledgement timers; weak fairness per worker, per request, reader and recovery; no symmetry | none | open | [README](README.md#router-to-worker-and-back) |
 | PM-1 | unknown | A READ_SOCKET mark in the ring always has its datagram | `StrictNoOrphanMark` | `FreeUnitPortMark_live.cfg` | `944a356d5` | `nxt_port_socket_send`, `nxt_port_msg_chk_insert`, `nxt_port_msg_insert_tail`, `nxt_port_queue_read_handler` | pull request freeunit#1042 at 1e4b7712b is the passing side; ring of 2; socket of 2; NXT_PORT_MAX_FD_MSGS scaled to 1; at most 1 allocation failure; no dead peer; callers do not retry; no READ_QUEUE wake-ups; one critical section per step; ReaderFix `"base"` and MaxSuspFail 0, so no datagram comes ahead of its mark | `FreeUnitPortMark_master.cfg` (PrepareFirst FALSE, master) fails `StrictNoOrphanMark` | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-2 | unknown | With a dead peer, a mark with no datagram is left only after a send failed outright and the error handler ran | `NoOrphanMark` | `FreeUnitPortMark.cfg` | `944a356d5` | `nxt_port_socket_send`, `nxt_port_error_handler` | as PM-1; the peer can die; a dead peer makes every later send fail and stops the reader | none; `FreeUnitPortMark_harderr.cfg` fails only the stronger `StrictNoOrphanMark` on the pull request (it shows why the weak form is needed) | open | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-3 | unknown | The messages of one sender reach the reader in send order | `PerSenderOrder` | `FreeUnitPortMark_order.cfg` | `944a356d5` | `nxt_port_socket_send`, `nxt_unit_ctx_port_recv` | as PM-1; ring of 3; 2 sender threads | none; `FreeUnitPortMark_order.cfg` fails `PerSenderOrder` on master and on the pull request alike: a known gap, not a mutant | open | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-4 | unknown | fd_messages counts the queued descriptor messages and stays under the bound; no reservation is left; no duplicate delivery; every accepted message is delivered | `FdCount`, `FdBound`, `NoReservationLeft`, `OneSuspended`, `NoDupDelivery`, `Delivery` | `FreeUnitPortMark.cfg`, `FreeUnitPortMark_live.cfg` | `944a356d5` | `nxt_port_socket_send`, `nxt_port_msg_chk_insert` | as PM-1; Delivery under weak fairness of every sender, the write handler, the poller, the error handler and the reader | none | open | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-5 | unknown | A datagram that the reader holds back is delivered at the place of its mark, also when a peer sends datagrams ahead of their marks | `MarkOrder` | `FreeUnitPortMark_toomany_ordered.cfg`, `FreeUnitPortMark_suspfail_ordered.cfg` | `944a356d5` | `nxt_port_queue_read_handler`, `nxt_unit_ctx_port_recv` | pull request freeunit#1122 at cb64e8de is the passing side (ReaderFix `"ordered"`); ring of 3; socket of 2; NXT_PORT_MAX_FD_MSGS scaled to 1; no allocation failure on the sender; no dead peer; one datagram is sent ahead of its mark (plan kinds R and M); at most 1 failed suspend in suspfail; one critical section per step | `FreeUnitPortMark_toomany_neg.cfg` (ReaderFix `"neg"`, e878fdc9) fails `MarkOrder` | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-6 | unknown | The reader does not wait on the socket for ever after it dropped or could not suspend a datagram that came ahead of its mark | deadlock | `FreeUnitPortMark_toomany_ordered.cfg`, `FreeUnitPortMark_suspfail_ordered.cfg`, `FreeUnitPortMark_suspfail_neg.cfg` | `944a356d5` | `nxt_port_queue_read_handler`, `nxt_unit_ctx_port_recv` | as PM-5 | `FreeUnitPortMark_toomany_base.cfg` and `FreeUnitPortMark_suspfail_base.cfg` (ReaderFix `"base"`, ba6ded07) deadlock | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
-| SS-1 | unknown | The router and a worker never both free one slot | `NoDoubleFree` | `FreeUnitSlotState.cfg` | `944a356d5` | none | binds to the design text of freeunit#896 (docs/design/ipc-request-handoff.md at c8d6a3e63, 4.2 and 4.3), not to C: C has no slot states at the pin; 2 slots; 3 requests; 2 workers; the deadline can expire at any step; the scan of the queue is atomic and exact; rings are FIFOs with no wrap; the acknowledgement ends the request | `FreeUnitSlotState_design.cfg` and `FreeUnitSlotState_design_cancel.cfg` (RouterFreesUnfound TRUE, the design text) fail `NoDoubleFree` | closed | [README](README.md#request-slot-states-of-the-138-design) |
-| SS-2 | unknown | No slot leaks out of free_items | `NoLeak` | `FreeUnitSlotState.cfg` | `944a356d5` | none | as SS-1; no worker dies | none; `FreeUnitSlotState_fix_kill_leak.cfg` (Kill TRUE) fails `NoLeak` on the fix itself: the open question of the design, not a mutant | open | [README](README.md#request-slot-states-of-the-138-design) |
-| SS-3 | unknown | A free slot holds no request, and a slot holds one request | `FreeIsFree`, `OneRequestPerSlot` | `FreeUnitSlotState.cfg`, `FreeUnitSlotState_fix_kill.cfg` | `944a356d5` | none | as SS-1; fix_kill lets workers die and turns the deadlock check off | none committed; the comment of `FreeUnitSlotState_design.cfg` says `FreeIsFree` fails one step earlier, but no configuration checks it | open | [README](README.md#request-slot-states-of-the-138-design) |
-| AR-1 | unknown | The application is freed once, and the posted free never finds app_joint->app NULL | `FreeOnce` | `FreeUnitAppRef.cfg` | `944a356d5` | `nxt_router_app_use`, `nxt_router_app_port_close`, `nxt_router_app_port_ready`, `nxt_router_free_app`, `nxt_router_start_app_process` | pull request freeunit#1052 at 2cd91dc79 is the passing side; one application, one request, one exiting worker; at most 2 starts; the main engine is one thread and its posted work is a FIFO; socket events come between posted works in any order; the start handler is two steps; the free is one step; the mutex of the application is not modeled | `FreeUnitAppRef_master.cfg`, `FreeUnitAppRef_close_only.cfg`, `FreeUnitAppRef_ready_only.cfg` (CloseGate or ReadyGate FALSE) fail `FreeOnce` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
-| AR-2 | unknown | No step uses the application after its free | `NoUseAfterFree` | `FreeUnitAppRef.cfg` | `944a356d5` | `nxt_router_app_port_release`, `nxt_router_adjust_idle_timer`, `nxt_router_free_app` | as AR-1; the idle post is a free choice; its +1 and its post are one step | `FreeUnitAppRef_master_uaf.cfg` (both gates FALSE) fails `NoUseAfterFree` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
-| AR-3 | unknown | The count matches the held references, no start after the free, no increment from zero, and the application is eventually freed | `RefsMatch`, `NoLateStart`, `NoIncFromZero`, `EventuallyFreed` | `FreeUnitAppRef.cfg` | `944a356d5` | `nxt_router_app_use`, `nxt_router_free_app` | as AR-1; EventuallyFreed under weak fairness of Next, no symmetry | none; the mutant configurations do not check these properties | open | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
-| CW-1 | unknown | The size_t write limit of one pass does not wrap | `NoWrap` | `FreeUnitConnWrite.cfg` | `e749e9bf` | `nxt_conn_io_write`, `nxt_conn_io_sendfile` | cites e749e9bf, which has freeunit#1095, not the pin; limit 4 modulo 16 (10 MiB modulo 2^64 in C); header of 1 byte; file part of 9 bytes; the socket takes 1 to the request per call; no TLS sendbuf, no errors, no write timeout | `FreeUnitConnWrite_master.cfg` (Bounded FALSE, before freeunit#1095) fails `NoWrap` | closed | [README](README.md#connection-write-limit) |
-| CW-2 | unknown | A pass sends at most the limit, yields at the limit, and the write ends | `PassBound`, `YieldAtLimit`, `EventuallyDone` | `FreeUnitConnWrite.cfg` | `e749e9bf` | `nxt_conn_io_write`, `nxt_conn_io_sendfile` | as CW-1; EventuallyDone under weak fairness of Send and NextPass | none; `FreeUnitConnWrite_master.cfg` checks `PassBound` and `YieldAtLimit` but stops at `NoWrap` first | open | [README](README.md#connection-write-limit) |
-| ID-1 | unknown | A port is out of the idle lists while its worker runs a request | `PortBusyWhileRunning` | `FreeUnitIdle.cfg` | `944a356d5` | `nxt_router_app_port_busy`, `nxt_router_app_port_idle`, `nxt_router_app_abandon`, `nxt_router_http_request_done`, `nxt_router_response_ready_handler` | pull request freeunit#1013 at ffd9c3849 is the passing side; 2 workers; 2 requests; 1 spare; 1 thread; ClaimedExpiry FALSE: the deadline does not expire twice between the claim and the ACK of a live worker; the client close needs a response message that the router sent (plain HTTP/1 on epoll; TLS and other engines not checked); one port per worker; no process start; requests interleave freely | `FreeUnitIdle_master.cfg` (every abandon switch FALSE) fails `PortBusyWhileRunning`; `FreeUnitIdle_gap.cfg` (ClaimedExpiry TRUE) fails it on the pull request too: a known gap | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
-| ID-2 | unknown | The idle accounting stays consistent: no reap while running, idle count, one list, reaper assert, not detached when idle, reaped stays out | `NoReapWhileRunning`, `IdleCount`, `AtMostOneList`, `ReaperAssert`, `NotDetachedWhenIdle`, `ReapedStaysOut` | `FreeUnitIdle.cfg` | `944a356d5` | `nxt_router_adjust_idle_timer`, `nxt_router_app_port_idle`, `nxt_router_app_spare_rebalance` | as ID-1 | none; the mutant configurations fail `PortBusyWhileRunning` first | open | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
-| ID-3 | unknown | Every abandoned request settles, and no port stays detached for ever | `AbandonSettles`, `DetachedEnds` | `FreeUnitIdle_live.cfg` | `944a356d5` | `nxt_router_app_abandon`, `nxt_router_app_abandoned_settle` | as ID-1, but 1 worker with 2 threads, no spare; weak fairness of the request, quit and close steps; no symmetry | none | open | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
-| RP-1 | unknown | A response or ACK that the worker sent before it exited is not lost to REMOVE_PID | `ResponseKept` | `FreeUnitRemovePid.cfg`, `FreeUnitRemovePid_quit.cfg` | `944a356d5` | `nxt_router_remove_pid_handler`, `nxt_router_req_headers_ack_handler`, `nxt_port_close`, `nxt_router_app_process_remove_pid` | pull request freeunit#1051 at ef98e37f9 is the passing side; one worker; 2 engines, request r on engine r; an engine port is one FIFO; posted work of one thread runs in order; a configuration takes at most one engine out, after the read steps (ConfRemoval none or after); nxt_port_read_pending() reads every message in the port; allocation and post succeed | `FreeUnitRemovePid_master.cfg` (ReadBeforeRemove FALSE) fails `ResponseKept`; `FreeUnitRemovePid_gap_conf.cfg` (ConfRemoval any) fails it on the pull request too: a known gap | closed | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
-| RP-2 | unknown | The removal of the process runs in the end | `RemovalRuns` | `FreeUnitRemovePid.cfg`, `FreeUnitRemovePid_quit.cfg` | `944a356d5` | `nxt_router_remove_pid_handler`, `nxt_port_rpc_remove_peer` | as RP-1; no dead engine (DeadEngines empty); weak fairness of the worker, the main engine and each engine | none; `FreeUnitRemovePid_gap_dead.cfg` (an engine that failed at start) fails `RemovalRuns` on the pull request: a known gap, not a mutant | open | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
-| RP-3 | unknown | The process is removed once, and every request is answered | `RemovedOnce`, `AllAnswered` | `FreeUnitRemovePid.cfg`, `FreeUnitRemovePid_quit.cfg` | `944a356d5` | `nxt_router_remove_pid_handler`, `nxt_router_app_process_remove_pid` | as RP-2 | none | open | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
+| SS-1 | unknown | The router and a worker never both free one slot | `NoDoubleFree` | `FreeUnitSlotState.cfg` | `f4c3d9de9` | none | binds to the design text of freeunit#896 (docs/design/ipc-request-handoff.md at c8d6a3e63, 4.2 and 4.3), not to C: C has no slot states at the pin; 2 slots; 3 requests; 2 workers; the deadline can expire at any step; the scan of the queue is atomic and exact; rings are FIFOs with no wrap; the acknowledgement ends the request | `FreeUnitSlotState_design.cfg` and `FreeUnitSlotState_design_cancel.cfg` (RouterFreesUnfound TRUE, the design text) fail `NoDoubleFree` | closed | [README](README.md#request-slot-states-of-the-138-design) |
+| SS-2 | unknown | No slot leaks out of free_items | `NoLeak` | `FreeUnitSlotState.cfg` | `f4c3d9de9` | none | as SS-1; no worker dies | none; `FreeUnitSlotState_fix_kill_leak.cfg` (Kill TRUE) fails `NoLeak` on the fix itself: the open question of the design, not a mutant | open | [README](README.md#request-slot-states-of-the-138-design) |
+| SS-3 | unknown | A free slot holds no request, and a slot holds one request | `FreeIsFree`, `OneRequestPerSlot` | `FreeUnitSlotState.cfg`, `FreeUnitSlotState_fix_kill.cfg` | `f4c3d9de9` | none | as SS-1; fix_kill lets workers die and turns the deadlock check off | none committed; the comment of `FreeUnitSlotState_design.cfg` says `FreeIsFree` fails one step earlier, but no configuration checks it | open | [README](README.md#request-slot-states-of-the-138-design) |
+| AR-1 | unknown | The application is freed once, and the posted free never finds app_joint->app NULL | `FreeOnce` | `FreeUnitAppRef.cfg` | `f4c3d9de9` | `nxt_router_app_use`, `nxt_router_app_port_close`, `nxt_router_app_port_ready`, `nxt_router_free_app`, `nxt_router_start_app_process`, `nxt_router_app_use_unless_zero`, `nxt_router_app_release_posted` | master is the passing side: freeunit#1052 is merged as 6b65e2158; the two handlers release with nxt_router_app_release_posted() (PostedRelease TRUE), and `FreeUnitAppRef_inline.cfg` (the free at once, as at head 2cd91dc79) passes too; one application, one request, one exiting worker; at most 2 starts; the main engine is one thread and its posted work is a FIFO; socket events come between posted works in any order; the start handler is two steps; the free is one step; the mutex of the application is not modeled | `FreeUnitAppRef_before.cfg` (the code before 6b65e2158), `FreeUnitAppRef_close_only.cfg`, `FreeUnitAppRef_ready_only.cfg` (CloseGate or ReadyGate FALSE) fail `FreeOnce` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
+| AR-2 | unknown | No step uses the application after its free | `NoUseAfterFree` | `FreeUnitAppRef.cfg` | `f4c3d9de9` | `nxt_router_app_port_release`, `nxt_router_adjust_idle_timer`, `nxt_router_free_app` | as AR-1; the idle post is a free choice; its +1 and its post are one step | `FreeUnitAppRef_before_uaf.cfg` (both gates FALSE, the code before 6b65e2158) fails `NoUseAfterFree` | closed | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
+| AR-3 | unknown | The count matches the held references, no start after the free, no increment from zero, and the application is eventually freed | `RefsMatch`, `NoLateStart`, `NoIncFromZero`, `EventuallyFreed` | `FreeUnitAppRef.cfg` | `f4c3d9de9` | `nxt_router_app_use`, `nxt_router_free_app` | as AR-1; EventuallyFreed under weak fairness of Next, no symmetry | none; the mutant configurations do not check these properties | open | [FreeUnitAppRef.tla](tla/FreeUnitAppRef.tla) header |
+| CW-1 | unknown | The size_t write limit of one pass does not wrap | `NoWrap` | `FreeUnitConnWrite.cfg` | `f4c3d9de9` | `nxt_conn_io_write`, `nxt_conn_io_sendfile` | line numbers of e749e9bf, the commit of freeunit#1095 on master; the cited lines are the same at the pin; limit 4 modulo 16 (10 MiB modulo 2^64 in C); header of 1 byte; file part of 9 bytes; the socket takes 1 to the request per call; no TLS sendbuf, no errors, no write timeout | `FreeUnitConnWrite_master.cfg` (Bounded FALSE, before freeunit#1095) fails `NoWrap` | closed | [README](README.md#connection-write-limit) |
+| CW-2 | unknown | A pass sends at most the limit, yields at the limit, and the write ends | `PassBound`, `YieldAtLimit`, `EventuallyDone` | `FreeUnitConnWrite.cfg` | `f4c3d9de9` | `nxt_conn_io_write`, `nxt_conn_io_sendfile` | as CW-1; EventuallyDone under weak fairness of Send and NextPass | none; `FreeUnitConnWrite_master.cfg` checks `PassBound` and `YieldAtLimit` but stops at `NoWrap` first | open | [README](README.md#connection-write-limit) |
+| ID-1 | unknown | A port is out of the idle lists while its worker runs a request | `PortBusyWhileRunning` | `FreeUnitIdle.cfg` | `f4c3d9de9` | `nxt_router_app_port_busy`, `nxt_router_app_port_idle`, `nxt_router_app_abandon`, `nxt_router_http_request_done`, `nxt_router_response_ready_handler` | pull request freeunit#1013 at ffd9c3849 is the passing side (open; its head is now 8931da047, with master merged in); the idle stop is that of master (StopKeeps and IdleTestsQuit TRUE); 2 workers; 2 requests; 1 spare; 1 thread; ClaimedExpiry FALSE: the deadline does not expire twice between the claim and the ACK of a live worker; the client close needs a response message that the router sent (plain HTTP/1 on epoll; TLS and other engines not checked); one port per worker; no process start; requests interleave freely | `FreeUnitIdle_master.cfg` (every abandon switch FALSE) fails `PortBusyWhileRunning`; `FreeUnitIdle_gap.cfg` (ClaimedExpiry TRUE) fails it on the pull request too: a known gap | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
+| ID-2 | unknown | The idle accounting stays consistent: no reap while running, idle count, one list, reaper assert, not detached when idle | `NoReapWhileRunning`, `IdleCount`, `AtMostOneList`, `ReaperAssert`, `NotDetachedWhenIdle` | `FreeUnitIdle.cfg` | `f4c3d9de9` | `nxt_router_adjust_idle_timer`, `nxt_router_app_port_idle`, `nxt_router_app_spare_rebalance` | as ID-1 | none; the mutant configurations fail `PortBusyWhileRunning` first | open | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
+| ID-3 | unknown | Every abandoned request settles, and no port stays detached for ever | `AbandonSettles`, `DetachedEnds` | `FreeUnitIdle_live.cfg` | `f4c3d9de9` | `nxt_router_app_abandon`, `nxt_router_app_abandoned_settle` | as ID-1, but 1 worker with 2 threads, no spare; weak fairness of the request, quit and close steps; no symmetry | none | open | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
+| RP-1 | unknown | A response or ACK that the worker sent before it exited is not lost to REMOVE_PID | `ResponseKept` | `FreeUnitRemovePid.cfg`, `FreeUnitRemovePid_quit.cfg` | `f4c3d9de9` | `nxt_router_remove_pid_handler`, `nxt_router_req_headers_ack_handler`, `nxt_port_close`, `nxt_router_app_process_remove_pid` | pull request freeunit#1051 at ef98e37f9 is the passing side (open; its head is now 35cec2c34); one worker; 2 engines, request r on engine r; an engine port is one FIFO; posted work of one thread runs in order; a configuration takes at most one engine out, after the read steps (ConfRemoval none or after); nxt_port_read_pending() reads every message in the port; allocation and post succeed | `FreeUnitRemovePid_master.cfg` (ReadBeforeRemove FALSE) fails `ResponseKept`; `FreeUnitRemovePid_gap_conf.cfg` (ConfRemoval any) fails it on the pull request too: a known gap | closed | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
+| RP-2 | unknown | The removal of the process runs in the end | `RemovalRuns` | `FreeUnitRemovePid.cfg`, `FreeUnitRemovePid_quit.cfg` | `f4c3d9de9` | `nxt_router_remove_pid_handler`, `nxt_port_rpc_remove_peer` | as RP-1; no dead engine (DeadEngines empty); weak fairness of the worker, the main engine and each engine | none; `FreeUnitRemovePid_gap_dead.cfg` (an engine that failed at start) fails `RemovalRuns` on the pull request: a known gap, not a mutant | open | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
+| RP-3 | unknown | The process is removed once, and every request is answered | `RemovedOnce`, `AllAnswered` | `FreeUnitRemovePid.cfg`, `FreeUnitRemovePid_quit.cfg` | `f4c3d9de9` | `nxt_router_remove_pid_handler`, `nxt_router_app_process_remove_pid` | as RP-2 | none | open | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
 | CF-1 | unknown | A 200 means that the configuration reached the disk | `Durable` | `FreeUnitConfig.cfg` | `e752b88a` | `nxt_controller_conf_handler`, `nxt_controller_conf_store`, `nxt_main_port_conf_store_handler` | 2 PUTs that each replace the whole configuration; a TCP address and a Unix socket; no router or main restart; no applications, certificates or engines; FIFO channels; no message loss; a bind fails only when another program holds the address; at most 1 controller death and 1 failed store | `FreeUnitConfig_early200.cfg` (AnswerAfterStore FALSE, before freeunit#698) fails `Durable` | closed | [README](README.md#configuration-change) |
 | CF-2 | unknown | At rest the disk has what the router runs, unless a store failed | `QuietDisk` | `FreeUnitConfig.cfg`, `FreeUnitConfig_move.cfg` | `e752b88a` | `nxt_main_process_sigchld_handler`, `nxt_main_store_exited`, `nxt_controller_prefork` | 2 PUTs that each replace the whole configuration; a TCP address and a Unix socket; no router or main restart; no applications, certificates or engines; FIFO channels; no message loss; a bind fails only when another program holds the address; at most 1 controller death | `FreeUnitConfig_nostorewait.cfg` (StoreWait FALSE) fails `QuietDisk` | closed | [README](README.md#configuration-change) |
 | CF-3 | unknown | At rest the controller shows what the router runs | `QuietAgree` | `FreeUnitConfig.cfg`, `FreeUnitConfig_move.cfg`, `FreeUnitConfig_bind.cfg` | `e752b88a` | `nxt_router_conf_data_handler`, `nxt_router_conf_deferred_handler`, `nxt_controller_send_current_conf`, `nxt_controller_conf_init_handler` | 2 PUTs that each replace the whole configuration; a TCP address and a Unix socket; no router or main restart; no applications, certificates or engines; FIFO channels; no message loss; a bind fails only when another program holds the address; master holds it with no other program on a freed address | `FreeUnitConfig_refuse.cfg` (DeferBusy FALSE) and `FreeUnitConfig_overtake.cfg` (DeferredFirst FALSE) fail `QuietAgree`; `FreeUnitConfig_gap_restart.cfg` fails it on master: a known gap | closed | [README](README.md#configuration-change) |
@@ -97,6 +96,19 @@ header names it.
 | RL-4 | unknown | No process starts while an engine still decides about a swept request | `NoStartWhileRequeuing` | `FreeUnitRequestLife.cfg`, `FreeUnitRequestLife_two.cfg`, `FreeUnitRequestLife_engines.cfg` | `0ae73b76` | `nxt_router_app_can_start`, `nxt_router_app_port_close` | as RL-1 | `FreeUnitRequestLife_starts.cfg` (HoldStart FALSE) fails `NoStartWhileRequeuing` | closed | [README](README.md#life-of-a-request-in-the-router) |
 | PM-7 | unknown | The reader drops no message of a sender that puts the mark first, also after datagrams that never get a mark | `NoHonestLoss` | `FreeUnitPortMark_unmarked_takeover.cfg` | `0ae73b76` | `nxt_port_queue_read_handler` | branch fix/port-read-ahead at 6df36de1 is the passing side; ring of 3; socket of 2; two datagrams with no mark (kind U), then 3 big messages of one correct sender; no deadlock check: the last datagram stays suspended until a later one comes; the libunit reader has no such change and is not in this row | `FreeUnitPortMark_unmarked_ordered.cfg` (ReaderFix `"ordered"`, master) fails `NoHonestLoss`; `FreeUnitPortMark_unmarked_order.cfg` fails `PerSenderOrder` on both: a known gap | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
 | PM-8 | unknown | The change of PM-7 keeps the order of late marks, and the reader does not wait for ever | `MarkOrder`, deadlock | `FreeUnitPortMark_toomany_takeover.cfg`, `FreeUnitPortMark_suspfail_takeover.cfg` | `0ae73b76` | `nxt_port_queue_read_handler` | as PM-5, with ReaderFix `"takeover"` | `FreeUnitPortMark_toomany_neg.cfg` fails `MarkOrder`; `FreeUnitPortMark_toomany_base.cfg` and `FreeUnitPortMark_suspfail_base.cfg` deadlock | closed | [FreeUnitPortMark.tla](tla/FreeUnitPortMark.tla) header |
+| ID-4 | unknown | The ACK of a request that a process took before it read the QUIT of the idle timer finds the port of the process | `AckFindsPort` | `FreeUnitIdle.cfg` | `f4c3d9de9` | `nxt_router_app_idle_quit`, `nxt_router_req_headers_ack_handler`, `nxt_router_adjust_idle_timer` | as ID-1; the QUIT of the idle timer is graceful and the port stays in app->port_hash until the process exits (6c4bd867, 91d50b8e); the QUIT with no parameter comes only to a port with no active request; a first QUIT that goes out with no parameter is not in the model | `FreeUnitIdle_stop_before.cfg` (StopKeeps FALSE, the stop before 6c4bd867) fails `AckFindsPort` | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
+| ID-5 | unknown | A port that the idle timer stopped, or that left the application, is in no idle list again | `ReapedStaysOut` | `FreeUnitIdle.cfg` | `f4c3d9de9` | `nxt_router_app_port_idle`, `nxt_router_app_quit_expire`, `nxt_router_app_normal_quit` | as ID-4 | `FreeUnitIdle_noquittest.cfg` (IdleTestsQuit FALSE: no quit_sent test in nxt_router_app_port_idle()) fails `ReapedStaysOut` | closed | [FreeUnitIdle.tla](tla/FreeUnitIdle.tla) header |
+| PL-1 | unknown | rt->ports has no entry of a freed port | `NoStaleEntry` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_router_free_app`, `nxt_runtime_port_remove`, `nxt_port_use` | one process with a main port and a context port; one holder of each port at most; one engine that writes; the exit handles the two ports in two steps, each other action is atomic; a drop on another thread releases at once; the lookup that reads a stale entry (a later process with the same pid) is not in the model | `FreeUnitPortLife_stale.cfg` (FreeRemoves FALSE, the code before 7115a2a6 of freeunit#1145) fails `NoStaleEntry` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| PL-2 | unknown | A port that has a holder is not freed | `HolderKeeps` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_router_free_app`, `nxt_runtime_port_remove`, `nxt_process_close_ports` | as PL-1; a holder at the free of the application is a message that waits for the socket | `FreeUnitPortLife_holder.cfg` (FreeRemoves FALSE) fails `HolderKeeps` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| PL-3 | unknown | An engine that holds a port writes to a mapped queue and an open descriptor | `WriteOnLive` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_close`, `nxt_port_use`, `nxt_port_socket_write2` | as PL-1; a write is two steps: the engine reads the queue address and the descriptor, then it uses them | `FreeUnitPortLife_unmapped.cfg` (CloseKeeps FALSE, the code before 4142fd5e of freeunit#1169) fails `WriteOnLive` | closed | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| PL-4 | unknown | The count of a port is the number of its references, a freed port is in no table, and the ports are freed at the end | `RefsMatch`, `FreedIsOut`, `NoLeak` | `FreeUnitPortLife.cfg` | `f4c3d9de9` | `nxt_port_use`, `nxt_runtime_port_add`, `nxt_router_app_port_close` | as PL-1 | none; the mutant configurations do not check these properties | open | [FreeUnitPortLife.tla](tla/FreeUnitPortLife.tla) header |
+| UR-1 | unknown | At the end the libunit reader holds no datagram back and waits for none | `NoneHeld` | `FreeUnitUnitRecv.cfg` | `f4c3d9de9` | `nxt_unit_ctx_port_recv`, `nxt_unit_is_socket_quit`, `nxt_runtime_port_send_quit` | the candidate change (QuitFirst TRUE) is the passing side, and it is in no code; one router thread with 4 sends; 2 QUIT datagrams with no mark; a router never writes a QUIT to the socket of a port with a ring; no READ_QUEUE wake-ups; the reader goes on after a QUIT; no failure of the reader | `FreeUnitUnitRecv_master.cfg` (QuitFirst FALSE, master) fails `NoneHeld` | closed | [FreeUnitUnitRecv.tla](tla/FreeUnitUnitRecv.tla) header |
+| UR-2 | unknown | The caller gets every message of the router, in the order of the sends, and the reader never holds two datagrams | `InOrder`, `NeverTooMany`, `AllGot` | `FreeUnitUnitRecv.cfg`, `FreeUnitUnitRecv_master_noquit.cfg` | `f4c3d9de9` | `nxt_unit_ctx_port_recv`, `nxt_unit_port_recv` | as UR-1; weak fairness of the senders and of the reader; `FreeUnitUnitRecv_master_noquit.cfg` is master with no QUIT in the socket | none | open | [FreeUnitUnitRecv.tla](tla/FreeUnitUnitRecv.tla) header |
+| ST-1 | unknown | The main process does not exit before its children | `MainLast` | `FreeUnitStop_ignore.cfg` | `f4c3d9de9` | `nxt_main_process_sigterm_handler`, `nxt_main_process_sigquit_handler`, `nxt_runtime_quit`, `nxt_main_process_sigchld_handler` | pull request freeunit#1173 is the passing side (open); the main process, the router and one application process with one request; no prototype, no controller; a QUIT is not lost and a process reads its QUITs in order; no start of a process and no change of the configuration during the stop; weak fairness of each process and of the signals; two SIGQUIT | `FreeUnitStop_second.cfg` (IgnoreSecond FALSE, master) fails `MainLast` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| ST-2 | unknown | A request is lost only after a NORMAL QUIT or at the deadline of the router | `GracefulKeeps` | `FreeUnitStop_drain.cfg` | `f4c3d9de9` | `nxt_signal_quit_handler`, `nxt_runtime_stop_all_processes`, `nxt_unit_quit` | pull request freeunit#1172 is the passing side (open); as ST-1; SIGQUIT and then SIGTERM; Deadline FALSE | `FreeUnitStop_graceful.cfg` (Drain FALSE, master, one SIGQUIT) fails `GracefulKeeps` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| ST-3 | unknown | SIGTERM in a graceful stop ends the wait of the router before its deadline | `RouterStops` | `FreeUnitStop_drain.cfg`, `FreeUnitStop_drain_hung.cfg`, `FreeUnitStop_both_cutfirst.cfg` | `f4c3d9de9` | `nxt_main_process_sigterm_handler`, `nxt_runtime_stop_all_processes`, `nxt_signal_quit_handler` | pull request freeunit#1172 is the passing side (open), alone or with freeunit#1173 when the test of #1172 runs first (CutFirst TRUE); as ST-1; Deadline FALSE | `FreeUnitStop_both.cfg` (both pull requests, the test of #1173 first) fails `RouterStops` | closed | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| ST-4 | unknown | The signals stop the server: the main process exits | `Stops` | `FreeUnitStop.cfg`, `FreeUnitStop_ignore.cfg`, `FreeUnitStop_drain.cfg`, `FreeUnitStop_second_hung.cfg` | `f4c3d9de9` | `nxt_runtime_quit`, `nxt_main_process_sigchld_handler`, `nxt_unit_quit` | as ST-1; an application that returns, but in `FreeUnitStop_second_hung.cfg` (master, two SIGTERM), where the second signal stops the main process | none; with an application that hangs `FreeUnitStop_hung.cfg` (master, one signal), `FreeUnitStop_ignore_hung.cfg` (#1173) and `FreeUnitStop_both_hung.cfg` (both) fail `Stops`: known gaps, not mutants | open | [FreeUnitStop.tla](tla/FreeUnitStop.tla) header |
+| RP-4 | unknown | At the end no request waits with its ACK for a worker that is gone | `NoStuckAcked` | `FreeUnitRemovePid_drain.cfg`, `FreeUnitRemovePid_drain_pr_post.cfg` | `f4c3d9de9` | `nxt_router_remove_pid_handler`, `nxt_router_app_process_remove_pid`, `nxt_router_engines_post` | a candidate change is the passing side (PostToDraining TRUE: the removal also posts to the engines that drain); it is not on master; alone or with freeunit#1051; one worker that can exit with unfinished requests (WorkerCrash); 2 engines, request r on engine r; a configuration takes at most one engine out, at any moment; no "timeout" limit of the application; allocation and post succeed | `FreeUnitRemovePid_drain_master.cfg` (PostToDraining FALSE, master) fails `NoStuckAcked`; `FreeUnitRemovePid_drain_pr.cfg` (freeunit#1051 alone) fails it too; `FreeUnitRemovePid_drain_fixed.cfg` (master, no engine taken out) passes | closed | [FreeUnitRemovePid.tla](tla/FreeUnitRemovePid.tla) header |
 
 ## TLC results of 2026-12-22
 
@@ -193,3 +205,151 @@ Candidate mutants, not committed. A local copy of
 
 These runs do not close RT-2 or RT-3. A row closes when a mutant
 configuration is in `formal/tla` and fails there.
+
+## TLC results of 2026-12-23
+
+TLC 2026.12.16 (`tla2tools.jar` of release v1.8.0), `-workers 1`, the
+configurations of IPC, NNCQ, ConnWrite, RemovePid, SlotState and RoundTrip
+at model commit `c77eb4ad51`. That commit moves the pin of these modules to
+FreeUnit `f4c3d9de9` and changes only comments. Each run gave the result
+and the state count that it had before.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitIPC.cfg` | no error (1,469 states) |
+| `FreeUnitNNCQ.cfg` | no error (80 states) |
+| `FreeUnitNNCQ_port.cfg` | no error (160 states) |
+| `FreeUnitConnWrite.cfg` | no error (45 states) |
+| `FreeUnitConnWrite_master.cfg` | violates `NoWrap` |
+| `FreeUnitRemovePid.cfg` | no error (221 states) |
+| `FreeUnitRemovePid_quit.cfg` | no error (421 states) |
+| `FreeUnitRemovePid_master.cfg` | violates `ResponseKept` |
+| `FreeUnitRemovePid_gap_conf.cfg` | violates `ResponseKept` (gap) |
+| `FreeUnitRemovePid_gap_dead.cfg` | violates the temporal property `RemovalRuns` (gap) |
+| `FreeUnitSlotState.cfg` | no error (2,042 states) |
+| `FreeUnitSlotState_design.cfg` | violates `NoDoubleFree` |
+| `FreeUnitSlotState_design_cancel.cfg` | violates `NoDoubleFree` |
+| `FreeUnitSlotState_fix_kill.cfg` | no error (11,096 states) |
+| `FreeUnitSlotState_fix_kill_leak.cfg` | violates `NoLeak` (gap) |
+| `FreeUnitRoundTrip_live.cfg` | no error (115,550 states) |
+| `FreeUnitRoundTrip_depth.cfg` | no error (1,049,968 states) |
+| `FreeUnitRoundTrip_order.cfg` | no error (5,339,251 states) |
+| `FreeUnitRoundTrip_cancel.cfg` | no error (4,830,146 states) |
+
+`FreeUnitRoundTrip.cfg` and `FreeUnitRoundTrip_notimer.cfg` were not run.
+The AppRef, PortMark and Idle modules still cite `944a356d5` at this commit,
+and their configurations were not run again.
+
+The AppRef, PortMark and Idle modules still cited `944a356d5` at that
+commit, and their configurations were not run then.
+
+## TLC results of 2026-12-23, AppRef
+
+TLC 2026.12.16, `-workers 1`, the AppRef configurations at model commit
+`05acae1684`. FreeUnitAppRef now describes master after freeunit#1052
+(6b65e2158).
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitAppRef.cfg` | no error (21,781 states) |
+| `FreeUnitAppRef_inline.cfg` | no error (21,781 states) |
+| `FreeUnitAppRef_before.cfg` | violates `FreeOnce` |
+| `FreeUnitAppRef_close_only.cfg` | violates `FreeOnce` |
+| `FreeUnitAppRef_ready_only.cfg` | violates `FreeOnce` |
+| `FreeUnitAppRef_before_uaf.cfg` | violates `NoUseAfterFree` |
+
+`FreeUnitAppRef_before.cfg` and `FreeUnitAppRef_before_uaf.cfg` are the
+`FreeUnitAppRef_master.cfg` and `FreeUnitAppRef_master_uaf.cfg` of the
+results of 2026-12-19. They describe the code before 6b65e2158.
+
+## TLC results of 2026-12-23, Idle
+
+TLC 2026.12.16, `-workers 1`, the Idle configurations at model commit
+`4157d90c4c`. FreeUnitIdle now has the graceful stop of an idle process
+(6c4bd867, 91d50b8e): StopKeeps and IdleTestsQuit.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitIdle.cfg` | no error (628,452 states) |
+| `FreeUnitIdle_live.cfg` | no error (161,349 states) |
+| `FreeUnitIdle_master.cfg` | violates `PortBusyWhileRunning` |
+| `FreeUnitIdle_gap.cfg` | violates `PortBusyWhileRunning` (gap) |
+| `FreeUnitIdle_stop_before.cfg` | violates `AckFindsPort` |
+| `FreeUnitIdle_noquittest.cfg` | violates `ReapedStaysOut` |
+
+`FreeUnitIdle_master.cfg` is still master: freeunit#1013 is open.
+
+## TLC results of 2026-12-23, PortLife
+
+TLC 2026.12.16, `-workers 1`, the PortLife configurations at model commit
+`28ab684613`. FreeUnitPortLife is new. It has the port lifetime fixes of
+freeunit#1145 (7115a2a6) and freeunit#1169 (4142fd5e).
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitPortLife.cfg` | no error (72 states) |
+| `FreeUnitPortLife_stale.cfg` | violates `NoStaleEntry` |
+| `FreeUnitPortLife_holder.cfg` | violates `HolderKeeps` |
+| `FreeUnitPortLife_unmapped.cfg` | violates `WriteOnLive` |
+
+## TLC results of 2026-12-23, UnitRecv
+
+TLC 2026.12.16, `-workers 1`, the UnitRecv configurations at model commit
+`1fe589a723`. FreeUnitUnitRecv is new. It has the reader of a libunit
+context port and a QUIT that comes with no READ_SOCKET mark.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitUnitRecv.cfg` | no error (990 states) |
+| `FreeUnitUnitRecv_master_noquit.cfg` | no error (76 states) |
+| `FreeUnitUnitRecv_master.cfg` | violates `NoneHeld` |
+
+`FreeUnitUnitRecv.cfg` is a candidate change, not master and not a pull
+request.
+
+## TLC results of 2026-12-23, Stop
+
+TLC 2026.12.16, `-workers 1`, the Stop configurations at model commit
+`daf4df4bb2`. FreeUnitStop is new. It has the stop of the server by signals on
+master, with freeunit#1172 and with freeunit#1173. Both are open.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitStop.cfg` | no error (15 states) |
+| `FreeUnitStop_graceful.cfg` | violates `GracefulKeeps` |
+| `FreeUnitStop_second.cfg` | violates `MainLast` |
+| `FreeUnitStop_hung.cfg` | violates `Stops` (gap) |
+| `FreeUnitStop_second_hung.cfg` | no error (5 states) |
+| `FreeUnitStop_ignore.cfg` | no error (32 states) |
+| `FreeUnitStop_ignore_hung.cfg` | violates `Stops` (gap) |
+| `FreeUnitStop_drain.cfg` | no error (54 states) |
+| `FreeUnitStop_drain_hung.cfg` | no error (6 states) |
+| `FreeUnitStop_both.cfg` | violates `RouterStops` |
+| `FreeUnitStop_both_cutfirst.cfg` | no error (6 states) |
+| `FreeUnitStop_both_hung.cfg` | violates `Stops` (gap) |
+
+The model is small. It is a table of what each signal does, with a check.
+
+## TLC results of 2026-12-23, RemovePid with an engine that drains
+
+TLC 2026.12.16, `-workers 1`, the RemovePid configurations at model commit
+`ffb4e5bc91`. FreeUnitRemovePid now has a worker that can exit with unfinished
+requests, and the engines that a configuration took out of the list.
+
+| Configuration | Result |
+| --- | --- |
+| `FreeUnitRemovePid_drain_master.cfg` | violates `NoStuckAcked` |
+| `FreeUnitRemovePid_drain.cfg` | no error (15,751 states) |
+| `FreeUnitRemovePid_drain_fixed.cfg` | no error (2,655 states) |
+| `FreeUnitRemovePid_drain_pr.cfg` | violates `NoStuckAcked` |
+| `FreeUnitRemovePid_drain_pr_post.cfg` | no error (6,147 states) |
+| `FreeUnitRemovePid_drain_pr_walk.cfg` | no error (1,223 states) |
+
+The five configurations that were there have the three new switches FALSE.
+Their results and state counts are the same as before: 221 and 421 states
+with no error, and the same three violations.
+
+`FreeUnitRemovePid_drain_pr_walk.cfg` is `FreeUnitRemovePid_gap_conf.cfg`
+with PostToDraining and WalkDraining TRUE. `ResponseKept` holds there, so
+the two switches close that gap in the model. Both are candidates, in no
+pull request.
