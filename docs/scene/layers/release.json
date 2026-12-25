@@ -1,0 +1,256 @@
+{
+ "name": "Release 1.37.4",
+ "about": "What is fixed for the next release, each fix at its place.",
+ "tracker": "https://github.com/freeunitorg/freeunit-exp/issues/186",
+ "scenarios": [
+  {
+   "name": "The road to 1.37.4",
+   "checks": true,
+   "steps": [
+    {
+     "t": 5.4,
+     "say": "Each bead is a fix made since 1 December 2026, at the place where it works. There are {fixes}. Touch one to read it.",
+     "do": []
+    },
+    {
+     "t": 5,
+     "say": "The router has the most: connections, new configurations and the counting of workers all meet there.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "One of them: a timer tells a spare worker to quit. The router now keeps it on the list until it is really gone.",
+     "do": [
+      [
+       0,
+       "flash",
+       "router",
+       "time"
+      ],
+      [
+       1.4,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       2.6,
+       "pulse",
+       "shm>w2"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "Another: at the start each language module is looked at in a process of its own, so two versions of PHP do not disturb each other.",
+     "do": [
+      [
+       0,
+       "glow",
+       "main",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "A fix goes to master first. Then the whole batch is copied to the 1.37 branch, and each copy names its original.",
+     "do": []
+    },
+    {
+     "t": 5.4,
+     "say": "Now they are in a release candidate, a draft pull request (freeunit#1138). The release is not out yet.",
+     "do": []
+    }
+   ]
+  }
+ ],
+ "fixes": [
+  {
+   "id": "7afa0fbe",
+   "at": "router",
+   "d": "If a new configuration with more threads fails, the threads already made for it are released.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/7afa0fbe"
+  },
+  {
+   "id": "3e6a4e4f",
+   "at": "router",
+   "d": "If a new configuration fails, the listening sockets prepared for it are released.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/3e6a4e4f"
+  },
+  {
+   "id": "818fb910",
+   "at": "router",
+   "d": "The applications of a failed configuration are released exactly once.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/818fb910"
+  },
+  {
+   "id": "b507de68",
+   "at": "router",
+   "d": "The JavaScript engine of a dropped configuration is freed.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/b507de68"
+  },
+  {
+   "id": "6b65e215",
+   "at": "router",
+   "d": "No process is started for an application that is already being removed.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/6b65e215"
+  },
+  {
+   "id": "6c4bd867",
+   "at": "router",
+   "d": "A spare process that was told to quit stays on the list until it has exited.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/6c4bd867"
+  },
+  {
+   "id": "045bfb30",
+   "at": "world>router",
+   "d": "A waiting connection is closed when its listener stops using TLS.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/045bfb30"
+  },
+  {
+   "id": "e749e9bf",
+   "at": "router>world",
+   "d": "A large file is sent in limited portions, so one client does not hold a thread.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/e749e9bf"
+  },
+  {
+   "id": "517b7f29",
+   "at": "router>world",
+   "d": "If a piece of a response cannot be prepared, the request still ends and frees its memory.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/517b7f29"
+  },
+  {
+   "id": "802499a8",
+   "at": "router>files",
+   "d": "Long lists of folders and spare ways are tried one by one, without using up the stack.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/802499a8"
+  },
+  {
+   "id": "2c3c9b6d",
+   "at": "router>up",
+   "d": "If a connection to another server cannot be created, its memory is freed.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/2c3c9b6d"
+  },
+  {
+   "id": "7db24aba",
+   "at": "shm>router",
+   "d": "Reading of messages goes on even if one message could not be put aside.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/7db24aba"
+  },
+  {
+   "id": "647f7bac",
+   "at": "ctl",
+   "d": "The read timer of the Control API stops once the request has been read.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/647f7bac"
+  },
+  {
+   "id": "eed203d3",
+   "at": "ops",
+   "d": "unitctl connects to a control socket with an abstract name.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/eed203d3"
+  },
+  {
+   "id": "b4b1bc8a",
+   "at": "main",
+   "d": "The server exits with a message when it cannot write its pid file.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/b4b1bc8a"
+  },
+  {
+   "id": "fc081fb7",
+   "at": "main",
+   "d": "The name of a certificate is checked when it is read, as it is when it is stored.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/fc081fb7"
+  },
+  {
+   "id": "21eff908",
+   "at": "main",
+   "d": "A request to store a script must come in one piece.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/21eff908"
+  },
+  {
+   "id": "ce096faa",
+   "at": "main",
+   "d": "A start with an empty environment loses no memory.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/ce096faa"
+  },
+  {
+   "id": "895b8689",
+   "at": "main",
+   "d": "Each language module is looked at in a process of its own, so several PHP versions work together on Alpine.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/895b8689"
+  },
+  {
+   "id": "33895793",
+   "at": "main",
+   "d": "The folders mounted for an isolated application are unmounted by their real place.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/33895793"
+  },
+  {
+   "id": "ce7fb554",
+   "at": "w1>shm",
+   "d": "If a new segment of shared memory could not be announced, exactly that segment is removed.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/ce7fb554"
+  },
+  {
+   "id": "d13ee448",
+   "at": "w1>shm",
+   "d": "If setting up a socket pair fails, both ends are closed.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/d13ee448"
+  },
+  {
+   "id": "cfdb4287",
+   "at": "w1",
+   "d": "Python: a task that lives on after its request can no longer write into the next one.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/cfdb4287"
+  },
+  {
+   "id": "d2b64c09",
+   "at": "w1",
+   "d": "Python: a status without a number loses no memory.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/d2b64c09"
+  },
+  {
+   "id": "8f6baa5d",
+   "at": "w2",
+   "d": "Python: everyone who waits for the body gets their part of it.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/8f6baa5d"
+  },
+  {
+   "id": "9a16e9b1",
+   "at": "w2",
+   "d": "Python: a WebSocket that closed while the application was waiting counts as closed.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/9a16e9b1"
+  },
+  {
+   "id": "3c6ae49c",
+   "at": "w2",
+   "d": "Perl: a delayed response loses no memory.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/3c6ae49c"
+  },
+  {
+   "id": "114913ae",
+   "at": "w1",
+   "d": "Ruby: at the exit, threads are freed after the application has finished with them.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/114913ae"
+  },
+  {
+   "id": "b3cee113",
+   "at": "w2",
+   "d": "Ruby: input and error streams can be created from any thread.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/b3cee113"
+  },
+  {
+   "id": "6d35afbc",
+   "at": "w1",
+   "d": "Wasm: when a module ends its response early, the rest of the body is no longer read for it.",
+   "u": "https://github.com/freeunitorg/freeunit/commit/6d35afbc"
+  }
+ ]
+}

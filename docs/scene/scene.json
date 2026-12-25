@@ -1,0 +1,6271 @@
+{
+ "version": 1,
+ "nodes": {
+  "main": {
+   "n": "main",
+   "k": "shell",
+   "r": 9.3,
+   "p": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    3.2,
+    5.6,
+    -6.7
+   ],
+   "d": "The shell around everything. The only process that keeps its privileges: it starts the others, opens ports and writes to disk for them. It takes no part in requests. Come closer to see who may do what.",
+   "in": "rights"
+  },
+  "world": {
+   "n": "clients",
+   "k": "mist",
+   "r": 2.9,
+   "p": [
+    -9.4,
+    0.4,
+    0.6
+   ],
+   "d": "The world outside. Their requests reach only the router."
+  },
+  "router": {
+   "n": "router",
+   "k": "route",
+   "r": 3.7,
+   "p": [
+    -3,
+    0,
+    0.2
+   ],
+   "d": "The junction. It accepts connections, parses HTTP and decides where to go next: an application, a file or another server. It has several threads, each with its own event loop.",
+   "in": "router"
+  },
+  "shm": {
+   "n": "shared memory",
+   "k": "grid",
+   "r": 1.9,
+   "p": [
+    2.3,
+    -0.5,
+    0.5
+   ],
+   "d": "Where the router and the workers meet. Requests and responses lie here, and only short messages about them go through the queue.",
+   "in": "shm"
+  },
+  "proto": {
+   "n": "prototype",
+   "k": "compute",
+   "r": 1.15,
+   "p": [
+    5,
+    3.1,
+    -4.8
+   ],
+   "d": "The application before it splits. The language module is loaded and prepared here once, and every worker is a fork of this process. For Go and Node.js there is no module, and each fork starts the program itself.",
+   "in": "proto",
+   "doc": "https://docs.freeunit.org/configuration/#process-management"
+  },
+  "w1": {
+   "n": "worker",
+   "k": "compute",
+   "r": 1.75,
+   "p": [
+    6.4,
+    3.2,
+    4.6
+   ],
+   "d": "Application code runs here: PHP, Python, Ruby, Go and others. It lives apart, so its crash does not take the server down.",
+   "in": "worker"
+  },
+  "w2": {
+   "n": "worker",
+   "k": "compute",
+   "r": 1.55,
+   "p": [
+    6.2,
+    -4.6,
+    -2.6
+   ],
+   "d": "A worker like the first one. When it is free, it takes the next request from the shared queue.",
+   "in": "worker"
+  },
+  "ops": {
+   "n": "Control API",
+   "k": "mist",
+   "r": 1.3,
+   "p": [
+    -6,
+    7,
+    4.6
+   ],
+   "d": "The door for the administrator: new configuration arrives here.",
+   "doc": "https://docs.freeunit.org/controlapi/"
+  },
+  "ctl": {
+   "n": "controller",
+   "k": "compute",
+   "r": 1.35,
+   "p": [
+    -1.6,
+    5,
+    3.4
+   ],
+   "d": "Checks the configuration and passes it to the router. It never sees traffic.",
+   "in": "control",
+   "doc": "https://docs.freeunit.org/controlapi/"
+  },
+  "conf": {
+   "n": "configuration",
+   "k": "store",
+   "r": 1.45,
+   "p": [
+    0.6,
+    7.4,
+    -2.2
+   ],
+   "d": "The configuration on disk. It survives a restart."
+  },
+  "files": {
+   "n": "files",
+   "k": "store",
+   "r": 1.75,
+   "p": [
+    1.2,
+    -6,
+    4.8
+   ],
+   "d": "Static files. The router serves them itself, without workers.",
+   "in": "content",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-static"
+  },
+  "up": {
+   "n": "another server",
+   "k": "mist",
+   "r": 1.5,
+   "p": [
+    -5.6,
+    -6.6,
+    -3.6
+   ],
+   "d": "Upstream: the router proxies requests here."
+  },
+  "logs": {
+   "n": "logs",
+   "k": "store",
+   "r": 1.1,
+   "p": [
+    -2.2,
+    -7.4,
+    -2.8
+   ],
+   "d": "What the server writes about itself and about requests. Come closer to see where to look when something breaks.",
+   "doc": "https://docs.freeunit.org/troubleshooting/#troubleshooting-log",
+   "in": "logs"
+  }
+ },
+ "links": [
+  "world>router",
+  "router>world",
+  "router>shm",
+  "shm>router",
+  "shm>w1",
+  "w1>shm",
+  "shm>w2",
+  "w2>shm",
+  "main>proto",
+  "proto>w1",
+  "proto>w2",
+  "ops>ctl",
+  "ctl>router",
+  "ctl>main",
+  "main>conf",
+  "router>files",
+  "files>router",
+  "router>up",
+  "up>router",
+  "router>logs",
+  "main>logs"
+ ],
+ "inside": {
+  "router": {
+   "size": 7.4,
+   "nodes": {
+    "loop": {
+     "n": "event loop",
+     "k": "compute",
+     "r": 1.0,
+     "p": [
+      -3.6,
+      -2.2,
+      -2.6
+     ],
+     "d": "A router thread sleeps until the kernel reports an event. There are usually as many threads as CPU cores. \"listen_threads\" sets another number.",
+     "in": "engine",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "acc": {
+     "n": "connection",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.6,
+      1.4,
+      1.56
+     ],
+     "d": "An accepted client connection. With TLS, the handshake comes first. Come closer to see it.",
+     "doc": "https://docs.freeunit.org/configuration/#listeners",
+     "in": "door"
+    },
+    "parse": {
+     "n": "HTTP parser",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -2.2,
+      2,
+      2.08
+     ],
+     "d": "The request line and the headers become a request structure. Come closer to see the limits.",
+     "in": "reading"
+    },
+    "rt": {
+     "n": "routes",
+     "k": "route",
+     "r": 1.35,
+     "p": [
+      0.3,
+      0.9,
+      0.0
+     ],
+     "d": "A chain of actions. Each one takes the request or hands it to the next, for at most 255 hops.",
+     "in": "routes",
+     "doc": "https://docs.freeunit.org/configuration/#routes"
+    },
+    "app": {
+     "n": "to an application",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      3.7,
+      3.1,
+      1.56
+     ],
+     "d": "pass: the request goes to the workers through shared memory.",
+     "in": "dispatch",
+     "doc": "https://docs.freeunit.org/configuration/#applications"
+    },
+    "file": {
+     "n": "file",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      4.4,
+      0.9,
+      -2.08
+     ],
+     "d": "share: the router reads the file itself.",
+     "in": "static",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-static"
+    },
+    "prox": {
+     "n": "proxy",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      4,
+      -1.4,
+      1.82
+     ],
+     "d": "proxy: the request goes to another server. Come closer to see how a server is chosen.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proxy",
+     "in": "proxying"
+    },
+    "ret": {
+     "n": "direct reply",
+     "k": "compute",
+     "r": 0.55,
+     "p": [
+      2.4,
+      -3,
+      -1.56
+     ],
+     "d": "return: a ready status code, with no trip anywhere.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-return"
+    },
+    "send": {
+     "n": "response",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      -0.9,
+      -3.3,
+      1.56
+     ],
+     "d": "Headers and body are written to the client. A live connection goes back to wait for the next request. Come closer to see what happens to the response.",
+     "in": "answering"
+    }
+   },
+   "links": [
+    "loop>acc",
+    "acc>parse",
+    "parse>rt",
+    "rt>app",
+    "rt>file",
+    "rt>prox",
+    "rt>ret",
+    "app>send",
+    "file>send",
+    "prox>send",
+    "ret>send",
+    "send>loop"
+   ],
+   "steps": [
+    {
+     "t": 3.4,
+     "say": "Inside the router. The thread sleeps while nothing happens on the connection.",
+     "do": [
+      [
+       0,
+       "glow",
+       "loop",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "An event: bytes have arrived. The connection wakes up.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "loop>acc"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The bytes become a request: request line, headers, host.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "acc>parse"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The routes look for a match and choose an action.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "parse>rt"
+      ]
+     ]
+    },
+    {
+     "t": 4.2,
+     "say": "The action is one of four: application, file, proxy or a ready reply.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rt>app"
+      ],
+      [
+       0.5,
+       "pulse",
+       "rt>file"
+      ],
+      [
+       1,
+       "pulse",
+       "rt>prox"
+      ],
+      [
+       1.5,
+       "pulse",
+       "rt>ret"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "Every path meets in one place, the response.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "app>send"
+      ],
+      [
+       0,
+       "pulse",
+       "file>send"
+      ],
+      [
+       0,
+       "pulse",
+       "prox>send"
+      ],
+      [
+       0,
+       "pulse",
+       "ret>send"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The connection stays alive and waits in the loop again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "send>loop"
+      ]
+     ]
+    }
+   ],
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_route.c"
+   ]
+  },
+  "shm": {
+   "size": 6,
+   "nodes": {
+    "wr": {
+     "n": "writer",
+     "k": "route",
+     "r": 0.9,
+     "p": [
+      -3.7,
+      0.6,
+      0.0
+     ],
+     "d": "The side that hands data over: the router with a request or a worker with a response."
+    },
+    "chunk": {
+     "n": "16 KB chunks",
+     "k": "grid",
+     "r": 1.55,
+     "p": [
+      0,
+      1.7,
+      0.0
+     ],
+     "d": "The body lies here. A 10 MB data segment is cut into 16 KB chunks."
+    },
+    "map": {
+     "n": "free map",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -1.6,
+      -1.6,
+      3.64
+     ],
+     "d": "Marks which chunks are taken."
+    },
+    "queue": {
+     "n": "queue",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      0.6,
+      -2.6,
+      -1.04
+     ],
+     "d": "Short messages: where a request lies and how big it is."
+    },
+    "bell": {
+     "n": "doorbell",
+     "k": "compute",
+     "r": 0.5,
+     "p": [
+      2.6,
+      -1.3,
+      2.6
+     ],
+     "d": "A signal through the socket. Needed only if the reader may have fallen asleep."
+    },
+    "rd": {
+     "n": "reader",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      3.8,
+      0.7,
+      0.0
+     ],
+     "d": "The side that takes the data."
+    }
+   },
+   "links": [
+    "wr>map",
+    "map>chunk",
+    "wr>chunk",
+    "wr>queue",
+    "queue>rd",
+    "queue>bell",
+    "bell>rd",
+    "chunk>rd",
+    "rd>map"
+   ],
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "Inside shared memory. First, free chunks are found.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wr>map"
+      ],
+      [
+       1.3,
+       "pulse",
+       "map>chunk"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "Data is written straight into the chunks and is not copied through a socket.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wr>chunk"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "A short message goes into the queue: where to look.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wr>queue"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The doorbell wakes the reader only if it may have fallen asleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "queue>bell"
+      ],
+      [
+       1.2,
+       "pulse",
+       "bell>rd"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The reader takes the message and reads the data in place.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "queue>rd"
+      ],
+      [
+       0.9,
+       "pulse",
+       "chunk>rd"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The chunks are free again. If none are free, the writer waits.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rd>map"
+      ]
+     ]
+    }
+   ],
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_port_memory.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_app_queue.h"
+   ],
+   "ways": {
+    "wr>chunk": "memory",
+    "chunk>rd": "memory",
+    "wr>map": "order",
+    "rd>map": "order",
+    "map>chunk": "order",
+    "wr>queue": "queue",
+    "queue>rd": "queue",
+    "queue>bell": "order",
+    "bell>rd": "order"
+   }
+  },
+  "worker": {
+   "size": 5.4,
+   "nodes": {
+    "lib": {
+     "n": "libunit",
+     "k": "route",
+     "r": 1.05,
+     "p": [
+      -2.7,
+      0.4,
+      0.0
+     ],
+     "d": "The library on the application side. It reads the queue, assembles the request and writes the response.",
+     "in": "libunit"
+    },
+    "mod": {
+     "n": "language module",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      0.1,
+      1.5,
+      1.56
+     ],
+     "d": "Translates the request for the application: SAPI, WSGI, ASGI, Rack.",
+     "in": "langs"
+    },
+    "code": {
+     "n": "your code",
+     "k": "compute",
+     "r": 1.3,
+     "p": [
+      2.9,
+      0.2,
+      -0.78
+     ],
+     "d": "The application itself. The router knows nothing about it. Come closer: what you write depends on the language.",
+     "in": "apps"
+    },
+    "mem": {
+     "n": "process memory",
+     "k": "store",
+     "r": 0.85,
+     "p": [
+      0.6,
+      -2.4,
+      0.78
+     ],
+     "d": "Each worker has its own. It disappears together with the worker."
+    }
+   },
+   "links": [
+    "lib>mod",
+    "mod>code",
+    "code>mem",
+    "mem>code",
+    "code>mod",
+    "mod>lib"
+   ],
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "Inside a worker. libunit takes a request from shared memory.",
+     "do": [
+      [
+       0,
+       "glow",
+       "lib",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The module translates it for the application's language.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>mod"
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "Your code runs. Everything it holds lies in the memory of this process.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mod>code"
+      ],
+      [
+       1.3,
+       "pulse",
+       "code>mem"
+      ],
+      [
+       2.5,
+       "pulse",
+       "mem>code"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The response goes back the same way.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "code>mod"
+      ],
+      [
+       1.3,
+       "pulse",
+       "mod>lib"
+      ]
+     ]
+    },
+    {
+     "t": 3.2,
+     "say": "The worker is free and waits for the next request.",
+     "do": []
+    }
+   ],
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.h",
+    "https://github.com/freeunitorg/freeunit/tree/master/src"
+   ]
+  },
+  "proto": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_application.c"
+   ],
+   "nodes": {
+    "ask": {
+     "n": "request for a process",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      -3.9,
+      1.2,
+      0.5
+     ],
+     "d": "START_PROCESS from the router: the application needs one more worker."
+    },
+    "mod": {
+     "n": "language module",
+     "k": "grid",
+     "r": 1,
+     "p": [
+      -1.6,
+      2.6,
+      -1.2
+     ],
+     "d": "A shared library for PHP, Python, Ruby, Wasm and others. It is loaded here, not in the router.",
+     "in": "langs"
+    },
+    "env": {
+     "n": "surroundings",
+     "k": "store",
+     "r": 0.85,
+     "p": [
+      -1.4,
+      -2.3,
+      1.2
+     ],
+     "d": "Environment variables, the user, the root directory and other limits. The forks inherit them. Come closer to see isolation.",
+     "in": "isolation"
+    },
+    "seed": {
+     "n": "ready process",
+     "k": "compute",
+     "r": 1.35,
+     "p": [
+      0.4,
+      0.2,
+      0.2
+     ],
+     "d": "It takes no requests itself. It waits and forks."
+    },
+    "f1": {
+     "n": "fork",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      3.7,
+      2.1,
+      1.2
+     ],
+     "d": "A new worker. It starts with a copy of the memory of the prototype and goes its own way."
+    },
+    "f2": {
+     "n": "fork",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      4.1,
+      -0.5,
+      -1.4
+     ],
+     "d": "A new worker. It starts with a copy of the memory of the prototype and goes its own way."
+    },
+    "f3": {
+     "n": "fork",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      3,
+      -2.9,
+      1
+     ],
+     "d": "A new worker. It starts with a copy of the memory of the prototype and goes its own way."
+    }
+   },
+   "links": [
+    "mod>seed",
+    "env>seed",
+    "ask>seed",
+    "seed>f1",
+    "seed>f2",
+    "seed>f3"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the prototype. First it loads the language module and lets it prepare.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mod>seed"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "Then the surroundings: variables, the root directory, the working directory.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "env>seed"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "Now it waits. The router asks for a worker.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ask>seed"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The worker is a fork: the same process, copied. What a module prepared once is ready in every copy. Go and Node.js start their own program instead.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "seed>f1"
+      ],
+      [
+       0.8,
+       "pulse",
+       "seed>f2"
+      ],
+      [
+       1.6,
+       "pulse",
+       "seed>f3"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "After the fork the copies go their own ways. Some languages load the application code only now, in each worker.",
+     "do": [
+      [
+       0,
+       "glow",
+       "f1",
+       1.5
+      ],
+      [
+       0.6,
+       "glow",
+       "f2",
+       1.5
+      ],
+      [
+       1.2,
+       "glow",
+       "f3",
+       1.5
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "seed>f1": "birth",
+    "seed>f2": "birth",
+    "seed>f3": "birth",
+    "ask>seed": "order"
+   }
+  },
+  "engine": {
+   "size": 4.6,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_event_engine.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.c"
+   ],
+   "nodes": {
+    "wq": {
+     "n": "work queues",
+     "k": "store",
+     "r": 1.05,
+     "p": [
+      -2.5,
+      1.3,
+      0.4
+     ],
+     "d": "Small pieces of work that are ready to run. The thread empties them before it sleeps."
+    },
+    "run": {
+     "n": "handler",
+     "k": "compute",
+     "r": 1.05,
+     "p": [
+      0.3,
+      2.3,
+      -0.8
+     ],
+     "d": "Runs one piece of work and never waits. If it must wait, it leaves a note for the kernel and returns."
+    },
+    "poll": {
+     "n": "sleep in the kernel",
+     "k": "mist",
+     "r": 1.1,
+     "p": [
+      2.8,
+      -0.4,
+      0.8
+     ],
+     "d": "epoll on Linux, kqueue on BSD and macOS. The thread sleeps here until an event or the nearest timer.",
+     "in": "epoll"
+    },
+    "tm": {
+     "n": "timers",
+     "k": "store",
+     "r": 0.85,
+     "p": [
+      -0.4,
+      -2.4,
+      -0.4
+     ],
+     "d": "Timeouts of connections, of applications and of idle workers.",
+     "in": "timers"
+    }
+   },
+   "links": [
+    "wq>run",
+    "run>wq",
+    "run>poll",
+    "poll>tm",
+    "tm>wq",
+    "poll>wq"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the event loop. The thread takes ready work from the queues, piece by piece.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wq>run"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "A handler can add new work.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "run>wq"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The queues are empty: the thread sleeps in the kernel, at most until the nearest timer.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "run>poll"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "An event or a timer wakes it, and the circle starts again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "poll>wq"
+      ],
+      [
+       1.4,
+       "pulse",
+       "poll>tm"
+      ],
+      [
+       2.6,
+       "pulse",
+       "tm>wq"
+      ]
+     ]
+    }
+   ]
+  },
+  "routes": {
+   "size": 4.8,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_route.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_request.c"
+   ],
+   "nodes": {
+    "rw": {
+     "n": "rewrite",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -3.4,
+      1.2,
+      0.4
+     ],
+     "d": "Changes the address of the request, if the action asks for it."
+    },
+    "cond": {
+     "n": "conditions",
+     "k": "grid",
+     "r": 1.25,
+     "p": [
+      -0.7,
+      1.9,
+      -0.4
+     ],
+     "d": "Host, path, method, headers, arguments, cookies, source and more. The first step that matches wins."
+    },
+    "act": {
+     "n": "action",
+     "k": "route",
+     "r": 1.2,
+     "p": [
+      2.3,
+      0.9,
+      0.6
+     ],
+     "d": "pass, proxy, share or return. pass can lead to another route, and the circle repeats."
+    },
+    "none": {
+     "n": "nothing matched",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -1.2,
+      -2.4,
+      1.2
+     ],
+     "d": "No step matched: the answer is 404."
+    },
+    "stop": {
+     "n": "too many hops",
+     "k": "store",
+     "r": 0.6,
+     "p": [
+      2.4,
+      -2.6,
+      -1
+     ],
+     "d": "After 255 hops the request ends with an error, so a circle in the configuration cannot run for ever."
+    },
+    "js": {
+     "n": "a little JavaScript",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      3.3,
+      3.3,
+      -0.8
+     ],
+     "d": "With njs a value in the settings can be a short function: where to pass a request, which header to add, what to log. It is part of the build only if you ask for it.",
+     "doc": "https://docs.freeunit.org/scripting/"
+    }
+   },
+   "links": [
+    "rw>cond",
+    "cond>act",
+    "act>rw",
+    "cond>none",
+    "act>stop",
+    "js>act"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the routes. The request meets the conditions of each step in order.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rw>cond"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "The first step that matches gives the action.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>act"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The action can send the request to another route, and it goes round again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "act>rw"
+      ],
+      [
+       1.5,
+       "pulse",
+       "rw>cond"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "If nothing matches, the answer is 404. If there are too many hops, it is an error.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>none"
+      ],
+      [
+       1.3,
+       "pulse",
+       "act>stop"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "js>act": "order"
+   }
+  },
+  "dispatch": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_app_queue.h"
+   ],
+   "nodes": {
+    "pack": {
+     "n": "packing",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      -3.2,
+      1.4,
+      0.3
+     ],
+     "d": "Headers and the start of the body are written into shared memory in a form the worker can read at once."
+    },
+    "q": {
+     "n": "application queue",
+     "k": "store",
+     "r": 1.1,
+     "p": [
+      -0.2,
+      2.1,
+      -0.8
+     ],
+     "d": "One queue for all workers of the application. Whoever is free takes the next request."
+    },
+    "more": {
+     "n": "need more workers?",
+     "k": "route",
+     "r": 0.9,
+     "p": [
+      0.4,
+      -2.3,
+      1.2
+     ],
+     "d": "If there are too few workers and the limit allows it, the router asks for a new one. Come closer to see how the number of workers changes.",
+     "in": "scale"
+    },
+    "ack": {
+     "n": "confirmation",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      3.1,
+      1.6,
+      0.8
+     ],
+     "d": "The worker says that it took the request. From then on the router knows who runs it."
+    },
+    "wait": {
+     "n": "waiting",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      3.3,
+      -1.4,
+      -0.8
+     ],
+     "d": "\"timeout\": a limit for the whole wait, first for a free worker, then for its answer. When it runs out, the client gets 503. Off by default.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts"
+    }
+   },
+   "links": [
+    "pack>q",
+    "pack>more",
+    "q>ack",
+    "ack>wait"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the way to an application. The request is packed into shared memory.",
+     "do": [
+      [
+       0,
+       "glow",
+       "pack",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "A short message goes into the queue of the application.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "pack>q"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The router checks if there are enough workers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "pack>more"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "A worker confirms that it took the request, and the router waits for the answer.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "q>ack"
+      ],
+      [
+       1.6,
+       "pulse",
+       "ack>wait"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "pack>q": "queue",
+    "pack>more": "order",
+    "q>ack": "queue",
+    "ack>wait": "order"
+   }
+  },
+  "static": {
+   "size": 4.4,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_static.c"
+   ],
+   "nodes": {
+    "path": {
+     "n": "path",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      -2.8,
+      1.2,
+      0.3
+     ],
+     "d": "The address becomes a file name. It can hold variables, for example the host."
+    },
+    "guard": {
+     "n": "borders",
+     "k": "grid",
+     "r": 0.95,
+     "p": [
+      -0.2,
+      1.9,
+      -0.8
+     ],
+     "d": "chroot, symbolic links, mount points and allowed types: what may be served at all."
+    },
+    "disk": {
+     "n": "file on disk",
+     "k": "store",
+     "r": 1.1,
+     "p": [
+      2.6,
+      0.8,
+      0.8
+     ],
+     "d": "The router reads it itself. No worker is involved.",
+     "in": "content"
+    },
+    "fall": {
+     "n": "spare way",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      0.3,
+      -2.2,
+      0.4
+     ],
+     "d": "fallback: another action, if the file cannot be served. For example, the application answers."
+    }
+   },
+   "links": [
+    "path>guard",
+    "guard>disk",
+    "guard>fall"
+   ],
+   "steps": [
+    {
+     "t": 4.4,
+     "say": "Inside file serving. The address turns into a file name.",
+     "do": [
+      [
+       0,
+       "glow",
+       "path",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "The borders decide if the file may be served.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "path>guard"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "It may: the router reads the file and answers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "guard>disk"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It may not, or there is no file: the spare way takes over, or the client gets an error.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "guard>fall"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "guard>disk": "file"
+   }
+  },
+  "epoll": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_epoll_engine.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_conn_accept.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_event_engine.c"
+   ],
+   "nodes": {
+    "list": {
+     "n": "epoll",
+     "k": "grid",
+     "r": 1.35,
+     "p": [
+      0.2,
+      0.2,
+      0
+     ],
+     "d": "A list in the kernel: every socket this thread cares about. The thread asks once and sleeps for all of them together."
+    },
+    "port": {
+     "n": "listening port",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      -3.3,
+      -1.9,
+      0.8
+     ],
+     "d": "New connections. All router threads wait on it, and the kernel does not have to wake every one of them (EPOLLEXCLUSIVE)."
+    },
+    "conn": {
+     "n": "connections",
+     "k": "mist",
+     "r": 1,
+     "p": [
+      -3.5,
+      1.6,
+      -0.6
+     ],
+     "d": "Clients and other servers. The kernel reports a change once, so the handler remembers that the socket is ready."
+    },
+    "proc": {
+     "n": "other processes",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      -0.2,
+      3.2,
+      0.8
+     ],
+     "d": "Messages from main, the controller and the workers come through sockets too."
+    },
+    "thr": {
+     "n": "other threads",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      0.2,
+      -3.1,
+      -0.8
+     ],
+     "d": "Another thread of the router puts work into the queue and rings through an eventfd."
+    },
+    "out": {
+     "n": "ready work",
+     "k": "store",
+     "r": 1,
+     "p": [
+      3.6,
+      0.4,
+      0.4
+     ],
+     "d": "One wake-up can bring many events. Each one becomes work for the queues."
+    }
+   },
+   "links": [
+    "port>list",
+    "conn>list",
+    "proc>list",
+    "thr>list",
+    "list>out"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside epoll. The thread sleeps, and the kernel watches all its sockets at once.",
+     "do": [
+      [
+       0,
+       "glow",
+       "list",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "A new client knocks at the port.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "port>list"
+      ],
+      [
+       1.6,
+       "pulse",
+       "list>out"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Bytes come on open connections. Several events go out in one wake-up.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "conn>list"
+      ],
+      [
+       0.7,
+       "pulse",
+       "proc>list"
+      ],
+      [
+       2,
+       "pulse",
+       "list>out"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Another thread has work for this one. It puts the work into the queue and rings.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "thr>list"
+      ],
+      [
+       1.6,
+       "pulse",
+       "list>out"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If nothing happens, the kernel wakes the thread when the nearest timer is due.",
+     "do": [
+      [
+       0,
+       "glow",
+       "list",
+       1
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "port>list": "order",
+    "conn>list": "order",
+    "proc>list": "order",
+    "thr>list": "order",
+    "list>out": "order"
+   }
+  },
+  "timers": {
+   "size": 4.8,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_timer.h"
+   ],
+   "nodes": {
+    "chg": {
+     "n": "changes",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      -3,
+      1.7,
+      0.4
+     ],
+     "d": "New, moved and cancelled timers are collected here and go into the tree together, before the thread sleeps."
+    },
+    "tree": {
+     "n": "timer tree",
+     "k": "store",
+     "r": 1.3,
+     "p": [
+      0,
+      0.6,
+      -0.2
+     ],
+     "d": "A red-black tree, ordered by time. The nearest timer is always at the edge."
+    },
+    "near": {
+     "n": "nearest timer",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      2.9,
+      2,
+      0.6
+     ],
+     "d": "It tells epoll how long the thread may sleep. With no timers, there is no limit."
+    },
+    "clock": {
+     "n": "clock",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -1.7,
+      -2.5,
+      0.8
+     ],
+     "d": "One look at the clock after each wake-up serves all timers of the thread."
+    },
+    "due": {
+     "n": "time is up",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      2.7,
+      -1.7,
+      -0.4
+     ],
+     "d": "Expired timers leave the tree and become work in the queues."
+    }
+   },
+   "links": [
+    "chg>tree",
+    "tree>near",
+    "clock>tree",
+    "tree>due"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the timers. Handlers set and cancel timers all the time, so the changes are collected first.",
+     "do": [
+      [
+       0,
+       "glow",
+       "chg",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "Before the thread sleeps, they go into the tree together.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "chg>tree"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The nearest one says how long to sleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tree>near"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The thread wakes up and looks at the clock. What is due becomes work.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "clock>tree"
+      ],
+      [
+       1.6,
+       "pulse",
+       "tree>due"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "A timer that moves by 50 milliseconds or less stays where it is. On a busy connection this saves work in the tree.",
+     "do": [
+      [
+       0,
+       "glow",
+       "tree",
+       1.5
+      ]
+     ]
+    }
+   ]
+  },
+  "control": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_controller.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_conf_validation.c"
+   ],
+   "nodes": {
+    "door": {
+     "n": "who may enter",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      -4.6,
+      0.2,
+      0.4
+     ],
+     "d": "On a Unix socket the controller asks the kernel who is calling. It lets in root, the user FreeUnit runs as, and the user or group that you named at the start.",
+     "doc": "https://docs.freeunit.org/howto/security/#secure-socket-and-state"
+    },
+    "line": {
+     "n": "one at a time",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -2.9,
+      -1.7,
+      -1.2
+     ],
+     "d": "Changes go one after another. While one is being applied or written to disk, the next one waits here."
+    },
+    "json": {
+     "n": "JSON",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -1.7,
+      0.7,
+      1
+     ],
+     "d": "Reads the text. If it is broken, the answer names the line and the column."
+    },
+    "copy": {
+     "n": "changed copy",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      0.3,
+      -1,
+      -0.6
+     ],
+     "d": "You can send only a part. The controller copies the whole configuration and changes that part in the copy."
+    },
+    "check": {
+     "n": "check",
+     "k": "grid",
+     "r": 1,
+     "p": [
+      1.9,
+      1.3,
+      0.2
+     ],
+     "d": "The whole new configuration is checked, not only the changed part. An error names the exact place and can suggest what you meant."
+    },
+    "rt": {
+     "n": "router",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      3.9,
+      2.7,
+      -1
+     ],
+     "d": "It builds the new configuration next to the old one. If it cannot, the old one stays at work."
+    },
+    "mem": {
+     "n": "current configuration",
+     "k": "store",
+     "r": 1.05,
+     "p": [
+      4,
+      -0.6,
+      1.2
+     ],
+     "d": "The copy that is in force now. GET is answered from here, and the router is not disturbed."
+    },
+    "disk": {
+     "n": "to disk",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      4.4,
+      -3,
+      -0.6
+     ],
+     "d": "main writes the configuration through a short-lived child process and reports back."
+    },
+    "ans": {
+     "n": "answer",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      1.6,
+      -3,
+      1.4
+     ],
+     "d": "200 comes only after the configuration is on disk."
+    },
+    "stat": {
+     "n": "status and restart",
+     "k": "route",
+     "r": 0.7,
+     "p": [
+      -1.2,
+      3,
+      -1.4
+     ],
+     "d": "For counters, or to restart one application, the controller asks the router. Come closer to see what can be measured.",
+     "doc": "https://docs.freeunit.org/statusapi/",
+     "in": "status"
+    },
+    "certs": {
+     "n": "certificates and scripts",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -2.7,
+      -3.4,
+      1.4
+     ],
+     "d": "TLS certificates and JavaScript modules are kept apart from the configuration. It refers to them by name. Come closer to see how a certificate is replaced.",
+     "doc": "https://docs.freeunit.org/certificates/",
+     "in": "certs"
+    }
+   },
+   "links": [
+    "door>line",
+    "line>json",
+    "json>copy",
+    "mem>copy",
+    "copy>check",
+    "check>rt",
+    "rt>mem",
+    "mem>disk",
+    "disk>ans",
+    "check>ans",
+    "door>stat",
+    "stat>rt",
+    "door>certs"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the controller. First it finds out who is calling.",
+     "do": [
+      [
+       0,
+       "glow",
+       "door",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Changes wait in line: only one is in progress at a time.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "door>line"
+      ],
+      [
+       1.6,
+       "pulse",
+       "line>json"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The change is made in a copy. The configuration in force is not touched.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "json>copy"
+      ],
+      [
+       0.6,
+       "pulse",
+       "mem>copy"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The whole copy is checked. If something is wrong, the answer goes back at once and nothing has changed.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "copy>check"
+      ],
+      [
+       2,
+       "pulse",
+       "check>ans"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If it is right, the router builds it. Only then does it become the current one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "check>rt"
+      ],
+      [
+       2,
+       "pulse",
+       "rt>mem"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "It is written to disk, and the caller gets the answer.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mem>disk"
+      ],
+      [
+       1.8,
+       "pulse",
+       "disk>ans"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Counters, restarts and certificates have ways of their own.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "door>stat"
+      ],
+      [
+       1.4,
+       "pulse",
+       "stat>rt"
+      ],
+      [
+       2,
+       "pulse",
+       "door>certs"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "door>line": "order",
+    "line>json": "order",
+    "json>copy": "order",
+    "mem>copy": "order",
+    "copy>check": "order",
+    "check>rt": "order",
+    "rt>mem": "order",
+    "mem>disk": "file",
+    "disk>ans": "order",
+    "check>ans": "order",
+    "door>stat": "order",
+    "stat>rt": "order",
+    "door>certs": "order"
+   }
+  },
+  "content": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_static.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_compression.c"
+   ],
+   "nodes": {
+    "tree": {
+     "n": "folders",
+     "k": "store",
+     "r": 1.2,
+     "p": [
+      -4.4,
+      0.6,
+      0
+     ],
+     "d": "Your files as they lie on disk. If the address ends with a slash, the router looks for index.html or the name you set in \"index\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-static"
+    },
+    "open": {
+     "n": "opening",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      -2.4,
+      -1,
+      1
+     ],
+     "d": "On Linux the kernel can keep the opening inside one folder, and refuse symbolic links and other mount points if you ask for that."
+    },
+    "info": {
+     "n": "size and time",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -1,
+      1.4,
+      -0.8
+     ],
+     "d": "From the size and the time of the last change the router makes the ETag and Last-Modified headers."
+    },
+    "type": {
+     "n": "file type",
+     "k": "store",
+     "r": 0.6,
+     "p": [
+      -1.4,
+      3.2,
+      0.8
+     ],
+     "d": "Found by the extension in a table. You can add your own types to it.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "cond": {
+     "n": "has it changed?",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      0.7,
+      -0.4,
+      0.6
+     ],
+     "d": "If the browser already has this version, the answer is 304 with no body, and the file is not read."
+    },
+    "part": {
+     "n": "a part of the file",
+     "k": "grid",
+     "r": 0.7,
+     "p": [
+      2,
+      2.5,
+      -0.4
+     ],
+     "d": "A client can ask for a range of bytes, for example to go on with a download. The answer is 206."
+    },
+    "zip": {
+     "n": "compressed copy",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      2,
+      -2.8,
+      -0.6
+     ],
+     "d": "If you turned compression on and the client accepts it, the whole file is compressed into a temporary file first.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-compression"
+    },
+    "bufs": {
+     "n": "two buffers",
+     "k": "grid",
+     "r": 0.9,
+     "p": [
+      3.4,
+      0.2,
+      0.4
+     ],
+     "d": "The file goes through memory in pieces of 128 KB, two at a time. A big file never lies in memory as a whole."
+    },
+    "out": {
+     "n": "to the client",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      5,
+      -1.6,
+      -0.4
+     ],
+     "d": "The next pieces are read only after the client has taken the earlier ones."
+    }
+   },
+   "links": [
+    "tree>open",
+    "open>info",
+    "info>cond",
+    "type>cond",
+    "cond>part",
+    "part>bufs",
+    "cond>zip",
+    "zip>bufs",
+    "cond>bufs",
+    "bufs>out",
+    "cond>out"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the files. The router opens a file itself, and the kernel watches the borders.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tree>open"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The size, the time and the type become headers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "open>info"
+      ],
+      [
+       1.6,
+       "pulse",
+       "info>cond"
+      ],
+      [
+       1.8,
+       "pulse",
+       "type>cond"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The browser already has this version: a short 304 goes out, and the file is not read.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>out"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It does not: the file goes through two buffers, piece by piece.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>bufs"
+      ],
+      [
+       1.6,
+       "pulse",
+       "bufs>out"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Only a part was asked for: just these bytes are read.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>part"
+      ],
+      [
+       1.6,
+       "pulse",
+       "part>bufs"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "With compression the router first makes a compressed copy, then sends the copy.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cond>zip"
+      ],
+      [
+       1.6,
+       "pulse",
+       "zip>bufs"
+      ],
+      [
+       3,
+       "pulse",
+       "bufs>out"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "tree>open": "file",
+    "part>bufs": "file",
+    "cond>bufs": "file",
+    "bufs>out": "file",
+    "cond>zip": "file",
+    "zip>bufs": "file"
+   }
+  },
+  "libunit": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.h",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_unit.c"
+   ],
+   "nodes": {
+    "wait": {
+     "n": "waiting for work",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      -4.3,
+      0.4,
+      0
+     ],
+     "d": "nxt_unit_run: the worker looks into the shared queue, and sleeps when it is empty. The function returns when FreeUnit says to quit."
+    },
+    "req": {
+     "n": "request",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      -2,
+      1.6,
+      0.6
+     ],
+     "d": "The method, the address and the headers are read in place, in shared memory."
+    },
+    "call": {
+     "n": "handlers",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      0.4,
+      0.3,
+      -0.4
+     ],
+     "d": "Functions that the module gives to libunit. Only one is required, the one for a request. Others are for a body in parts, WebSocket, a closed connection and quitting."
+    },
+    "body": {
+     "n": "body in parts",
+     "k": "grid",
+     "r": 0.8,
+     "p": [
+      -0.4,
+      3.1,
+      -1
+     ],
+     "d": "The application reads as much as it wants, or line by line."
+    },
+    "resp": {
+     "n": "response",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      2.8,
+      -1.2,
+      0.6
+     ],
+     "d": "Status, headers and body are written straight into shared memory. If there is no free space, libunit waits until the router frees some."
+    },
+    "ws": {
+     "n": "WebSocket",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      3,
+      2.2,
+      0.8
+     ],
+     "d": "After the switch to WebSocket, messages go both ways through the same memory."
+    },
+    "thr": {
+     "n": "threads",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      -1.6,
+      -2.4,
+      0.8
+     ],
+     "d": "Each thread of an application gets its own context, and all of them take requests from one queue. Python, Java, Perl and Ruby can use this."
+    },
+    "own": {
+     "n": "a loop of its own",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      1.4,
+      -3.2,
+      -0.8
+     ],
+     "d": "asyncio in Python and Node.js already have an event loop. libunit gives them its socket, and they call it when something arrives."
+    }
+   },
+   "links": [
+    "wait>req",
+    "req>call",
+    "body>call",
+    "call>resp",
+    "call>ws",
+    "ws>call",
+    "resp>wait",
+    "thr>wait",
+    "own>wait"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside libunit, a small C library. Every language module and every Go or Node.js application is built on it.",
+     "do": [
+      [
+       0,
+       "glow",
+       "wait",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It takes a message from the queue and finds the request in shared memory.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "wait>req"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It calls the handler that the module gave it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "req>call"
+      ],
+      [
+       1.8,
+       "pulse",
+       "body>call"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The response goes into shared memory, and the worker is free again.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "call>resp"
+      ],
+      [
+       1.8,
+       "pulse",
+       "resp>wait"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "There can be several threads, or an event loop that belongs to the language.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "thr>wait"
+      ],
+      [
+       1.4,
+       "pulse",
+       "own>wait"
+      ]
+     ]
+    }
+   ]
+  },
+  "langs": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/tree/master/src/python",
+    "https://github.com/freeunitorg/freeunit/tree/master/src/perl",
+    "https://github.com/freeunitorg/freeunit/tree/master/src/ruby",
+    "https://github.com/freeunitorg/freeunit/tree/master/src/java",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_php_sapi.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/wasm-wasi-component/src/lib.rs"
+   ],
+   "nodes": {
+    "lib": {
+     "n": "libunit",
+     "k": "route",
+     "r": 1.05,
+     "p": [
+      -0.3,
+      0,
+      0
+     ],
+     "d": "Gives each module the request and takes the response back."
+    },
+    "php": {
+     "n": "PHP",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      -1.6,
+      3,
+      0.6
+     ],
+     "d": "The module is a PHP SAPI: PHP itself runs inside the worker, and OPcache stays in memory between requests.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-php"
+    },
+    "python": {
+     "n": "Python",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      1.6,
+      3.1,
+      -0.6
+     ],
+     "d": "Speaks WSGI and ASGI. It finds out by itself which of them your application needs, or you say it in \"protocol\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-python"
+    },
+    "ruby": {
+     "n": "Ruby",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      3.7,
+      1.5,
+      0.6
+     ],
+     "d": "Speaks Rack. Hooks can run your code when a worker starts and stops.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-ruby"
+    },
+    "perl": {
+     "n": "Perl",
+     "k": "compute",
+     "r": 0.7,
+     "p": [
+      4.2,
+      -0.7,
+      -0.6
+     ],
+     "d": "Speaks PSGI, including delayed and streaming responses.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-perl"
+    },
+    "java": {
+     "n": "Java",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      2.8,
+      -2.8,
+      0.6
+     ],
+     "d": "A Servlet container of its own: the module starts a JVM in the worker and loads a .war.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-java"
+    },
+    "wasm": {
+     "n": "Wasm component",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      -0.2,
+      -3.4,
+      -0.4
+     ],
+     "d": "Wasmtime with the wasi:http interface. The recommended way for WebAssembly.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "cwasm": {
+     "n": "older Wasm module",
+     "k": "compute",
+     "r": 0.65,
+     "p": [
+      -2.6,
+      -2.9,
+      0.6
+     ],
+     "d": "The older Wasm interface with libunit-wasm. The documentation calls it deprecated.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-wasm"
+    },
+    "go": {
+     "n": "Go: no module",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      -3.4,
+      2,
+      -0.6
+     ],
+     "d": "A Go application is a program of its own. It carries libunit inside through the unit.nginx.org/go package.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-go"
+    },
+    "node": {
+     "n": "Node.js: no module",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      -3.6,
+      -1.2,
+      -1
+     ],
+     "d": "Node.js runs as a program of its own too. The unit-http package connects it to libunit.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-nodejs"
+    }
+   },
+   "links": [
+    "lib>php",
+    "lib>python",
+    "lib>ruby",
+    "lib>perl",
+    "lib>java",
+    "lib>wasm",
+    "lib>cwasm",
+    "lib>go",
+    "lib>node",
+    "php>lib",
+    "python>lib",
+    "wasm>lib"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the language modules. The set is fixed, and a worker loads just one of them.",
+     "do": [
+      [
+       0,
+       "glow",
+       "lib",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Each one speaks the interface its language is used to: SAPI, WSGI, ASGI, Rack, PSGI, Servlet.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>php"
+      ],
+      [
+       0.7,
+       "pulse",
+       "lib>python"
+      ],
+      [
+       1.4,
+       "pulse",
+       "lib>ruby"
+      ],
+      [
+       2.1,
+       "pulse",
+       "lib>perl"
+      ],
+      [
+       2.8,
+       "pulse",
+       "lib>java"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "WebAssembly has two ways: components, and the older C interface.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>wasm"
+      ],
+      [
+       1.2,
+       "pulse",
+       "lib>cwasm"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Go and Node.js need no module: the application itself talks to libunit.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "lib>go"
+      ],
+      [
+       1.2,
+       "pulse",
+       "lib>node"
+      ]
+     ]
+    }
+   ]
+  },
+  "apps": {
+   "size": 5,
+   "sources": [
+    "https://docs.freeunit.org/configuration/#applications",
+    "https://docs.freeunit.org/howto/samples/",
+    "https://github.com/freeunitorg/freeunit/tree/master/test"
+   ],
+   "nodes": {
+    "all": {
+     "n": "common settings",
+     "k": "store",
+     "r": 1,
+     "p": [
+      0,
+      0.2,
+      0
+     ],
+     "d": "The same for every language: the user, the working directory, environment variables, the number of processes and limits.",
+     "doc": "https://docs.freeunit.org/configuration/#process-management"
+    },
+    "php": {
+     "n": "PHP",
+     "k": "compute",
+     "r": 1,
+     "p": [
+      -3.2,
+      2.6,
+      0.6
+     ],
+     "d": "Your .php files stay as they are. \"root\" is the folder, \"script\" sends every request to one file, as frameworks like it.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-php"
+    },
+    "python": {
+     "n": "Python",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      0,
+      3.2,
+      -0.6
+     ],
+     "d": "You name a module and the object in it that answers, \"application\" by default. A virtual environment goes into \"home\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-python"
+    },
+    "ruby": {
+     "n": "Ruby",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      3.2,
+      2.4,
+      0.6
+     ],
+     "d": "\"script\" points to your config.ru, as with any Rack server.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-ruby"
+    },
+    "perl": {
+     "n": "Perl",
+     "k": "compute",
+     "r": 0.7,
+     "p": [
+      4.4,
+      0.2,
+      -0.8
+     ],
+     "d": "\"script\" points to a .psgi file.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-perl"
+    },
+    "java": {
+     "n": "Java",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      3.2,
+      -2.2,
+      0.6
+     ],
+     "d": "\"webapp\" points to a .war, packed or unpacked. JVM options go into \"options\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-java"
+    },
+    "wasm": {
+     "n": "Wasm component",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      0.6,
+      -3.2,
+      -0.4
+     ],
+     "d": "One .wasm file in \"component\". Turn on the Wasm layer to look inside it.",
+     "doc": "https://docs.freeunit.org/webassembly/"
+    },
+    "go": {
+     "n": "Go",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      -2.4,
+      -2.6,
+      0.8
+     ],
+     "d": "Replace http.ListenAndServe with unit.ListenAndServe and build again. Your handlers do not change.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-go"
+    },
+    "node": {
+     "n": "Node.js",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      -4.4,
+      -0.2,
+      -0.6
+     ],
+     "d": "With the loader from unit-http the code stays as it is: \"http\" is replaced while the program starts.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-nodejs-loader"
+    }
+   },
+   "links": [
+    "all>php",
+    "all>python",
+    "all>ruby",
+    "all>perl",
+    "all>java",
+    "all>wasm",
+    "all>go",
+    "all>node"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Your code. What you write depends on the language, and most of it is what you would write anyway.",
+     "do": [
+      [
+       0,
+       "glow",
+       "all",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "PHP, Python, Ruby, Perl and Java: the usual files. FreeUnit only needs to know where they are.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>php"
+      ],
+      [
+       0.6,
+       "pulse",
+       "all>python"
+      ],
+      [
+       1.2,
+       "pulse",
+       "all>ruby"
+      ],
+      [
+       1.8,
+       "pulse",
+       "all>perl"
+      ],
+      [
+       2.4,
+       "pulse",
+       "all>java"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Go and Node.js: a small change or a loader, and the program works with FreeUnit.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>go"
+      ],
+      [
+       1.2,
+       "pulse",
+       "all>node"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Wasm: any language that compiles to a component.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>wasm"
+      ]
+     ]
+    }
+   ]
+  },
+  "door": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_openssl.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_h1proto.c"
+   ],
+   "nodes": {
+    "port": {
+     "n": "listening port",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -4.4,
+      1.5,
+      0.6
+     ],
+     "d": "Connections arrive here. TLS is turned on for each listener on its own.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl"
+    },
+    "first": {
+     "n": "first byte",
+     "k": "route",
+     "r": 0.7,
+     "p": [
+      -2.7,
+      -0.6,
+      -0.6
+     ],
+     "d": "One byte tells TLS from plain HTTP. Plain HTTP sent to a TLS port gets the answer 400."
+    },
+    "hello": {
+     "n": "handshake",
+     "k": "route",
+     "r": 1.15,
+     "p": [
+      -0.3,
+      0.7,
+      0.3
+     ],
+     "d": "Client and server agree on a version and on keys. The router thread does it in pieces and serves other connections in between."
+    },
+    "name": {
+     "n": "which site?",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      0.4,
+      3.1,
+      -0.9
+     ],
+     "d": "The client names the site. An exact name wins, then one like *.example.com, then the first certificate of the list.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl"
+    },
+    "certs": {
+     "n": "ready certificates",
+     "k": "crystal",
+     "r": 0.85,
+     "p": [
+      2.9,
+      2.6,
+      0.7
+     ],
+     "d": "Each certificate of the listener is prepared when the configuration is applied, not when a client comes.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    },
+    "again": {
+     "n": "a known client",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      -1.7,
+      -3,
+      1.1
+     ],
+     "d": "A session cache or a ticket saves a part of the next handshake. Both are off until you turn them on.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl-sessions"
+    },
+    "rules": {
+     "n": "TLS settings",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      1.3,
+      -3.1,
+      -0.9
+     ],
+     "d": "Versions and ciphers, set in \"conf_commands\". Without them the defaults of OpenSSL on this system apply.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners-ssl"
+    },
+    "lib": {
+     "n": "OpenSSL",
+     "k": "compute",
+     "r": 1.05,
+     "p": [
+      2.6,
+      -0.5,
+      0.4
+     ],
+     "d": "Linked into the server. It opens what comes in and seals what goes out, in the memory of the router."
+    },
+    "plain": {
+     "n": "plain HTTP",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      4.5,
+      -2.2,
+      -0.5
+     ],
+     "d": "From here on the router sees plain HTTP and remembers that it came through TLS."
+    }
+   },
+   "links": [
+    "port>first",
+    "first>hello",
+    "hello>name",
+    "name>certs",
+    "certs>hello",
+    "again>hello",
+    "rules>hello",
+    "hello>lib",
+    "lib>plain",
+    "plain>lib"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside a new connection. One byte is enough to see whether it is TLS.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "port>first"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The handshake: the client says which site it wants, and the router picks the certificate for it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "first>hello"
+      ],
+      [
+       1.2,
+       "pulse",
+       "hello>name"
+      ],
+      [
+       2.4,
+       "pulse",
+       "name>certs"
+      ],
+      [
+       3.4,
+       "pulse",
+       "certs>hello"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "A client that was here before can skip a part of it, if you allow that.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "again>hello"
+      ],
+      [
+       1.6,
+       "pulse",
+       "rules>hello"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "Then OpenSSL opens and seals the data, and the HTTP parser does not notice any of this.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "hello>lib"
+      ],
+      [
+       1.2,
+       "pulse",
+       "lib>plain"
+      ],
+      [
+       3,
+       "pulse",
+       "plain>lib"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "port>first": "tls",
+    "first>hello": "tls",
+    "hello>lib": "tls",
+    "hello>name": "order",
+    "name>certs": "order",
+    "certs>hello": "order",
+    "again>hello": "order",
+    "rules>hello": "order"
+   }
+  },
+  "certs": {
+   "size": 5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_cert.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_controller.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c"
+   ],
+   "nodes": {
+    "acme": {
+     "n": "renewal",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.4,
+      2.6,
+      -0.6
+     ],
+     "d": "FreeUnit does not ask for certificates itself. An ACME client such as certbot or lego gets a new one and uploads it under the same name.",
+     "doc": "https://docs.freeunit.org/certificates/#configuration-ssl-acme"
+    },
+    "pem": {
+     "n": "certificate bundle",
+     "k": "store",
+     "r": 0.9,
+     "p": [
+      -3.7,
+      -0.4,
+      0.6
+     ],
+     "d": "One PEM file with the certificate, its chain and the private key, up to 1 MiB.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    },
+    "check": {
+     "n": "does it fit?",
+     "k": "grid",
+     "r": 0.95,
+     "p": [
+      -1.3,
+      0.9,
+      0.2
+     ],
+     "d": "The controller makes sure that the key belongs to the certificate. A wrong bundle changes nothing, and the same one again causes no work."
+    },
+    "main": {
+     "n": "main writes",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      0.6,
+      -1.5,
+      -0.6
+     ],
+     "d": "The controller has no rights to this folder. It hands the bundle to main. A child process writes a temporary file and then renames it, so a half-written one never appears."
+    },
+    "disk": {
+     "n": "certificates on disk",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      2.5,
+      -3,
+      0.7
+     ],
+     "d": "A folder in the state directory, for main only. The certificates survive a restart."
+    },
+    "ask": {
+     "n": "an open file",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      3.1,
+      0.1,
+      -0.6
+     ],
+     "d": "The router asks main for a bundle by name. It gets one open file, not the folder. main answers only the router."
+    },
+    "new": {
+     "n": "new connections",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      4.3,
+      2.6,
+      0.7
+     ],
+     "d": "They get the new certificate at once. Neither FreeUnit nor the applications restart.",
+     "doc": "https://docs.freeunit.org/certificates/#configuration-ssl-replace"
+    },
+    "old": {
+     "n": "old connections",
+     "k": "mist",
+     "r": 0.7,
+     "p": [
+      1.5,
+      3.1,
+      -0.8
+     ],
+     "d": "They finish with the certificate they started with."
+    },
+    "info": {
+     "n": "what GET shows",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      -2.4,
+      -3.1,
+      -0.6
+     ],
+     "d": "The type of the key, the fingerprint, the chain and the dates. The private key is never shown.",
+     "doc": "https://docs.freeunit.org/certificates/"
+    }
+   },
+   "links": [
+    "acme>pem",
+    "pem>check",
+    "check>main",
+    "main>disk",
+    "check>info",
+    "disk>ask",
+    "ask>new",
+    "ask>old"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the certificate store. A bundle comes through the Control API, by hand or from a renewal script.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "acme>pem"
+      ],
+      [
+       1.8,
+       "pulse",
+       "pem>check"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "If the key fits, main writes it to disk. The controller and the router cannot do that.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "check>main"
+      ],
+      [
+       1.8,
+       "carry",
+       "main>disk"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "If a listener uses this name, the router takes the new bundle right away.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "disk>ask"
+      ],
+      [
+       1.6,
+       "pulse",
+       "ask>new"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "Old connections live on with the old certificate. Nobody notices the change.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ask>old"
+      ],
+      [
+       1.2,
+       "glow",
+       "info",
+       1.4
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "pem>check": "file",
+    "check>main": "memory",
+    "main>disk": "file",
+    "disk>ask": "file",
+    "ask>new": "tls",
+    "ask>old": "tls",
+    "acme>pem": "file",
+    "check>info": "order"
+   }
+  },
+  "rights": {
+   "size": 5.7,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_process.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_capability.c"
+   ],
+   "nodes": {
+    "root": {
+     "n": "main",
+     "k": "shell",
+     "r": 1.25,
+     "p": [
+      -2.9,
+      0.3,
+      0.2
+     ],
+     "d": "Usually started as root. It is small and reads no traffic, so there is little here to attack.",
+     "doc": "https://docs.freeunit.org/howto/security/#security-apps"
+    },
+    "drop": {
+     "n": "giving up rights",
+     "k": "grid",
+     "r": 1.05,
+     "p": [
+      0.2,
+      0.4,
+      -0.3
+     ],
+     "d": "Every new process passes through here: it changes its group and user, blocks new privileges and drops all capabilities. Only then does its own code start."
+    },
+    "disc": {
+     "n": "module search",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -1.1,
+      3.1,
+      -0.7
+     ],
+     "d": "Discovery, the first process to start. It opens every language module in a separate child, reads its version, tells main and quits. A broken module cannot hurt the server."
+    },
+    "ctl": {
+     "n": "controller",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      3,
+      2.9,
+      0.6
+     ],
+     "d": "An ordinary user. It checks the configuration but cannot write it to disk itself."
+    },
+    "rt": {
+     "n": "router",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      4.1,
+      0.8,
+      -0.6
+     ],
+     "d": "An ordinary user. It talks to the whole world, so it has no rights of its own and gets open files and sockets from main."
+    },
+    "app": {
+     "n": "applications",
+     "k": "compute",
+     "r": 1,
+     "p": [
+      3.5,
+      -1.8,
+      0.7
+     ],
+     "d": "Each application can have its own user and group, so one cannot read the files of another.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-applications"
+    },
+    "who": {
+     "n": "who is asking?",
+     "k": "route",
+     "r": 0.85,
+     "p": [
+      0.8,
+      -1.9,
+      -0.8
+     ],
+     "d": "The kernel says which process sent a message, so the sender cannot lie. Only the router may ask for ports and certificates, and only the controller may store the configuration."
+    },
+    "ports": {
+     "n": "open ports",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -1.5,
+      -3.1,
+      0.6
+     ],
+     "d": "main opens port 80 or 443 and hands the ready socket to the router.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-listeners"
+    },
+    "disk": {
+     "n": "saved state",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      -3.8,
+      -2.9,
+      -0.6
+     ],
+     "d": "The configuration, certificates and scripts. A child of main writes a temporary file and renames it.",
+     "doc": "https://docs.freeunit.org/howto/security/#security-socket-state"
+    }
+   },
+   "links": [
+    "root>disc",
+    "disc>root",
+    "root>drop",
+    "drop>ctl",
+    "drop>rt",
+    "drop>app",
+    "rt>who",
+    "ctl>who",
+    "who>root",
+    "root>ports",
+    "ports>rt",
+    "root>disk"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside main. First it starts a short-lived process that finds out which languages are installed.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "root>disc"
+      ],
+      [
+       2,
+       "pulse",
+       "disc>root"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "Then come the controller and the router, and later the applications. Each gives up its rights before its own code runs.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "root>drop"
+      ],
+      [
+       1.2,
+       "pulse",
+       "drop>ctl"
+      ],
+      [
+       1.8,
+       "pulse",
+       "drop>rt"
+      ],
+      [
+       2.6,
+       "pulse",
+       "drop>app"
+      ]
+     ]
+    },
+    {
+     "t": 5.2,
+     "say": "When the router needs a port, it asks main. The kernel tells main who is asking.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rt>who"
+      ],
+      [
+       1.4,
+       "pulse",
+       "who>root"
+      ],
+      [
+       2.8,
+       "pulse",
+       "root>ports"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The router gets a ready socket, not the right to open one.",
+     "do": [
+      [
+       0,
+       "carry",
+       "ports>rt"
+      ],
+      [
+       1.8,
+       "pulse",
+       "root>disk"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "root>disc": "birth",
+    "disc>root": "order",
+    "root>drop": "birth",
+    "drop>ctl": "birth",
+    "drop>rt": "birth",
+    "drop>app": "birth",
+    "rt>who": "order",
+    "ctl>who": "order",
+    "who>root": "order",
+    "root>ports": "order",
+    "ports>rt": "order",
+    "root>disk": "file"
+   }
+  },
+  "isolation": {
+   "size": 5.6,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_isolation.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_fs_mount.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_cgroup.c"
+   ],
+   "nodes": {
+    "cfg": {
+     "n": "isolation",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -4.3,
+      1.7,
+      0.5
+     ],
+     "d": "An object in the settings of the application. Everything in it is off until you turn it on.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-isolation"
+    },
+    "app": {
+     "n": "application",
+     "k": "compute",
+     "r": 1.2,
+     "p": [
+      -0.3,
+      0.1,
+      0.2
+     ],
+     "d": "The prototype sets this up once, and every worker it forks lives behind the same walls."
+    },
+    "ns": {
+     "n": "namespaces",
+     "k": "grid",
+     "r": 1,
+     "p": [
+      -1.8,
+      3,
+      -0.6
+     ],
+     "d": "Six walls, each turned on by itself: processes, network, mounts, users, host name and cgroups. The application sees only its own.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-isolation"
+    },
+    "map": {
+     "n": "another root",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      1.3,
+      3.1,
+      0.8
+     ],
+     "d": "With the namespace of users, \"uidmap\" and \"gidmap\" say who is who. root inside can be an ordinary user outside.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-isolation"
+    },
+    "root": {
+     "n": "its own root directory",
+     "k": "store",
+     "r": 1,
+     "p": [
+      2.9,
+      1.1,
+      -0.5
+     ],
+     "d": "\"rootfs\": for the application this folder is the whole disk.",
+     "doc": "https://docs.freeunit.org/configuration/#conf-rootfs"
+    },
+    "mnt": {
+     "n": "what is mounted",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      4,
+      -1,
+      0.6
+     ],
+     "d": "Files of the language, /proc and /tmp are added to the new root for you. Each can be turned off in \"automount\".",
+     "doc": "https://docs.freeunit.org/configuration/#conf-rootfs"
+    },
+    "cg": {
+     "n": "cgroup",
+     "k": "grid",
+     "r": 0.8,
+     "p": [
+      -3.2,
+      -1.6,
+      -0.7
+     ],
+     "d": "Puts the processes of the application into a group of the kernel, where you can limit memory and CPU.",
+     "doc": "https://docs.freeunit.org/configuration/#conf-app-cgroup"
+    },
+    "nnp": {
+     "n": "no new privileges",
+     "k": "grid",
+     "r": 0.8,
+     "p": [
+      -0.6,
+      -3,
+      0.7
+     ],
+     "d": "This one is always on, unless \"new_privs\" says otherwise. Even a setuid program started by the application gains nothing."
+    },
+    "dock": {
+     "n": "Docker",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      2.5,
+      -2.9,
+      -0.6
+     ],
+     "d": "The default settings of Docker block most of this. The container needs extra permissions, and the documentation lists them.",
+     "doc": "https://docs.freeunit.org/howto/security/#security-isolation-docker"
+    }
+   },
+   "links": [
+    "cfg>app",
+    "cfg>ns",
+    "ns>app",
+    "ns>map",
+    "map>app",
+    "root>app",
+    "mnt>root",
+    "cg>app",
+    "nnp>app",
+    "dock>app"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside isolation. The application gets its own small world, as large as you allow.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cfg>app"
+      ],
+      [
+       1.6,
+       "pulse",
+       "cfg>ns"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Namespaces hide the other processes, networks and users.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ns>app"
+      ],
+      [
+       1.4,
+       "pulse",
+       "ns>map"
+      ],
+      [
+       2.6,
+       "pulse",
+       "map>app"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Its own root directory hides the rest of the disk.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mnt>root"
+      ],
+      [
+       1.4,
+       "pulse",
+       "root>app"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A cgroup limits what it can use up, and it can never gain new privileges.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cg>app"
+      ],
+      [
+       1.6,
+       "pulse",
+       "nnp>app"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "cfg>app": "order",
+    "cfg>ns": "order",
+    "ns>app": "order",
+    "ns>map": "order",
+    "map>app": "order",
+    "cg>app": "order",
+    "nnp>app": "order",
+    "dock>app": "order",
+    "mnt>root": "file",
+    "root>app": "file"
+   }
+  },
+  "status": {
+   "size": 5.5,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_status.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/tools/unitctl"
+   ],
+   "nodes": {
+    "mon": {
+     "n": "your monitoring",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -4.4,
+      1.9,
+      -0.5
+     ],
+     "d": "Any program that can read JSON over HTTP from the control socket.",
+     "doc": "https://docs.freeunit.org/controlapi/"
+    },
+    "cli": {
+     "n": "unitctl",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.3,
+      -1.5,
+      0.6
+     ],
+     "d": "A command line tool that talks to the same Control API: status, list of applications, restart, edit. It is a technical preview.",
+     "doc": "https://docs.freeunit.org/unitctl/"
+    },
+    "get": {
+     "n": "GET /status",
+     "k": "route",
+     "r": 1.05,
+     "p": [
+      -1.8,
+      0.3,
+      0.2
+     ],
+     "d": "One request returns all counters. You can also ask for one part, for example /status/requests.",
+     "doc": "https://docs.freeunit.org/statusapi/"
+    },
+    "sum": {
+     "n": "adding up",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      0.9,
+      0.1,
+      -0.5
+     ],
+     "d": "Each thread of the router counts for itself. When you ask, the router adds the numbers up."
+    },
+    "conn": {
+     "n": "connections",
+     "k": "grid",
+     "r": 0.85,
+     "p": [
+      3.5,
+      2.2,
+      0.6
+     ],
+     "d": "Accepted, active, idle and closed.",
+     "doc": "https://docs.freeunit.org/statusapi/"
+    },
+    "req": {
+     "n": "requests",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      3.9,
+      0.1,
+      -0.7
+     ],
+     "d": "How many requests there were since the start.",
+     "doc": "https://docs.freeunit.org/statusapi/"
+    },
+    "apps": {
+     "n": "applications",
+     "k": "grid",
+     "r": 0.95,
+     "p": [
+      3.2,
+      -2,
+      0.5
+     ],
+     "d": "For each one: how many processes are running, starting and idle, and how many requests are being handled now.",
+     "doc": "https://docs.freeunit.org/statusapi/"
+    },
+    "mods": {
+     "n": "language modules",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      0.9,
+      3.1,
+      -0.6
+     ],
+     "d": "Which languages are installed, their versions and files.",
+     "doc": "https://docs.freeunit.org/statusapi/"
+    },
+    "tel": {
+     "n": "traces",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      0.3,
+      -3,
+      -0.6
+     ],
+     "d": "If FreeUnit is built with OpenTelemetry, the router sends traces to your collector. The status shows how many were sent and how many failed.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    }
+   },
+   "links": [
+    "mon>get",
+    "cli>get",
+    "get>sum",
+    "conn>sum",
+    "req>sum",
+    "apps>sum",
+    "mods>get",
+    "tel>sum"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the status. A program or a person asks one question: how are you?",
+     "do": [
+      [
+       0,
+       "pulse",
+       "mon>get"
+      ],
+      [
+       1.6,
+       "pulse",
+       "cli>get"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The controller passes it to the router, and the router collects the counters of its threads.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "get>sum"
+      ],
+      [
+       1.4,
+       "pulse",
+       "conn>sum"
+      ],
+      [
+       2,
+       "pulse",
+       "req>sum"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "For each application you see busy and idle processes. If none is idle for long, raise \"max\".",
+     "do": [
+      [
+       0,
+       "pulse",
+       "apps>sum"
+      ],
+      [
+       1.4,
+       "glow",
+       "apps",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The question only reads the numbers. Applications do not take part in it.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tel>sum"
+      ],
+      [
+       1.2,
+       "pulse",
+       "mods>get"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "mon>get": "order",
+    "cli>get": "order",
+    "get>sum": "order",
+    "conn>sum": "order",
+    "req>sum": "order",
+    "apps>sum": "order",
+    "mods>get": "order",
+    "tel>sum": "order"
+   }
+  },
+  "logs": {
+   "size": 5.7,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_log.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router_access_log.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_main_process.c"
+   ],
+   "nodes": {
+    "all": {
+     "n": "all processes",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      -3.9,
+      1.5,
+      0.4
+     ],
+     "d": "main, the controller, the router and the applications write into one common log."
+    },
+    "app": {
+     "n": "output of the code",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.1,
+      -1.5,
+      -0.6
+     ],
+     "d": "What your code writes to stderr also gets into the log. \"stderr\" and \"stdout\" in the settings of the application send it to other files.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-applications"
+    },
+    "log": {
+     "n": "main log",
+     "k": "store",
+     "r": 1.1,
+     "p": [
+      -1.1,
+      0.3,
+      0.2
+     ],
+     "d": "unit.log. The first place to look when an application does not start.",
+     "doc": "https://docs.freeunit.org/troubleshooting/#troubleshooting-log"
+    },
+    "lvl": {
+     "n": "levels",
+     "k": "grid",
+     "r": 0.7,
+     "p": [
+      -1.2,
+      3,
+      -0.7
+     ],
+     "d": "From alert to info. alert means that something is broken.",
+     "doc": "https://docs.freeunit.org/troubleshooting/#troubleshooting-log"
+    },
+    "dbg": {
+     "n": "debug log",
+     "k": "store",
+     "r": 0.75,
+     "p": [
+      -1.4,
+      -2.9,
+      0.7
+     ],
+     "d": "Every step of the server. It needs a debug build, unitd-debug, and grows fast.",
+     "doc": "https://docs.freeunit.org/troubleshooting/#troubleshooting-dbg-log"
+    },
+    "route": {
+     "n": "why this route?",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      1.6,
+      -2.5,
+      -0.6
+     ],
+     "d": "\"log_route\" writes which step of the routes a request chose. Useful when a request goes to the wrong place.",
+     "doc": "https://docs.freeunit.org/troubleshooting/#troubleshooting-router-log"
+    },
+    "acc": {
+     "n": "access log",
+     "k": "store",
+     "r": 1,
+     "p": [
+      3.4,
+      0.9,
+      0.4
+     ],
+     "d": "One line for each request. Off until you turn it on. main opens the file and the router writes to it.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-access-log"
+    },
+    "fmt": {
+     "n": "your own format",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      3.7,
+      3.1,
+      -0.6
+     ],
+     "d": "Choose the fields, write JSON, or log only some requests with \"if\".",
+     "doc": "https://docs.freeunit.org/configuration/#custom-log-format"
+    },
+    "rot": {
+     "n": "log rotation",
+     "k": "route",
+     "r": 0.7,
+     "p": [
+      1.4,
+      2.5,
+      0.7
+     ],
+     "d": "The signal USR1 makes the server open its log files again, so logrotate can move the old ones away.",
+     "doc": "https://docs.freeunit.org/howto/security/#security-logs"
+    },
+    "core": {
+     "n": "memory snapshot",
+     "k": "crystal",
+     "r": 0.75,
+     "p": [
+      3.7,
+      -2.3,
+      0.7
+     ],
+     "d": "A core dump shows where a process crashed. Attach it when you report a crash, but keep in mind that it holds data from memory.",
+     "doc": "https://docs.freeunit.org/troubleshooting/#troubleshooting-core-dumps"
+    }
+   },
+   "links": [
+    "all>log",
+    "app>log",
+    "lvl>log",
+    "log>dbg",
+    "route>log",
+    "fmt>acc",
+    "rot>log",
+    "rot>acc"
+   ],
+   "steps": [
+    {
+     "t": 5,
+     "say": "Inside the logs. All processes write to one place, and so does the output of your code.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "all>log"
+      ],
+      [
+       1.6,
+       "pulse",
+       "app>log"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Requests have a separate log with a format of your choice.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "fmt>acc"
+      ],
+      [
+       1.6,
+       "glow",
+       "acc",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If a request goes to the wrong place, let the log show the route. If that is not enough, take the debug build.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "route>log"
+      ],
+      [
+       1.8,
+       "pulse",
+       "log>dbg"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "One signal, and the files can be rotated without a restart.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "rot>log"
+      ],
+      [
+       1,
+       "pulse",
+       "rot>acc"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "all>log": "file",
+    "app>log": "file",
+    "log>dbg": "file",
+    "lvl>log": "order",
+    "route>log": "order",
+    "fmt>acc": "order",
+    "rot>log": "order",
+    "rot>acc": "order"
+   }
+  },
+  "reading": {
+   "size": 5.4,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_h1proto.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_parse.c"
+   ],
+   "nodes": {
+    "cli": {
+     "n": "bytes of the client",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -4.2,
+      0.9,
+      0.4
+     ],
+     "d": "They come as fast or as slowly as the client sends them."
+    },
+    "head": {
+     "n": "headers",
+     "k": "grid",
+     "r": 1.05,
+     "p": [
+      -1.5,
+      0.7,
+      -0.3
+     ],
+     "d": "The method, the address and the headers. They are read into a small buffer of the connection."
+    },
+    "body": {
+     "n": "body",
+     "k": "store",
+     "r": 1.05,
+     "p": [
+      1.8,
+      0.4,
+      0.4
+     ],
+     "d": "A small body stays in memory, a large one goes to a temporary file.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "t1": {
+     "n": "30 seconds",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      -2.4,
+      3.1,
+      0.6
+     ],
+     "d": "\"header_read_timeout\" and \"body_read_timeout\". A client that keeps silent longer gets 408.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "max": {
+     "n": "8 MB",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      1.9,
+      3.1,
+      -0.6
+     ],
+     "d": "\"max_body_size\". A larger body gets 413. Raise it if people upload files.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "rate": {
+     "n": "lowest speed",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      0.1,
+      -2.8,
+      0.7
+     ],
+     "d": "\"body_min_rate\" ends a request that comes too slowly on purpose. Off by default, since 1.37.0.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "next": {
+     "n": "complete request",
+     "k": "compute",
+     "r": 0.85,
+     "p": [
+      4.3,
+      -0.9,
+      -0.5
+     ],
+     "d": "Only now does it go to the routes. A slow client never holds a worker."
+    }
+   },
+   "links": [
+    "cli>head",
+    "head>body",
+    "body>next",
+    "t1>head",
+    "t1>body",
+    "max>body",
+    "rate>body"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside the parser. First come the headers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "cli>head"
+      ],
+      [
+       1.6,
+       "pulse",
+       "t1>head"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Then the body, with a limit for its size and for waiting.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "head>body"
+      ],
+      [
+       1.2,
+       "pulse",
+       "max>body"
+      ],
+      [
+       2.2,
+       "pulse",
+       "rate>body"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The router waits for a slow client itself. The application gets the request when it is complete.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "body>next"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "t1>head": "order",
+    "t1>body": "order",
+    "max>body": "order",
+    "rate>body": "order"
+   }
+  },
+  "answering": {
+   "size": 5.2,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_request.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_compression.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_set_headers.c"
+   ],
+   "nodes": {
+    "in": {
+     "n": "response",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      -4.1,
+      0.6,
+      0.4
+     ],
+     "d": "From an application, a file or another server."
+    },
+    "hdr": {
+     "n": "your headers",
+     "k": "grid",
+     "r": 0.9,
+     "p": [
+      -1.6,
+      1.7,
+      -0.4
+     ],
+     "d": "\"response_headers\" adds, changes or removes headers. The value can depend on the request.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-response-headers"
+    },
+    "zip": {
+     "n": "compression",
+     "k": "compute",
+     "r": 0.95,
+     "p": [
+      1,
+      0.9,
+      0.5
+     ],
+     "d": "gzip, deflate, zstd or brotli, whichever the client accepts and the build has. Set in \"compression\".",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-compression"
+    },
+    "out": {
+     "n": "sending",
+     "k": "route",
+     "r": 0.95,
+     "p": [
+      3.4,
+      0.3,
+      -0.5
+     ],
+     "d": "In pieces, as fast as the client can take them. The router keeps the rest, and the worker is already free."
+    },
+    "slow": {
+     "n": "a slow reader",
+     "k": "route",
+     "r": 0.75,
+     "p": [
+      2.1,
+      -2.6,
+      0.6
+     ],
+     "d": "\"send_timeout\", 30 seconds: how long a client may take nothing. \"send_min_rate\" sets the lowest speed.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    },
+    "keep": {
+     "n": "the connection stays",
+     "k": "store",
+     "r": 0.8,
+     "p": [
+      -1.4,
+      -2.5,
+      -0.6
+     ],
+     "d": "The next request can use the same connection. After 30 idle seconds, \"idle_timeout\", it is closed.",
+     "doc": "https://docs.freeunit.org/configuration/#settings"
+    }
+   },
+   "links": [
+    "in>hdr",
+    "hdr>zip",
+    "zip>out",
+    "slow>out",
+    "out>keep"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside the response. The headers are changed the way you asked.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "in>hdr"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "If the client accepts it, the body is compressed.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "hdr>zip"
+      ],
+      [
+       1.4,
+       "glow",
+       "zip",
+       1.4
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "It goes out in pieces. A slow client holds only its connection, not a worker.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "zip>out"
+      ],
+      [
+       1.6,
+       "pulse",
+       "slow>out"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The connection waits for the next request.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "out>keep"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "slow>out": "order"
+   }
+  },
+  "scale": {
+   "size": 5.3,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_router.c"
+   ],
+   "nodes": {
+    "q": {
+     "n": "waiting requests",
+     "k": "mist",
+     "r": 0.8,
+     "p": [
+      -4.1,
+      0.8,
+      0.4
+     ],
+     "d": "They wait in the queue of the application until a worker is free."
+    },
+    "free": {
+     "n": "spare workers",
+     "k": "store",
+     "r": 0.95,
+     "p": [
+      -1.3,
+      1.9,
+      -0.4
+     ],
+     "d": "\"spare\": how many idle workers to keep ready. 1 means that the first request after silence does not wait for a start.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs"
+    },
+    "max": {
+     "n": "upper limit",
+     "k": "grid",
+     "r": 0.9,
+     "p": [
+      1.4,
+      1.8,
+      0.5
+     ],
+     "d": "\"max\": never more processes than this. The default is 1, so a busy site needs a larger number.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs"
+    },
+    "start": {
+     "n": "start of a worker",
+     "k": "compute",
+     "r": 0.9,
+     "p": [
+      4,
+      0.4,
+      -0.5
+     ],
+     "d": "The prototype forks. \"start_timeout\" says how long to wait until the worker is ready. By default there is no limit.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts"
+    },
+    "idle": {
+     "n": "extra ones leave",
+     "k": "route",
+     "r": 0.8,
+     "p": [
+      -2.6,
+      -2,
+      0.6
+     ],
+     "d": "\"idle_timeout\": after this time a worker above \"spare\" is stopped.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs"
+    },
+    "old": {
+     "n": "a fresh one instead",
+     "k": "compute",
+     "r": 0.75,
+     "p": [
+      0.2,
+      -2.9,
+      -0.6
+     ],
+     "d": "\"requests\": after so many requests the worker is replaced. This helps when the code leaks memory.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts"
+    },
+    "shm": {
+     "n": "shared memory limit",
+     "k": "grid",
+     "r": 0.8,
+     "p": [
+      3,
+      -2.2,
+      0.6
+     ],
+     "d": "\"shm\": how much shared memory one worker may use, 100 MiB by default.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-lmts"
+    }
+   },
+   "links": [
+    "q>free",
+    "free>max",
+    "max>start",
+    "start>free",
+    "free>idle",
+    "start>old",
+    "start>shm"
+   ],
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Inside scaling. A free worker takes the request at once.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "q>free"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If too few are left and the limit allows it, one more is started.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "free>max"
+      ],
+      [
+       1.4,
+       "pulse",
+       "max>start"
+      ],
+      [
+       2.8,
+       "pulse",
+       "start>free"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "When it gets quiet, the extra ones leave. A worker that served many requests can be replaced too.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "free>idle"
+      ],
+      [
+       1.6,
+       "pulse",
+       "start>old"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "q>free": "queue",
+    "free>max": "order",
+    "max>start": "order",
+    "start>free": "birth",
+    "free>idle": "order",
+    "start>old": "birth",
+    "start>shm": "memory"
+   }
+  },
+  "proxying": {
+   "size": 5.3,
+   "sources": [
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_http_proxy.c",
+    "https://github.com/freeunitorg/freeunit/blob/master/src/nxt_upstream_round_robin.c"
+   ],
+   "nodes": {
+    "req": {
+     "n": "request",
+     "k": "mist",
+     "r": 0.75,
+     "p": [
+      -4.1,
+      0.8,
+      0.4
+     ],
+     "d": "The route said \"proxy\" or named a group of servers.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-proxy"
+    },
+    "grp": {
+     "n": "group of servers",
+     "k": "route",
+     "r": 1.1,
+     "p": [
+      -1.4,
+      0.4,
+      -0.2
+     ],
+     "d": "\"upstreams\". They take turns, one after another.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-upstreams"
+    },
+    "w": {
+     "n": "weights",
+     "k": "grid",
+     "r": 0.75,
+     "p": [
+      -1.2,
+      3,
+      0.6
+     ],
+     "d": "A server with weight 2 gets twice as many requests as one with weight 1. Weight 0 gets none.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-upstreams"
+    },
+    "a": {
+     "n": "server, weight 2",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      2.3,
+      2,
+      -0.5
+     ],
+     "d": "Gets two requests out of three in this example.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-upstreams"
+    },
+    "b": {
+     "n": "server, weight 1",
+     "k": "compute",
+     "r": 0.8,
+     "p": [
+      3,
+      -1,
+      0.5
+     ],
+     "d": "Gets one request out of three.",
+     "doc": "https://docs.freeunit.org/configuration/#configuration-upstreams"
+    },
+    "err": {
+     "n": "no answer",
+     "k": "store",
+     "r": 0.7,
+     "p": [
+      -0.3,
+      -2.7,
+      0.6
+     ],
+     "d": "If the server refuses, the client gets 502. If it keeps silent too long, 504."
+    }
+   },
+   "links": [
+    "req>grp",
+    "w>grp",
+    "grp>a",
+    "grp>b",
+    "a>grp",
+    "b>grp",
+    "grp>err"
+   ],
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "Inside the proxy. The request goes to a group of servers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "req>grp"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "They take turns according to their weights: two here, one there.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w>grp"
+      ],
+      [
+       1,
+       "pulse",
+       "grp>a"
+      ],
+      [
+       2,
+       "pulse",
+       "grp>b"
+      ],
+      [
+       3,
+       "pulse",
+       "grp>a"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The answer comes back the same way. If there is none, the client gets an error.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "a>grp"
+      ],
+      [
+       1,
+       "pulse",
+       "b>grp"
+      ],
+      [
+       2.4,
+       "pulse",
+       "grp>err"
+      ]
+     ]
+    }
+   ],
+   "ways": {
+    "w>grp": "order",
+    "grp>err": "order"
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "name": "Request",
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "A client has come. The router accepts the connection and parses the headers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The request is put into shared memory. Only a short message about it goes into the queue.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>shm"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "A free worker picks it up and computes.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "The response comes back through the same memory.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       1.3,
+       "pulse",
+       "shm>router"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The router answers. The client and the application never saw each other.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "For a file, the router goes itself. The workers stay asleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>files"
+      ],
+      [
+       1.5,
+       "pulse",
+       "files>router"
+      ],
+      [
+       2.9,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 4.2,
+     "say": "Or the request goes on, to another server.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>up"
+      ],
+      [
+       1.6,
+       "pulse",
+       "up>router"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "A TLS connection",
+   "steps": [
+    {
+     "t": 4.6,
+     "say": "A client comes to a port with TLS. The first byte tells the router that this is not plain HTTP.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The client names the site, and the router shows the certificate for it.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "crt",
+       {
+        "n": "certificate",
+        "k": "crystal",
+        "r": 0.9,
+        "p": [
+         -6.6,
+         3.2,
+         2.2
+        ],
+        "d": "The certificate that the router prepared for this site."
+       },
+       "router"
+      ],
+      [
+       1.4,
+       "glow",
+       "crt",
+       1.6
+      ],
+      [
+       2,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The keys are agreed. From now on everything between the client and the router is encrypted.",
+     "do": [
+      [
+       0,
+       "turn",
+       "world>router",
+       "tls"
+      ],
+      [
+       0.4,
+       "turn",
+       "router>world",
+       "tls"
+      ],
+      [
+       1.6,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Encryption ends in the router. The workers get an ordinary request through shared memory.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       1.4
+      ],
+      [
+       0.6,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       2,
+       "pulse",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The response is encrypted in the router on its way out.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       1.4,
+       "pulse",
+       "shm>router"
+      ],
+      [
+       2.8,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Signals and shared memory",
+   "steps": [
+    {
+     "t": 5.4,
+     "say": "Shared memory is a bridge: the router and the worker see the same pages.",
+     "do": [
+      [
+       0,
+       "wide",
+       "router>shm"
+      ],
+      [
+       0,
+       "wide",
+       "shm>router"
+      ],
+      [
+       0,
+       "wide",
+       "shm>w1"
+      ],
+      [
+       0,
+       "wide",
+       "w1>shm"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "The request crosses it in blocks of 16 KB. Nobody sends them through a socket.",
+     "do": [
+      [
+       0,
+       "wide",
+       "router>shm"
+      ],
+      [
+       0,
+       "wide",
+       "shm>router"
+      ],
+      [
+       0,
+       "wide",
+       "shm>w1"
+      ],
+      [
+       0,
+       "wide",
+       "w1>shm"
+      ],
+      [
+       0,
+       "carry",
+       "router>shm"
+      ],
+      [
+       0.5,
+       "carry",
+       "router>shm"
+      ],
+      [
+       1,
+       "carry",
+       "router>shm"
+      ],
+      [
+       1.7,
+       "carry",
+       "shm>w1"
+      ],
+      [
+       2.2,
+       "carry",
+       "shm>w1"
+      ],
+      [
+       2.7,
+       "carry",
+       "shm>w1"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "A sleeping worker does not see the memory change, so it gets a short bell. If the queue is already busy, no bell is needed.",
+     "do": [
+      [
+       0,
+       "link",
+       "router>w1"
+      ],
+      [
+       0.4,
+       "pulse",
+       "router>w1"
+      ],
+      [
+       1.8,
+       "flash",
+       "w1",
+       "bell"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "The response comes back over the same bridge, and now the bell rings at the router.",
+     "do": [
+      [
+       0,
+       "carry",
+       "w1>shm"
+      ],
+      [
+       0.5,
+       "carry",
+       "w1>shm"
+      ],
+      [
+       1,
+       "carry",
+       "w1>shm"
+      ],
+      [
+       1.7,
+       "carry",
+       "shm>router"
+      ],
+      [
+       2.2,
+       "carry",
+       "shm>router"
+      ],
+      [
+       2.7,
+       "carry",
+       "shm>router"
+      ],
+      [
+       3.4,
+       "flash",
+       "router",
+       "bell"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "The bridge can be full. The worker tells the router and waits. When blocks are free again, the router rings back.",
+     "do": [
+      [
+       0,
+       "glow",
+       "shm",
+       2.4
+      ],
+      [
+       0.8,
+       "flash",
+       "router",
+       "bell"
+      ],
+      [
+       2.4,
+       "carry",
+       "shm>router"
+      ],
+      [
+       4.2,
+       "flash",
+       "w1",
+       "bell"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "A signal is something else: it comes from the kernel. A worker dies, and its parent, the prototype, gets SIGCHLD.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w2"
+      ],
+      [
+       1.4,
+       "flash",
+       "proto",
+       "signal"
+      ],
+      [
+       4.8,
+       "show",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "You stop FreeUnit: SIGTERM comes to main. It tells the others to quit with messages, not with signals.",
+     "do": [
+      [
+       0,
+       "flash",
+       "main",
+       "signal"
+      ],
+      [
+       1.6,
+       "flash",
+       "ctl",
+       "bell"
+      ],
+      [
+       1.9,
+       "flash",
+       "router",
+       "bell"
+      ],
+      [
+       2.2,
+       "flash",
+       "proto",
+       "bell"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Waiting and timers",
+   "steps": [
+    {
+     "t": 5.4,
+     "say": "The router does not ask everyone in turn. Each of its threads sleeps in epoll until something happens.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "ep",
+       {
+        "n": "epoll",
+        "k": "grid",
+        "r": 1.05,
+        "p": [
+         -4.4,
+         -3,
+         4.6
+        ],
+        "d": "Here a thread of the router sleeps until something happens. Look inside the router, then into the event loop, to see more."
+       },
+       "router"
+      ],
+      [
+       0.2,
+       "link",
+       "router>ep"
+      ],
+      [
+       0.2,
+       "link",
+       "ep>router"
+      ],
+      [
+       1.4,
+       "pulse",
+       "router>ep"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "Clients, other servers and workers all wake it at the same place.",
+     "do": [
+      [
+       0,
+       "link",
+       "world>ep"
+      ],
+      [
+       0,
+       "link",
+       "up>ep"
+      ],
+      [
+       0,
+       "link",
+       "w1>ep"
+      ],
+      [
+       0.8,
+       "pulse",
+       "world>ep"
+      ],
+      [
+       1.7,
+       "pulse",
+       "up>ep"
+      ],
+      [
+       2.6,
+       "pulse",
+       "w1>ep"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "It wakes up, does all the ready work and goes back to sleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ep>router"
+      ],
+      [
+       2.2,
+       "pulse",
+       "router>ep"
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "But nobody may be silent for ever. For every wait the router sets a timer.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "tm",
+       {
+        "n": "timers",
+        "k": "store",
+        "r": 0.95,
+        "p": [
+         -4.2,
+         3.2,
+         4.4
+        ],
+        "d": "Every wait has a limit. Look inside the router, then into the event loop, to see more."
+       },
+       "router"
+      ],
+      [
+       0.2,
+       "link",
+       "router>tm"
+      ],
+      [
+       0.2,
+       "link",
+       "tm>ep"
+      ],
+      [
+       0.2,
+       "link",
+       "tm>router"
+      ],
+      [
+       1.6,
+       "pulse",
+       "router>tm"
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "The nearest timer tells epoll how long to sleep.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "tm>ep"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "A client began a request and went silent. After 30 seconds by default the timer fires, and the client gets 408.",
+     "do": [
+      [
+       0,
+       "flash",
+       "tm",
+       "time"
+      ],
+      [
+       0.7,
+       "pulse",
+       "tm>router"
+      ],
+      [
+       2.2,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    },
+    {
+     "t": 5.6,
+     "say": "There are more idle workers than \"spare\" asks for. After 15 seconds by default the timer fires, and the extra one goes.",
+     "do": [
+      [
+       0,
+       "flash",
+       "tm",
+       "time"
+      ],
+      [
+       0.7,
+       "pulse",
+       "tm>router"
+      ],
+      [
+       2.4,
+       "hide",
+       "w2"
+      ],
+      [
+       5,
+       "show",
+       "w2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "The server starts",
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "At first there is only main. It has the rights to do everything and does very little.",
+     "do": [
+      [
+       0,
+       "hide",
+       "router"
+      ],
+      [
+       0,
+       "hide",
+       "ctl"
+      ],
+      [
+       0,
+       "hide",
+       "proto"
+      ],
+      [
+       0,
+       "hide",
+       "w1"
+      ],
+      [
+       0,
+       "hide",
+       "w2"
+      ],
+      [
+       0,
+       "hide",
+       "shm"
+      ],
+      [
+       0.4,
+       "glow",
+       "main",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "It starts a scout that finds the installed languages and quits.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "disc",
+       {
+        "n": "module search",
+        "k": "mist",
+        "r": 0.9,
+        "p": [
+         2.6,
+         3.4,
+         2.4
+        ],
+        "d": "Discovery, the first process to start. It opens every language module in a separate child, reads its version, tells main and quits. A broken module cannot hurt the server."
+       },
+       "main"
+      ],
+      [
+       3.4,
+       "fade",
+       "disc"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "Then the controller and the router appear. Both give up their rights at once.",
+     "do": [
+      [
+       0,
+       "show",
+       "ctl"
+      ],
+      [
+       1,
+       "show",
+       "router"
+      ],
+      [
+       1.6,
+       "glow",
+       "router",
+       1.4
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The saved configuration comes back from disk, and the router gets its ports from main.",
+     "do": [
+      [
+       0,
+       "glow",
+       "conf",
+       1.4
+      ],
+      [
+       1,
+       "pulse",
+       "ctl>router"
+      ],
+      [
+       2.4,
+       "flash",
+       "router",
+       "wake"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The prototype loads the application, forks the workers, and the server is ready.",
+     "do": [
+      [
+       0,
+       "show",
+       "proto"
+      ],
+      [
+       0.6,
+       "show",
+       "shm"
+      ],
+      [
+       1.6,
+       "show",
+       "w1"
+      ],
+      [
+       2.2,
+       "show",
+       "w2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "New configuration",
+   "steps": [
+    {
+     "t": 3.6,
+     "say": "New configuration arrives through the Control API.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ops>ctl"
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The controller checks all of it. A mistake here hurts nobody.",
+     "do": [
+      [
+       0,
+       "glow",
+       "ctl",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 3.6,
+     "say": "The checked configuration goes to the router.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "A new map of routes forms next to the old one. The old one lives on with its connections.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "gen",
+       {
+        "n": "new map",
+        "k": "route",
+        "r": 3.1,
+        "p": [
+         -2.2,
+         1.2,
+         2.6
+        ],
+        "d": "A new generation of the configuration inside the router."
+       }
+      ]
+     ]
+    },
+    {
+     "t": 5.4,
+     "say": "New connections already follow the new map. main writes the configuration to disk, and only then comes the answer 200.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>main"
+      ],
+      [
+       1.4,
+       "pulse",
+       "main>conf"
+      ]
+     ]
+    },
+    {
+     "t": 3.4,
+     "say": "Later the last old connection goes, and the old map goes with it.",
+     "do": [
+      [
+       0,
+       "fade",
+       "gen"
+      ],
+      [
+       0.4,
+       "glow",
+       "router",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "A new certificate",
+   "steps": [
+    {
+     "t": 5,
+     "say": "The old certificate is about to run out. A renewal script uploads a new one under the same name.",
+     "do": [
+      [
+       0,
+       "turn",
+       "world>router",
+       "tls"
+      ],
+      [
+       0,
+       "turn",
+       "router>world",
+       "tls"
+      ],
+      [
+       0.6,
+       "carry",
+       "ops>ctl"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "The controller checks that the key fits.",
+     "do": [
+      [
+       0,
+       "glow",
+       "ctl",
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "main writes it to disk. No other process has the right to do that.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>main"
+      ],
+      [
+       1.6,
+       "carry",
+       "main>conf"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The router prepares the new certificate next to the old one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>router"
+      ],
+      [
+       1.2,
+       "spawn",
+       "crt",
+       {
+        "n": "certificate",
+        "k": "crystal",
+        "r": 0.9,
+        "p": [
+         -6.6,
+         3.2,
+         2.2
+        ],
+        "d": "The certificate that the router prepared for this site."
+       },
+       "router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "New clients get the new one, and old connections finish with the old one. There was no restart.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ],
+      [
+       1.6,
+       "pulse",
+       "router>world"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How are you?",
+   "steps": [
+    {
+     "t": 4.8,
+     "say": "Your monitoring asks the Control API for the status.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ops>ctl"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The controller asks the router, because only the router sees the traffic.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "ctl>router"
+      ],
+      [
+       1.8,
+       "glow",
+       "router",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "The router adds up connections, requests and the workers of every application.",
+     "do": [
+      [
+       0,
+       "glow",
+       "w1",
+       1.6
+      ],
+      [
+       0.6,
+       "glow",
+       "w2",
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 4.8,
+     "say": "At the same time it writes a line for each request to the access log, if you turned it on.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>logs"
+      ],
+      [
+       1.6,
+       "pulse",
+       "router>logs"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Worker crash",
+   "steps": [
+    {
+     "t": 3,
+     "say": "Both workers are busy.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>w2"
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "One crashes. The rest stands: processes do not share their own memory.",
+     "do": [
+      [
+       0,
+       "hide",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "t": 3.8,
+     "say": "The prototype notices the loss, and the router drops the worker from its links.",
+     "do": [
+      [
+       0,
+       "glow",
+       "proto",
+       2
+      ],
+      [
+       1,
+       "glow",
+       "router",
+       1.5
+      ]
+     ]
+    },
+    {
+     "t": 4,
+     "say": "If a replacement is needed, the prototype splits off a new copy.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "proto>w2"
+      ],
+      [
+       0.9,
+       "show",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "t": 3.2,
+     "say": "The links are the same, but the element is a different one.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "shm>w2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Traffic surge",
+   "steps": [
+    {
+     "t": 3.4,
+     "say": "There are more requests than hands.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "world>router"
+      ],
+      [
+       0.5,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       1,
+       "pulse",
+       "world>router"
+      ]
+     ]
+    },
+    {
+     "t": 5,
+     "say": "If the application may grow, the router asks for more workers.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "proto>w1"
+      ],
+      [
+       0.5,
+       "spawn",
+       "t0",
+       {
+        "n": "worker",
+        "k": "compute",
+        "r": 1.3,
+        "p": [
+         3.4,
+         7.2,
+         2.2
+        ],
+        "d": "A temporary worker. It appeared under load."
+       }
+      ],
+      [
+       0.5,
+       "link",
+       "proto>t0"
+      ],
+      [
+       0.5,
+       "link",
+       "shm>t0"
+      ],
+      [
+       0.5,
+       "link",
+       "t0>shm"
+      ],
+      [
+       1.1,
+       "spawn",
+       "t1",
+       {
+        "n": "worker",
+        "k": "compute",
+        "r": 1.3,
+        "p": [
+         8.4,
+         -0.6,
+         0.6
+        ],
+        "d": "A temporary worker. It appeared under load."
+       }
+      ],
+      [
+       1.1,
+       "link",
+       "proto>t1"
+      ],
+      [
+       1.1,
+       "link",
+       "shm>t1"
+      ],
+      [
+       1.1,
+       "link",
+       "t1>shm"
+      ],
+      [
+       1.7,
+       "spawn",
+       "t2",
+       {
+        "n": "worker",
+        "k": "compute",
+        "r": 1.3,
+        "p": [
+         4.6,
+         -7.4,
+         1.2
+        ],
+        "d": "A temporary worker. It appeared under load."
+       }
+      ],
+      [
+       1.7,
+       "link",
+       "proto>t2"
+      ],
+      [
+       1.7,
+       "link",
+       "shm>t2"
+      ],
+      [
+       1.7,
+       "link",
+       "t2>shm"
+      ]
+     ]
+    },
+    {
+     "t": 4.6,
+     "say": "All of them drain the queue at once.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "router>shm"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>w1"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>w2"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>t0"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>t1"
+      ],
+      [
+       0,
+       "pulse",
+       "shm>t2"
+      ],
+      [
+       1.8,
+       "pulse",
+       "w1>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "w2>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "t0>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "t1>shm"
+      ],
+      [
+       1.8,
+       "pulse",
+       "t2>shm"
+      ]
+     ]
+    },
+    {
+     "t": 4.4,
+     "say": "The surge is over. The extra workers fall idle and disappear.",
+     "do": [
+      [
+       0.0,
+       "fade",
+       "t0"
+      ],
+      [
+       0.6,
+       "fade",
+       "t1"
+      ],
+      [
+       1.2,
+       "fade",
+       "t2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "The core splits",
+   "steps": [
+    {
+     "t": 3.4,
+     "say": "Today a lot is fused into the router.",
+     "do": [
+      [
+       0,
+       "glow",
+       "router",
+       2
+      ]
+     ]
+    },
+    {
+     "t": 5.5,
+     "say": "The plan: move TLS into a separate module.",
+     "do": [
+      [
+       0,
+       "spawn",
+       "m0",
+       {
+        "n": "TLS",
+        "k": "compute",
+        "r": 1,
+        "p": [
+         -6,
+         3.6,
+         -3.6
+        ],
+        "d": "Encryption. It is planned to become a loadable module."
+       },
+       "router"
+      ],
+      [
+       0,
+       "link",
+       "m0>router"
+      ],
+      [
+       0,
+       "link",
+       "router>m0"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "Other candidates: compression, regex, access log, telemetry.",
+     "do": [
+      [
+       0.0,
+       "spawn",
+       "m1",
+       {
+        "n": "compression",
+        "k": "compute",
+        "r": 0.95,
+        "p": [
+         -0.8,
+         -3.4,
+         -4.6
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       0.0,
+       "link",
+       "m1>router"
+      ],
+      [
+       0.5,
+       "spawn",
+       "m2",
+       {
+        "n": "regex",
+        "k": "route",
+        "r": 0.95,
+        "p": [
+         -6,
+         -3.8,
+         3.8
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       0.5,
+       "link",
+       "m2>router"
+      ],
+      [
+       1.0,
+       "spawn",
+       "m3",
+       {
+        "n": "access log",
+        "k": "store",
+        "r": 0.95,
+        "p": [
+         -2.6,
+         3.4,
+         -5.4
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       1.0,
+       "link",
+       "m3>router"
+      ],
+      [
+       1.5,
+       "spawn",
+       "m4",
+       {
+        "n": "telemetry",
+        "k": "mist",
+        "r": 0.95,
+        "p": [
+         -2.4,
+         -6.8,
+         0.4
+        ],
+        "d": "A candidate to leave the core. So far this is only an idea."
+       },
+       "router"
+      ],
+      [
+       1.5,
+       "link",
+       "m4>router"
+      ]
+     ]
+    },
+    {
+     "t": 6,
+     "say": "The router stays a pure junction. This is an idea; the code is not like this yet.",
+     "do": [
+      [
+       0,
+       "pulse",
+       "m0>router"
+      ],
+      [
+       0,
+       "pulse",
+       "m1>router"
+      ],
+      [
+       0,
+       "pulse",
+       "m2>router"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Silence",
+   "steps": [
+    {
+     "t": 9,
+     "say": "No requests. All clouds are in place, and the links are barely visible.",
+     "do": []
+    }
+   ]
+  }
+ ],
+ "ways": {
+  "router>shm": "memory",
+  "shm>router": "memory",
+  "shm>w1": "memory",
+  "w1>shm": "memory",
+  "shm>w2": "memory",
+  "w2>shm": "memory",
+  "main>proto": "order",
+  "proto>w1": "birth",
+  "proto>w2": "birth",
+  "ops>ctl": "order",
+  "ctl>router": "order",
+  "ctl>main": "order",
+  "main>conf": "file",
+  "router>files": "order",
+  "files>router": "file",
+  "router>logs": "file",
+  "main>logs": "file"
+ }
+}
