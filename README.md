@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 
-A bit-accurate formal mathematical, discrete-event simulation, and adversarial verification engine for **[FreeUnit](https://github.com/freeunitorg/freeunit)** (the high-performance, multi-threaded C application server and community LTS fork of NGINX Unit).
+A set of behaviour models (TLA+ specifications, a discrete-event simulation and randomized fault injection) for **[FreeUnit](https://github.com/freeunitorg/freeunit)** (the high-performance, multi-threaded C application server and community LTS fork of NGINX Unit).
 
 📖 **Online Documentation**: [https://andypost.github.io/freeunit-model/](https://andypost.github.io/freeunit-model/)  
 📰 **Announcement Article**: [Formal Model Announcement](https://andypost.github.io/freeunit-model/blog/announcing-freeunit-model/)  
@@ -132,7 +132,7 @@ sequenceDiagram
 ### 3. Model B: Adversarial Invariant Verification (`unit_model.analyzer`)
 - **Adversarial Timing Interleaver**: Jitters arrival order between Unix datagram sockets and shared-memory queue descriptors to expose race conditions (e.g. issues #573, #597).
 - **Chaos Fault Injection**: Injects worker `SIGKILL` mid-transfer (issue #195), shared-memory exhaustion (OOSM), and connection resets.
-- **Invariant Checker**: Verifies 6 fundamental safety and liveness invariants:
+- **Invariant Checker**: Checks 6 safety and liveness invariants:
   1. `INV-1-HEADER-ONCE`: The response header reaches the client once and before any body byte; body parts follow in message order.
   2. `INV-2-NO-UAF`: Worker process death never leaves dangling references or double-frees.
   3. `INV-3-NO-LEAK`: Every shared-memory chunk allocated is released back to the pool.
@@ -141,6 +141,11 @@ sequenceDiagram
   6. `INV-6-ISOLATION`: Application worker state does not leak across consecutive requests.
 
 ---
+
+## Principles
+
+[PRINCIPLES.md](PRINCIPLES.md) says what a model is for and when to trust its
+result.
 
 ## TLA+ models
 
@@ -229,8 +234,8 @@ FreeUnit Optimization & Robustness Evaluation
 ======================================================================
 ```
 
-### 4. K1 Doorbell Formal Proof & Combinatorial Explorer
-Analytically prove herd bounds $\le \min(\text{burst}, W)$ and run combinatorial state-space exploration:
+### 4. K1 Doorbell Bound (proposal)
+Compute the herd bound $\le \min(\text{burst}, W)$ and check it on a set of interleavings of the model:
 
 ```bash
 python3 -m unit_model.cli prove-k1 --workers 4 --permutations 5
