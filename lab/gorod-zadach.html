@@ -28,6 +28,8 @@ label{display:flex;justify-content:space-between;gap:8px;font-weight:600}
 label output{font-variant-numeric:tabular-nums;color:var(--accent)}
 .knob{display:flex;gap:8px;align-items:center;margin-bottom:6px}.knob button{width:44px;padding:0;flex:none}
 input[type=range]{width:100%;height:32px;accent-color:var(--accent);margin:0 0 4px}
+.play,.side{display:flex;flex-direction:column;gap:12px}
+@media (min-width:860px){main{max-width:920px}.play{display:grid;grid-template-columns:480px 1fr;align-items:start}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 #log{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute);min-height:95px}
@@ -41,7 +43,9 @@ td,th{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px
 <h1>Город задач: не дайте ему встать</h1>
 <p class="mute">Машинка это задача. Оранжевой нужен стенд для замеров. Крутите ручки и смотрите, где вырастает пробка. Данные пробные, всё живёт только в этом браузере.</p>
 <div class="card" id="advice">Город едет.</div>
+<div class="play">
 <canvas id="map" width="720" height="900" role="img" aria-label="Карта: очередь задач, три исполнителя, светофор стенда, светофор проверки"></canvas>
+<div class="side">
 <div class="row">
   <button id="pause" aria-pressed="false">Пауза</button>
   <button id="speed">Скорость ×1</button>
@@ -56,8 +60,11 @@ td,th{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px
   <div class="knob"><button data-k="limit" data-d="-1" aria-label="Меньше: задач на руках">−</button><input id="limit" type="range" min="1" max="4" value="2"><button data-k="limit" data-d="1" aria-label="Больше: задач на руках">+</button></div>
   <label for="ttl">Срок захвата без вестей <output id="o_ttl"></output></label>
   <div class="knob"><button data-k="ttl" data-d="-1" aria-label="Меньше: срок захвата">−</button><input id="ttl" type="range" min="10" max="90" step="5" value="30"><button data-k="ttl" data-d="1" aria-label="Больше: срок захвата">+</button></div>
+  <p class="mute">Меньше срок: молчащие задачи вернутся быстрее, но можно отнять ту, над которой ещё работают.</p>
   <label for="rev">Проверяющих <output id="o_rev"></output></label>
   <div class="knob"><button data-k="rev" data-d="-1" aria-label="Меньше: проверяющих">−</button><input id="rev" type="range" min="1" max="4" value="1"><button data-k="rev" data-d="1" aria-label="Больше: проверяющих">+</button></div>
+</div>
+</div>
 </div>
 <div class="card stats">
   <div><b id="s_done">0</b><span class="mute">принято</span></div>
@@ -118,6 +125,8 @@ function advise(){
   else if(S.log[0]&&S.log[0].includes('хотя работа шла')&&ttl<30){bad=true;s='Срок захвата слишком короткий: задачи уходят от тех, кто ещё работает.';}
   else if(S.bq.length>=3){bad=true;s='Очередь на стенд: '+S.bq.length+'. Замок один, ручкой это не лечится.';}
   else if(S.q.length>=10){bad=true;s='Растёт вход: '+S.q.length+' в очереди. '+(limit<4?'Дайте по задаче больше на руки.':'Исполнители заняты полностью.');}
+  else if(S.rq.length)s='Город едет. Проверка: ждут '+S.rq.length+'.';
+  if(!bad&&AG.some((a,i)=>S.ag[i].length>limit))s='Взятые задачи доделываются, новые пока не выдаются.';
   const a=$('advice'); if(a.textContent!==s)a.textContent=s; a.classList.toggle('bad',bad);
 }
 let C={};
@@ -147,7 +156,7 @@ function draw(ms){
     const x=BAY[i], dead=silent&&i===1;
     box(x-95,270,190,170,C.card,dead?C.stop:C.line);
     text(a.n+(dead?' молчит':''),x,300,26,dead?C.stop:C.ink,'center');
-    text(S.ag[i].length+' из '+limit,x,328,20,C.mute,'center');
+    const over=S.ag[i].length>limit;text(S.ag[i].length+' из '+limit+(over?', доделывает':''),x,328,over?17:20,C.mute,'center');
     S.ag[i].forEach((k,j)=>{
       const cy=352+j*24; car(k,x-60,cy,ease);
       g.fillStyle=C.road;g.fillRect(x-36,cy-4,110,8);
