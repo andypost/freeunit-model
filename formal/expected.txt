@@ -208,3 +208,8 @@ FreeUnitCert_noref.cfg NoUseAfterFree
 FreeUnitIdleClock.cfg ok
 FreeUnitIdleClock_unsigned.cfg NotEarly
 FreeUnitIdleClock_zero.cfg ZeroIsSpare
+FreeUnitRpcReserve.cfg ok
+FreeUnitRpcReserve_lost.cfg SlotsBalance
+FreeUnitRpcReserve_closed.cfg NoStaticOnClosed
+FreeUnitRpcReserve_noreserve.cfg NoNeedlessLoss
+FreeUnitRpcReserve_noerror.cfg NoNeedlessLoss
