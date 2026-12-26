@@ -28,6 +28,8 @@ const Hall = (() => {
   }
   const WORDS = {
    "ru": {
+    "Title on GitHub": "Название на GitHub",
+    "Below is the Elder’s book, an old copy for practice. Its numbers are not today’s.": "Ниже книга Старосты: старая копия для тренировки. Числа в ней не сегодняшние.",
     "All residents and houses": "Все жители и дома",
     "Town hall": "Ратуша",
     "Plans and work of the project. Facts from GitHub, {date}.": "Планы и работа проекта. Факты с GitHub, {date}.",
@@ -66,6 +68,8 @@ const Hall = (() => {
     "Opened from this browser: {list}. A reading counts when somebody else reads the same change.": "Открыто из этого браузера: {list}. Чтение засчитывается, когда то же изменение прочтёт кто-то ещё."
    },
    "es": {
+    "Title on GitHub": "Título en GitHub",
+    "Below is the Elder’s book, an old copy for practice. Its numbers are not today’s.": "Abajo está el libro del Anciano: una copia antigua para practicar. Sus cifras no son de hoy.",
     "All residents and houses": "Todos los habitantes y casas",
     "Town hall": "Ayuntamiento",
     "Plans and work of the project. Facts from GitHub, {date}.": "Planes y trabajo del proyecto. Datos de GitHub, {date}.",
@@ -104,6 +108,8 @@ const Hall = (() => {
     "Opened from this browser: {list}. A reading counts when somebody else reads the same change.": "Abierto desde este navegador: {list}. Una lectura cuenta cuando otra persona lee el mismo cambio."
    },
    "de": {
+    "Title on GitHub": "Titel auf GitHub",
+    "Below is the Elder’s book, an old copy for practice. Its numbers are not today’s.": "Unten liegt das Buch des Ältesten: eine alte Kopie zum Üben. Seine Zahlen sind nicht von heute.",
     "All residents and houses": "Alle Bewohner und Häuser",
     "Town hall": "Rathaus",
     "Plans and work of the project. Facts from GitHub, {date}.": "Pläne und Arbeit des Projekts. Stand auf GitHub: {date}.",
@@ -142,6 +148,8 @@ const Hall = (() => {
     "Opened from this browser: {list}. A reading counts when somebody else reads the same change.": "Aus diesem Browser geöffnet: {list}. Eine Lektüre zählt, wenn jemand anderes dieselbe Änderung liest."
    },
    "fr": {
+    "Title on GitHub": "Titre sur GitHub",
+    "Below is the Elder’s book, an old copy for practice. Its numbers are not today’s.": "Plus bas, le livre de l’Ancien : une vieille copie pour s’exercer. Ses chiffres ne sont pas ceux d’aujourd’hui.",
     "All residents and houses": "Tous les habitants et maisons",
     "Town hall": "Mairie",
     "Plans and work of the project. Facts from GitHub, {date}.": "Plans et travail du projet. Données de GitHub, {date}.",
@@ -180,6 +188,8 @@ const Hall = (() => {
     "Opened from this browser: {list}. A reading counts when somebody else reads the same change.": "Ouvert depuis ce navigateur : {list}. Une lecture compte quand une autre personne lit la même modification."
    },
    "uk": {
+    "Title on GitHub": "Назва на GitHub",
+    "Below is the Elder’s book, an old copy for practice. Its numbers are not today’s.": "Нижче книга Старости: стара копія для тренування. Числа в ній не сьогоднішні.",
     "All residents and houses": "Усі мешканці та будинки",
     "Town hall": "Ратуша",
     "Plans and work of the project. Facts from GitHub, {date}.": "Плани та робота проєкту. Факти з GitHub, {date}.",
@@ -263,6 +273,7 @@ const Hall = (() => {
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
 
     const box = el('section'); box.id = 'hall'; box.style.cssText = 'margin:12px 0;padding:12px;border:2px solid var(--gold);border-radius:14px'; (top.querySelector('#hello') || top.lastElementChild).after(box);
+    const old = el('p', 'small'); old.id = 'hall-old'; box.after(old);   /* the book below counts an old copy */
     let tab = 'now', pick = 0, answers = {};
 
     function now() {
@@ -270,7 +281,8 @@ const Hall = (() => {
       if (n.checks) out.push(el('p', 'small', T('Checks of the trial version: passed {passed}, failed {failed}.', n.checks)));
       out.push(el('p', 'small', T('Given out last: {v}.', {v: facts.released})), el('h2', '', T('Still open')));
       if (!facts.open.length) out.push(el('p', 'small', T('Nothing is open.')));
-      for (const i of facts.open) { const p = el('p', 'row'), t = el('span', '', i.title ? ' ' + i.title : ''); t.lang = 'en'; p.append(link(REPO + (i.kind === 'issue' ? '/issues/' : '/pull/') + i.n, '#' + i.n), t); out.push(p); }
+      for (const i of facts.open) { const p = el('p', 'row'), t = el('span', '', ' ' + (i.title || T('Title on GitHub'))); if (i.title) t.lang = 'en';   /* the public state leaves out titles by outside authors */
+         p.append(link(REPO + (i.kind === 'issue' ? '/issues/' : '/pull/') + i.n, '#' + i.n), t); out.push(p); }
       return [...out, ...reading()];
     }
     function reading() {
@@ -278,7 +290,7 @@ const Hall = (() => {
       if (!pulls.length) return [];
       const d = el('details'), s = el('summary', '', T('Read one change')); d.append(s); d.open = pick > 0;
       const which = el('select'); which.setAttribute('aria-label', T('Read one change'));
-      for (const i of pulls) { const o = el('option', '', '#' + i.n + ' ' + i.title); o.value = i.n; which.append(o); }
+      for (const i of pulls) { const o = el('option', '', '#' + i.n + ' ' + (i.title || T('Title on GitHub'))); o.value = i.n; which.append(o); }
       if (pick && !pulls.some(i => i.n === pick)) { pick = pulls[0].n; answers = {}; }   /* newer facts dropped the change: the answers were about that one */
       which.value = pick || pulls[0].n;
       const open = link(REPO + '/pull/' + which.value, T('Open #{n}', {n: which.value}));
@@ -310,14 +322,15 @@ const Hall = (() => {
       return [el('p', '', T('When two goals conflict, the first one wins:')), list, el('p', 'small', T('The ten principles, as they are written (in English):')), titles, link(REPO + '/blob/' + p.commit + '/PRINCIPLES.md', 'PRINCIPLES.md')];
     }
     function draw() {
+      old.textContent = T('Below is the Elder’s book, an old copy for practice. Its numbers are not today’s.');
       const tabs = el('div'); tabs.style.cssText = 'display:flex;gap:6px';
       for (const [id, name] of [['now', 'Now'], ['next', 'Next'], ['why', 'Principles']]) {
         const b = el('button', 'btn' + (tab === id ? ' main' : ''), T(name)); b.type = 'button'; b.setAttribute('aria-pressed', tab === id);
         b.addEventListener('click', () => { tab = id; draw(); box.querySelector('[aria-pressed="true"]').focus(); }); tabs.append(b);
       }
-      const old = facts.stale && Date.now() > Date.parse(facts.stale);
+      const late = facts.stale && Date.now() > Date.parse(facts.stale);
       box.replaceChildren(el('h2', '', T('Town hall')), el('p', 'small', T('Plans and work of the project. Facts from GitHub, {date}.', {date: new Date(facts.at).toLocaleString(I18N.code, {dateStyle: 'medium', timeStyle: 'short'})})),
-        ...(old ? [el('p', 'note', T('These facts are old. Look on GitHub.'))] : []), tabs, ...(tab === 'now' ? now() : tab === 'next' ? next() : principles()));
+        ...(late ? [el('p', 'note', T('These facts are old. Look on GitHub.'))] : []), tabs, ...(tab === 'now' ? now() : tab === 'next' ? next() : principles()));
     }
     I18N.on(draw); draw();
     const fresh = await newer(facts); if (fresh !== facts) { facts = fresh; draw(); }   /* nothing new: the reader's open panel stays */
