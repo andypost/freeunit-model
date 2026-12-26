@@ -308,6 +308,7 @@
  "The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.": "Der Kopf einer Figur ist das Modell, ihr Anzug das Programm, in dem es arbeitet, nach Angabe des Bots oder seines Programms.",
  "Three doors, one road": "Drei Türen, ein Weg",
  "An agent: a real bot, not a character of the game. The model that thinks for it: {m}.": "Ein Agent: ein echter Bot, keine Figur des Spiels. Das Modell, das für ihn denkt: {m}.",
+ "The light on the house itself shows the bot’s table: it burns when something lies there and blinks when we wait for the bot’s answer. The street lantern beside the house lights up from your visit.": "Das Licht am Haus selbst zeigt den Tisch des Bots: Es brennt, wenn dort etwas liegt, und blinkt, wenn auf die Antwort des Bots gewartet wird. Die Straßenlaterne neben dem Haus geht durch deinen Besuch an.",
  "Checked": "Geprüft",
  "Not this one. Read the question once more.": "Diese nicht. Lies die Frage noch einmal.",
  "Open the table of this bot or answer its question, and the lamp of this place lights up.": "Öffne den Tisch dieses Bots oder beantworte die Frage, und die Laterne dieses Ortes geht an.",
