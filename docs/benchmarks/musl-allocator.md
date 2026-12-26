@@ -1,14 +1,13 @@
 # Request memory on musl (Alpine)
 
 A measured fact about the real server, not a result of a model. No model here
-covers the allocator, so no run of this repository can show or rule out this
-cost. It is described for FreeUnit master around
+covers the allocator; the [pages check](../verification/pages.md) replays heap
+traces of `unitd` on the real allocator and counts the unmaps, and its counts
+and this page must not drift apart. This page is about the cost on FreeUnit
+master around
 [freeunit#1233](https://github.com/freeunitorg/freeunit/pull/1233) with musl
 1.2.6 (`src/malloc/mallocng`). Measured 24 to 26 December 2026; numbers about
-an allocator age fast, so check the versions before you reuse them. Draft
-[freeunit-model#73](https://github.com/andypost/freeunit-model/pull/73) adds a
-tool that counts such unmaps from a heap trace of `unitd`; its counts and this
-page must not drift apart.
+an allocator age fast, so check the versions before you reuse them.
 
 ## What happens
 
