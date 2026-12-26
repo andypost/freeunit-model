@@ -23,8 +23,10 @@
 "app-street":[958,604],
 "dot":[562,666],
 "grok":[883,496],
+"mill":[1040,691],
 "muse":[724,461],
 "prompt-workshop":[1096,595],
+"toolshed":[1132,437],
 "tree":[839,613]}},"square":{"w":720,"h":720,"at":{
 "lamplighter":[246,416],
 "courier":[337,389],
@@ -50,7 +52,9 @@
 "app-street":[538,429],
 "dot":[318,461],
 "grok":[497,369],
+"mill":[577,474],
 "muse":[408,349],
 "prompt-workshop":[613,424],
+"toolshed":[642,335],
 "tree":[469,433]}},
 "faces":["robot","dot","muse","grok","hermes","dsh","pi","agy"]}
