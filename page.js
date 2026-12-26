@@ -9,7 +9,7 @@
   catch (e) { console.warn(e); $('error').textContent = T('The data did not load: {why}', {why: e.message}); return; }
 
   const still_ = await fetch('data/still.json').then(r => r.json()).catch(() => ({wide: {w: 1600, h: 1200, at: {}}, square: {w: 900, h: 900, at: {}}}));
-  city = Houses.join(city, Flags.trying); Houses.stand(still_, city);   /* the houses of ../houses, with those on trial that this visitor asked for */
+  city = Houses.join(city, Flags.trying); Houses.stand(still_, city); if (Flags.trying('signs')) Signs.stand(still_, city, city.places, Houses.turn);   /* the houses of ../houses, with those on trial that this visitor asked for */
   const all = [...city.people, ...city.places], by = Object.fromEntries(all.map(p => [p.id, p]));
   const state = p => p.link || p.book || p.crew || p.bot || p.yard || p.pages.some(x => x.open) ? 'open' : p.pages.length ? 'shut' : 'none';
   const GROUPS = {open: 'Open to everyone', shut: 'Not open to visitors yet', none: 'No page yet'};
@@ -390,7 +390,7 @@
       y = Math.max(2, y); if (clash() && !small) return false;
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const v = flat() && picture(); Houses.lay(v, $('stage'), id => cells(id)[0]); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
+    const v = flat() && picture(); Houses.lay(v, $('stage'), id => cells(id)[0]); taken.push(...Signs.lay(v, $('labels'), id => [cells(id)[0], jobs[id] ? jobs[id].hand.length : 0], world && (q => world.project(q)), MARKS)); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
     const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
     const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
     tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;

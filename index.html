@@ -112,7 +112,8 @@ pre{margin:0;padding:10px 12px;border-radius:8px;background:#071d1c;color:#d9f3e
 .crew{display:grid;gap:8px;margin-top:12px}.crew>details{border:1px solid var(--line);border-left:8px solid var(--c);border-radius:10px;padding:0}.crew summary{display:block;cursor:pointer;padding:9px 12px;list-style:none;color:var(--soft)}.crew summary::-webkit-details-marker{display:none}.crew summary b{display:block;color:var(--ink)}.crew .now{display:block;color:var(--ink);margin-top:3px}.crew .now i{font-style:normal;color:var(--gold)}.crew .now i.none{color:var(--ember)}
 .crew .work{padding:0 12px 10px}.crew ul{margin:3px 0 9px;padding-left:18px}.crew li small,.tip li small{display:block;color:var(--soft)}.crew .good::marker{content:'✓ ';color:var(--gold)}.crew .again::marker{content:'↩ ';color:var(--ember)}.crew .fault:empty{display:none}
 .task{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;min-width:0}.task legend{float:left;margin-bottom:8px;padding:0}.task legend+*{clear:both}.task .btn{display:block;width:100%;text-align:left;margin-top:8px}.task .yes{border-color:var(--gold)}.task .no{opacity:.55}.task .said{margin:10px 0 0}.stamp{display:inline-block;color:var(--gold);border:2px solid;border-radius:6px;padding:0 8px;transform:rotate(-4deg);margin-right:6px}
-#stage .bulb{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--c);pointer-events:none}#stage .bulb:not([data-on='']){box-shadow:0 0 12px 4px var(--c)}@media (prefers-reduced-motion:no-preference){#stage .bulb[data-on=asks]{animation:asks 1.6s steps(1) infinite}@keyframes asks{50%{background:#31504d;box-shadow:none}}}
+#stage .bulb{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--c);pointer-events:none}#stage .bulb:not([data-on='']){box-shadow:0 0 12px 4px var(--c)}#labels .sign{position:absolute;left:0;top:0;filter:drop-shadow(0 2px 3px #0009)}#labels .sign[hidden]{display:none}#labels .sign svg{display:block}#labels .sign b{position:absolute;right:-7px;top:-6px;min-width:17px;padding:0 3px;border-radius:9px;background:#0e2b2a;color:#efe7d2;font:700 12px/17px system-ui,sans-serif;text-align:center}
+@media (prefers-reduced-motion:no-preference){#stage .bulb[data-on=asks]{animation:asks 1.6s steps(1) infinite}@keyframes asks{50%{background:#31504d;box-shadow:none}}}
 .model{margin:12px 0;display:flex;gap:10px;align-items:center}.model img{width:34px;height:34px;flex:none}
 .sum{display:flex;flex-wrap:wrap;gap:6px}.sum span,.crew .hand b,.tip .hand b{display:inline-flex;align-items:center;gap:6px;color:var(--color);background:color-mix(in srgb,var(--color) 13%,transparent);border:1px solid color-mix(in srgb,var(--color) 40%,transparent)}.sum span{padding:3px 10px;border-radius:10px;font-size:14px}
 ul.hand{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;color:var(--ink)}.crew .hand b,.tip .hand b{font-size:13px;font-weight:600;padding:1px 8px;border-radius:7px;margin-right:8px}
@@ -171,6 +172,7 @@ a.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)
 <script src="shared/models.js"></script>
 <script src="shared/houses.js"></script>
 <script src="folk.js"></script>
+<script src="shared/signs.js"></script>
 <script src="shared/rules.js"></script>
 <script src="shared/scene.js"></script>
 <script src="shared/card.js"></script>
