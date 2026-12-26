@@ -228,6 +228,7 @@ FreeUnitRpcReserve_noerror.cfg NoNeedlessLoss
 FreeUnitQuitDeadline.cfg ok
 FreeUnitQuitDeadline_max2.cfg ok
 FreeUnitQuitDeadline_softmax.cfg MaxBound
+FreeUnitQuitDeadline_late.cfg MaxBound
 FreeUnitQuitDeadline_nokill.cfg temporal
 FreeUnitQuitDeadline_notell.cfg temporal
 FreeUnitQuitDeadline_routertime.cfg temporal

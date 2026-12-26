@@ -3,7 +3,7 @@
 (* A process that does not exit after a QUIT: it counts against            *)
 (* "processes": {"max"}, and its prototype kills it when                   *)
 (* "limits": {"quit_timeout"} is over.  This is freeunit#1255, a draft for *)
-(* 1.38, at d2317e9b (decision D-1.38-14 of freeunit#1197).                *)
+(* 1.38, at 59d419ed (decision D-1.38-14 of freeunit#1197).                *)
 (*                                                                         *)
 (* FreeUnitIdleStop has the idle timer of 1.37.4 in detail, where a        *)
 (* process that does not exit gives its slot back.  This module keeps only *)
@@ -15,6 +15,7 @@
 (*   "quit"      as "run", and it got a QUIT                               *)
 (*   "linger"    it got a QUIT and is out of app->processes; it counts in  *)
 (*               app->lingering_processes until it exits                   *)
+(*   "lost"      it got a QUIT and counts nowhere (CountLate FALSE)        *)
 (* gen[p] is the prototype that forked it.  A restart starts a new         *)
 (* generation: the old prototype gets a QUIT and tells its children, and   *)
 (* the router has no prototype (up FALSE) until the next start.            *)
@@ -33,6 +34,9 @@
 (*                process.                                                 *)
 (*   WaitForExit  a request waits while a lingering process holds the last *)
 (*                slot.  FALSE: it gets 503 at once.                       *)
+(*   CountLate    a process that was still starting at a restart counts as *)
+(*                lingering once it is ready.  FALSE: as in 1.37.4, it     *)
+(*                gets a QUIT and counts nowhere.                          *)
 (* HangInRequest is the environment: a process can also hang in a request  *)
 (* while it has no QUIT.                                                   *)
 (*                                                                         *)
@@ -60,7 +64,8 @@ CONSTANTS
     Procs, Reqs, Max,
     Hangs, Restarts, Replaces,      \* how often each can happen
     HangInRequest,
-    HardMax, Deadline, TellProto, ProtoTime, WaitForExit
+    HardMax, Deadline, TellProto, ProtoTime, WaitForExit,
+    CountLate
 
 VARIABLES
     st, gen, hung, due, tell,       \* the processes
@@ -123,14 +128,15 @@ Init ==
     /\ at = [r \in Reqs |-> CHOOSE p \in Procs : TRUE]
     /\ left = [hang |-> Hangs, replace |-> Replaces]
 
-\* nxt_router_app_port_ready().  A process of an older generation is
-\* dropped, and the start is made again.
+\* nxt_router_app_port_ready().  A process of an older generation gets a QUIT
+\* and takes no request.  The start is made again when "max" allows it.
 StartDone(p) ==
     /\ st[p] = "starting"
-    /\ StartIf([st EXCEPT ![p] = IF gen[p] = cur THEN "run" ELSE "off"],
+    /\ StartIf([st EXCEPT ![p] = IF gen[p] = cur THEN "run"
+                                 ELSE IF CountLate THEN "linger"
+                                 ELSE "lost"],
                rq, cur)
-    /\ hung' = [hung EXCEPT ![p] = @ /\ gen[p] = cur]
-    /\ UNCHANGED <<due, tell, cur, told, rq, at, left>>
+    /\ UNCHANGED <<hung, due, tell, cur, told, rq, at, left>>
 
 (***************************************************************************)
 (* The requests.                                                           *)
@@ -243,7 +249,7 @@ Gone(p) ==
 \* The report of the router comes before REMOVE_PID in this model: a late
 \* one names a process that the prototype no longer has.
 Exit(p) ==
-    /\ st[p] \in {"quit", "linger"}
+    /\ st[p] \in {"quit", "linger", "lost"}
     /\ p \notin tell
     /\ ~hung[p]
     /\ ~Busy(p)
@@ -296,7 +302,7 @@ Spec == Init /\ [][Next]_vars /\ Fairness
 (***************************************************************************)
 
 TypeOK ==
-    /\ st \in [Procs -> {"off", "starting", "run", "quit", "linger"}]
+    /\ st \in [Procs -> {"off", "starting", "run", "quit", "linger", "lost"}]
     /\ gen \in [Procs -> Generations]
     /\ hung \in [Procs -> BOOLEAN]
     /\ due \in [Procs -> BOOLEAN]
@@ -310,13 +316,14 @@ TypeOK ==
     /\ left \in [hang : 0..Hangs, replace : 0..Replaces]
 
 \* "processes": {"max"} bounds the processes that live.
-MaxBound == Count(st, {"starting", "run", "quit", "linger"}) <= Max
+MaxBound == Count(st, {"starting", "run", "quit", "linger", "lost"})
+                <= Max
 
 \* No request gets 503 because a process that got a QUIT holds the slot.
 NotRefused == \A r \in Reqs : rq[r] # "refused"
 
 \* A deadline runs only for a process that got a QUIT.
-DueAfterQuit == \A p \in Procs : due[p] => st[p] \in {"quit", "linger"}
+DueAfterQuit == \A p \in Procs : due[p] => st[p] \in {"quit", "linger", "lost"}
 
 \* A process takes a request that waits, in the end.
 Served == \A r \in Reqs : rq[r] = "waiting" ~> rq[r] # "waiting"
