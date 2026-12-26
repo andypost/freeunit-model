@@ -4,7 +4,7 @@
  "version": 1,
  "kind": "php",
  "name": "Yii",
- "does": "A PHP framework from the school of the front door: one script, index.php, receives every visitor and decides who talks to them.",
+ "does": "A PHP framework from the school of the front door: ready files are given out by the router, and one script, index.php, receives everybody else.",
  "figure": {
   "tall": 4,
   "parts": [
@@ -272,7 +272,7 @@
    },
    {
     "title": "A free PHP process takes it",
-    "say": "PHP lives inside a process of FreeUnit. There is no second server between them, as there is with PHP-FPM.",
+    "say": "PHP lives inside a process of FreeUnit. A separate service such as PHP-FPM is not needed.",
     "code": [
      "src/nxt_php_sapi.c",
      "nxt_php_execute",
@@ -303,8 +303,8 @@
     "say": "The router sends the page to the guest."
    },
    {
-    "title": "And everything is forgotten",
-    "say": "After the answer PHP clears away all that this visitor left behind. The next one finds a clean room.",
+    "title": "And the variables are forgotten",
+    "say": "After the answer PHP clears away the variables of this visitor. Files, sessions and the scripts that OPcache has translated stay.",
     "code": [
      "src/nxt_php_sapi.c",
      "php_request_shutdown",

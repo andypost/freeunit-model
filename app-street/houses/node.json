@@ -1,0 +1,333 @@
+{
+ "format": "fu-house/1",
+ "id": "node",
+ "version": 1,
+ "kind": "external",
+ "name": "Node.js",
+ "does": "JavaScript with one thread and an event loop. While one letter waits, the others move on.",
+ "figure": {
+  "tall": 4,
+  "parts": [
+   [
+    "box",
+    [
+     3.4,
+     2.2,
+     2.6
+    ],
+    "#5f9a4c",
+    [
+     0,
+     1.1,
+     0
+    ]
+   ],
+   [
+    "cone",
+    [
+     2.7,
+     1.3,
+     4
+    ],
+    "#2f5a2c",
+    [
+     0,
+     2.85,
+     0
+    ],
+    {
+     "ry": 0.785
+    }
+   ],
+   [
+    "box",
+    [
+     0.8,
+     1.3,
+     0.1
+    ],
+    "#5a3a1e",
+    [
+     0,
+     0.65,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     -1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "cyl",
+    [
+     0.5,
+     0.5,
+     0.35,
+     6
+    ],
+    "#a6d46a",
+    [
+     0,
+     3.6,
+     0.2
+    ],
+    {
+     "rx": 1.571
+    }
+   ]
+  ]
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "action": {
+     "share": "/www/node/static$uri",
+     "fallback": {
+      "pass": "applications/node"
+     }
+    }
+   }
+  ],
+  "applications": {
+   "node": {
+    "type": "external",
+    "working_directory": "/www/node",
+    "executable": "app.js"
+   }
+  }
+ },
+ "disk": [
+  "/www/node/static/logo.svg",
+  "/www/node/app.js"
+ ],
+ "doors": [
+  {
+   "ask": "/",
+   "says": "There is no such file, so the letter goes to the program.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Hello from Node.js"
+   }
+  },
+  {
+   "ask": "/logo.svg",
+   "says": "The router finds the picture and gives it out itself. The program notices nothing.",
+   "got": {
+    "status": 200,
+    "type": "image/svg+xml"
+   }
+  },
+  {
+   "ask": "/count",
+   "says": "The number lies in a variable of the program and is still there for the next guest. With several processes each one would count for itself.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Visitor 1"
+   }
+  },
+  {
+   "ask": "/app.js",
+   "says": "The code lies beside the folder static/, so the router finds no file. The program gets the letter and has no such page.",
+   "got": {
+    "status": 404,
+    "type": "text/html",
+    "title": "Not found"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "text": "A program that uses the usual http can stay as it is: FreeUnit has a loader that puts unit-http in its place.",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-nodejs-loader"
+  },
+  {
+   "text": "For long calculations raise “processes”: every process brings a thread of its own.",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-proc-mgmt-prcs"
+  }
+ ],
+ "scene": {
+  "kind": "app",
+  "entry": [
+   {
+    "title": "The router reads the rules",
+    "code": [
+     "src/nxt_http_route.c",
+     "nxt_http_route_handler",
+     1667
+    ],
+    "say": "There is one rule: first look for a file, then ask the application."
+   },
+   {
+    "title": "The letter waits its turn",
+    "say": "The router puts it into the queue of the application and wakes the program."
+   }
+  ],
+  "handling": [
+   {
+    "title": "unit-http instead of http",
+    "say": "The program uses the package unit-http. It looks like the usual http, but takes letters from the queue of FreeUnit and opens no port."
+   },
+   {
+    "title": "Your function",
+    "say": "It gets req and res, as always. When it waits for a database, the loop takes the next letter."
+   }
+  ],
+  "answer": [
+   {
+    "title": "The answer goes back",
+    "say": "The router sends the page to the guest."
+   },
+   {
+    "title": "The light stays on",
+    "say": "Everything the program keeps in variables is still there for the next letter. Good for a cache, dangerous for the secrets of one guest."
+   }
+  ],
+  "crowd": [
+   {
+    "id": "wait",
+    "title": "Waiting",
+    "by": "loop",
+    "all": 104,
+    "rows": [
+     [
+      1.1,
+      101.7,
+      0,
+      102.8
+     ],
+     [
+      1.2,
+      101.9,
+      0,
+      102.9
+     ],
+     [
+      1.2,
+      101.9,
+      0,
+      103.4
+     ],
+     [
+      1.2,
+      101.9,
+      0,
+      103.4
+     ],
+     [
+      1.3,
+      102.0,
+      0,
+      102.5
+     ],
+     [
+      1.4,
+      102.0,
+      0,
+      103.5
+     ],
+     [
+      1.4,
+      102.0,
+      0,
+      102.9
+     ],
+     [
+      1.5,
+      102.0,
+      0,
+      103.4
+     ]
+    ],
+    "says": "All eight wait together in one thread."
+   },
+   {
+    "id": "busy",
+    "title": "Calculating",
+    "by": "loop",
+    "all": 804,
+    "rows": [
+     [
+      1.1,
+      101.2,
+      0,
+      101.8
+     ],
+     [
+      101.5,
+      201.5,
+      0,
+      202.1
+     ],
+     [
+      201.7,
+      301.8,
+      0,
+      302.3
+     ],
+     [
+      302.0,
+      402.0,
+      0,
+      402.6
+     ],
+     [
+      402.3,
+      502.3,
+      0,
+      502.9
+     ],
+     [
+      502.6,
+      602.6,
+      0,
+      603.2
+     ],
+     [
+      602.9,
+      702.9,
+      0,
+      703.5
+     ],
+     [
+      703.3,
+      803.3,
+      0,
+      803.9
+     ]
+    ],
+    "says": "Here every letter calculates for 0.1 s instead of waiting. There is one thread, and it can calculate only one thing at a time."
+   }
+  ]
+ }
+}

@@ -216,7 +216,7 @@
    },
    {
     "title": "Your function",
-    "say": "FreeUnit calls it. The module was loaded once, when the process started, so this is quick."
+    "say": "FreeUnit calls it. Every process loaded the module once, when it started, so this is quick."
    }
   ],
   "answer": [

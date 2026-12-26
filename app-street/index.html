@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Street of applications</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>{ let w; try { w = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
+<title>Street of applications</title><link rel="canonical" href="https://freeunit.andypost.dev/town/app-street/"><link rel="alternate" type="text/markdown" href="index.md"><link rel="describedby" type="text/plain" href="../llms.txt"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f2a2b%22%2F%3E%3Cpath%20d%3D%22M16%204l8%207H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%23ffd874%22%2F%3E%3Cpath%20d%3D%22M8%2026h16v2H8z%22%20fill%3D%22%23b5762e%22%2F%3E%3C%2Fsvg%3E"><script>addEventListener('click', e => { const a = e.target.closest?.('a[target]'); if (a && !/^[a-z]+:/i.test(a.getAttribute('href') || 'x:')) a.removeAttribute('target'); }, true);</script><script>{ let w; try { w = sessionStorage.getItem('fu-lang') || localStorage.getItem('fu-lang'); } catch (e) { /* no storage */ }
 const all = ['en', 'ru', 'es', 'de', 'fr', 'uk']; if (!all.includes(w)) w = navigator.languages.map(l => l.slice(0, 2).toLowerCase()).find(l => all.includes(l)) || 'en';
 if (w !== 'en') { const h = document.head, s = document.createElement('style'), show = () => { s.remove(); o.disconnect(); }, o = new MutationObserver(show);
 s.textContent = 'body{visibility:hidden}'; h.append(s); o.observe(document.documentElement, {attributeFilter: ['lang']}); setTimeout(show, 2500);
@@ -91,7 +91,7 @@ label{display:block;font-weight:600;margin:14px 0 4px}
 #one~.picks{margin-top:8px}.pick.go{font-family:inherit;font-size:16px;text-align:center}
 code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 pre{margin:0 0 14px;padding:12px;border-radius:12px;background:#06201f;white-space:pre-wrap}
-@media(max-width:760px){h1{font-size:20px}h2{font-size:17px}.wrap{padding:0 14px 40px}.pick{flex-basis:130px}#street button{flex-basis:104px}}
+@media(max-width:760px){h1{font-size:20px}h2{font-size:17px}.wrap{padding:0 14px 40px}.pick{flex-basis:130px}#street button{flex-basis:104px;padding:6px 0;font-size:13px}}
 </style>
 </head>
 <body>
@@ -113,14 +113,14 @@ pre{margin:0 0 14px;padding:12px;border-radius:12px;background:#06201f;white-spa
       <div class="picks"><button type="button" class="pick go" id="play1">Send a letter</button><button type="button" class="pick go" id="next">Next step</button></div>
       <ol id="steps" data-raw></ol>
       <h3 id="many">Eight letters at once</h3>
-      <p>Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server, shown ten times slower. A dashed frame is one process that its letters share.</p>
+      <p>Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server. The server is quick: only this picture runs ten times slower, so that you can follow it. Letters inside one dashed frame share one process.</p>
       <div class="picks" id="ways" role="group" aria-labelledby="many" data-raw></div>
       <svg class="scene" id="crowd" viewBox="0 0 360 156" aria-hidden="true"></svg>
       <button type="button" class="btn" id="play8">Send eight letters</button>
       <p class="note" id="crowdsays" data-raw></p><ul id="times" data-raw></ul>
       <h3>Good to know</h3><ul id="facts" data-raw></ul>
       <details><summary>The configuration of this house</summary><pre id="config" data-raw></pre></details>
-      <p class="small" style="margin-top:14px">The answers were recorded from a real FreeUnit server with a real application.</p>
+      <p class="small" style="margin-top:14px">The answers were recorded from a real FreeUnit server with a real application. The times in brackets were measured inside PHP, on a page that had been opened before.</p>
     </section>
     <p id="error" role="alert" data-raw></p>
   </main>

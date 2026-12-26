@@ -1,0 +1,426 @@
+{
+ "format": "fu-house/1",
+ "id": "symfony",
+ "version": 1,
+ "kind": "php",
+ "name": "Symfony",
+ "does": "A PHP framework made of many small parts. They talk to each other through events, and your code can listen in.",
+ "figure": {
+  "tall": 4,
+  "parts": [
+   [
+    "box",
+    [
+     3.4,
+     2.2,
+     2.6
+    ],
+    "#5b6470",
+    [
+     0,
+     1.1,
+     0
+    ]
+   ],
+   [
+    "cone",
+    [
+     2.7,
+     1.3,
+     4
+    ],
+    "#22262c",
+    [
+     0,
+     2.85,
+     0
+    ],
+    {
+     "ry": 0.785
+    }
+   ],
+   [
+    "box",
+    [
+     0.8,
+     1.3,
+     0.1
+    ],
+    "#5a3a1e",
+    [
+     0,
+     0.65,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     -1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "cyl",
+    [
+     0.12,
+     0.12,
+     0.8,
+     8
+    ],
+    "#f4efe2",
+    [
+     -0.45,
+     3.5,
+     0.3
+    ]
+   ],
+   [
+    "cyl",
+    [
+     0.12,
+     0.12,
+     1.1,
+     8
+    ],
+    "#f4efe2",
+    [
+     0,
+     3.65,
+     0.3
+    ]
+   ],
+   [
+    "cyl",
+    [
+     0.12,
+     0.12,
+     0.8,
+     8
+    ],
+    "#f4efe2",
+    [
+     0.45,
+     3.5,
+     0.3
+    ]
+   ]
+  ]
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "match": {
+     "uri": [
+      "*.php",
+      "*.php/*"
+     ]
+    },
+    "action": {
+     "pass": "applications/symfony/direct"
+    }
+   },
+   {
+    "action": {
+     "share": "/www/symfony/public$uri",
+     "fallback": {
+      "pass": "applications/symfony/index"
+     }
+    }
+   }
+  ],
+  "applications": {
+   "symfony": {
+    "type": "php",
+    "targets": {
+     "direct": {
+      "root": "/www/symfony/public/"
+     },
+     "index": {
+      "root": "/www/symfony/public/",
+      "script": "index.php"
+     }
+    }
+   }
+  }
+ },
+ "disk": [
+  "/www/symfony/public/index.php",
+  "/www/symfony/public/robots.txt",
+  "/www/symfony/config/services.yaml"
+ ],
+ "doors": [
+  {
+   "ask": "/",
+   "says": "There is no file with this name, so the letter goes on to index.php.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Symfony Demo application"
+   }
+  },
+  {
+   "ask": "/robots.txt",
+   "says": "The file is there, and the router gives it out. PHP does not even wake up.",
+   "got": {
+    "status": 200,
+    "type": "text/plain"
+   }
+  },
+  {
+   "ask": "/en/blog/",
+   "says": "There is no file with this name, so index.php gets the letter. Symfony compares the address with its list of routes and finds the blog.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Symfony Demo application"
+   }
+  },
+  {
+   "ask": "/index.php/en/blog/",
+   "says": "The same page through the other door. FreeUnit cuts the address after .php and hands the rest to the script.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Symfony Demo application"
+   }
+  },
+  {
+   "ask": "/en/admin/post/",
+   "says": "Symfony knows this page, but asks who you are first: 302 sends the guest to the login.",
+   "got": {
+    "status": 302,
+    "type": "text/html"
+   }
+  },
+  {
+   "ask": "/config/services.yaml",
+   "says": "The settings lie beside public/, so the router finds no file. Symfony gets the letter and has no such page.",
+   "got": {
+    "status": 404,
+    "type": "text/html",
+    "title": "Symfony Demo application"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "text": "Only the folder public/ is open to visitors.",
+   "doc": "https://docs.freeunit.org/howto/symfony/"
+  },
+  {
+   "text": "The configuration of the documentation runs every .php file in public/, not only index.php. Leave no old scripts there."
+  },
+  {
+   "text": "One application has two entrances, “direct” and “index”. The first runs the script named in the address, the second always runs index.php.",
+   "doc": "https://docs.freeunit.org/configuration/#configuration-php-targets"
+  }
+ ],
+ "scene": {
+  "kind": "app",
+  "forgets": true,
+  "entry": [
+   {
+    "title": "The router reads the rules",
+    "code": [
+     "src/nxt_http_route.c",
+     "nxt_http_route_handler",
+     1667
+    ],
+    "say": "From the top, and the first rule that fits decides. An address with .php goes to PHP at once, all others look for a file first."
+   },
+   {
+    "title": "No file? Then index.php",
+    "say": "If the open folder has no such file, the router takes the “fallback”: index.php gets the letter with its whole address.",
+    "code": [
+     "src/nxt_http_static.c",
+     "nxt_http_static_next",
+     1885
+    ]
+   },
+   {
+    "title": "A free PHP process takes it",
+    "say": "PHP lives inside a process of FreeUnit. A separate service such as PHP-FPM is not needed.",
+    "code": [
+     "src/nxt_php_sapi.c",
+     "nxt_php_execute",
+     1388
+    ]
+   }
+  ],
+  "handling": [
+   {
+    "title": "The kernel starts",
+    "say": "index.php starts the kernel. The list of all parts was prepared beforehand and lies in var/cache/, so this is quick.",
+    "ms": 1.0
+   },
+   {
+    "title": "The events begin",
+    "say": "“A letter is here!” calls the kernel. The routing finds the controller, the guard checks the guest.",
+    "ms": 1.0
+   },
+   {
+    "title": "The controller and the template",
+    "say": "Your function asks the database for the articles, and Twig makes a page of them. Most of the time goes here.",
+    "ms": 9.1
+   }
+  ],
+  "answer": [
+   {
+    "title": "The answer goes back",
+    "say": "The router sends the page to the guest."
+   },
+   {
+    "title": "And the variables are forgotten",
+    "say": "After the answer PHP clears away the variables of this visitor. Files, sessions and the scripts that OPcache has translated stay.",
+    "code": [
+     "src/nxt_php_sapi.c",
+     "php_request_shutdown",
+     1651
+    ]
+   }
+  ],
+  "crowd": [
+   {
+    "id": "php1",
+    "title": "One PHP process",
+    "by": "process",
+    "all": 804,
+    "rows": [
+     [
+      1.0,
+      101.1,
+      0,
+      101.6
+     ],
+     [
+      101.4,
+      201.5,
+      0,
+      202.0
+     ],
+     [
+      201.7,
+      301.8,
+      0,
+      302.3
+     ],
+     [
+      302.0,
+      402.1,
+      0,
+      402.8
+     ],
+     [
+      402.3,
+      502.4,
+      0,
+      503.0
+     ],
+     [
+      502.6,
+      602.8,
+      0,
+      603.4
+     ],
+     [
+      603.0,
+      703.2,
+      0,
+      703.7
+     ],
+     [
+      703.4,
+      803.6,
+      0,
+      804.1
+     ]
+    ],
+    "says": "PHP is busy with one letter until the answer is ready, even while it only waits. The others stand in the queue."
+   },
+   {
+    "id": "php4",
+    "title": "Four PHP processes",
+    "by": "process",
+    "all": 203,
+    "rows": [
+     [
+      1.0,
+      101.2,
+      0,
+      101.6
+     ],
+     [
+      1.2,
+      101.4,
+      1,
+      101.9
+     ],
+     [
+      1.2,
+      101.3,
+      2,
+      102.1
+     ],
+     [
+      1.3,
+      101.5,
+      3,
+      102.2
+     ],
+     [
+      101.5,
+      201.6,
+      2,
+      202.5
+     ],
+     [
+      101.5,
+      201.7,
+      0,
+      202.5
+     ],
+     [
+      101.5,
+      201.6,
+      1,
+      202.6
+     ],
+     [
+      101.6,
+      201.7,
+      3,
+      202.6
+     ]
+    ],
+    "says": "Four rooms, four letters at once. That is the usual way of PHP: the setting “processes”."
+   }
+  ]
+ }
+}

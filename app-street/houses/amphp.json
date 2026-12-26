@@ -202,7 +202,7 @@
    },
    {
     "title": "A fiber of its own",
-    "say": "The letter gets a fiber, a light thread that can stop in the middle. While it waits, the loop serves others."
+    "say": "The letter gets a fiber, a function that can stop in the middle. It steps aside by itself when it waits through Amp, and the loop serves others."
    }
   ],
   "answer": [
