@@ -102,7 +102,7 @@
   const faceOf = c => { const i = el('i', 'face'); i.style.setProperty('--k', Math.max(0, (still_.faces || []).indexOf(c.id))); return i; };
   function open_(id) { bot = id; board(); redraw(); const c = crew.find(c => c.id === id); if (c && common && !(jobs[id] || {}).full) fetched(c).then(() => { board(); redraw(); }); }
   /* an agent that lives in the town: who thinks for it, and its table, the same as on the board */
-  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [taskOf(p), row, boardOf(p, p.bot)]; }
+  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [taskOf(p), row, el('p', 'small lights', T('The light on the house itself shows the bot’s table: it burns when something lies there and blinks when we wait for the bot’s answer. The street lantern beside the house lights up from your visit.')), boardOf(p, p.bot)]; }
   /* the one question of a house: three answers, the right one gets a stamp and says why */
   function taskOf({id, task}) {
     const f = el('fieldset', 'task'), said = el('p', 'said'); said.setAttribute('role', 'status'); f.append(el('legend', '', T(task.ask)));
@@ -166,7 +166,8 @@
   /* ---- the panel: everything the map shows, also as text ---- */
   function card(p) {
     const d = el('details', 'who ' + state(p)), s = el('summary'); d.dataset.id = p.id; d.open = p.id === chosen;
-    s.append(el('span', 'mark'), el('span', 'name', nameOf(p)), ...(seen.has(p.id) ? [tick()] : []), el('small', '', T(p.home))); d.append(s);
+    const lives = crew.find(c => c.id === p.bot), name = el('span', 'name', nameOf(p)); if (lives) name.append(el('small', 'tenant', lives.name));   /* whose house it is, without opening it */
+    s.append(el('span', 'mark'), name, ...(seen.has(p.id) ? [tick()] : []), el('small', '', T(p.home))); d.append(s);
     const box = el('div', 'more'); box.append(el('p', 'speech'), el('p', '', T(p.does)));
     for (const x of p.pages) {
       box.append(x.url ? enter(p.id, x.title, x.url, x.open) : el('p', 'btn off', T(x.title)));
