@@ -327,7 +327,7 @@
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (!still.matches) clock += dt;
     step(dt);
-    if (!busy && now - drawn < (still.matches ? 250 : 50)) return;
+    if (!busy && !world.due(now, drawn, still.matches ? 250 : 50)) return;
     drawn = now; draw();
   }
   const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, halt = () => { cancelAnimationFrame(raf); raf = 0; };
