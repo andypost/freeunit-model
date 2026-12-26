@@ -539,3 +539,13 @@ when a symbol is not in `src/` at the sha of its row, when a configuration
 is missing, or when a row is `closed` with no mutant. It exits with 2 when
 it cannot check, for example with no C tree. Update the manifest in the
 same change that moves the pin.
+
+`drift.py` answers what `manifest.py` does not: which rows name a function
+that changed after the sha of the row.
+
+```sh
+python3 formal/drift.py --c-tree /path/to/freeunit --ref origin/master
+```
+
+Such a row is to be read again. It is not known to be wrong. The state page
+shows the number of these rows for master.

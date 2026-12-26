@@ -90,7 +90,7 @@ SCHEMA = {
         'as_of': TIME, 'fixed': int, 'unlabelled_commits': int, 'method': URL,
         'by_year': Map(int), 'by_month_2026': Map(int), 'by_class': Map(int),
         'by_component': Map(int)},
-    'model_manifest': {'rows': int, 'closed': int, 'url': URL},
+    'model_manifest': {'rows': int, 'closed': int, 'stale': Maybe(int), 'url': URL},
     'decisions': [{'number': int, 'title': Maybe(TITLE), 'closed_at': TIME, 'url': URL}],
 }
 
@@ -232,6 +232,10 @@ def collect(args):
         text=True).stdout.strip()
     with open(os.path.join(ROOT, 'formal', 'MANIFEST.md'), encoding='utf-8') as f:
         raw['manifest'] = f.read()
+    raw['stale'] = None
+    if args.c_tree:
+        raw['stale'] = count_stale(raw['manifest'], args.c_tree,
+                                   raw['branches']['master']['commit'])
     with open(args.output, 'w', encoding='utf-8') as f:
         json.dump(raw, f, indent=1)
 
@@ -346,6 +350,18 @@ def count_manifest(text):
     return len(rows), rows.count('closed')
 
 
+def count_stale(text, tree, ref):
+    """Rows of the manifest whose C functions changed by ref, or None."""
+    sys.path.insert(0, os.path.join(ROOT, 'formal'))
+    import drift
+    try:
+        return len(drift.compare(tree, drift.parse_rows(text), ref)[0])
+    except ValueError as e:
+        # The page must not stop for this: it shows that the rows were not compared.
+        print(f'warning: drift of the model: {e}', file=sys.stderr)
+        return None
+
+
 def reduce(raw):
     now = raw['taken_at']
     stale = (datetime.datetime.strptime(now, '%Y-%m-%dT%H:%M:%SZ')
@@ -411,7 +427,7 @@ def reduce(raw):
                               if k.startswith('2026')},
             'by_class': ranked(tables['class']),
             'by_component': ranked(tables['component'])},
-        'model_manifest': {'rows': rows, 'closed': closed,
+        'model_manifest': {'rows': rows, 'closed': closed, 'stale': raw.get('stale'),
                            'url': f'{base}{MODEL}/blob/main/formal/MANIFEST.md'},
         'decisions': [{'number': d['number'], 'title': title_of(d),
                        'closed_at': d['closed_at'], 'url': d['html_url']}
@@ -429,6 +445,14 @@ def text(value):
 
 def shown(item):
     return text(item['title']) if item['title'] else '*title not shown: outside author*'
+
+
+def stale_line(m):
+    if m['stale'] is None:
+        return 'The rows were not compared with the code of master.'
+    return (f'{m["stale"]} of {m["rows"]} rows name a C function that changed on master '
+            'after the commit of the row. Such a row must be read again; it is not known '
+            'to be wrong.')
 
 
 def render(s):
@@ -486,7 +510,7 @@ def render(s):
     m = s['model_manifest']
     out += ['', '## Formal model', '',
             f'{m["closed"]} of {m["rows"]} rows of the [model manifest]({m["url"]}) are closed.',
-            '', '## Settled questions of the control center', '',
+            '', stale_line(m), '', '## Settled questions of the control center', '',
             'The answer is in the issue.', '', '| Issue | Question | Closed |',
             '| --- | --- | --- |']
     out += [f'| [{d["number"]}]({d["url"]}) | {shown(d)} | {d["closed_at"][:10]} |'
@@ -524,6 +548,7 @@ def main():
     sub = p.add_subparsers(required=True)
     c = sub.add_parser('collect', help='read the sources into one raw file')
     c.add_argument('-o', '--output', required=True)
+    c.add_argument('--c-tree', help='a clone of the server, to compare the model with it')
     c.set_defaults(func=collect)
     b = sub.add_parser('build', help='write state.json and fill index.md')
     b.add_argument('-i', '--input', required=True)

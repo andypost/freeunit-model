@@ -35,13 +35,22 @@ jobs:
       - name: Set up Python
         run: uv python install 3.12
 
+      # To compare the model with the code. The pins of the rows need the history.
+      - name: Checkout the server
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: freeunitorg/freeunit
+          path: freeunit
+          fetch-depth: 0
+
       - name: Read the project state
         id: collect
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -I tools/state_page.py collect -o "$RUNNER_TEMP/raw.json"
+          python3 -I tools/state_page.py collect --c-tree freeunit -o "$RUNNER_TEMP/raw.json"
           python3 -I tools/state_page.py build -i "$RUNNER_TEMP/raw.json"
 
       # The documents must deploy without the state. The last good files keep their own
