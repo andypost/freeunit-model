@@ -841,7 +841,7 @@ and the copy of the pool that a `fork()` makes.
 
 [FreeUnitQuitDeadline](tla/FreeUnitQuitDeadline.tla) follows
 [freeunit#1255](https://github.com/freeunitorg/freeunit/pull/1255), a draft
-for 1.38, at `d2317e9b`. A process that got a QUIT counts against
+for 1.38, at `59d419ed`. A process that got a QUIT counts against
 `"processes": {"max"}` until it exits, and its prototype kills it when
 `"limits": {"quit_timeout"}` is over. FreeUnitIdleStop has the rule of 1.37.4,
 where such a process gives its slot back.
@@ -866,9 +866,10 @@ functions that the pull request adds are not there yet.
 
 | Configuration | What changes | Result |
 | --- | --- | --- |
-| [max 1](tla/FreeUnitQuitDeadline.cfg) | nothing | no error; `MaxBound`, `NotRefused`, `DueAfterQuit`, `Served` and `Ends` hold (3,151 distinct states) |
-| [max 2](tla/FreeUnitQuitDeadline_max2.cfg) | `"max": 2` | no error (59,347 distinct states) |
+| [max 1](tla/FreeUnitQuitDeadline.cfg) | nothing | no error; `MaxBound`, `NotRefused`, `DueAfterQuit`, `Served` and `Ends` hold (3,166 distinct states) |
+| [max 2](tla/FreeUnitQuitDeadline_max2.cfg) | `"max": 2` | no error (60,914 distinct states) |
 | [softmax](tla/FreeUnitQuitDeadline_softmax.cfg) | such a process does not count, as in 1.37.4 | violates `MaxBound` |
+| [late](tla/FreeUnitQuitDeadline_late.cfg) | a process that was still starting at a restart counts nowhere, as in 1.37.4 | violates `MaxBound` |
 | [nokill](tla/FreeUnitQuitDeadline_nokill.cfg) | the limit alone, `"quit_timeout": 0` | violates `Served` |
 | [notell](tla/FreeUnitQuitDeadline_notell.cfg) | the router does not report its own QUIT | violates `Served` |
 | [routertime](tla/FreeUnitQuitDeadline_routertime.cfg) | the router keeps the time and asks its current prototype | violates `Served` after a restart |
