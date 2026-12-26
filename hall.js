@@ -320,7 +320,7 @@ const Hall = (() => {
         ...(old ? [el('p', 'note', T('These facts are old. Look on GitHub.'))] : []), tabs, ...(tab === 'now' ? now() : tab === 'next' ? next() : principles()));
     }
     I18N.on(draw); draw();
-    facts = await newer(facts); draw();
+    const fresh = await newer(facts); if (fresh !== facts) { facts = fresh; draw(); }   /* nothing new: the reader's open panel stays */
   }
   return {LIVE, REPO, WORDS, PRIORITY, compact, report, QUESTIONS, start};
 })();
