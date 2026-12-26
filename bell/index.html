@@ -27,12 +27,25 @@ const Flags = (() => {
   const store = f => { try { return f(localStorage); } catch (e) { return undefined; /* no storage: the address alone decides */ } };
   let now = {}; const use = v => { now = v; for (const name in ALL) store(s => s.setItem(KEY(name), v[name])); };
   if (typeof location !== 'undefined') use(read(location.search, Object.fromEntries(Object.keys(ALL).map(name => [name, store(s => s.getItem(KEY(name)))]))));
+  /* Will 3D do here? Not without WebGL, and not when the processor draws it instead of a graphics card: the page then hangs for many seconds.
+     ?3d and the button "3D" say "draw it anyway". An automated browser draws in software too and keeps 3D, or no test could see a scene. */
+  const ASKED = KEY('3d-asked');
+  if (typeof location !== 'undefined') { const q = new URLSearchParams(location.search); if (q.has('3d') || q.get('flat') === 'off') store(s => s.setItem(ASKED, '1')); else if (q.has('flat')) store(s => s.removeItem(ASKED)); }
+  function draws() {
+    try {
+      const c = document.createElement('canvas'), strict = {failIfMajorPerformanceCaveat: true}, asked = navigator.webdriver || /[?&](3d\b|flat=off)/.test(location.search) || store(s => s.getItem(ASKED));
+      const g = c.getContext('webgl2', asked ? {} : strict) || c.getContext('webgl', asked ? {} : strict); if (!g) return false;
+      const info = !asked && g.getExtension('WEBGL_debug_renderer_info'), by = asked ? '' : String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+      g.getExtension('WEBGL_lose_context')?.loseContext(); return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(by);
+    } catch (e) { return false; }
+  }
   const names = v => words(v), has = (v, id) => names(v).some(w => w === id || w === 'all');
-  return {ALL, read, has, get flat() { return !!now.flat; }, trying: id => has(now.try, id),
+  let can;
+  return {ALL, read, has, get flat() { return !!now.flat; }, get still() { return !!now.flat || !(can ??= draws()); }, trying: id => has(now.try, id),
     /* a button of a page: keep the choice and open the same page without the switch in its address */
     set(name, v) { use({...now, [name]: clean(name, v)}); const u = new URL(location.href); for (const n of [name, ALL[name].off]) if (n) u.searchParams.delete(n); if (!store(s => (s.getItem(KEY(name)), true))) u.searchParams.set(name, v || 'off'); history.replaceState(null, '', u); location.reload(); }};
 })();
-if (typeof module !== 'undefined') module.exports = Flags; else window.FLAT = Flags.flat;
+if (typeof module !== 'undefined') module.exports = Flags; else Object.defineProperty(window, 'FLAT', {get: () => Flags.still, set: () => {}, configurable: true});   /* asked by a scene, so a page without one opens no WebGL */
 </script><script>try { const k = 'fu-came', l = JSON.parse(localStorage.getItem(k) || '[]'); if (!l.includes('bell')) localStorage.setItem(k, JSON.stringify([...l, 'bell'])); } catch (e) { /* no storage */ }</script>
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
 <style>
@@ -135,7 +148,7 @@ pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember
     </div>
   </aside>
 </div>
-<script src="../shared/three.min.js"></script>
+<script>window.FLAT || document.write('<script src="../shared/three.min.js"><\/script>')</script>
 <script src="../shared/story.js"></script>
 <script src="../shared/world.js"></script>
 <script src="bell.js"></script>
