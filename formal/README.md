@@ -743,6 +743,36 @@ comparison, spare processes and waiting requests.
 - cgroup setup and limits, and most of the isolation of a process.
   FreeUnitMountRace covers mounts in one rootfs. The mount namespace is
   [issue 28](https://github.com/andypost/freeunit-model/issues/28).
+## RPC reply reserve
+
+[FreeUnitRpcReserve](tla/FreeUnitRpcReserve.tla) follows the static messages
+of [freeunit#1240](https://github.com/freeunitorg/freeunit/pull/1240) at
+`360a7580`, its merge commit. An RPC answer that gets no memory uses one of
+them. One pool serves every port and thread of a process. The pool has 16
+messages in C (`NXT_PORT_RESERVED_MSGS`); the model has 2, two ports and three
+answers, which is enough to fill it.
+
+The loss that stays is the one the pull request names: more answers than
+static messages wait at once. The model treats each operation as one atomic
+step and assumes weak fairness of the next step. It omits the order of
+callbacks, the reference count of a port, the handlers already in a work queue
+([freeunit#1254](https://github.com/freeunitorg/freeunit/pull/1254), a draft)
+and the copy of the pool that a `fork()` makes.
+
+| Action | File | C symbol |
+| --- | --- | --- |
+| `Heap`, `NoMemory` | `src/nxt_port_socket.c` | `nxt_port_msg_chk_insert`, `nxt_port_msg_alloc`, `nxt_port_msg_reserve` |
+| `ErrorInstead` | `src/nxt_main_process.c`, `src/nxt_cert.c`, `src/nxt_script.c` | `nxt_main_port_socket_handler`, `nxt_cert_store_get_handler`, `nxt_script_store_get_handler` |
+| `Leave` | `src/nxt_port_socket.c` | `nxt_port_release_send_msg`, `nxt_port_error_handler` |
+| `Close` | `src/nxt_port.c`, `src/nxt_port_socket.c` | `nxt_port_close`, `nxt_port_release_reserved_msgs` |
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitRpcReserve.cfg) | nothing | no error; `SlotsBalance`, `NoStaticOnClosed`, `NoNeedlessLoss` and `Settled` hold (1,830 distinct states) |
+| [lost](tla/FreeUnitRpcReserve_lost.cfg) | a close keeps its static messages | violates `SlotsBalance` |
+| [closed](tla/FreeUnitRpcReserve_closed.cfg) | a closed port takes a static message | violates `NoStaticOnClosed` |
+| [noreserve](tla/FreeUnitRpcReserve_noreserve.cfg) | no static messages, as before freeunit#1240 | violates `NoNeedlessLoss` |
+| [noerror](tla/FreeUnitRpcReserve_noerror.cfg) | no bare error in place of an answer that cannot be sent | violates `NoNeedlessLoss` |
 
 ## Manifest
 

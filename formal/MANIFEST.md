@@ -1,8 +1,9 @@
 # Model manifest
 
-Model tree: `f2d0bad694`
+Model tree: `f9fc9c141e`
+Model tree: `f9fc9c141e`
 C sha: `f4c3d9de9`
-Date: 2026-12-25
+Date: 2026-12-26
 
 This table binds each TLA+ property in `formal/tla` to C symbols and lists
 what the model assumes. It is an index. It does not close the gap between
@@ -155,6 +156,10 @@ header names it.
 | CK-1 | unknown | The idle timer stops no process before its timeout, also over a clock wrap | `NotEarly` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_adjust_idle_timer`, `nxt_msec_diff` | cites master 65c54c875, not the pin; clock modulo 16; timeout 5; timer at most 2 late; one process; no quit expiry, spare processes or waiting requests; 1 ms early is allowed for a start at time 0 | `FreeUnitIdleClock_unsigned.cfg` (SignedDiff FALSE) fails `NotEarly` | closed | [README](README.md#idle-timeout-and-the-clock-wrap) |
 | CK-2 | unknown | The time 0 in idle_start marks a spare port only | `ZeroIsSpare` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_app_port_idle`, `nxt_router_app_spare_rebalance` | as CK-1 | `FreeUnitIdleClock_zero.cfg` (ZeroMoved FALSE) fails `ZeroIsSpare` | closed | [README](README.md#idle-timeout-and-the-clock-wrap) |
 | CK-3 | unknown | An idle process has a timer that ends at its deadline | `ArmedRight` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_adjust_idle_timer` | as CK-1 | none | open | [README](README.md#idle-timeout-and-the-clock-wrap) |
+| RR-1 | unknown | A static message is in use only for a queued answer | `SlotsBalance` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_release_send_msg`, `nxt_port_release_reserved_msgs` | freeunit#1240; a pool of 2 for 16; 2 ports, 3 answers; atomic steps; no work-queue handlers or fork | `FreeUnitRpcReserve_lost.cfg` (ReturnOnClose FALSE) fails `SlotsBalance` | closed | [README](README.md#rpc-reply-reserve) |
+| RR-2 | unknown | A closed port keeps no static message | `NoStaticOnClosed` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_chk_insert`, `nxt_port_close` | as RR-1; only the path through `nxt_port_msg_chk_insert` | `FreeUnitRpcReserve_closed.cfg` (RefuseClosed FALSE) fails `NoStaticOnClosed` | closed | [README](README.md#rpc-reply-reserve) |
+| RR-3 | unknown | An RPC answer is lost only when all static messages are in use | `NoNeedlessLoss` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_reserve`, `nxt_main_port_socket_handler` | as RR-1; the bare error stands for the answer it replaces | `FreeUnitRpcReserve_noreserve.cfg` (Reserve FALSE) and `FreeUnitRpcReserve_noerror.cfg` (ErrorInstead FALSE) fail `NoNeedlessLoss` | closed | [README](README.md#rpc-reply-reserve) |
+| RR-4 | unknown | Every answer ends: sent, not needed or lost | `Settled` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_alloc` | as RR-1 with weak fairness of Next; a loss counts as an end | none | open | [README](README.md#rpc-reply-reserve) |
 
 ## TLC results of 2026-12-22
 
