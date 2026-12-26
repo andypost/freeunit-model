@@ -143,7 +143,7 @@
     });
   }
   /* what lies on the table of a bot, in words. Whether it works at this moment nobody can see from here, and the board does not pretend to know. */
-  const STAND = {taken: 'Busy', asked: 'Answer due', job: 'Has a job', sent: 'In review', free: 'Free', none: 'No data'};   /* on the board, in two words */
+  const STAND = {taken: 'Job taken', asked: 'Answer due', job: 'Has a job', sent: 'In review', free: 'Free', none: 'No data'};   /* on the board, in two words */
   const HAND = {asked: 'We wait for its answer', taken: 'Taken', job: 'Job', sent: 'Waits for our check'};
   const WORDS = {again: 'Once more', free: 'Free', none: 'No data'}, called = x => T(x.again ? WORDS.again : HAND[x.state]);
   const atTable = () => chosen && (chosen === 'bots' || by[chosen].bot), silent = id => { jobs[id] = jobs[id] ? {...jobs[id], old: true} : null; };
