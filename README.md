@@ -270,6 +270,14 @@ Extract and validate struct layouts against the C compiler (requires `tree-sitte
 uv run --with tree-sitter --with tree-sitter-c python3 -m unit_model.cli schema [--src /path/to/unit]
 ```
 
+### Compare the Message Rules of Two FreeUnit Refs
+
+```bash
+python3 -m unit_model.cli compare-refs 1.37.3 origin/master --src /path/to/freeunit
+```
+
+See [Model C](docs/models/model-c-rulebook.md).
+
 ---
 
 ## Python API Example

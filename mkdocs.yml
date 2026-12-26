@@ -78,6 +78,7 @@ nav:
   - Simulation & Verification:
       - Model A - Discrete-Event Simulation: models/model-a-simulation.md
       - Model B - Adversarial Verification: models/model-b-verification.md
+      - Model C - Message Rules of a Git Ref: models/model-c-rulebook.md
       - Differential & Conformance Testing: verification/conformance.md
       - Telemetry Replay & Root-Cause Analysis: verification/replay.md
       - Request Path Limits (issue 923): verification/request-path-limits.md
