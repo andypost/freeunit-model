@@ -1,6 +1,6 @@
 # FreeUnit Formal & Discrete-Event Model
 
-Welcome to the documentation for **`freeunit-model`**, a formal mathematical, discrete-event simulation, and adversarial verification engine for [FreeUnit](https://github.com/freeunitorg/freeunit) (the high-performance, multi-threaded C application server and community LTS fork of NGINX Unit).
+Welcome to the documentation for **`freeunit-model`**, a set of behaviour models (TLA+ specifications, a discrete-event simulation and randomized fault injection) for [FreeUnit](https://github.com/freeunitorg/freeunit) (the high-performance, multi-threaded C application server and community LTS fork of NGINX Unit).
 
 ---
 
@@ -146,7 +146,7 @@ graph LR
 
 3. **Model B: Adversarial Non-Determinism & Invariant Checker (`unit_model.analyzer`)**:
    - Combinatorial state-space explorer subjecting the simulator to timing jitter and chaos faults (worker `SIGKILL`, memory exhaustion).
-   - Verifies 6 core safety and liveness invariants.
+   - Checks 6 core safety and liveness invariants.
 
 4. **Algorithmic Optimizations & Benchmarks**:
    - **K1 Doorbell Herd Elimination**: Atomic single-wake doorbell protocol reducing IPC wakeups by **99.9%**.
@@ -201,5 +201,6 @@ uv run unit-model benchmark-optimizations
 - [Model A: Simulation](models/model-a-simulation.md): Event loop dynamics and web framework adapters.
 - [Model B: Verification](models/model-b-verification.md): Adversarial interleaving and the 6 core invariants.
 - [Optimization Proposals](benchmarks/optimizations.md): K1 and K2 as proposals, and what master does instead.
-- [Strategic Roadmap](roadmap.md): Multi-phase evolution toward formal TLA+ specifications and live telemetry replay.
+- [Principles](https://github.com/andypost/freeunit-model/blob/main/PRINCIPLES.md): What a model is for and when to trust its result.
+- [Roadmap](roadmap.md): Plans for the models.
 - [Machine & Bot Access (llms.txt)](llms.md): Markdown index and consolidated documentation for AI agents and automated crawlers.

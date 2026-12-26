@@ -3,7 +3,7 @@
 > This file follows the llms.txt format to provide AI agents, automated reasoners, and bots with an index and summary of the freeunit-model project.
 
 Project Summary:
-freeunit-model is a formal mathematical, discrete-event simulation, and adversarial verification engine for FreeUnit (NGINX Unit), a high-performance multi-threaded C application server. It models the asynchronous dual-channel IPC (shared-memory ring buffer vs Unix datagram socket), shared-memory 16 KiB chunk allocator under mmaps->mutex, Out-Of-Shared-Memory (OOSM) backpressure, web framework worker runtimes, and proves 6 core concurrency invariants.
+freeunit-model is a set of behaviour models (TLA+ specifications, a discrete-event simulation and randomized fault injection) for FreeUnit (NGINX Unit), a high-performance multi-threaded C application server. It models the asynchronous dual-channel IPC (shared-memory ring buffer vs Unix datagram socket), shared-memory 16 KiB chunk allocator under mmaps->mutex, Out-Of-Shared-Memory (OOSM) backpressure, and web framework worker runtimes. It checks 6 concurrency invariants on the model, under the bounds of each run.
 
 Repository: https://github.com/andypost/freeunit-model
 Documentation: https://andypost.github.io/freeunit-model/
@@ -20,7 +20,8 @@ Core Documentation Index:
 - Names in Store Requests to Main (FreeUnit PR 1072, 1100): https://andypost.github.io/freeunit-model/verification/main-store-names/
 - Micro-Optimizations & Benchmarks: https://andypost.github.io/freeunit-model/benchmarks/optimizations/
 - Lock-Free SHM Slabs: https://andypost.github.io/freeunit-model/benchmarks/lockfree-shm/
-- Strategic Roadmap: https://andypost.github.io/freeunit-model/roadmap/
+- Principles: https://github.com/andypost/freeunit-model/blob/main/PRINCIPLES.md
+- Roadmap: https://andypost.github.io/freeunit-model/roadmap/
 - Versions: https://andypost.github.io/freeunit-model/versions/
 - Formal Model Announcement Article: https://andypost.github.io/freeunit-model/blog/announcing-freeunit-model/
 
@@ -35,7 +36,7 @@ Key Source Files:
 - src/unit_model/replay/ingest.py: OTel, USDT probe, and debug log telemetry ingestion pipeline
 - src/unit_model/replay/replayer.py: Deterministic trace replayer and anomaly detector
 - src/unit_model/replay/analyzer.py: Critical race window isolator and C litmus test generator
-- src/unit_model/synthesis/k1_doorbell_proof.py: Mathematical proof and combinatorial explorer of K1 bounded doorbell
+- src/unit_model/synthesis/k1_doorbell_proof.py: Checks the bound of the K1 doorbell proposal on a set of interleavings
 - src/unit_model/synthesis/lockfree_shm_synth.py: Lock-free per-engine SHM slab allocation eliminating global mmaps->mutex
 - src/unit_model/analyzer/invariants.py: Invariant verification engine evaluating the 6 core invariants
 - src/unit_model/analyzer/interleaver.py: Adversarial dual-channel timing jitter injector

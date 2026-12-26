@@ -437,7 +437,7 @@
   },
   {
    "id": "PL-3",
-   "at": "router>shm",
+   "at": "router",
    "status": "closed",
    "property": "An engine that holds a port writes to a mapped queue and an open descriptor",
    "invariant": "WriteOnLive",
@@ -469,7 +469,7 @@
   },
   {
    "id": "ST-1",
-   "at": "main>proto",
+   "at": "main",
    "status": "closed",
    "property": "The main process does not exit before its children",
    "invariant": "MainLast",
@@ -477,7 +477,7 @@
   },
   {
    "id": "ST-2",
-   "at": "router",
+   "at": "w1",
    "status": "closed",
    "property": "A request is lost only after a NORMAL QUIT or at the deadline of the router",
    "invariant": "GracefulKeeps",
@@ -485,7 +485,7 @@
   },
   {
    "id": "ST-3",
-   "at": "main>proto",
+   "at": "router",
    "status": "closed",
    "property": "SIGTERM in a graceful stop ends the wait of the router before its deadline",
    "invariant": "RouterStops",
@@ -493,7 +493,7 @@
   },
   {
    "id": "ST-4",
-   "at": "main>proto",
+   "at": "main",
    "status": "open",
    "property": "The signals stop the server: the main process exits",
    "invariant": "Stops",
@@ -501,7 +501,7 @@
   },
   {
    "id": "RP-4",
-   "at": "router",
+   "at": "w2",
    "status": "closed",
    "property": "At the end no request waits with its ACK for a worker that is gone",
    "invariant": "NoStuckAcked",
