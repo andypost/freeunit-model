@@ -308,6 +308,34 @@ WORK.mail = (box, T, el, day) => {
   const load = async () => { let l = []; try { const r = await fetch('/control/bot/letters.json'), j = r.ok && await r.json(); if (j && j.format === 'fu-residents/1' && Array.isArray(j.letters)) l = j.letters.filter(x => x && x.title).slice(0, 50); } catch (e) { /* no such service here */ } draw(box.letters = l); };
   box.replaceChildren(el('summary', '', T('Letters from guests')), list); box.ontoggle = () => { if (box.open && !box.letters) load(); }; if (box.letters) draw(box.letters);
 };
+/* The tray: letters where the files and the words do not agree. The round runs on the server of the town once an hour and leaves
+   /post/work.json there. The choice of the player stays in this browser. Titles are text of strangers, set as text only. */
+WORK.tray = (box, T, el, day) => {
+  const list = el('div'), KEY = 'fu-tray';
+  const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.id));
+  const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const name = b => T(WORK.names[b]);
+  function letter(l) {
+    const d = el('details', 'item'); d.dataset.id = String(l.n); d.open = open.has(d.dataset.id);
+    const a = el('a', '', '#' + l.n); a.href = 'https://github.com/freeunitorg/freeunit/pull/' + l.n; a.target = '_blank'; a.rel = 'noopener';
+    const s = el('summary'), head = el('span', '', '#' + l.n + ' '); head.append(Object.assign(el('span', '', String(l.title).slice(0, 200)), {lang: 'en'})); s.append(head);
+    const link = el('p', 'small'), mine = el('p', 'small'), say = () => { const c = kept()[l.n]; mine.textContent = SHELVES.includes(c) ? T('Your choice: {box}. It is kept only in this browser.', {box: name(c)}) : T('Which box would you take?'); };
+    const row = el('p'); row.append(...SHELVES.map(b => { const k = el('button', 'btn', name(b)); k.type = 'button'; k.style.cssText = 'margin:0 6px 6px 0;width:auto;flex:none'; k.onclick = () => { try { localStorage.setItem(KEY, JSON.stringify({...kept(), [l.n]: b})); } catch (e) { mine.textContent = T('The browser did not allow it'); return; } say(); }; return k; }));
+    d.append(s, el('p', 'small', T('By the files: {files}. By the words: {words}.', {files: name(l.box), words: name(l.words)}) + (l.words === l.box ? ' ' + T('The model is not sure.') : '')), link, mine, row);
+    link.append(a); say(); return d;
+  }
+  function draw(j) {
+    if (!j) return list.replaceChildren(el('p', 'small', T('The tray did not load.')));
+    const all = j.letters.filter(l => l && Number.isInteger(l.n) && SHELVES.includes(l.box)), tray = all.filter(l => l.state === 'tray' && SHELVES.includes(l.words));
+    list.replaceChildren(el('p', 'small', T('Last round: {date}.', {date: day(j.at)})),
+      el('p', 'small', T('By the clock: {n} letters read and sorted by their files.', {n: all.length})),
+      el('p', 'small', j.round.key.off ? T('With a key: the model was not asked this time.') : T('With a key: a model read the words, {n} letters are in doubt.', {n: tray.length})),
+      el('p', 'small', T('By an agent: nothing yet.')),
+      ...(tray.length ? tray.map(letter) : [el('p', 'small', T('The tray is empty.'))]));
+  }
+  const load = async () => { let j = null; try { const r = await fetch('/post/work.json'), got = r.ok && await r.json(); if (got && got.format === 'fu-post/1' && got.round && got.round.key && Array.isArray(got.letters)) j = got; } catch (e) { /* no round on this server */ } box.tray = j; draw(j); };
+  box.replaceChildren(el('summary', '', T('The tray of doubtful letters')), list); box.ontoggle = () => { if (box.open && !box.tray) load(); }; if (box.tray) draw(box.tray); else if (box.open) load();
+};
 if (typeof module !== 'undefined') module.exports = {WORK, SHELVES, judge, prank, sectionOf, linesOf, boxOf, saysOf};
 
 return {judge, prank}; })();
