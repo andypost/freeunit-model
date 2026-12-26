@@ -301,7 +301,7 @@
     if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = user.px = user.py = 0; way(); paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
     if (atTable()) ask(); if (id && scroll) show(id);
   }
-  function way() { $('whole').hidden = !(chosen && (world || chosen === 'bots')) && user.zoom === 1 && !user.yaw && !user.pitch && !user.px && !user.py; }
+  function way() { $('whole').hidden = !(chosen && (world || chosen === 'bots')) && Math.abs(user.zoom - 1) < .01 && !user.yaw && !user.pitch && !user.px && !user.py; }
   /* after everything in the card is there, or its button stays below the edge */
   function show(id) { document.querySelector(`.who[data-id="${id}"]`).scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
 
@@ -417,7 +417,7 @@
   if (world) document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
   const near = (x, y) => all.map(p => [spot(p.id), p.id]).filter(([q]) => q.z < 1).map(([q, id]) => [Math.hypot(q.x - x, q.y + 25 - y), id]).filter(l => l[0] < 45).sort((a, b) => a[0] - b[0]).map(l => l[1])[0];   /* a figure of the still picture stands under its label */
   const view = $('view'), fingers = new Map(); let pinch = 0, moved = 0;
-  const stage = $('stage'), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(flat() ? 1 : 1.8, user.zoom * f)); if (user.zoom > .99 && user.zoom < 1.01) user.zoom = 1; way(); redraw(); };
+  const stage = $('stage'), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(flat() ? 1 : 1.8, user.zoom * f)); way(); redraw(); };
   const onMap = e => e.target === view || !!e.target.closest('#labels button, #board');
   let held = null, dragged = false;   /* what the first finger came down on */
   stage.addEventListener('pointerdown', e => { if (!onMap(e)) return; fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 1) { moved = 0; held = e.target; dragged = false; } else pinch = spread(); if (e.target === view) view.setPointerCapture(e.pointerId); });
