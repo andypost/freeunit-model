@@ -298,14 +298,15 @@
 
   function choose(id, scroll) { if (yard) yard.opened(id === 'yard', !!id);
     chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
-    $('whole').hidden = !id || !world && id !== 'bots'; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
+    if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = user.px = user.py = 0; way(); paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
     if (atTable()) ask(); if (id && scroll) show(id);
   }
+  function way() { $('whole').hidden = !(chosen && (world || chosen === 'bots')) && user.zoom === 1 && !user.yaw && !user.pitch && !user.px && !user.py; }
   /* after everything in the card is there, or its button stays below the edge */
   function show(id) { document.querySelector(`.who[data-id="${id}"]`).scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
 
   /* ---- the town; without WebGL the panel still works ---- */
-  const user = {yaw: 0, pitch: 0, zoom: 1}, labels = {}; let dirty = true, world = null, folk = null, S = null;
+  const user = {yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0}, labels = {}; let dirty = true, world = null, folk = null, S = null;
   /* the flat map: a still picture of the town and where everybody stands in it, made by tools/stills.js; also until the first 3D frame */
   const flat = () => !$('stage').classList.contains('live'), narrow = matchMedia('(max-width:760px)');
   function redraw() { dirty = true; if (flat()) queueMicrotask(names); }
@@ -355,7 +356,9 @@
   /* the still picture behind the names, how large it is drawn and where it begins: the whole town, or the board of the bots from near, its cloud never cut at the sides */
   function picture() {
     const near = chosen === 'bots' && still_.bots, s = near || still_[narrow.matches ? 'square' : 'wide'], w = size.w / s.w, k = Math.min(Math.max(near ? w * 1.18 : w, size.h / s.h), near ? w * 1.4 : 1 / 0);
-    return {s, k, x0: (size.w - s.w * k) / 2, y0: (size.h - s.h * k) / (near ? 2 : 4), near: !!near};
+    const x0 = (size.w - s.w * k) / 2, y0 = (size.h - s.h * k) / (near ? 2 : 4), z = near ? 1 : 1 / Math.min(1, user.zoom), far_ = (at, half) => Math.max(-half * (z - 1), Math.min(half * (z - 1), at));
+    user.px = far_(user.px, size.w / 2); user.py = far_(user.py, size.h / 2);
+    return {s, k: k * z, x0: size.w / 2 + (x0 - size.w / 2) * z + user.px, y0: size.h / 2 + (y0 - size.h / 2) * z + user.py, near: !!near, z};
   }
   function goal() {
     const c = look ? folk.tree : chosen && folk.spot(chosen), a = size.w / size.h;
@@ -387,20 +390,21 @@
       if (q.z >= 1 || q.x < 0 || q.x > size.w || q.y < 0 || q.y > size.h + h) { b.style.visibility = 'hidden'; return true; }
       if (!small) { for (const k of [-.5, .5, -1, 1]) if (clash()) y = q.y - h + k * h; else break; }
       else for (const [i, j] of ASIDE) { l = Math.max(2, Math.min(size.w - w - 2, l0 + i * h)); y = Math.max(2, q.y - h + j * h); if (!clash()) break; }
-      y = Math.max(2, y); if (clash() && !small) return false;
+      y = Math.max(2, y); if (clash() && !small) { if (p.id !== chosen) return false; for (y = 2; clash() && y < size.h - h; ) y += 4; }   /* the chosen one is always named, if need be higher or lower */
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
     const v = flat() && picture(); Houses.lay(v, $('stage'), id => cells(id)[0]); taken.push(...Signs.lay(v, $('labels'), id => [cells(id)[0], jobs[id] ? jobs[id].hand.length : 0], world && (q => world.project(q)), MARKS)); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
-    const at_ = v && v.near && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(still-bots.webp) ${at_} #0d3230` : '';
+    const at_ = v && (v.near || v.z > 1) && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.near && v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(${v.near ? 'still-bots' : narrow.matches ? 'still-square' : 'still'}.webp) ${at_} #0d3230` : '';
     const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
     tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;
       if (s.dataset.key !== key) { s.dataset.key = key; s.replaceChildren(...[TAGS[k](c, step < 84, unit)].flat().filter(Boolean)); s.classList.toggle('two', cells(c.id).length > 2); if (k === 'marks') { const is = String(cells(c.id)), was = s.dataset.cells; s.dataset.cells = is; if (was && was !== is) { s.classList.remove('news'); void s.offsetWidth; s.classList.add('news'); } } s.style.fontSize = k === 'marks' ? unit + 'px' : k === 'word' ? Math.min(12, step / 9.8) + 'px' : ''; s.style.maxWidth = k === 'role' ? Math.min(112, step - 4) + 'px' : ''; }
       s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,${k === 'role' ? '-14px' : '-50%'})`; });
     explain(step, read);
+    const first = chosen || greet && 'courier', named = first && put(by[first], false);   /* the whole name first: the words then keep off it */
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
       bubble.style.visibility = q.z < 1 ? 'visible' : 'hidden'; bubble.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; taken.push([x, y, x + w, y + h]); }
-    const first = chosen || greet && 'courier'; for (const p of first ? [by[first], ...order.filter(p => p.id !== first)] : order) if (chosen && p.id !== chosen && !flat() || !put(p, false)) put(p, true);
+    for (const p of order) if (p.id !== first || !named) put(p, true);
   }
   function frame() { folk.draw(S, clock, still.matches); if (yard) yard.draw(clock); world.update(S, clock, still.matches); room(); world.render(); names(); }
   function loop(now) {
@@ -413,15 +417,24 @@
   if (world) document.addEventListener('visibilitychange', () => document.hidden ? stop() : go());
   const near = (x, y) => all.map(p => [spot(p.id), p.id]).filter(([q]) => q.z < 1).map(([q, id]) => [Math.hypot(q.x - x, q.y + 25 - y), id]).filter(l => l[0] < 45).sort((a, b) => a[0] - b[0]).map(l => l[1])[0];   /* a figure of the still picture stands under its label */
   const view = $('view'), fingers = new Map(); let pinch = 0, moved = 0;
-  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(1.8, user.zoom * f)); dirty = true; };
-  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 1) moved = 0; else pinch = spread(); });
-  view.addEventListener('pointermove', e => {
-    const f = fingers.get(e.pointerId); if (!f) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-    if (fingers.size === 2) { moved = 99; const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; } else { user.yaw -= dx * .005; user.pitch = Math.max(-.6, Math.min(.6, user.pitch + dy * .004)); }
+  const stage = $('stage'), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, zoom = f => { user.zoom = Math.max(.35, Math.min(flat() ? 1 : 1.8, user.zoom * f)); if (user.zoom > .99 && user.zoom < 1.01) user.zoom = 1; way(); redraw(); };
+  const onMap = e => e.target === view || !!e.target.closest('#labels button, #board');
+  let held = null, dragged = false;   /* what the first finger came down on */
+  stage.addEventListener('pointerdown', e => { if (!onMap(e)) return; fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 1) { moved = 0; held = e.target; dragged = false; } else pinch = spread(); if (e.target === view) view.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId); if (!f) return; if (e.pointerType === 'mouse' && !e.buttons) { fingers.delete(e.pointerId); return; }   /* let go outside the picture */
+    const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (fingers.size === 2) { moved = 99; dragged = true; const d = spread(); if (d && pinch) zoom(pinch / d); pinch = d; return; }
+    if (moved < 8 && held !== view) return;   /* a tap on a name stays a tap */
+    if (moved >= 8) { dragged = true; if (!view.hasPointerCapture(e.pointerId)) view.setPointerCapture(e.pointerId); }
+    if (flat()) { user.px += dx; user.py += dy; picture(); } else { user.yaw -= dx * .005; user.pitch = Math.max(-.6, Math.min(.6, user.pitch + dy * .004)); }
+    way(); redraw();
   });
-  view.addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (moved < 8 && column(e)) pickBot(column(e)); else if (moved < 8) { const r = view.getBoundingClientRect(), id = flat() ? near(e.clientX - r.left, e.clientY - r.top) : folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } });
-  view.addEventListener('pointercancel', e => fingers.delete(e.pointerId));
-  view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
+  const lift = e => { if (!fingers.delete(e.pointerId) || e.type !== 'pointerup' || held !== view || dragged) return;
+    if (column(e)) pickBot(column(e)); else { const r = view.getBoundingClientRect(), id = flat() ? near(e.clientX - r.left, e.clientY - r.top) : folk.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (id === 'tree') { lookAt('tree'); const d = $('toys'); if (d) { d.open = true; d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); } } else if (id && id.startsWith('toy:')) showToy(+id.slice(4)); else if (id) touch(id, true); } };
+  stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
+  stage.addEventListener('click', e => { if (dragged && e.detail && onMap(e)) { e.stopPropagation(); e.preventDefault(); } dragged = false; }, true);   /* a drag that began on a name is not a tap on it */
+  stage.addEventListener('wheel', e => { if (!onMap(e)) return; e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
   new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); if (r.width && r.height) { size = {w: r.width, h: r.height}; if (world) { world.resize(size.w, size.h); if (!chosen && !user.yaw && !user.pitch) fit(); } redraw(); } }).observe($('stage'));
   window.__city = {touch, spot, stop() {}};
   if (!world) return;
