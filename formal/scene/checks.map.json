@@ -122,5 +122,12 @@
   "QD-1": "router",
   "QD-2": "proto",
   "QD-3": "router",
-  "QD-4": "proto"
+  "QD-4": "proto",
+  "MP-1": "router",
+  "MP-2": "router",
+  "MP-3": "router",
+  "MP-4": "proto>w2",
+  "MP-5": "router",
+  "SW-1": "w1",
+  "SW-2": "w1"
 }
