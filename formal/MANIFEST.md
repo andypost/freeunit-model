@@ -1,8 +1,8 @@
 # Model manifest
 
-Model tree: `77332b45a3`
+Model tree: `6e4d2c873c`
 C sha: `f4c3d9de9`
-Date: 2026-12-25
+Date: 2026-12-26
 
 This table binds each TLA+ property in `formal/tla` to C symbols and lists
 what the model assumes. It is an index. It does not close the gap between
@@ -121,6 +121,10 @@ header names it.
 | HTTP-1 | unknown | No request starts on a draining listener | `NoStartAfterDrain`, `DrainTerminates` | `FreeUnitHTTP_fix.cfg` | `5e2df4d` | `nxt_h1p_keepalive`, `nxt_h1p_conn_request_init` | cites master 5e2df4d, not the pin; one connection; at most 3 requests; fairness excludes the client sending | `FreeUnitHTTP_baseline.cfg` and `FreeUnitHTTP_only_backpressure.cfg` (DrainGuard FALSE, the current code) fail `NoStartAfterDrain` | closed | [README](README.md#http-router-protocol) |
 | HTTP-2 | unknown | The proxy write queue to a slow client stays bounded | `BoundedBuffer` | `FreeUnitHTTP_fix.cfg` | `5e2df4d` | `nxt_http_proxy_send_body` | as HTTP-1; at most 4 chunks; Bound 2 | `FreeUnitHTTP_baseline.cfg` and `FreeUnitHTTP_only_drainguard.cfg` (Backpressure FALSE, the current code) fail `BoundedBuffer` | closed | [README](README.md#http-router-protocol) |
 | HTTP-3 | unknown | Every request is answered once, keep-alive and the upgrade terminate HTTP cleanly | `AnsweredOnce`, `Progress` | `FreeUnitHTTP_fix.cfg` | `5e2df4d` | `nxt_h1p_keepalive` | as HTTP-1; one upgrade | none | open | [README](README.md#http-router-protocol) |
+| RR-1 | unknown | A static message is in use only for a queued answer | `SlotsBalance` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_release_send_msg`, `nxt_port_release_reserved_msgs` | freeunit#1240; a pool of 2 for 16; 2 ports, 3 answers; atomic steps; no work-queue handlers or fork | `FreeUnitRpcReserve_lost.cfg` (ReturnOnClose FALSE) fails `SlotsBalance` | closed | [README](README.md#rpc-reply-reserve) |
+| RR-2 | unknown | A closed port keeps no static message | `NoStaticOnClosed` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_chk_insert`, `nxt_port_close` | as RR-1; only the path through `nxt_port_msg_chk_insert` | `FreeUnitRpcReserve_closed.cfg` (RefuseClosed FALSE) fails `NoStaticOnClosed` | closed | [README](README.md#rpc-reply-reserve) |
+| RR-3 | unknown | An RPC answer is lost only when all static messages are in use | `NoNeedlessLoss` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_reserve`, `nxt_main_port_socket_handler` | as RR-1; the bare error stands for the answer it replaces | `FreeUnitRpcReserve_noreserve.cfg` (Reserve FALSE) and `FreeUnitRpcReserve_noerror.cfg` (ErrorInstead FALSE) fail `NoNeedlessLoss` | closed | [README](README.md#rpc-reply-reserve) |
+| RR-4 | unknown | Every answer ends: sent, not needed or lost | `Settled` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_alloc` | as RR-1 with weak fairness of Next; a loss counts as an end | none | open | [README](README.md#rpc-reply-reserve) |
 
 ## TLC results of 2026-12-22
 

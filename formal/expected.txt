@@ -157,3 +157,8 @@ FreeUnitStop_second_hung.cfg ok
 FreeUnitUnitRecv.cfg ok
 FreeUnitUnitRecv_master.cfg NoneHeld
 FreeUnitUnitRecv_master_noquit.cfg ok
+FreeUnitRpcReserve.cfg ok
+FreeUnitRpcReserve_lost.cfg SlotsBalance
+FreeUnitRpcReserve_closed.cfg NoStaticOnClosed
+FreeUnitRpcReserve_noreserve.cfg NoNeedlessLoss
+FreeUnitRpcReserve_noerror.cfg NoNeedlessLoss

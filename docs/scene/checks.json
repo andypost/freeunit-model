@@ -1,7 +1,7 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d",
- "model": "77332b45a3",
- "date": "2026-12-25",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 360a7580",
+ "model": "6e4d2c873c",
+ "date": "2026-12-26",
  "rows": [
   {
    "id": "IPC-1",
@@ -602,6 +602,38 @@
    "property": "Every request is answered once, keep-alive and the upgrade terminate HTTP cleanly",
    "invariant": "AnsweredOnce, Progress",
    "code": "5e2df4d"
+  },
+  {
+   "id": "RR-1",
+   "at": "main",
+   "status": "closed",
+   "property": "A static message is in use only for a queued answer",
+   "invariant": "SlotsBalance",
+   "code": "360a7580"
+  },
+  {
+   "id": "RR-2",
+   "at": "main",
+   "status": "closed",
+   "property": "A closed port keeps no static message",
+   "invariant": "NoStaticOnClosed",
+   "code": "360a7580"
+  },
+  {
+   "id": "RR-3",
+   "at": "main",
+   "status": "closed",
+   "property": "An RPC answer is lost only when all static messages are in use",
+   "invariant": "NoNeedlessLoss",
+   "code": "360a7580"
+  },
+  {
+   "id": "RR-4",
+   "at": "main",
+   "status": "open",
+   "property": "Every answer ends: sent, not needed or lost",
+   "invariant": "Settled",
+   "code": "360a7580"
   }
  ]
 }
