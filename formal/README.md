@@ -14,7 +14,8 @@ FreeUnitStartLoss cite `65c54c875`; FreeUnitWorkerQuit cites `da1c7ba7`;
 FreeUnitQuitDeadline cites `ec9080a1` and a
 draft; see their sections. FreeUnitHeld and the refused start of FreeUnitCert
 cite `0480a1f9b` (2026-12-27), as do the manifest rows RS-3, CT-2, ST-1, PM-2
-and TC-1, whose functions were read again at that commit.
+and TC-1, whose functions were read again at that commit. FreeUnitMpCache
+cites `b78ddbe5` and FreeUnitShmWait `0480a1f9b`; see their sections.
 
 ## Run the checks
 
@@ -849,6 +850,60 @@ fault and a fixed number of processes does not.
 | [fixed](tla/FreeUnitWorkerQuit.cfg) | with the callback | no error (14 distinct states) |
 | [no callback](tla/FreeUnitWorkerQuit_nocallback.cfg) | before freeunit#1289 | violates `Quits` |
 | [later](tla/FreeUnitWorkerQuit_later.cfg) | no callback, a second QUIT | no error (19 distinct states) |
+
+## Pool memory cache and its drain
+
+[FreeUnitMpCache](tla/FreeUnitMpCache.tla) follows who owns a block of the
+per-thread cache of pool clusters and large allocations
+([freeunit#693](https://github.com/freeunitorg/freeunit/pull/693),
+[freeunit#1233](https://github.com/freeunitorg/freeunit/pull/1233)) through
+get, put, the drain, a thread exit and the fork of an application process. It
+cites master `b78ddbe5`. The drain in `nxt_app_setup()` is
+[freeunit#1274](https://github.com/freeunitorg/freeunit/pull/1274), which is merged.
+
+The model says nothing about pages or `mmap()`, so it does not show whether
+freeunit#1274 saves anything. That needs a measurement. It shows that the
+drain frees no memory that a pool uses, while the cache holds no such block.
+
+| Configuration | Question | Result |
+| --- | --- | --- |
+| [code](tla/FreeUnitMpCache.cfg) | does every property hold with freeunit#1274? | no error (1,140,374 distinct states) |
+| [noalign](tla/FreeUnitMpCache_noalign.cfg) | mutant: get ignores the alignment | violates `GetMatches` |
+| [notwice](tla/FreeUnitMpCache_notwice.cfg) | mutant: put accepts a block twice | violates `PoolMemoryLive` |
+| [freefirst](tla/FreeUnitMpCache_freefirst.cfg) | mutant: the drain frees before it removes | violates `NoDoubleFree` |
+| [noexitdrain](tla/FreeUnitMpCache_noexitdrain.cfg) | mutant: a thread exit does not drain | violates `NoLeakAtExit` |
+| [nosetupdrain](tla/FreeUnitMpCache_nosetupdrain.cfg) | the code before freeunit#1274 | violates `AppStartsEmpty` |
+| [gap_stale](tla/FreeUnitMpCache_gap_stale.cfg) | a pool frees a block it keeps using | violates `OneOwner`: a known gap |
+
+The sizes and limits are scaled down, and each process has one thread. The
+bins of [freeunit#1261](https://github.com/freeunitorg/freeunit/pull/1261),
+which is merged after the pin, are not modeled. Builds with AddressSanitizer or
+`NXT_DEBUG_MEMORY` compile the cache out, so their tests do not run it.
+
+## A wait for shared memory
+
+[FreeUnitShmWait](tla/FreeUnitShmWait.tla) asks whether a wait of libunit for
+shared memory always ends. An application at its `shm` limit waits in
+`nxt_unit_wait_shm_ack()` for `SHM_ACK` from the router. A router that is gone
+sends nothing. The model cites master `0480a1f9b`. The wait that ends on the
+hang-up of the router port is
+[freeunit#1294](https://github.com/freeunitorg/freeunit/pull/1294) at
+`32c0c59b`, which is an open draft.
+
+A QUIT cannot end the wait: a restart and a shutdown send the same message,
+and after a restart the router still takes the rest of the response.
+
+| Configuration | Question | Result |
+| --- | --- | --- |
+| [code](tla/FreeUnitShmWait.cfg) | does every wait end, with no response cut, with freeunit#1294? | no error (558 distinct states) |
+| [master](tla/FreeUnitShmWait_master.cfg) | does every wait end on master? | violates `WaitEnds` |
+| [quit](tla/FreeUnitShmWait_quit.cfg) | what if a QUIT ends the wait? | violates `NotCut` |
+| [gap_async](tla/FreeUnitShmWait_gap_async.cfg) | Go and Python ASGI with freeunit#1294 | violates `WaitEnds`: a known gap |
+
+The model has two threads, one free chunk and two parts for each response.
+Idle threads, parked buffers
+([freeunit#1263](https://github.com/freeunitorg/freeunit/issues/1263)), lost
+port messages and the exit of the process after its waits are not modeled.
 
 ## Areas with no model yet
 

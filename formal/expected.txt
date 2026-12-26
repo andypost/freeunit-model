@@ -244,3 +244,14 @@ FreeUnitWsClose_untracked.cfg OneClose
 FreeUnitWorkerQuit.cfg ok
 FreeUnitWorkerQuit_nocallback.cfg temporal
 FreeUnitWorkerQuit_later.cfg ok
+FreeUnitMpCache.cfg ok
+FreeUnitMpCache_freefirst.cfg NoDoubleFree
+FreeUnitMpCache_gap_stale.cfg OneOwner
+FreeUnitMpCache_noalign.cfg GetMatches
+FreeUnitMpCache_noexitdrain.cfg NoLeakAtExit
+FreeUnitMpCache_nosetupdrain.cfg AppStartsEmpty
+FreeUnitMpCache_notwice.cfg PoolMemoryLive
+FreeUnitShmWait.cfg ok
+FreeUnitShmWait_master.cfg temporal
+FreeUnitShmWait_quit.cfg NotCut
+FreeUnitShmWait_gap_async.cfg temporal
