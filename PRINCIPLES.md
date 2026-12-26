@@ -49,6 +49,7 @@ evidence; they say what is simplified, planned or invented.
 | Order of events, lost wake-ups, deadlocks | TLA+ with TLC |
 | Several actors over time | executable model |
 | Who may send or do what, across branches | rules read from the C source |
+| Pages given back to the kernel per request | heap trace of unitd replayed on the real allocator |
 | Overflow, leaks, memory errors | tests and sanitizers, not a model |
 
 Do not model one path twice unless each model adds something.
