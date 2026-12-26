@@ -139,6 +139,7 @@
   const user = {yaw: 0, pitch: 0, zoom: 1}, cam = {x: 0, y: HIGH + 2, z: DEEP, dist: 40, yaw: .1, pitch: .3};
   I18N.on(() => { words(); render(); journal.render(); guess(); });
   words(); render(); journal.render(); guess(); called();
+  if (WORK.tray) { const tray = () => WORK.tray($('tray'), T, el, day); $('tray').hidden = false; tray(); I18N.on(tray); }
   if (WORK.mail) { const mail = () => WORK.mail($('mail'), T, el, day); $('mail').hidden = false; mail(); I18N.on(mail); }
   if (!world) return;
   function goal() {
