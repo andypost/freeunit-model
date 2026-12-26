@@ -75,11 +75,13 @@
   b.style.cssText = 'min-height:44px;font:500 15px "Golos Text",system-ui,sans-serif;cursor:pointer;' + (stage ? 'position:absolute;z-index:2;right:12px;padding:0 14px;border:2px solid #2f5f58;border-radius:12px;background:rgba(14,43,42,.94);color:#f4efe2' : '');
   const css = document.createElement('style'); css.textContent = '#stage #mode{top:12px}#mode:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}#mode[hidden]{display:none}'; document.head.prepend(css);
   let none = false;
-  const name = () => { b.textContent = (live() ? OFF : none ? NONE : ON)[Math.max(0, L.indexOf(root.lang.slice(0, 2)))]; if (live() || window.FLAT) b.hidden = false; };
+  /* a browser that cannot draw in 3D at all: the button says so at once and cannot be pressed */
+  let able; const can = () => { if (able === undefined) { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); able = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { able = false; } } return able; };
+  const name = () => { if (live() || window.FLAT) b.hidden = false; const off = !b.hidden && !live() && !can(); b.disabled = off; b.style.cursor = off ? 'default' : 'pointer'; b.style.opacity = off ? '.75' : ''; b.textContent = (live() ? OFF : off || none ? NONE : ON)[Math.max(0, L.indexOf(root.lang.slice(0, 2)))]; };
   b.addEventListener('click', () => { try { if (!live()) sessionStorage.setItem('fu-asked-3d', '1'); } catch (e) { /* no storage */ } const q = new URL(location.href); q.searchParams.delete('flat'); q.searchParams.delete('3d'); try { localStorage.setItem('fu-flat', live() ? '1' : ''); } catch (e) { q.searchParams.set(live() ? 'flat' : '3d', ''); } history.replaceState(null, '', q); location.reload(); });
   /* 3D was asked for a moment ago and none came: the button says so, or it looks broken */
   try { if (sessionStorage.getItem('fu-asked-3d')) { sessionStorage.removeItem('fu-asked-3d'); setTimeout(() => { none = !live(); name(); }, 4000); } } catch (e) { /* no storage */ }
   if (stage) stage.append(b); else { b.className = 'plain'; document.querySelector('#layers a').after(b); }
-  const show = () => { b.hidden = false; }; name(); setTimeout(show, 4000); document.querySelector('canvas#view, canvas#c').addEventListener('webglcontextcreationerror', show);   /* no 3D by then: the button is a new try */
+  const show = () => { b.hidden = false; name(); }; name(); setTimeout(show, 4000); document.querySelector('canvas#view, canvas#c').addEventListener('webglcontextcreationerror', show);   /* no 3D by then: the button is a new try */
   new MutationObserver(name).observe(root, {attributeFilter: ['lang']}); new MutationObserver(name).observe(box, {attributeFilter: ['class']});
 })();
