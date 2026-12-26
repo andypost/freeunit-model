@@ -9,12 +9,9 @@ and fairness assumptions in that model.
 The specifications cite FreeUnit master [`f4c3d9de9`](https://github.com/freeunitorg/freeunit/tree/f4c3d9de9) (2026-12-23),
 except these: FreeUnitPortMark cites [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d5);
 FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
-`0ae73b76`; FreeUnitListen, FreeUnitLogReopen and FreeUnitBody cite
-`65c54c875`; see their sections.
-
-FreeUnitStartLoss cites `65c54c87`.
-`0ae73b76`, and FreeUnitQuitDeadline cites `ec9080a1` and a draft; see their
-sections.
+`0ae73b76`; FreeUnitListen, FreeUnitLogReopen, FreeUnitBody and
+FreeUnitStartLoss cite `65c54c875`; FreeUnitQuitDeadline cites `ec9080a1` and a
+draft; see their sections.
 
 ## Run the checks
 
@@ -839,6 +836,7 @@ and the copy of the pool that a `fork()` makes.
 | [closed](tla/FreeUnitRpcReserve_closed.cfg) | a closed port takes a static message | violates `NoStaticOnClosed` |
 | [noreserve](tla/FreeUnitRpcReserve_noreserve.cfg) | no static messages, as before freeunit#1240 | violates `NoNeedlessLoss` |
 | [noerror](tla/FreeUnitRpcReserve_noerror.cfg) | no bare error in place of an answer that cannot be sent | violates `NoNeedlessLoss` |
+
 ## A process that does not exit after a QUIT
 
 [FreeUnitQuitDeadline](tla/FreeUnitQuitDeadline.tla) follows
