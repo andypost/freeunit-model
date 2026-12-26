@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580",
- "model": "f9fc9c141e",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580, 65c54c87",
+ "model": "5c078f986b",
  "date": "2026-12-26",
  "rows": [
   {
@@ -906,6 +906,22 @@
    "property": "Every answer ends: sent, not needed or lost",
    "invariant": "Settled",
    "code": "360a7580"
+  },
+  {
+   "id": "SL-1",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "Every start ends, and a request that waits for it is answered, when a message of the start is lost",
+   "invariant": "StartEnds, RequestAnswered",
+   "code": "65c54c87"
+  },
+  {
+   "id": "SL-2",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "A refused port leaves no worker that the router cannot reach",
+   "invariant": "NoUnreachableWorker",
+   "code": "65c54c87"
   }
  ]
 }

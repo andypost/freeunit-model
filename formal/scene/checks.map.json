@@ -111,5 +111,7 @@
   "RR-1": "main",
   "RR-2": "main",
   "RR-3": "main",
-  "RR-4": "main"
+  "RR-4": "main",
+  "SL-1": "main>proto",
+  "SL-2": "main>proto"
 }

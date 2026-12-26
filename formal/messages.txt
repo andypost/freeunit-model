@@ -1,0 +1,41 @@
+# Port message, then the modules that have it, or "-" for none.
+# Checked by formal/messages.py; see README.md.
+RPC_READY         -
+RPC_ERROR         Idle SlotState StartLoss
+START_PROCESS     StartLoss:START AppRef StartRefused
+SOCKET            -
+SOCKET_UNLINK     -
+MODULES           -
+CONF_STORE        -
+CERT_GET          Cert
+CERT_DELETE       -
+SCRIPT_GET        -
+SCRIPT_DELETE     -
+ACCESS_LOG        -
+CHANGE_FILE       LogReopen
+NEW_PORT          Controller StartLoss StartRefused
+GET_PORT          PortLost RoundTrip StartRefused
+PORT_ACK          StartRefused
+MMAP              Shm
+GET_MMAP          PortLost UnitRecv
+PROCESS_CREATED   -
+PROCESS_READY     Controller StartLoss
+WHOAMI            PortLost StartLoss
+REMOVE_PID        AppRef Controller IdleStop RemovePid RequestLife Shm SlotState StartLoss StartRefused
+QUIT              AppRef Idle IdleStop PortLife PortLost RemovePid Restart RoundTrip Stop UnitRecv
+REQ_HEADERS       -
+REQ_HEADERS_ACK   Idle IdleStop RemovePid RequestLife RoundTrip SlotState
+REQ_BODY          RoundTrip
+WEBSOCKET         -
+DATA              -
+APP_RESTART       -
+STATUS            -
+OOSM              Shm
+SHM_ACK           Shm
+READ_QUEUE        IPC PortMark RoundTrip UnitRecv
+READ_SOCKET       Body LogReopen PortMark RoundTrip UnitRecv
+DETACHED          -
+REMOVE_CHILD_PID  -
+CERT_STORE        -
+SCRIPT_STORE      -
+NEW_PORT_REFUSED  StartLoss StartRefused
