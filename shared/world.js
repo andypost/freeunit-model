@@ -6,8 +6,8 @@
 function createWorld(canvas) {
   const T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z);
   if (window.FLAT) throw new Error('the still picture was chosen');
-  const renderer = new T3.WebGLRenderer({canvas, antialias: true, alpha: true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new T3.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'low-power'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));   /* 2 costs 1.8 times the pixels of 1.5, for edges that antialias smooths anyway */
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T3.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -1011,9 +1011,17 @@ function createWorld(canvas) {
     return best && {who: best, name: FOLK[best] || best};
   }
   /* The still picture lies behind the canvas (#stage in the page). It is seen until the first frame, when the browser takes 3D away, and when the visitor chose it. */
-  const stage = canvas.parentElement, render = () => { renderer.render(scene, camera); stage.classList.toggle('live', !renderer.getContext().isContextLost()); };
+  const stage = canvas.parentElement, render = () => {
+    const from = performance.now(); renderer.render(scene, camera); stage.classList.toggle('live', !renderer.getContext().isContextLost());
+    requestAnimationFrame(() => { const took = performance.now() - from; if (watched) slow = took > 40 ? Math.min(took, 500) : 0; watched = true; });   /* how long until the browser was free again, never counted above half a second (a hidden page answers late); the first frame also builds the shaders and says nothing */
+  };
+  /* How often a page draws while nothing but the island itself moves: at the page's own pace under the visitor's hand, 10 times a second when left alone,
+     5 behind another window, not at all after two minutes, and on a machine that needs long for a frame, so rarely that it rests three quarters of the time. */
+  let touched = performance.now(), slow = 0, watched = false;
+  for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'focus']) addEventListener(e, () => { touched = performance.now(); }, {capture: true, passive: true});
+  const due = (now, drawn, pace) => { const left = now - touched; return left < 12e4 && now - drawn >= Math.max(pace, slow * 4, left > 1e4 ? 100 : 0, document.hasFocus() ? 0 : 200); };
   canvas.addEventListener('webglcontextlost', () => stage.classList.remove('live'));
   setTheme(false);
-  return {setTheme, setHoliday, update, resize, aim, project, pick, touch, head, render, camera, renderer,
+  return {setTheme, setHoliday, update, resize, aim, project, pick, touch, head, render, due, camera, renderer,
     kit: {scene, Mesher, C, actor, person, halo, solid, matStatic, matGlass, room}};
 }

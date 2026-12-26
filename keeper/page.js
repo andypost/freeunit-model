@@ -178,7 +178,7 @@
     raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (!still.matches) tick(dt); else if (dirty) clock += 1;
     const moves = aim(still.matches ? 1 : 1 - Math.exp(-dt * 3)) || busy || dirty;
-    if (!moves && now - drawn < (still.matches ? 1000 : 50)) return;
+    if (!moves && !world.due(now, drawn, still.matches ? 1000 : 50)) return;
     drawn = now; dirty = false; frame();
   }
   const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };

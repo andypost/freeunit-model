@@ -436,7 +436,7 @@ pre b{font-weight:400;color:#8ff0b0}pre s{text-decoration:none;color:var(--ember
     if (!still.matches) clock += dt;
     step(dt);
     const moving = aim(still.matches ? 1 : 1 - Math.exp(-dt * 2.6)) || (run && !run.over) || dirty;
-    if (!moving && now - drawn < (still.matches ? 250 : 50)) return;
+    if (!moving && !world.due(now, drawn, still.matches ? 250 : 50)) return;
     drawn = now; dirty = false; frame();
   }
   const go = () => { if (!raf && !document.hidden && !frozen) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };

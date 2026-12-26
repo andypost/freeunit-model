@@ -18,7 +18,7 @@ function createScene(canvas, progress, houses) {
   if (window.FLAT) throw new Error('the still picture was chosen');
   const T3 = THREE, {C, Mesher, jit, rnd, V} = BLOCKS;
   const renderer = new T3.WebGLRenderer({canvas, antialias: true, alpha: true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new T3.Scene(), camera = new T3.PerspectiveCamera(30, 1, 1, 400);
   const mat = new T3.MeshLambertMaterial({vertexColors: true}), glow = new T3.MeshBasicMaterial({vertexColors: true});

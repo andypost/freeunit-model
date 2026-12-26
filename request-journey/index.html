@@ -651,9 +651,9 @@ svg{width:20px;height:20px;fill:currentColor;flex:none}
         else { t = lasts(story.steps[step]); playing = false; ended = true; panel(); sound.play('done'); }
       }
     }
-    const moving = moveCamera(dt) || (playing && !still.matches) || fingers.size > 0 || dirty;
-    /* nothing moves but snow and smoke: draw less often */
-    if (!moving && now - drawn < (still.matches ? 250 : 66)) return;
+    const moving = moveCamera(dt) || fingers.size > 0 || dirty, told = playing && !still.matches;
+    /* a story that plays is drawn 30 times a second, hand or no hand; when nothing moves but snow and smoke, much less often */
+    if (!moving && (told ? now - drawn < 33 : !world.due(now, drawn, still.matches ? 250 : 66))) return;
     drawn = now; dirty = false;
     frame();
   }
