@@ -44,6 +44,7 @@ What each one does. The page itself is a program in the browser.
 - [Three doors, one road](router-modules/index.md): Nobody in this room understands a letter. The servant only looks its address up in the book of rules, from the top, and the first rule that fits names the slot.
 - [The first spell](first-spell/index.md): For newcomers: make a seal of your own, sign a letter and cast the first spell with a small practice model.
 - [Reading room](reading-room/index.md): Changes that wait for a reader. Read the text of one change and tell its author what is clear and what is not.
+- [Street of applications](app-street/index.md): Behind the router stand the houses where your code lives. Knock at an address and guess who will answer: a file, the application or nobody.
 - [Prompt workshop](prompt-workshop/index.md): Choose a task and a model and get a prompt that suits it. Copy it, or try it with your own OpenRouter account.
 
 ## FreeUnit

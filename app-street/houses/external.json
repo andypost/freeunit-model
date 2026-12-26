@@ -1,0 +1,369 @@
+{
+ "format": "fu-house/1",
+ "id": "external",
+ "version": 1,
+ "kind": "external",
+ "name": "external",
+ "does": "The house for any program that FreeUnit can start by itself. Go and Node.js live by the same rules; here a small program in C shows them bare.",
+ "figure": {
+  "tall": 4,
+  "parts": [
+   [
+    "box",
+    [
+     3.4,
+     2.2,
+     2.6
+    ],
+    "#b0793f",
+    [
+     0,
+     1.1,
+     0
+    ]
+   ],
+   [
+    "cone",
+    [
+     2.7,
+     1.3,
+     4
+    ],
+    "#6d4526",
+    [
+     0,
+     2.85,
+     0
+    ],
+    {
+     "ry": 0.785
+    }
+   ],
+   [
+    "box",
+    [
+     0.8,
+     1.3,
+     0.1
+    ],
+    "#5a3a1e",
+    [
+     0,
+     0.65,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     -1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "box",
+    [
+     0.6,
+     0.6,
+     0.1
+    ],
+    "#ffd874",
+    [
+     1.1,
+     1.3,
+     1.33
+    ]
+   ],
+   [
+    "torus",
+    [
+     0.42,
+     0.12
+    ],
+    "#c9cfd6",
+    [
+     0,
+     3.6,
+     0.2
+    ]
+   ],
+   [
+    "ball",
+    [
+     0.16
+    ],
+    "#ffd874",
+    [
+     0,
+     3.6,
+     0.2
+    ]
+   ]
+  ]
+ },
+ "config": {
+  "listeners": {
+   "*:80": {
+    "pass": "routes"
+   }
+  },
+  "routes": [
+   {
+    "action": {
+     "share": "/www/external/static$uri",
+     "fallback": {
+      "pass": "applications/external"
+     }
+    }
+   }
+  ],
+  "applications": {
+   "external": {
+    "type": "external",
+    "working_directory": "/www/external",
+    "executable": "app"
+   }
+  }
+ },
+ "disk": [
+  "/www/external/static/logo.svg",
+  "/www/external/app.c"
+ ],
+ "doors": [
+  {
+   "ask": "/",
+   "says": "There is no such file, so the letter goes to the program.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Hello from C"
+   }
+  },
+  {
+   "ask": "/logo.svg",
+   "says": "The router finds the picture and gives it out itself. The program notices nothing.",
+   "got": {
+    "status": 200,
+    "type": "image/svg+xml"
+   }
+  },
+  {
+   "ask": "/count",
+   "says": "The number lies in a variable of the program and is still there for the next guest. With several processes each one would count for itself.",
+   "got": {
+    "status": 200,
+    "type": "text/html",
+    "title": "Visitor 1"
+   }
+  },
+  {
+   "ask": "/app.c",
+   "says": "The code lies beside the folder static/, so the router finds no file. The program gets the letter and has no such page.",
+   "got": {
+    "status": 404,
+    "type": "text/html",
+    "title": "Not found"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "text": "The program and FreeUnit need the same version. If they differ, libunit stops the program at the start and writes “versions mismatch” into the log. So build it again after every update."
+  },
+  {
+   "text": "Started by hand, this program ends at once: there is no note, so there is nobody to talk to."
+  },
+  {
+   "text": "A server that knows nothing of FreeUnit does not fit here. Put it behind a “proxy”, as in the house AMPHP."
+  }
+ ],
+ "scene": {
+  "kind": "app",
+  "entry": [
+   {
+    "title": "Before any letter: the start",
+    "say": "FreeUnit makes a new process and turns it into your program with execve, as a shell does. Any file that can be run will do.",
+    "code": [
+     "src/nxt_external.c",
+     "nxt_external_start",
+     60
+    ]
+   },
+   {
+    "title": "A note named NXT_UNIT_INIT",
+    "say": "In this environment variable stand the version and the numbers of channels that are already open: to FreeUnit, to the router and to the queue. The library libunit reads it.",
+    "code": [
+     "src/nxt_unit.c",
+     "nxt_unit_read_env",
+     1112
+    ]
+   },
+   {
+    "title": "“I am ready”",
+    "say": "The program reports back through one of these channels. Only now does it get letters. If the word never comes, FreeUnit cannot use the program: that is what happened to AMPHP.",
+    "code": [
+     "src/nxt_unit.c",
+     "nxt_unit_ready",
+     1210
+    ]
+   }
+  ],
+  "handling": [
+   {
+    "title": "Out of the queue",
+    "say": "The queue lies in memory that the router and the program share. Whichever process is free takes the next letter.",
+    "code": [
+     "src/nxt_unit.c",
+     "nxt_unit_dequeue_request",
+     7451
+    ]
+   },
+   {
+    "title": "Your function",
+    "say": "libunit calls it with the letter: the address, the headers and the body are ready to read."
+   },
+   {
+    "title": "The answer into shared memory",
+    "say": "The program writes its page there, and the router reads it from the same place. No connection between them is needed.",
+    "code": [
+     "src/nxt_unit.c",
+     "nxt_unit_response_send",
+     3287
+    ]
+   }
+  ],
+  "answer": [
+   {
+    "title": "The answer goes back",
+    "say": "The router sends the page to the guest."
+   },
+   {
+    "title": "The light stays on",
+    "say": "Everything the program keeps in variables is still there for the next letter. Good for a cache, dangerous for the secrets of one guest."
+   }
+  ],
+  "crowd": [
+   {
+    "id": "one",
+    "title": "One process",
+    "by": "process",
+    "all": 803,
+    "rows": [
+     [
+      1.0,
+      101.1,
+      0,
+      101.7
+     ],
+     [
+      101.2,
+      201.3,
+      0,
+      201.8
+     ],
+     [
+      201.4,
+      301.5,
+      0,
+      302.0
+     ],
+     [
+      301.6,
+      401.7,
+      0,
+      402.2
+     ],
+     [
+      401.7,
+      501.8,
+      0,
+      502.4
+     ],
+     [
+      501.9,
+      602.0,
+      0,
+      602.6
+     ],
+     [
+      602.1,
+      702.2,
+      0,
+      702.7
+     ],
+     [
+      702.3,
+      802.5,
+      0,
+      803.1
+     ]
+    ],
+    "says": "This small program has one thread and no loop, so it can only wait with one letter at a time."
+   },
+   {
+    "id": "four",
+    "title": "Four processes",
+    "by": "process",
+    "all": 203,
+    "rows": [
+     [
+      1.2,
+      101.3,
+      0,
+      101.9
+     ],
+     [
+      1.2,
+      101.4,
+      1,
+      102.1
+     ],
+     [
+      1.3,
+      101.5,
+      2,
+      102.4
+     ],
+     [
+      1.5,
+      101.6,
+      3,
+      102.3
+     ],
+     [
+      101.4,
+      201.5,
+      0,
+      202.4
+     ],
+     [
+      101.4,
+      201.6,
+      1,
+      202.7
+     ],
+     [
+      101.5,
+      201.6,
+      2,
+      202.7
+     ],
+     [
+      101.6,
+      201.7,
+      3,
+      202.5
+     ]
+    ],
+    "says": "FreeUnit started the program four times. All four take letters from the same queue."
+   }
+  ]
+ }
+}

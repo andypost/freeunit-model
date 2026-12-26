@@ -40,6 +40,7 @@ Five stops for a newcomer, no programming needed.
 - [FreeUnit in 3D](https://freeunit.andypost.dev/town/freeunit-3d/index.md): The whole server as clouds of light. The shape shows the role of each part.
 - [The first spell](https://freeunit.andypost.dev/town/first-spell/index.md): For newcomers: make a seal of your own, sign a letter and cast the first spell with a small practice model.
 - [Reading room](https://freeunit.andypost.dev/town/reading-room/index.md): Changes that wait for a reader. Read the text of one change and tell its author what is clear and what is not.
+- [Street of applications](https://freeunit.andypost.dev/town/app-street/index.md): Behind the router stand the houses where your code lives. Knock at an address and guess who will answer: a file, the application or nobody.
 - [Prompt workshop](https://freeunit.andypost.dev/town/prompt-workshop/index.md): Choose a task and a model and get a prompt that suits it. Copy it, or try it with your own OpenRouter account.
 
 ---
@@ -960,6 +961,19 @@ A page of FreeUnitTown, a game about the FreeUnit application server. In the tow
 - Page for people: https://freeunit.andypost.dev/town/reading-room/
 - Languages: en, ru, es, de, fr, uk
 - Data of the page: https://freeunit.andypost.dev/town/reading-room/data/prs.json (a snapshot of 2026-12-23, look at GitHub for the present state)
+
+The page needs JavaScript. Add `?flat` to the address to get it without 3D.
+
+---
+
+# Street of applications
+
+> Behind the router stand the houses where your code lives. Knock at an address and guess who will answer: a file, the application or nobody.
+
+A page of FreeUnitTown, a game about the FreeUnit application server. In the town: Street of applications.
+
+- Page for people: https://freeunit.andypost.dev/town/app-street/
+- Languages: en, ru, es, de, fr, uk
 
 The page needs JavaScript. Add `?flat` to the address to get it without 3D.
 
