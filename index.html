@@ -135,6 +135,10 @@ a.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)
 .label.on{background:var(--gold);border-color:var(--gold);border-style:solid;color:var(--gold-ink)}
 .label.on .mark{background:var(--gold-ink);border-color:var(--gold-ink);box-shadow:none}.label.on .mark::before{border-color:var(--gold-ink)}
 .label.dot{font-size:0;gap:0;padding:3px;border-radius:50%}.label.dot::after{content:'';position:absolute;inset:-10px}
+#labels button,#stage #board{touch-action:none}
+@media(hover:hover){.label.dot:hover{font-size:13px;gap:6px;padding:2px 10px;border-radius:12px;z-index:2}}
+.label.dot:focus-visible{font-size:13px;gap:6px;padding:2px 10px;border-radius:12px;z-index:2}
+@media(max-width:760px),(max-height:520px){#whole:not([hidden])~#board{top:66px}}
 @media(max-width:760px){
   #app{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}
   #app.stop{grid-template:minmax(0,30fr) minmax(0,70fr)/minmax(0,1fr)}   /* on a walk the task and the answers need the room */
