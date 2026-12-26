@@ -221,6 +221,15 @@ const Hall = (() => {
   const PRIORITY = ['Safety', 'Compatibility', 'Correctness', 'Simplicity', 'Delivery speed'];
   const KEY = 'fu-hall-read';
 
+  /* newer facts, if this browser can reach them; the list of hidden numbers comes with the build */
+  async function newer(facts) {
+    try {
+      const r = await fetch(LIVE), s = r.ok && await r.json();
+      if (s && s.version === 1 && Date.parse(s.generated_at) > Date.parse(facts.at)) return {...facts, ...compact(s, facts.hide)};
+    } catch (e) { /* the copy of the build stays */ }
+    return facts;
+  }
+
   /* on the map the panel gets shorter: one row leads to the hall, the long list of residents folds up */
   async function map(list) {
     await I18N.start();
@@ -233,6 +242,7 @@ const Hall = (() => {
     new MutationObserver(l => { const card = l.map(m => m.target).find(t => t.matches('details.who') && t.open); if (card) open(card); }).observe(list, {attributes: true, attributeFilter: ['open'], subtree: true});
     const name = () => { row.textContent = T('Town hall') + ' · ' + T('Version {v}: {open} open', {v: facts.next.title, open: facts.next.open}); sum.textContent = T('All residents and houses'); };
     I18N.on(name); name();
+    facts = await newer(facts); name();   /* the row and the hall count from the same facts */
   }
   const words = () => (s, v) => { const w = WORDS[I18N.code], x = w && w[s] || s; return v ? x.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : x; };
 
@@ -269,7 +279,7 @@ const Hall = (() => {
       const d = el('details'), s = el('summary', '', T('Read one change')); d.append(s); d.open = pick > 0;
       const which = el('select'); which.setAttribute('aria-label', T('Read one change'));
       for (const i of pulls) { const o = el('option', '', '#' + i.n + ' ' + i.title); o.value = i.n; which.append(o); }
-      if (!pulls.some(i => i.n === pick)) pick = pick ? pulls[0].n : 0;
+      if (pick && !pulls.some(i => i.n === pick)) { pick = pulls[0].n; answers = {}; }   /* newer facts dropped the change: the answers were about that one */
       which.value = pick || pulls[0].n;
       const open = link(REPO + '/pull/' + which.value, T('Open #{n}', {n: which.value}));
       which.addEventListener('change', () => { pick = +which.value; answers = {}; draw(); });
@@ -293,7 +303,7 @@ const Hall = (() => {
       const mine = read(); if (mine.length) d.append(el('p', 'small', T('Opened from this browser: {list}. A reading counts when somebody else reads the same change.', {list: mine.map(n => '#' + n).join(', ')})));
       return [d];
     }
-    const next = () => facts.later.map(v => el('p', 'row', T('Version {v}: {open} open', v) + ' · ' + day(v.due)));
+    const next = () => facts.later.map(v => el('p', 'row', T('Version {v}: {open} open', {v: v.title, open: v.open}) + ' · ' + day(v.due)));
     function principles() {
       const p = facts.principles, list = el('ol'), titles = el('ol'); titles.lang = 'en';
       list.append(...PRIORITY.map(s => el('li', '', T(s)))); titles.append(...p.titles.map(s => el('li', '', s)));
@@ -310,8 +320,7 @@ const Hall = (() => {
         ...(old ? [el('p', 'note', T('These facts are old. Look on GitHub.'))] : []), tabs, ...(tab === 'now' ? now() : tab === 'next' ? next() : principles()));
     }
     I18N.on(draw); draw();
-    /* newer facts, if this browser can reach them; the list of hidden numbers comes with the build */
-    try { const r = await fetch(LIVE); if (r.ok) { const s = await r.json(); if (s.version === 1 && Date.parse(s.generated_at) > Date.parse(facts.at)) { facts = {...facts, ...compact(s, facts.hide)}; draw(); } } } catch (e) { /* the copy of the build stays */ }
+    facts = await newer(facts); draw();
   }
   return {LIVE, REPO, WORDS, PRIORITY, compact, report, QUESTIONS, start};
 })();
