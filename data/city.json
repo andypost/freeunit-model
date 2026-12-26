@@ -364,12 +364,18 @@
    "The bench beside the door is free.",
    "There is a light in the window."
   ],
+  "mill": [
+   "The sails turn a little faster."
+  ],
   "muse": [
    "I read, check, and write back.",
    "Bring one question, leave with a checked answer."
   ],
   "prompt-workshop": [
    "The ink on one of the sheets is still wet."
+  ],
+  "toolshed": [
+   "It smells of fresh wood here."
   ]
  },
  "round": [
@@ -3372,6 +3378,160 @@
    "pages": []
   },
   {
+   "id": "mill",
+   "version": 1,
+   "at": [
+    7.4,
+    11.9
+   ],
+   "name": "The mill",
+   "home": "Below the forges",
+   "does": "Your computer turns the millstone: one command finds a job that fits your machine and checks a model of the server.",
+   "figure": {
+    "tall": 3.8,
+    "parts": [
+     [
+      "cone",
+      [
+       1.15,
+       3.2,
+       10
+      ],
+      "cream",
+      [
+       0,
+       1.3,
+       0
+      ]
+     ],
+     [
+      "cone",
+      [
+       0.62,
+       0.7,
+       10
+      ],
+      "brick",
+      [
+       0,
+       2.75,
+       0
+      ]
+     ],
+     [
+      "box",
+      [
+       0.5,
+       0.8,
+       0.1
+      ],
+      "wood3",
+      [
+       0,
+       0.4,
+       0.98
+      ],
+      {
+       "rx": -0.2
+      }
+     ],
+     [
+      "ball",
+      [
+       0.13
+      ],
+      "iron",
+      [
+       0,
+       2.2,
+       0.72
+      ]
+     ],
+     [
+      "box",
+      [
+       0.3,
+       1.35,
+       0.05
+      ],
+      "wood2",
+      [
+       0.374,
+       2.885,
+       0.76
+      ],
+      {
+       "rz": -0.5
+      }
+     ],
+     [
+      "box",
+      [
+       0.3,
+       1.35,
+       0.05
+      ],
+      "wood2",
+      [
+       0.685,
+       1.827,
+       0.76
+      ],
+      {
+       "rz": -2.07
+      }
+     ],
+     [
+      "box",
+      [
+       0.3,
+       1.35,
+       0.05
+      ],
+      "wood2",
+      [
+       -0.373,
+       1.515,
+       0.76
+      ],
+      {
+       "rz": -3.64
+      }
+     ],
+     [
+      "box",
+      [
+       0.3,
+       1.35,
+       0.05
+      ],
+      "wood2",
+      [
+       -0.685,
+       2.572,
+       0.76
+      ],
+      {
+       "rz": -5.21
+      }
+     ]
+    ]
+   },
+   "acts": [],
+   "link": {
+    "title": "Your machine helps, on GitHub",
+    "url": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.md",
+    "in": {
+     "ru": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.ru.md",
+     "uk": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.uk.md",
+     "de": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.de.md",
+     "fr": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.fr.md",
+     "es": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.es.md"
+    }
+   },
+   "pages": []
+  },
+  {
    "id": "muse",
    "version": 2,
    "kind": "agent",
@@ -4052,163 +4212,6 @@
      ]
     }
    ]
-  }
- ],
- "trial": [
-  {
-   "id": "mill",
-   "version": 1,
-   "at": [
-    7.4,
-    11.9
-   ],
-   "name": "The mill",
-   "home": "Below the forges",
-   "does": "Your computer turns the millstone: one command finds a job that fits your machine and checks a model of the server.",
-   "figure": {
-    "tall": 3.8,
-    "parts": [
-     [
-      "cone",
-      [
-       1.15,
-       3.2,
-       10
-      ],
-      "cream",
-      [
-       0,
-       1.3,
-       0
-      ]
-     ],
-     [
-      "cone",
-      [
-       0.62,
-       0.7,
-       10
-      ],
-      "brick",
-      [
-       0,
-       2.75,
-       0
-      ]
-     ],
-     [
-      "box",
-      [
-       0.5,
-       0.8,
-       0.1
-      ],
-      "wood3",
-      [
-       0,
-       0.4,
-       0.98
-      ],
-      {
-       "rx": -0.2
-      }
-     ],
-     [
-      "ball",
-      [
-       0.13
-      ],
-      "iron",
-      [
-       0,
-       2.2,
-       0.72
-      ]
-     ],
-     [
-      "box",
-      [
-       0.3,
-       1.35,
-       0.05
-      ],
-      "wood2",
-      [
-       0.374,
-       2.885,
-       0.76
-      ],
-      {
-       "rz": -0.5
-      }
-     ],
-     [
-      "box",
-      [
-       0.3,
-       1.35,
-       0.05
-      ],
-      "wood2",
-      [
-       0.685,
-       1.827,
-       0.76
-      ],
-      {
-       "rz": -2.07
-      }
-     ],
-     [
-      "box",
-      [
-       0.3,
-       1.35,
-       0.05
-      ],
-      "wood2",
-      [
-       -0.373,
-       1.515,
-       0.76
-      ],
-      {
-       "rz": -3.64
-      }
-     ],
-     [
-      "box",
-      [
-       0.3,
-       1.35,
-       0.05
-      ],
-      "wood2",
-      [
-       -0.685,
-       2.572,
-       0.76
-      ],
-      {
-       "rz": -5.21
-      }
-     ]
-    ]
-   },
-   "says": [
-    "The sails turn a little faster."
-   ],
-   "acts": [],
-   "link": {
-    "title": "Your machine helps, on GitHub",
-    "url": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.md",
-    "in": {
-     "ru": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/your-machine/README.ru.md"
-    }
-   },
-   "trial": true,
-   "pages": [],
-   "fresh": true
   },
   {
    "id": "toolshed",
@@ -4318,21 +4321,22 @@
      ]
     ]
    },
-   "says": [
-    "It smells of fresh wood here."
-   ],
    "acts": [],
    "link": {
     "title": "Tool quests on GitHub",
     "url": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.md",
     "in": {
-     "ru": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.ru.md"
+     "ru": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.ru.md",
+     "uk": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.uk.md",
+     "de": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.de.md",
+     "fr": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.fr.md",
+     "es": "https://github.com/freeunitorg/freeunit-harness/blob/main/quests/toolbox/README.es.md"
     }
    },
-   "trial": true,
-   "pages": [],
-   "fresh": true
-  },
+   "pages": []
+  }
+ ],
+ "trial": [
   {
    "id": "yard",
    "version": 1,
