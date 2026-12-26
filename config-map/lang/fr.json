@@ -70,6 +70,7 @@
  "No request gets here: rule {i} takes everything first": "Aucune requête n’arrive ici : la règle {i} prend tout avant",
  "Move rule {i} up": "Monter la règle {i}",
  "Move rule {i} down": "Descendre la règle {i}",
+ "Find this rule in JSON": "Trouver cette règle dans le JSON",
  "in the text": "Montrer dans le texte",
  "no rule fits": "aucune règle ne correspond",
  "Expected answers": "Réponses attendues",

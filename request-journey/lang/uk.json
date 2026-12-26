@@ -120,6 +120,7 @@
  "Places": "Місця",
  "Holiday": "Свято",
  "Language": "Мова",
+ "A winter town showing how a request travels through the server. Read the scenarios below.": "Зимове містечко: шлях запиту через сервер. Читайте сценарії нижче.",
  "A winter town: the way of a request through the server. The button \"Places\" lists every place.": "Зимове містечко: шлях запиту через сервер. Усі місця перелічено під кнопкою «Місця».",
  "Letter": "Лист",
  "Back to the request": "Повернутися до запиту",

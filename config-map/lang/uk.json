@@ -70,6 +70,7 @@
  "No request gets here: rule {i} takes everything first": "Сюди не дійде жоден запит: усе забирає правило {i}",
  "Move rule {i} up": "Підняти правило {i}",
  "Move rule {i} down": "Опустити правило {i}",
+ "Find this rule in JSON": "Знайти це правило в JSON",
  "in the text": "Показати в тексті",
  "no rule fits": "жодне правило не підійшло",
  "Expected answers": "Якими мають бути відповіді",

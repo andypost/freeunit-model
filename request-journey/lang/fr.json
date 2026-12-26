@@ -120,6 +120,7 @@
  "Places": "Lieux",
  "Holiday": "Fête",
  "Language": "Langue",
+ "A winter town showing how a request travels through the server. Read the scenarios below.": "Une petite ville en hiver : le chemin d’une requête à travers le serveur. Lisez les scénarios ci-dessous.",
  "A winter town: the way of a request through the server. The button \"Places\" lists every place.": "Une ville en hiver : le chemin d’une requête à travers le serveur. Le bouton « Lieux » donne la liste de tous les lieux.",
  "Letter": "Lettre",
  "Back to the request": "Revenir à la requête",

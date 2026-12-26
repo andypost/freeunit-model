@@ -294,6 +294,8 @@
  "Hello! I am the Courier. Shall I show you the city?": "Здравствуйте! Я Курьер. Показать вам город?",
  "We wait for its answer": "Ждём ответа бота",
  "Taken": "Взято",
+ "All tables together": "Всего по всем столам",
+ "Letters to check": "Письма на проверке",
  "Waits for our check": "Ждёт нашей проверки",
  "$uri is the address of the letter: /logo.png becomes the file /www/logo.png.": "$uri означает адрес письма: /logo.png превращается в файл /www/logo.png.",
  "Without the slash at the end the rule for /api/* does not fit, so the letter goes on to the last rule. One sign decides.": "Без косой черты в конце правило для /api/* не подходит, и письмо доходит до последнего правила. Решает один знак.",
