@@ -1,0 +1,96 @@
+{
+ "format": "fu-hall/1",
+ "at": "2026-12-26T03:12:57Z",
+ "stale": "2026-12-26T06:12:57Z",
+ "released": "1.37.3",
+ "next": {
+  "title": "1.37.4",
+  "due": "2026-12-31",
+  "open": 7,
+  "closed": 105,
+  "checks": {
+   "passed": 77,
+   "pending": 0,
+   "skipped": 5,
+   "failed": 0
+  },
+  "url": "https://github.com/freeunitorg/freeunit/milestone/14"
+ },
+ "open": [
+  {
+   "n": 1244,
+   "title": "router: warn when \"processes\": {\"max\"} is passed",
+   "draft": false,
+   "kind": "pull"
+  },
+  {
+   "n": 1243,
+   "title": "Port: gave application processes a private RPC stream counter",
+   "draft": false,
+   "kind": "pull"
+  },
+  {
+   "n": 1240,
+   "title": "Port: kept an RPC answer that could not get memory",
+   "draft": false,
+   "kind": "pull"
+  },
+  {
+   "n": 1239,
+   "title": "Node.js: replaced line breaks in response headers",
+   "draft": false,
+   "kind": "pull"
+  },
+  {
+   "n": 1233,
+   "title": "Pool: kept the memory of the request object for reuse",
+   "draft": false,
+   "kind": "pull"
+  },
+  {
+   "n": 1220,
+   "title": null,
+   "draft": false,
+   "kind": "issue"
+  },
+  {
+   "n": 1138,
+   "title": "release: 1.37.4 candidate (backport batch + release prep)",
+   "draft": true,
+   "kind": "pull"
+  }
+ ],
+ "later": [
+  {
+   "title": "1.38",
+   "due": "2027-01-29",
+   "open": 68
+  },
+  {
+   "title": "1.38.1",
+   "due": "2027-02-26",
+   "open": 0
+  },
+  {
+   "title": "1.39",
+   "due": null,
+   "open": 20
+  }
+ ],
+ "hide": [],
+ "principles": {
+  "commit": "e3755a5a0f3c2247cbc3929ac000cb8854e8e7b6",
+  "titles": [
+   "Make upgrades predictable",
+   "Keep patch releases focused on fixes",
+   "Measure performance claims",
+   "Make each change independently reviewable",
+   "Bring shared changes back to FreeUnit",
+   "Keep release decisions with maintainers",
+   "Make failures actionable",
+   "State what runtime support covers",
+   "Ship documentation with user-visible changes",
+   "Keep the core small"
+  ]
+ }
+}
