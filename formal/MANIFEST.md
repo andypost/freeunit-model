@@ -1,8 +1,9 @@
 # Model manifest
 
-Model tree: `5c078f986b`
-Model tree: `5c078f986b`
-Model tree: `5c078f986b`
+Model tree: `c2ddd0037a`
+Model tree: `c2ddd0037a`
+Model tree: `c2ddd0037a`
+Model tree: `c2ddd0037a`
 C sha: `f4c3d9de9`
 Date: 2026-12-26
 
@@ -163,6 +164,10 @@ header names it.
 | RR-4 | unknown | Every answer ends: sent, not needed or lost | `Settled` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_alloc` | as RR-1 with weak fairness of Next; a loss counts as an end | none | open | [README](README.md#rpc-reply-reserve) |
 | SL-1 | unknown | Every start ends, and a request that waits for it is answered, when a message of the start is lost | `StartEnds`, `RequestAnswered` | `FreeUnitStartLoss_pr1232.cfg` | `65c54c87` | `nxt_port_truncated_msg_error`, `nxt_port_process_ready_handler`, `nxt_port_refuse_new_port`, `nxt_port_new_port_refused_handler` | one start, one worker; the losses are those of the switches, read by hand from C; faults bounded; weak fairness per step; a worker that loads for ever is left out; START, WHOAMI and NEWPORT losses are configured | `FreeUnitStartLoss_before1232.cfg` (NEWPORT not in Handled) fails `StartEnds` | closed | [README](README.md#every-start-ends-whatever-is-lost) |
 | SL-2 | unknown | A refused port leaves no worker that the router cannot reach | `NoUnreachableWorker` | `FreeUnitStartLoss_pr1232.cfg` | `65c54c87` | `nxt_port_truncated_msg_error`, `nxt_port_process_ready_handler`, `nxt_port_refuse_new_port`, `nxt_port_new_port_refused_handler` | as SL-1 | `FreeUnitStartLoss_nokill.cfg` (RefuseKills FALSE) fails `NoUnreachableWorker` | closed | [README](README.md#every-start-ends-whatever-is-lost) |
+| QD-1 | unknown | "processes": {"max"} bounds the processes that live, also those that got a QUIT | `MaxBound` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_router_app_can_start`, `nxt_router_app_port_close` | freeunit#1255 at d2317e9b, a draft, is the passing side; 2 requests; max 1 or 2; at most 2 hangs, 1 restart and 1 replaced process; no clock; no request deadline | `FreeUnitQuitDeadline_softmax.cfg` (HardMax FALSE, as in 1.37.4) fails `MaxBound` | closed | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
+| QD-2 | unknown | A request that waits is taken, also when a process that got a QUIT hangs | `Served` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_proto_quit_children`, `nxt_router_adjust_idle_timer`, `nxt_router_app_restart_handler` | as QD-1; weak fairness of all steps but a new request, a hang, a restart and a replaced process; a process does not hang in a request before it got a QUIT (`FreeUnitQuitDeadline_gap_request.cfg` shows that gap) | `FreeUnitQuitDeadline_nokill.cfg` (Deadline FALSE), `FreeUnitQuitDeadline_notell.cfg` (TellProto FALSE) and `FreeUnitQuitDeadline_routertime.cfg` (ProtoTime FALSE) fail `Served` | closed | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
+| QD-3 | unknown | No request gets 503 because a process that got a QUIT holds the last slot | `NotRefused` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_router_app_start_reserve` | as QD-1 | `FreeUnitQuitDeadline_early503.cfg` (WaitForExit FALSE) fails `NotRefused` | closed | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
+| QD-4 | unknown | A deadline runs only for a process that got a QUIT, and such a process ends | `DueAfterQuit`, `Ends` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_proto_quit_children` | as QD-2 | none | open | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
 
 ## TLC results of 2026-12-22
 

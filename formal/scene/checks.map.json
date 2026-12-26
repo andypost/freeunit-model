@@ -113,5 +113,9 @@
   "RR-3": "main",
   "RR-4": "main",
   "SL-1": "main>proto",
-  "SL-2": "main>proto"
+  "SL-2": "main>proto",
+  "QD-1": "router",
+  "QD-2": "proto",
+  "QD-3": "router",
+  "QD-4": "proto"
 }

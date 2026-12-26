@@ -219,3 +219,11 @@ FreeUnitRpcReserve_lost.cfg SlotsBalance
 FreeUnitRpcReserve_closed.cfg NoStaticOnClosed
 FreeUnitRpcReserve_noreserve.cfg NoNeedlessLoss
 FreeUnitRpcReserve_noerror.cfg NoNeedlessLoss
+FreeUnitQuitDeadline.cfg ok
+FreeUnitQuitDeadline_max2.cfg ok
+FreeUnitQuitDeadline_softmax.cfg MaxBound
+FreeUnitQuitDeadline_nokill.cfg temporal
+FreeUnitQuitDeadline_notell.cfg temporal
+FreeUnitQuitDeadline_routertime.cfg temporal
+FreeUnitQuitDeadline_early503.cfg NotRefused
+FreeUnitQuitDeadline_gap_request.cfg temporal
