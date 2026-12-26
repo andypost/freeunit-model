@@ -28,6 +28,12 @@ jobs:
     # tests/test_pages.py replays heap traces on the musl allocator.
     - name: Install musl-gcc and strace
       run: sudo apt-get update && sudo apt-get install -y musl-tools strace
+    - name: Get the FreeUnit commit that the rulebook tests read
+      run: |
+        git init -q "$RUNNER_TEMP/freeunit"
+        git -C "$RUNNER_TEMP/freeunit" fetch -q --depth 1 https://github.com/freeunitorg/freeunit \
+          0ae73b761a21c3f2fb2d778ce8764e4cac8734ae
+        echo "RULEBOOK_SRC=$RUNNER_TEMP/freeunit" >> "$GITHUB_ENV"
 
     - name: Run pytest
       run: uv run --python ${{ matrix.python-version }} --with pytest --with hypothesis pytest -v

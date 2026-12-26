@@ -2,6 +2,7 @@
 
 Usage:
     uv run --with tree-sitter --with tree-sitter-c python3 -m unit_model.cli schema [--src DIR]
+    python3 -m unit_model.cli compare-refs OLD NEW [--src DIR] [--verbose]
     python3 -m unit_model.cli simulate [--requests N] [--workers M]
     python3 -m unit_model.cli verify [--chaos] [--seed S]
     python3 -m unit_model.cli benchmark-optimizations
@@ -15,6 +16,7 @@ import os
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 def _find_default_src() -> str:
@@ -71,6 +73,41 @@ def cmd_schema(args: argparse.Namespace) -> int:
     validate_layouts()
     print("[+] Layout validation PASSED: Byte offsets and sizes match bit-for-bit.")
     return 0
+
+
+def cmd_compare_refs(args: argparse.Namespace) -> int:
+    from unit_model.rulebook import Broken, Rulebook, compare
+
+    try:
+        old_sha, old = Rulebook.from_ref(args.src, args.old)
+        new_sha, new = Rulebook.from_ref(args.src, args.new)
+    except Broken as e:
+        print(f"[-] The source cannot be read: {e}")
+        return 2
+
+    changes = compare(old, new)
+    print(f"[*] {args.old} ({old_sha[:10]}) -> {args.new} ({new_sha[:10]}): {len(changes)} changes")
+    titles = {
+        "weaker": "WEAKER: a sender may do more, or a rule cannot be judged",
+        "read again": "READ AGAIN: code of a handler or a check changed",
+        "other": "OTHER",
+    }
+    for kind, title in titles.items():
+        lines = [c.text for c in changes if c.kind == kind]
+        if lines:
+            print(f"\n{title} ({len(lines)})")
+            for line in lines:
+                print(f"    {line}")
+
+    verdicts = Counter(v for v, _ in new.moves().values())
+    print(f"\n[*] Moves in {args.new}: " + ", ".join(f"{k} {n}" for k, n in sorted(verdicts.items())))
+    print(f"[*] Not read: {len(new.unread)} sends whose message type is not a literal"
+          + ("" if args.verbose else " (--verbose lists them)"))
+    if args.verbose:
+        for line in new.unread:
+            print(f"    {line}")
+    print("[*] Static rules only. OPEN and UNKNOWN moves are not proven safe or unsafe.")
+    return 1 if any(c.kind == "weaker" for c in changes) else 0
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
@@ -405,6 +442,13 @@ def main() -> int:
     p_schema = subparsers.add_parser("schema", help="Extract and validate C AST schema")
     p_schema.add_argument("--src", default=DEFAULT_SRC, help="Path to unit source ($UNIT_SRC, else <harness>/src)")
 
+    # compare-refs
+    p_cmp = subparsers.add_parser("compare-refs", help="Compare the port message rules of two FreeUnit git refs")
+    p_cmp.add_argument("old", help="Git ref to compare from, such as 1.37.3")
+    p_cmp.add_argument("new", help="Git ref to compare to")
+    p_cmp.add_argument("--src", default=DEFAULT_SRC, help="FreeUnit git clone that has both refs")
+    p_cmp.add_argument("--verbose", action="store_true", help="List the sends that were not read")
+
     # simulate
     p_sim = subparsers.add_parser("simulate", help="Run Model A discrete event simulation")
     p_sim.add_argument("--requests", type=int, default=20, help="Number of client requests")
@@ -450,6 +494,8 @@ def main() -> int:
 
     if args.command == "schema":
         return cmd_schema(args)
+    elif args.command == "compare-refs":
+        return cmd_compare_refs(args)
     elif args.command == "simulate":
         return cmd_simulate(args)
     elif args.command == "verify":
