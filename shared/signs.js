@@ -23,7 +23,7 @@ const Signs = (() => {
       const [state, n] = of(h.bot), html = v && v.near ? '' : draw(state, n, marks), q = !html ? null : v ? h.on.has(v.s) && {x: v.x0 + h.on.get(v.s)[0] * v.k, y: v.y0 + h.on.get(v.s)[1] * v.k, z: 0} : project(h.at);
       if (!h.i) { h.i = document.createElement('i'); h.i.className = 'sign'; h.i.setAttribute('aria-hidden', 'true'); box.prepend(h.i); }
       h.i.hidden = !q || q.z >= 1; if (h.i.hidden) continue; const key = state + n;
-      if (h.i.dataset.key !== key) { h.i.dataset.key = key; h.i.dataset.bot = h.bot; h.i.innerHTML = html; }
+      if (h.i.dataset.key !== key) { h.i.dataset.key = key; h.i.innerHTML = html; }
       h.i.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-100%)`; rects.push([q.x - 16, q.y - 32, q.x + 16, q.y]);
     }
     return rects;
