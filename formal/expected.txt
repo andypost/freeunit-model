@@ -156,8 +156,14 @@ FreeUnitRestart_noresend.cfg temporal
 FreeUnitRestart_unmap.cfg NoClosedQueue
 FreeUnitRoundTrip.cfg ok slow
 FreeUnitRoundTrip_cancel.cfg ok
+FreeUnitRoundTrip_crash.cfg ok slow
 FreeUnitRoundTrip_depth.cfg ok
 FreeUnitRoundTrip_live.cfg ok
+FreeUnitRoundTrip_noclaim.cfg ExclusiveOwnership
+FreeUnitRoundTrip_nodrain.cfg OrderOK
+FreeUnitRoundTrip_nomarker.cfg MarkersBalanced
+FreeUnitRoundTrip_norearm.cfg NoAppStall
+FreeUnitRoundTrip_norecheck.cfg NoPortStall
 FreeUnitRoundTrip_notimer.cfg ok slow
 FreeUnitRoundTrip_order.cfg ok
 FreeUnitSlotState.cfg ok

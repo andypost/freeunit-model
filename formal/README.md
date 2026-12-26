@@ -112,6 +112,22 @@ queues with no counter wrap. It omits shared memory segment allocation,
 message fragmentation and the worker's periodic poll timeout. The module
 header lists the remaining assumptions and links each channel to its C types.
 
+Seven more configurations close rows of the [manifest](MANIFEST.md). Six
+of them fail: each sets one switch of the module to FALSE.
+
+| Configuration | Switch | Result |
+| --- | --- | --- |
+| [noclaim](tla/FreeUnitRoundTrip_noclaim.cfg) | `ClaimBeforeFree` | violates `ExclusiveOwnership` |
+| [nodrain](tla/FreeUnitRoundTrip_nodrain.cfg) | `DrainBeforeSocket` | violates `OrderOK` |
+| [norecheck](tla/FreeUnitRoundTrip_norecheck.cfg) | `ReaderRecheck` | violates `NoPortStall` |
+| [nomarker](tla/FreeUnitRoundTrip_nomarker.cfg) | `MarkerFirst` | violates `MarkersBalanced` |
+| [norearm](tla/FreeUnitRoundTrip_norearm.cfg) | `RearmOnClose` | violates `NoAppStall` |
+| [crash](tla/FreeUnitRoundTrip_crash.cfg) | none: as norearm, on master | no error (11,438,784 distinct states, 13 minutes with 3 TLC workers) |
+
+In `norearm` and `crash` one worker can be killed before its second read of
+the queue (`CrashAt = {"q2"}`), and no timer expires. A kill after the
+worker took an item is not in them.
+
 ## Connection write limit
 
 [FreeUnitConnWrite](tla/FreeUnitConnWrite.tla) follows one connection write
