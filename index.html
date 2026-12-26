@@ -140,7 +140,7 @@ pre{margin:0;padding:10px 12px;border-radius:8px;background:#071d1c;color:#d9f3e
 #stage .bulb{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--c);pointer-events:none}#stage .bulb:not([data-on='']){box-shadow:0 0 12px 4px var(--c)}#labels .sign{position:absolute;left:0;top:0;filter:drop-shadow(0 2px 3px #0009)}#labels .sign[hidden]{display:none}#labels .sign svg{display:block}#labels .sign b{position:absolute;right:-7px;top:-6px;min-width:17px;padding:0 3px;border-radius:9px;background:#0e2b2a;color:#efe7d2;font:700 12px/17px system-ui,sans-serif;text-align:center}
 @media (prefers-reduced-motion:no-preference){#stage .bulb[data-on=asks]{animation:asks 1.6s steps(1) infinite}@keyframes asks{50%{background:#31504d;box-shadow:none}}}
 .model{margin:12px 0;display:flex;gap:10px;align-items:center}.model img{width:34px;height:34px;flex:none}
-.sum{display:flex;flex-wrap:wrap;gap:6px}.sum span,.crew .hand b,.tip .hand b{display:inline-flex;align-items:center;gap:6px;color:var(--color);background:color-mix(in srgb,var(--color) 13%,transparent);border:1px solid color-mix(in srgb,var(--color) 40%,transparent)}.sum span{padding:3px 10px;border-radius:10px;font-size:14px}
+.sum{display:flex;flex-wrap:wrap;gap:6px}.sum small{width:100%;color:var(--soft)}.sum span,.crew .hand b,.tip .hand b{display:inline-flex;align-items:center;gap:6px;color:var(--color);background:color-mix(in srgb,var(--color) 13%,transparent);border:1px solid color-mix(in srgb,var(--color) 40%,transparent)}.sum span{padding:3px 10px;border-radius:10px;font-size:14px}
 ul.hand{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;color:var(--ink)}.crew .hand b,.tip .hand b{font-size:13px;font-weight:600;padding:1px 8px;border-radius:7px;margin-right:8px}
 .sum span::before,.hand b::before,.state_:not(:empty)::before,#post i{content:'';width:1.3em;height:1.3em;background:currentColor;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat}.state_{display:inline-flex;align-items:center;gap:5px}
 .job{--color:var(--job);--mark:var(--job-mark)}.taken{--color:var(--taken);--mark:var(--taken-mark)}.sent{--color:var(--sent);--mark:var(--sent-mark)}.none{--color:var(--none);--mark:var(--none-mark)}.free{--color:var(--free);--mark:var(--free-mark)}.asked{--color:var(--asked);--mark:var(--asked-mark)}
@@ -168,7 +168,7 @@ a.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)
   .top{padding:10px 16px}.box{margin:10px 12px 4px;padding:12px}#mail{left:8px;right:8px;bottom:8px}#post{min-height:44px;font-size:14px}#letter{max-height:calc(46vh - 16px);padding:12px 14px}#hello{font-size:15px}
   .label{font-size:12px;padding:1px 7px}#list{padding:0 16px 24px}
 }
-@media(max-width:400px){h1{font-size:16px}#lang{max-width:112px}}
+@media(max-width:400px){h1{font-size:16px}#lang{max-width:112px;padding-inline:9px 4px}}
 </style>
 </head>
 <body>

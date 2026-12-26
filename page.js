@@ -130,7 +130,8 @@
   }
   function tables(box, crew) {
     const one = box.dataset.one, rows = box.querySelector('.rows'), sum = box.querySelector('.sum'), n = k => crew.reduce((a, c) => a + (word(c.id) === 'none' ? 0 : k === 'free' ? word(c.id) === 'free' : jobs[c.id] && jobs[c.id].count[k] || 0), 0), row = c => rows.querySelector(`[data-bot="${c.id}"]`);
-    sum.replaceChildren(...[...Object.keys(HAND), 'free'].filter(n).map(k => { const s = el('span', k, T(HAND[k] || WORDS.free) + ' '); s.append(el('b', '', String(+n(k)))); return s; })); sum.hidden = !sum.firstChild || !!one;
+    const all_ = [...Object.keys(HAND), 'free'].filter(n).map(k => { const s = el('span', k, (k === 'sent' ? T('Letters to check') : T(HAND[k] || WORDS.free)) + ' '); s.append(el('b', '', String(+n(k)))); return s; });
+    sum.replaceChildren(...(all_.length ? [el('small', '', T('All tables together')), ...all_] : [])); sum.hidden = !all_.length || !!one;
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
     const lines = crew.map(c => row(c) || rowOf(c, one ? box.closest('.who').dataset.id : 'bots')); if (lines.some((d, k) => rows.children[k] !== d) && !(rows.contains(document.activeElement) && lines.every(d => d.parentNode))) rows.replaceChildren(...lines);   /* nothing moves under the fingers of somebody who reads the list by keyboard */
     const long = !one && !everyone && crew.length > FOLD + 1, more = box.querySelector('.more_'); more.hidden = !long; more.textContent = T('And {n} more', {n: crew.length - FOLD});

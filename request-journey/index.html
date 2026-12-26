@@ -249,6 +249,7 @@ svg{width:20px;height:20px;fill:currentColor;flex:none}
       box.append(ol);
     }
     const home = $('city'), end = el('a', 'btn', home.title); end.href = home.href; box.append(el('p')); box.lastChild.append(end);   /* the same link as in the header, city.js */
+    $('view').setAttribute('aria-label', T('A winter town showing how a request travels through the server. Read the scenarios below.'));   /* no button "Places" here */
     if ($('fallback')) $('fallback').replaceWith(box); else $('stage').after(box); $('app').classList.add('flat'); for (const e of document.querySelectorAll('footer, #tabs, #placesBtn, #holidayBtn')) e.remove();
   }
   function link([file, fn, line]) {

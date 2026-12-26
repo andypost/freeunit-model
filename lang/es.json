@@ -294,6 +294,8 @@
  "Hello! I am the Courier. Shall I show you the city?": "¡Hola! Soy el Mensajero. ¿Te enseño la ciudad?",
  "We wait for its answer": "Esperamos su respuesta",
  "Taken": "En sus manos",
+ "All tables together": "Todas las mesas juntas",
+ "Letters to check": "Cartas por revisar",
  "Waits for our check": "Espera nuestra revisión",
  "$uri is the address of the letter: /logo.png becomes the file /www/logo.png.": "$uri es la dirección de la carta: /logo.png se convierte en el archivo /www/logo.png.",
  "Without the slash at the end the rule for /api/* does not fit, so the letter goes on to the last rule. One sign decides.": "Sin la barra del final, la regla para /api/* no encaja, y la carta sigue hasta la última regla. Un solo signo decide.",
