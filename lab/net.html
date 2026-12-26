@@ -1,0 +1,26 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Проверка связи</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:40em;margin:1em auto;padding:0 1em;background:#fff;color:#111}p{margin:.4em 0}.ok{color:#060}.no{color:#a00}b{font-size:1.1em}button{font:inherit;padding:.5em 1em}</style>
+<h1>Проверка связи</h1><p><b id="end">Идёт проверка, до минуты. Не закрывайте страницу.</b></p><div id="out"></div><p>Когда проверка закончится, сфотографируйте или снимите экран целиком.</p>
+<script>
+'use strict';
+(async () => {
+  const pic = '../still.webp', mirror = 'https://andypost.github.io/freeunit-model/scene/';
+  const say = (text, ok) => { const p = document.createElement('p'); p.textContent = (ok ? '✓ ' : '✗ ') + text; p.className = ok ? 'ok' : 'no'; document.getElementById('out').append(p); };
+  /* how many bytes came before the answer ended or stood still for 10 seconds */
+  async function load(url, range) {
+    const stop = new AbortController(); let got = 0, timer, full = false; const wait = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), 10000); };
+    wait();
+    try {
+      const r = await fetch(url + '?t=' + Math.random(), {cache: 'no-store', signal: stop.signal, headers: range ? {Range: range} : {}}); if (!r.ok) throw new Error(r.status);
+      const rd = r.body.getReader(); for (;;) { const {done, value} = await rd.read(); if (done) break; got += value.length; wait(); } full = true;
+    } catch (e) { /* cut, stood still or refused: the count says how far it came */ }
+    clearTimeout(timer); return {got, full};
+  }
+  const kb = n => (n / 1024).toFixed(1) + ' КБ', part = k => 'bytes=' + k * 8192 + '-' + (k * 8192 + 8191);
+  const one = await load(pic); say('1. Одна большая картинка: пришло ' + kb(one.got) + (one.full ? ', целиком' : ', оборвалось'), one.full);
+  let n = 0; for (let k = 0; k < 8; k++) if ((await load(pic, part(k))).full) n++; else break; say('2. Кусками по 8 КБ по очереди: ' + n + ' из 8', n === 8);
+  const all = await Promise.all([0, 1, 2, 3, 4, 5].map(k => load(pic, part(k)))); n = all.filter(x => x.full).length; say('3. Шесть кусков сразу: ' + n + ' из 6', n === 6);
+  for (const [i, f] of [[4, 'index.html'], [5, 'scene.json']]) { const x = await load(mirror + f); say(i + '. Другой хостинг (GitHub), ' + f + ': пришло ' + kb(x.got) + (x.full ? ', целиком' : ', оборвалось или нет доступа'), x.full); }
+  document.getElementById('end').textContent = 'Готово. ' + new Date().toLocaleString('ru') + ', ' + (performance.getEntriesByType('navigation')[0]?.nextHopProtocol || '');
+})();
+</script>
