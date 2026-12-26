@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580, 65c54c87",
- "model": "5c078f986b",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1",
+ "model": "c2ddd0037a",
  "date": "2026-12-26",
  "rows": [
   {
@@ -922,6 +922,38 @@
    "property": "A refused port leaves no worker that the router cannot reach",
    "invariant": "NoUnreachableWorker",
    "code": "65c54c87"
+  },
+  {
+   "id": "QD-1",
+   "at": "router",
+   "status": "closed",
+   "property": "\"processes\": {\"max\"} bounds the processes that live, also those that got a QUIT",
+   "invariant": "MaxBound",
+   "code": "ec9080a1"
+  },
+  {
+   "id": "QD-2",
+   "at": "proto",
+   "status": "closed",
+   "property": "A request that waits is taken, also when a process that got a QUIT hangs",
+   "invariant": "Served",
+   "code": "ec9080a1"
+  },
+  {
+   "id": "QD-3",
+   "at": "router",
+   "status": "closed",
+   "property": "No request gets 503 because a process that got a QUIT holds the last slot",
+   "invariant": "NotRefused",
+   "code": "ec9080a1"
+  },
+  {
+   "id": "QD-4",
+   "at": "proto",
+   "status": "open",
+   "property": "A deadline runs only for a process that got a QUIT, and such a process ends",
+   "invariant": "DueAfterQuit, Ends",
+   "code": "ec9080a1"
   }
  ]
 }
