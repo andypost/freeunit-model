@@ -1,15 +1,15 @@
 """Pipelined HTTP/1 requests on one connection.
 
-On FreeUnit master f87172a9f a connection has one request at a time.  The
+On FreeUnit master f4c3d9de9 a connection has one request at a time.  The
 request ends when its last buffer is written: the completion handler
-nxt_http_request_done() (src/nxt_http_request.c:1206-1214) calls
+nxt_http_request_done() (src/nxt_http_request.c:1231-1239) calls
 nxt_http_request_close_handler(), which calls the protocol close handler
-nxt_h1p_request_close() (src/nxt_http_request.c:1289,
-src/nxt_h1proto.c:2629).  With keep-alive it calls nxt_h1p_keepalive()
-(src/nxt_h1proto.c:2658).  If the input buffer holds more bytes, that
+nxt_h1p_request_close() (src/nxt_http_request.c:1314,
+src/nxt_h1proto.c:2653).  With keep-alive it calls nxt_h1p_keepalive()
+(src/nxt_h1proto.c:2682).  If the input buffer holds more bytes, that
 function logs "h1p pipelining" and starts the next request with
-nxt_h1p_conn_request_init() (src/nxt_h1proto.c:2814-2830).  Without
-keep-alive the connection shuts down (src/nxt_h1proto.c:2660-2663), and the
+nxt_h1p_conn_request_init() (src/nxt_h1proto.c:2838-2854).  Without
+keep-alive the connection shuts down (src/nxt_h1proto.c:2684-2687), and the
 bytes in the input buffer go with it.
 """
 
@@ -124,7 +124,7 @@ def test_waiting_request_dropped_when_connection_closes():
 
 def test_waiting_request_dropped_when_response_fails_after_header():
     """nxt_http_request_error after the header closes the connection
-    (keepalive = 0, src/nxt_h1proto.c:2622): the waiting request is dropped."""
+    (keepalive = 0, src/nxt_h1proto.c:2646): the waiting request is dropped."""
     loop, shm, listener, router, workers, done = _setup([201, 202])
     conn = listener.accept_client()
 

@@ -15,7 +15,7 @@ Write patterns that matter to libunit:
   dozen nxt_unit_response_write() calls.  With output_buffering=0 (no
   php.ini) every echo is a write.
 - An explicit flush() before any output sends the header on its own
-  (nxt_php_flush, src/nxt_php_sapi.c:1724-1748).
+  (nxt_php_flush, src/nxt_php_sapi.c:2017-2041).
 """
 
 from __future__ import annotations

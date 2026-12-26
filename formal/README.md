@@ -1,15 +1,16 @@
 # Checking FreeUnit IPC with TLA+
 
-The three specifications use finite workloads. TLC explores the states allowed
+The specifications use finite workloads. TLC explores the states allowed
 by the selected configuration. The results depend on the bounds, atomic steps
 and fairness assumptions in that model.
 
 ## C revision
 
-The specifications cite FreeUnit master
-[`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a)
-(2026-12-13). File and line references in the module comments are at that
-commit.
+The specifications cite FreeUnit master [`f4c3d9de9`](https://github.com/freeunitorg/freeunit/tree/f4c3d9de9) (2026-12-23),
+except these: FreeUnitPortMark cites [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d5);
+FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
+`0ae73b76`; FreeUnitListen, FreeUnitLogReopen and FreeUnitBody cite
+`65c54c875`; see their sections.
 
 ## Run the checks
 
@@ -32,10 +33,20 @@ distinct states. With TLC 2.19 (`5a47802`) the two NNCQ runs explored 80 and
 160 distinct states. The other round-trip configurations can take much
 longer.
 
+To run all configurations and compare each result with
+[expected.txt](expected.txt), the mutants that must fail too:
+
+```sh
+python3 formal/check.py --jar "$TLA2TOOLS"
+```
+
+A new configuration needs a line there. CI runs this check and
+`manifest.py`. The configurations marked `slow` run only with `--all`.
+
 ## Application queue
 
 [FreeUnitIPC](tla/FreeUnitIPC.tla) follows the application queue at
-[FreeUnit 944a356d5](https://github.com/freeunitorg/freeunit/blob/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a/src/nxt_app_queue.h).
+[FreeUnit f4c3d9de9](https://github.com/freeunitorg/freeunit/blob/f4c3d9de91e0657464e5ea6eb2fbcd3986386738/src/nxt_app_queue.h).
 It has no tracking word, so the claim and cancel steps that master added in
 `nxt_app_queue_recv_claim()` are left to FreeUnitRoundTrip.
 A single reader gets a notification when the flag changes from zero to one.
@@ -52,7 +63,7 @@ deadlock.
 ## Queue counters
 
 [FreeUnitNNCQ](tla/FreeUnitNNCQ.tla) models the index and cycle arithmetic of
-the NNCQ rings at FreeUnit 944a356d5, at a small scale. It uses four slots.
+the NNCQ rings at FreeUnit f4c3d9de9, at a small scale. It uses four slots.
 
 - `src/nxt_app_nncq.h`: 32-bit indices and 131072 slots give 32768 cycles.
   The code counts them explicitly. The largest cycle must fit the `uint16_t`
@@ -72,7 +83,7 @@ check the stored cycles.
 ## Router to worker and back
 
 [FreeUnitRoundTrip](tla/FreeUnitRoundTrip.tla) follows a request through
-[FreeUnit 944a356d5](https://github.com/freeunitorg/freeunit/tree/944a356d54cf30c0f7b2cb7eac9ef832b1e60e3a).
+[FreeUnit f4c3d9de9](https://github.com/freeunitorg/freeunit/tree/f4c3d9de91e0657464e5ea6eb2fbcd3986386738).
 The router puts a request in the application queue. The worker claims it
 and sends an acknowledgement and response to the router engine. The model
 tracks which messages use the shared ring and which use the socket, including
@@ -101,11 +112,11 @@ header lists the remaining assumptions and links each channel to its C types.
 
 [FreeUnitConnWrite](tla/FreeUnitConnWrite.tla) follows one connection write
 in the router: the loop of `nxt_conn_io_write()` and the plain sendbuf of a
-header and a file part. Unlike the other specifications, it cites FreeUnit
-master
-[`e749e9bf`](https://github.com/freeunitorg/freeunit/tree/e749e9bfa02fe486ed329350de3a06114d72291a)
-(2026-12-17), which has
-[freeunit#1095](https://github.com/freeunitorg/freeunit/pull/1095).
+header and a file part. Its line numbers are of
+[`e749e9bf`](https://github.com/freeunitorg/freeunit/tree/e749e9bfa02fe486ed329350de3a06114d72291a),
+the commit of
+[freeunit#1095](https://github.com/freeunitorg/freeunit/pull/1095) on
+master. The cited lines are the same at the pin.
 
 The loop subtracts each sendbuf result from a `size_t` limit of 10 MiB and
 arms the write timer at 0, so the event loop runs before the next pass.
@@ -158,6 +169,581 @@ fails frees the slot. When that worker died between its dequeue and its
 claim, nobody frees the slot: `fix_kill_leak` shows the trace. How to
 recover that slot is an open question for the design.
 
+## Configuration change
+
+[FreeUnitConfig](tla/FreeUnitConfig.tla) follows a PUT through the control
+plane at FreeUnit master
+[`e752b88a`](https://github.com/freeunitorg/freeunit/tree/e752b88a)
+(2026-12-23): the controller, the router, the listen sockets that main
+creates, the store child of main and the restart of a dead controller. It
+is the base for the work that separates the control API from the core. It
+has two PUTs, a TCP address and a Unix socket. Its header lists what it
+does not have: a router restart, partial updates, applications and
+certificates.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitConfig.cfg) | a controller death, a failed store | no error (655 distinct states) |
+| [move](tla/FreeUnitConfig_move.cfg) | the second PUT drops a listener | no error (641 distinct states) |
+| [bind](tla/FreeUnitConfig_bind.cfg) | another program takes the TCP address | no error (81 distinct states) |
+| [live](tla/FreeUnitConfig_live.cfg) | fairness | every PUT is answered or its connection is lost (930 distinct states) |
+| [early200](tla/FreeUnitConfig_early200.cfg) | the 200 before the store, as before freeunit#698 | violates `Durable` |
+| [nostorewait](tla/FreeUnitConfig_nostorewait.cfg) | a new controller does not wait for the store child | violates `QuietDisk` |
+| [refuse](tla/FreeUnitConfig_refuse.cfg) | the router refuses a configuration during an apply | violates `QuietAgree` |
+| [overtake](tla/FreeUnitConfig_overtake.cfg) | a new configuration starts before the waiting one | violates `QuietAgree` |
+| [nounlink](tla/FreeUnitConfig_nounlink.cfg) | a failed apply keeps its Unix socket files | violates `QuietSockets` |
+| [gap_restart](tla/FreeUnitConfig_gap_restart.cfg) | master, another program takes a freed address | violates `QuietAgree`: a known gap |
+
+TLC `2026.12.16`, `-workers 1`.
+
+The gap: the router runs a configuration that is not stored, and the
+controller dies. The new controller sends the stored configuration. When the
+router cannot apply it, the controller takes the default, empty one, while
+the router keeps the configuration that it runs. `GET /config` then shows no
+listener, and the next partial PUT builds on the empty configuration and
+closes the listeners that serve. A `unitd` built from `e752b88a` does this
+with a failed store, a second program on the old address and `SIGKILL` of
+the controller.
+
+## Idle timer, process start and the processes that do not exit
+
+[FreeUnitIdleStop](tla/FreeUnitIdleStop.tla) checks the stop of an idle
+process by the router's idle timer, the start of a process in its place and
+the requests that wait meanwhile. It extends what FreeUnitIdle leaves out:
+the process start, the contexts of a process and WebSockets. It cites
+FreeUnit master
+[`0ae73b76`](https://github.com/freeunitorg/freeunit/tree/0ae73b76)
+(2026-12-20), which has
+[freeunit#1111](https://github.com/freeunitorg/freeunit/pull/1111). The code
+before that pull request is `fb6cb2fa`. The fix is the branch `fix/idle-timer-bounds`
+at `00baee7c`, which is not merged.
+
+"Fix" in the table is the fix with every switch TRUE. A mutant sets one
+switch to FALSE. The module header lists the switches.
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [1102](tla/FreeUnitIdleStop_1102.cfg) | before #1111 | freeunit#1102: is a request lost when the timer stops the process that just took it? | violates `NoLostRequest` (trace of 6 states) |
+| [1103](tla/FreeUnitIdleStop_1103.cfg) | before #1111 | freeunit#1103: two contexts, does `app->processes` go below zero? | violates `NoWrap` (trace of 9 states) |
+| [1103_dead](tla/FreeUnitIdleStop_1103_dead.cfg) | before #1111 | does the application start processes after that? | violates `NoDeadAfterWrap` (trace of 13 states) |
+| [wait_master](tla/FreeUnitIdleStop_wait_master.cfg) | master | `"max": 1`, blocking application, the client of an endless request left: is the next request answered? | violates `Served` (trace of 7 states) |
+| [wait](tla/FreeUnitIdleStop_wait.cfg) | fix | same | no error (60 distinct states) |
+| [wait_nolimit](tla/FreeUnitIdleStop_wait_nolimit.cfg) | mutant `LimitWait` | the timer keeps the idle process for as long as a request waits | violates `Served` (trace of 7 states) |
+| [stuck_master](tla/FreeUnitIdleStop_stuck_master.cfg) | master | asynchronous application, endless requests whose clients left: do live processes stay bounded? | violates `LiveBound` (trace of 18 states) |
+| [stuck](tla/FreeUnitIdleStop_stuck.cfg) | fix | same, and does each process exit? | no error (1,406 distinct states) |
+| [stuck_ctx](tla/FreeUnitIdleStop_stuck_ctx.cfg) | fix | same with two contexts | no error (11,305 distinct states) |
+| [stuck_ctx_mainport](tla/FreeUnitIdleStop_stuck_ctx_mainport.cfg) | mutant `QuitAllPorts` | the last QUIT goes to the main port only | violates `SlotFreeExits` (trace of 20 states) |
+| [stuck_nowait](tla/FreeUnitIdleStop_stuck_nowait.cfg) | mutant `QuitWhileWait` | the last QUIT is held back while a request waits | violates `LiveBound` (trace of 18 states) |
+| [stuck_nolast](tla/FreeUnitIdleStop_stuck_nolast.cfg) | mutant `LastQuit` | there is no last QUIT | violates `SlotFreeExits` (trace of 9 states) |
+| [ws_master](tla/FreeUnitIdleStop_ws_master.cfg) | master | two contexts, `"max": 2`, a stopping process took a WebSocket: are later requests answered? | violates `Served` (trace of 15 states) |
+| [ws](tla/FreeUnitIdleStop_ws.cfg) | fix | same; the WebSocket stays open | no error (22,955 distinct states) |
+| [ws_max1](tla/FreeUnitIdleStop_ws_max1.cfg) | fix | same with `"max": 1` | no error (7,245 distinct states) |
+| [busy_master](tla/FreeUnitIdleStop_busy_master.cfg) | master | a stopping process took an endless request, the client stays: are later requests answered? | violates `Served` (trace of 13 states) |
+| [busy](tla/FreeUnitIdleStop_busy.cfg) | fix | same | no error (434 distinct states) |
+| [busy_nofree](tla/FreeUnitIdleStop_busy_nofree.cfg) | mutant `FreeWhenWait` | the slot of a stopped process that still works is not given back | violates `Served` (trace of 13 states) |
+| [deadline](tla/FreeUnitIdleStop_deadline.cfg) | fix | as `busy`, and the endless request gets 503 at its deadline | no error (633 distinct states) |
+| [deadline_held](tla/FreeUnitIdleStop_deadline_held.cfg) | mutant `EndAbandoned` | the last QUIT waits for that request | violates `SlotFreeExits` (trace of 23 states) |
+| [threads](tla/FreeUnitIdleStop_threads.cfg) | fix | blocking application with two threads, the main one is busy for a time: is a request lost, and does a process start only when a request waits? | no error (18,013 distinct states) |
+| [threads_nocount](tla/FreeUnitIdleStop_threads_nocount.cfg) | mutant `CountWork` | a process without a slot does not count its requests | violates `StartForWait` (trace of 16 states) |
+| [mix](tla/FreeUnitIdleStop_mix.cfg) | fix | `"max": 2`, an endless request and a WebSocket together | no error (7,944 distinct states) |
+| [spare](tla/FreeUnitIdleStop_spare.cfg) | fix | `"max": 2, "spare": 1`, requests that end | no error (4,120 distinct states) |
+| [late](tla/FreeUnitIdleStop_late.cfg) | fix | two contexts, an endless request and a WebSocket | no error (8,803 distinct states) |
+| [untimed](tla/FreeUnitIdleStop_untimed.cfg) | fix | waits end at any moment: accounting, and no lost request | no error (414,597 distinct states) |
+| [untimed_ws](tla/FreeUnitIdleStop_untimed_ws.cfg) | fix | same with a WebSocket and `"max": 2` | no error (865,411 distinct states) |
+| [untimed_unread](tla/FreeUnitIdleStop_untimed_unread.cfg) | mutant `ReadFirst` | the last QUIT does not wait until the contexts read the first one | violates `NoLostRequest` (trace of 9 states) |
+| [gap_blocking](tla/FreeUnitIdleStop_gap_blocking.cfg) | fix, known gap | a blocking application that never returns: does the process exit? | violates `SlotFreeExits` (trace of 16 states) |
+| [gap_spare](tla/FreeUnitIdleStop_gap_spare.cfg) | fix, known gap | as `wait`, with `"spare": 1`: the timer takes no spare process (also on master and before #1111) | violates `Served` (trace of 7 states) |
+| [gap_1013](tla/FreeUnitIdleStop_gap_1013.cfg) | fix and freeunit#1013 | as `wait`: the process is detached and not idle | violates `Served` (trace of 7 states) |
+| [gap_late](tla/FreeUnitIdleStop_gap_late.cfg) | fix, known gap | as `late`, and a WebSocket frame comes to a context that has stopped: its queue is never empty | violates `SlotFreeExits` (trace of 22 states) |
+| [gap_relay](tla/FreeUnitIdleStop_gap_relay.cfg) | fix, known gap | as `untimed`, and the main context waits between the read of the QUIT and its broadcast | violates `NoLostRequest` (trace of 10 states) |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`. A run that TLC stops at an
+invariant shows a shortest trace. The trace of a temporal property is not
+always the shortest one.
+
+The timer gives the slot of a process back while the process lives, so
+`"max"` does not bound live processes. `LiveBound` checks this rule: for each
+slot at most two processes live that no client waits for, the one that holds
+the slot and one that handles its last QUIT.
+
+What the results do not say:
+
+- There is no clock. Except in the `untimed` and `gap_relay` runs, a wait of
+  2 s or 5 s ends only when the router and libunit have nothing to do. A
+  router that is slow for seconds is not covered.
+- The bounds are 2 or 3 requests, 1 or 2 contexts and at most 4 live
+  processes. "Without a bound" for `stuck_master` is a conclusion from the
+  code: each such request adds one process, and the model shows the first
+  steps.
+- No crash, no failed start, no QUIT that cannot be sent, no
+  `"limits": {"requests"}`, no detached work of the application (PHP), no
+  configuration change and no shutdown.
+- A blocking application that never returns reads no QUIT. No version of the
+  router code ends it: `gap_blocking`.
+
+## Restart of an application with waiting requests
+
+[FreeUnitRestart](tla/FreeUnitRestart.tla) checks the replacement of the
+shared port when an application restarts while requests wait in its queue.
+It cites master `0ae73b76`. The passing side is
+[freeunit#1136](https://github.com/freeunitorg/freeunit/pull/1136) at
+`8c7efab5`, which is open. Checked: the router does not use the queue of a
+closed port (`NoClosedQueue`), a request runs at most once (`RunsOnce`),
+gets no error (`NoError`) and is answered in the end (`Served`), the
+references of each shared port match (`RefsMatch`), a work item is not
+posted two times (`WorkOnce`), and `app->resend_pending` goes back to zero
+(`ResendCount`).
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [master](tla/FreeUnitRestart_master.cfg) | master | restart with a waiting request: does the router use an unmapped queue? | violates `NoClosedQueue` (trace of 4 states) |
+| [pull request](tla/FreeUnitRestart.cfg) | pull request | 3 requests, one can leave, 2 restarts | no error (145,775 distinct states) |
+| [full](tla/FreeUnitRestart_full.cfg) | pull request | the new queue can be full | no error (17,981 distinct states) |
+| [max2](tla/FreeUnitRestart_max2.cfg) | pull request | `"max": 2`, one endless request | no error (19,466 distinct states) |
+| [unmap](tla/FreeUnitRestart_unmap.cfg) | mutant `KeepOpen` | the requests are sent again, the old queue is unmapped at once | violates `NoClosedQueue` (trace of 4 states) |
+| [noresend](tla/FreeUnitRestart_noresend.cfg) | mutant `ResendAll` | the old queue stays, its requests are not sent again | violates `Served` (trace of 8 states) |
+| [mark](tla/FreeUnitRestart_mark.cfg) | mutant `MarkInWork` | `r->resend_app` is set at the post | violates `ResendCount` (trace of 6 states) |
+| [gap_ctx](tla/FreeUnitRestart_gap_ctx.cfg) | pull request, known gap | two contexts, `"max": 2`: the contexts of the old process count as readers of the new queue | violates `Served` (trace of 10 states) |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`. The model has two restarts,
+blocking processes with one or two contexts, and at most three requests. It
+omits a process that dies in a request, a failed start, the ten resend
+retries, the idle timer, the doorbells of the old socket and the removal of
+the application.
+
+## Request memory when the last process dies
+
+[FreeUnitReqPool](tla/FreeUnitReqPool.tla) follows the references to the
+memory pool of a request (`r->mem_pool`) while the last process of an
+application dies and the router sweeps the requests that wait
+(freeunit#895). It cites master `0ae73b76`. The passing side is commit
+`e7178763` of
+[freeunit#1151](https://github.com/freeunitorg/freeunit/pull/1151), which is
+open.
+
+The task of a posted handler is a part of the request. On master
+`nxt_router_app_requeue_handler()` releases the pool and then reads the task
+to start a new process. When the engine has already ended the request, that
+release is the last one, and the read is a use after free.
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [master](tla/FreeUnitReqPool_master.cfg) | master | does a handler use a freed request? | violates `NoUseAfterFree` (trace of 9 states) |
+| [master_open](tla/FreeUnitReqPool_master_open.cfg) | master | same, and no client closes | violates `NoUseAfterFree` (trace of 13 states) |
+| [pull request](tla/FreeUnitReqPool.cfg) | pull request | same as master, and is each pool freed in the end? | no error (20,255 distinct states) |
+| [noref](tla/FreeUnitReqPool_noref.cfg) | mutant `WorkOwnsRef` | a posted handler has no reference of its own | violates `NoUseAfterFree` (trace of 6 states) |
+
+The steps and the C functions, all in `src/nxt_router.c` unless noted:
+
+| Step | C code |
+| --- | --- |
+| `W_Claim` | `nxt_app_queue_recv_claim()` (`src/nxt_app_queue.h`) and the acknowledgement of the process |
+| `W_Die` | the process exits; the router does not know it yet |
+| `M_Sweep` | `nxt_router_app_port_close()` |
+| `M_Ready` | `nxt_router_app_port_ready()`, `nxt_router_app_resend_post()` |
+| `E_Ack` | `nxt_router_req_headers_ack_handler()` |
+| `E_Respond` | `nxt_router_response_ready_handler()`, or the error 500 or 503 after the acknowledgement |
+| `E_ClientClose` | `nxt_router_http_request_done()`, `nxt_request_rpc_data_unlink()` |
+| `E_Timer` | `nxt_router_http_request_release()` |
+| `E_ConnDone` | `nxt_http_request_close_handler()` (`src/nxt_http_request.c`) |
+| `E_Requeue`, `E_ReleaseEarly`, `E_Count`, `E_Use` | `nxt_router_app_requeue_handler()` |
+| `E_Resend` | `nxt_router_app_resend()` |
+
+TLC `2026.12.16` (`7c00e6c`), `-workers 1`; each run takes some seconds. The
+model has two requests on an engine each, `"max": 1` and at most two deaths.
+It omits the acknowledgement deadline, the shutdown of an engine, a start
+that fails, a full queue in the resend, a configuration change and the
+references to the application. The works of an engine run in any order, which
+is wider than the C code. The order of `master_open` is the one that a debug
+build of master crashes in.
+
+## Life of a request in the router
+
+[FreeUnitRequestLife](tla/FreeUnitRequestLife.tla) follows a request from
+the dispatch to an application until its memory pool is free. It is wider
+than FreeUnitReqPool: it has the loop of an engine (poll, signal, timers and
+posted works), the acknowledgement deadline, the steps of a resend, with a
+queue that is full one time, a start that fails, a process
+that dies after the acknowledgement (REMOVE_PID), and a count of references
+in place of a set. It cites master `0ae73b76`; the passing side is
+`e7178763` of freeunit#1151. The comment of each action names its C
+function. When a step uses a freed request, `uaf` holds the name of that
+function.
+
+| Configuration | Code | Question | Result |
+| --- | --- | --- | --- |
+| [master](tla/FreeUnitRequestLife_master.cfg) | master | 1 request: does a function use a freed request? | violates `NoUseAfterFree` (trace of 13 states) |
+| [master_open](tla/FreeUnitRequestLife_master_open.cfg) | master | same, no client closes, no deadline | violates `NoUseAfterFree` (trace of 15 states) |
+| [pull request](tla/FreeUnitRequestLife.cfg) | pull request | 1 request, 2 deaths | no error (49,417 distinct states) |
+| [two](tla/FreeUnitRequestLife_two.cfg) | pull request | 2 requests on one engine | no error (4,037,286 distinct states) |
+| [engines](tla/FreeUnitRequestLife_engines.cfg) | pull request | 2 requests on 2 engines, no deadline | no error (2,030,947 distinct states) |
+| [noretract](tla/FreeUnitRequestLife_noretract.cfg) | mutant `RetractFirst` | a request that a process took is sent again | violates `RunAtMostOnce` (trace of 18 states) |
+| [leak](tla/FreeUnitRequestLife_leak.cfg) | mutant `UnlinkReleases` | the unlink keeps the reference of the link | violates `RefsMatch` (trace of 4 states) |
+| [resend](tla/FreeUnitRequestLife_resend.cfg) | mutant `ResendLast` | the resend releases the pool before its last use | violates `NoUseAfterFree` (trace of 20 states) |
+| [swept](tla/FreeUnitRequestLife_swept.cfg) | mutant `CheckUnlinked` | the resend ignores that a sweep took the request | violates `RefsMatch` (trace of 19 states) |
+| [starts](tla/FreeUnitRequestLife_starts.cfg) | mutant `HoldStart` | the new process does not wait for the sweep | violates `NoStartWhileRequeuing` (trace of 7 states) |
+
+A request that hangs and a pool that leaks show as a deadlock, so leave the
+deadlock check on. The module header lists what is not in the model: the
+body, WebSocket and detached work, idle timers, two contexts, shared memory,
+restart and removal of an application, `max` above 1, the shutdown of an engine,
+and the buffers that hold the pool while they are sent.
+
+## Trace in the 3D scene
+
+[scene/](scene/README.md) turns a TLC error trace into a scenario of the
+[3D scene](https://andypost.github.io/freeunit-model/scene/). The first one is
+an idle worker race of FreeUnitIdle.
+## A start whose port the router cannot take
+
+[FreeUnitStartRefused](tla/FreeUnitStartRefused.tla) follows the start of
+one process in [freeunit#1232](https://github.com/freeunitorg/freeunit/pull/1232)
+(merged as `3b2b536f`).
+Main or a prototype announces the child to the router with NEW_PORT and the
+stream of the start. If the router has no free descriptor for the port, or
+cannot map its queue, it refuses the port. The starter marks the start
+failed, puts the stream back and kills the child; the REMOVE_PID of the
+death ends the start with an error. FreeUnitRoundTrip starts where this
+model ends, with a port that the router took: the start itself was outside
+its abstraction.
+
+One starter, two starts one at a time, "max": 1. A new start comes only
+after the answer of the last one; a child of an earlier start can still be
+alive. The refusal message is not lost, the kill works and
+`isolated_pid > 0`. Credentials are an assumption, not a mechanism: the
+model does not check the sender gate, the pid namespace or the descriptor
+accounting. It is a model of the specification, not of the C code.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitStartRefused.cfg) | the pull request | no error; `AnsweredOnce`, `NoUnreachableLiveProcess`, `NoForeignKill`, `NoStaleKill`, `ProcessBound` and `AllDone` hold (37 distinct states) |
+| [nokill](tla/FreeUnitStartRefused_nokill.cfg) | the error alone, the child stays | violates `NoUnreachableLiveProcess` |
+| [nostream](tla/FreeUnitStartRefused_nostream.cfg) | the stream is not put back | violates `AllDone`: REMOVE_PID does not end the start |
+| [foreign](tla/FreeUnitStartRefused_foreign.cfg) | a foreign refusal is taken as the router's | violates `NoForeignKill` |
+| [stale](tla/FreeUnitStartRefused_stale.cfg) | a late refusal for a reused stream is taken for the child in hand | violates `NoStaleKill` |
+| [nocred](tla/FreeUnitStartRefused_nocred.cfg) | no sender credentials, as on macOS | violates `AllDone`: a known gap, not a mutant |
+| [starterdies](tla/FreeUnitStartRefused_starterdies.cfg) | the peer rule is off and the starter dies | violates `AllDone`: the mutant for the peer rule |
+| [peer](tla/FreeUnitStartRefused_peer.cfg) | the starter dies, REMOVE_PID answers its start | no error for `AllDone` (77 distinct states); `ProcessBound` is the known price until the child exits |
+| [fallback](tla/FreeUnitStartRefused_fallback.cfg) | the refusal cannot be delivered, the router answers | violates `NoUnreachableLiveProcess`: known at c7f4de0f |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Every run completed with 0 states left, except the invariant violations,
+which stop at the first one.
+
+Not in the model: a NEW_PORT to another recipient (main, a prototype, the
+controller) that is lost with no answer, and a truncated message of
+another type that carries a descriptor. The checklist below has the first
+and what is left of the second.
+
+### Checklist: refusal surfaces to check next
+
+These are hypotheses to check, in this order. None of them is a defect
+found. The model and this checklist can also be used to analyse the same
+surfaces in the town game.
+
+1. Other recipients of a port. For each NEW_PORT that does not go to the
+   router (main, a prototype, the controller): if the recipient cannot
+   take the port, does the sender learn it, and does the start end?
+2. Truncated messages of other types. `nxt_port_truncated_msg_error()`
+   handles them since freeunit#1241. FreeUnitPortLost has a lost segment,
+   thread port and WHOAMI port, and a worker that lost a descriptor of the
+   router. No model has the other paths: a lost RPC_READY that becomes
+   RPC_ERROR, and the RPC_ERROR answer to a lost DATA, START_PROCESS,
+   CONF_STORE, CERT_STORE or SCRIPT_STORE.
+3. The starter dies while the refusal is in flight. The peer rule
+   answers the start; who kills the child, and how long does it hold
+   the "max" bound?
+4. Stream reuse. A late refusal after the stream was reused must not
+   kill the healthy child of the later start: the pid in the body, not
+   the stream alone, has to name the child.
+5. Pid namespace and credentials. The router pid as the starter sees it,
+   the 0 of a pid namespace, and a sender with no credentials at all.
+6. macOS. With no credentials the dropped port is still not answered:
+   the `nocred` configuration. The changelog must not claim more than
+   the code does there.
+## The controller and the router at start
+
+[FreeUnitController](tla/FreeUnitController.tla) follows the two halves
+the controller needs before it sends the configuration: the NEW_PORT
+announcement of the router port and the router's PROCESS_READY greeting.
+It cites FreeUnit master `5e2df4d` (2026-12-24), not the pin. Either
+order works. The router greets at its start if it knows the controller
+port and on every NEW_PORT of the controller, so the controller port
+reaching the router is a third losable half, and a restarted controller
+is greeted again. No half is re-sent on a timer and no timer watches
+the set, so a lost half leaves the router alive and the controller
+waiting: at the first start the control API never opens, after a
+router restart it is open but the new router has no configuration. A duplicate
+greeting is not guarded and sends the configuration again. The fix
+variant is a watchdog that re-asks for the missing half, plus a
+once-per-generation guard. A re-asked half is not lost again in the
+model: bounded loss is an assumption of the fix, not a mechanism.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitController.cfg) | no loss, two router generations | no error; `ConfOncePerGen`, `NoConfWithoutBoth`, `NoStuckHalf` and `AllDone` (`<>[]Done`) hold (28 distinct states) |
+| [loss](tla/FreeUnitController_loss.cfg) | a half can be lost, the current code | violates `NoStuckHalf`: one half lost, the other in, nothing moves |
+| [watchdog](tla/FreeUnitController_watchdog.cfg) | loss plus the watchdog fix | no error (292 distinct states); `NoStuckHalf` is not checked here, it would be vacuous under Watchdog, `AllDone` carries the row |
+| [duplicate](tla/FreeUnitController_duplicate.cfg) | a half arrives twice, no guard; no current path produces this, protection against a future retransmit | violates `ConfOncePerGen` |
+| [dupguard](tla/FreeUnitController_dupguard.cfg) | duplicate plus the guard | no error (11 distinct states) |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Code was read at `5e2df4d`, not run.
+## HTTP router protocol
+
+[FreeUnitHTTP](tla/FreeUnitHTTP.tla) follows one HTTP/1.1 connection in
+the router: keep-alive, pipelining, a draining listener, proxying to a
+slow client and the WebSocket upgrade. It cites FreeUnit master
+`5e2df4d` (2026-12-24), not the pin. Code was read, not run.
+
+Two defects, each with a counterexample. A pipelined request bypasses
+draining: the idle paths check `c->listen->draining`, the pipelining
+branch of `nxt_h1p_keepalive()` calls `nxt_h1p_conn_request_init()`
+directly and that function has no draining check, so a client that keeps
+pipelining keeps starting requests on a draining listener and the drain
+ends only when the client stops. The pipelining branch is inherited;
+the idle checks are the fork's, so this is an incomplete fork fix. The
+proxy has no backpressure: `nxt_http_proxy_send_body()` queues a chunk
+to the client and re-arms the upstream read at once, so a fast upstream
+and a slow client grow the write queue without bound. That pair of
+re-arms is inherited. Master has since bounded this (`cb6c04a9`): at
+most "proxy_buffers" body buffers of a request wait for the client. The
+model has no such counter; its fix reads again only on completion, so
+`BoundedBuffer` is not checked against that code. Keep-alive and the upgrade are clean: a 101
+terminates HTTP on the connection and the drain waits for the WebSocket
+to close.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [baseline](tla/FreeUnitHTTP_baseline.cfg) | the code at `5e2df4d` | violates `BoundedBuffer` (buf 3 over Bound 2); checked alone, violates `NoStartAfterDrain` |
+| [only_drainguard](tla/FreeUnitHTTP_only_drainguard.cfg) | draining check in the pipelining branch | `NoStartAfterDrain` holds, `BoundedBuffer` still violated |
+| [only_backpressure](tla/FreeUnitHTTP_only_backpressure.cfg) | upstream read re-armed from completion only | `BoundedBuffer` holds, `NoStartAfterDrain` still violated |
+| [fix](tla/FreeUnitHTTP_fix.cfg) | both fixes | no error; `AnsweredOnce`, `Progress` and `DrainTerminates` hold (236 distinct states) |
+
+TLC from `tla2tools.jar` of release v1.8.0, `-workers 1`, 2026-12-24.
+Fairness excludes the client sending: the client stopping is what ends
+a drain in C today. Not in the model: WebSocket frames after the 101,
+chunked framing, several connections, upload backpressure, HTTP/2. The
+workload bounds the pipeline, so "the drain never ends" is the
+extrapolation of the counterexample, not a checked property.
+
+## A lost descriptor and a full queue
+
+[FreeUnitPortLost](tla/FreeUnitPortLost.tla) checks that an application
+recovers when a descriptor of a port is lost
+([freeunit#1241](https://github.com/freeunitorg/freeunit/pull/1241)) and
+when the queue of a port is full as the router answers (`4c4dc980`). It
+cites FreeUnit master `65c54c875`, not the pin. The refusal of the port of a
+new process is in FreeUnitStartRefused.
+
+"spare" is 0 in every configuration, so the results say nothing about a
+spare process. The module header lists the other assumptions and what is not
+modeled.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [fix](tla/FreeUnitPortLost.cfg) | `"max": 1` | no error (17,957 distinct states) |
+| [long](tla/FreeUnitPortLost_long.cfg) | two requests that never end | no error (22,044 distinct states) |
+| [max2](tla/FreeUnitPortLost_max2.cfg) | `"max": 2`, two requests, no full queue | no error (10,948 distinct states) |
+| [noretry](tla/FreeUnitPortLost_noretry.cfg) | an answer to a full queue is lost | violates `AnswerOrExit` |
+| [noquit](tla/FreeUnitPortLost_noquit.cfg) | a worker with a lost descriptor goes on | violates `AnswerOrExit` |
+| [nowhoami](tla/FreeUnitPortLost_nowhoami.cfg) | no timeout for WHOAMI | violates `StartEnds` |
+| [noreplace](tla/FreeUnitPortLost_noreplace.cfg) | the router keeps the worker | violates `BrokenLeaves` |
+| [keepslot](tla/FreeUnitPortLost_keepslot.cfg) | the replaced worker keeps its place | violates `Served` |
+| [noforce](tla/FreeUnitPortLost_noforce.cfg) | the interval also holds back a needed start | violates `Served` |
+| [nolimit](tla/FreeUnitPortLost_nolimit.cfg) | no interval between successors | violates `NoStartRow` |
+
+TLC `2026.12.24` (`cc8aa01`), `-workers 1`.
+
+## Mount and unmount in one rootfs
+
+[FreeUnitMountRace](tla/FreeUnitMountRace.tla) follows the mounts of a new
+prototype and the unmounts of main for the old one, on a host that refuses a
+mount namespace
+([freeunit#1215](https://github.com/freeunitorg/freeunit/pull/1215),
+`d5ad358b`, in master `65c54c875`). The model takes the behaviour of
+`umount2(MNT_DETACH)` from the text of that commit; it was not tested on a
+kernel. It assumes that the lock is always had. The code waits 50 ms for it
+and then goes on without it.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [fix](tla/FreeUnitMountRace.cfg) | both sides lock | no error (21 distinct states) |
+| [enoent](tla/FreeUnitMountRace_enoent.cfg) | no lock | violates `MountSucceeds` |
+| [both](tla/FreeUnitMountRace_both.cfg) | no lock | violates `OneStays` |
+| [startonly](tla/FreeUnitMountRace_startonly.cfg) | main takes no lock | violates `OneStays` |
+| [exitonly](tla/FreeUnitMountRace_exitonly.cfg) | the prototype takes no lock | violates `MountSucceeds` |
+
+TLC `2026.12.24` (`cc8aa01`), `-workers 1`.
+
+## Listen sockets across a configuration change
+
+[FreeUnitListen](tla/FreeUnitListen.tla) asks: when the router applies a new
+configuration, can a listen socket be dropped, bound twice or closed while
+in use? It reads FreeUnit master
+[`65c54c875`](https://github.com/freeunitorg/freeunit/tree/65c54c875). FreeUnitConfig follows the control plane above this and
+has no engines.
+
+The model has two router engines, the addresses `a` and `b`, a plan of four
+PUTs, one connection, at most one apply that fails and one failed listen
+event allocation. A connection that is in flight keeps its listener until it
+closes; a bind of that address fails meanwhile, as the comment in
+`nxt_router_listen_socket_close()` says. The model does not count that as a
+double bind. It assumes that `bind` fails when this server holds the address,
+it applies the router main thread's part of a step at once, and it has no
+change of the number of engines, no `nxt_process_quit()` and no Unix socket
+files.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitListen.cfg) | plan `a`, `a b`, none, `a` | no error (8,058 distinct states) |
+| [keep](tla/FreeUnitListen_keep.cfg) | plan `a`, `a`, `a b`, `a` | no error (3,360 distinct states) |
+| [attached](tla/FreeUnitListen_attached.cfg) | replaced configurations stay linked, before 084e5891 | violates `NoLostListener` |
+| [ackfirst](tla/FreeUnitListen_ackfirst.cfg) | acknowledge before the close, before 94553347 | violates `PortFreeAfterReply` |
+| [drop](tla/FreeUnitListen_drop.cfg) | a failed listen event drops a reference, before 1acaf803 | violates `NoClosedInUse` |
+
+In `attached` the model says that the release of such a configuration during a
+later apply empties the whole static list it was linked to. In C what is lost
+depends on the neighbours of the link.
+
+## Log reopen
+
+[FreeUnitLogReopen](tla/FreeUnitLogReopen.tla) asks: after SIGUSR1, does
+every process, also one that is starting, write to the new file and still take
+its messages in order? Does the router access log move to the new file? It
+reads FreeUnit master [`65c54c875`](https://github.com/freeunitorg/freeunit/tree/65c54c875), which has 7f98d418.
+
+The model has the prototype, two application processes (one with the access
+log) that are forked, known to main and then ready, one router message with a
+descriptor to each, and two signals. A rename of the file and the signal are
+one step. All channels are FIFOs and no send fails. A process with a `stderr`
+file of its own and a router that restarts are not modeled.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitLogReopen.cfg) | two signals, two processes | no error (4,774 distinct states) |
+| [access](tla/FreeUnitLogReopen_access.cfg) | with an access log, one process | no error (36,219 distinct states) |
+| [old](tla/FreeUnitLogReopen_old.cfg) | the code before 7f98d418 | violates `QuietDelivered` |
+| [nolate](tla/FreeUnitLogReopen_nolate.cfg) | no log files at NEW_PORT | violates `NewFile` |
+
+## Request body before the next request
+
+[FreeUnitBody](tla/FreeUnitBody.tla) asks: is the body that the router sends
+after the acknowledgement read, once, also under a constant load? It reads
+libunit at FreeUnit master [`65c54c875`](https://github.com/freeunitorg/freeunit/tree/65c54c875), with the fixes 473d54c1,
+5ced41e7 and 5c354b01.
+
+The model has one request with a big body that takes the socket of the
+context port. One thread is the loop of `nxt_unit_run()`, one turn of
+`nxt_unit_read_buf()` per step; two threads are a Go application. The load is
+a shared queue that is never empty. It has one body message, no websocket, no
+request limit, and no `nxt_unit_process_port_msg()` loop of an application
+with its own event loop (Node.js, Python ASGI).
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitBody.cfg) | one thread, constant load, a failed allocation | no error (8 distinct states) |
+| [live](tla/FreeUnitBody_live.cfg) | fairness | the body is read (7 distinct states) |
+| [datahandler](tla/FreeUnitBody_datahandler.cfg) | a data handler, a failed allocation | no error (10 distinct states) |
+| [threads](tla/FreeUnitBody_threads.cfg) | two threads | no error (10 distinct states) |
+| [nocheck](tla/FreeUnitBody_nocheck.cfg) | before 473d54c1 | violates `BodyBeforeNext` |
+| [nocheck_live](tla/FreeUnitBody_nocheck_live.cfg) | before 473d54c1 | violates `BodyRead` |
+| [ackfirst](tla/FreeUnitBody_ackfirst.cfg) | acknowledge before the hash, before 5ced41e7 | violates `BodyNotDropped` |
+| [twice](tla/FreeUnitBody_twice.cfg) | the failed allocation ends the request, before 5c354b01 | violates `DoneOnce` |
+
+## WebSocket close and refusal
+
+[FreeUnitWsClose](tla/FreeUnitWsClose.tla) follows one upgraded connection:
+the frames of the application on their way to the client, the client's data
+frames and PINGs, the CLOSE with code 1011 when a frame gets no shared
+memory, a full application port queue, the close of the socket and
+WEBSOCKET_LAST. It cites FreeUnit master
+[`65c54c875`](https://github.com/freeunitorg/freeunit/tree/65c54c875), not the
+pin. Code was read, not run.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitWsClose.cfg) | nothing | no error (4,299 distinct states) |
+| [nodrop](tla/FreeUnitWsClose_nodrop.cfg) | frames of the application go out after a CLOSE | violates `NoDataAfterClose` |
+| [untracked](tla/FreeUnitWsClose_untracked.cfg) | the router does not follow the application's CLOSE | violates `OneClose` |
+| [inframe](tla/FreeUnitWsClose_inframe.cfg) | no guard for a partly forwarded frame | violates `NothingInsideFrame` |
+| [noclose](tla/FreeUnitWsClose_noclose.cfg) | before 04cdb98: no CLOSE without shared memory | violates `ShmFailureAnswered` |
+| [lateread](tla/FreeUnitWsClose_lateread.cfg) | before f7465b9: the closed connection still reads | violates `NoReadAfterClose` |
+| [nolast](tla/FreeUnitWsClose_nolast.cfg) | WEBSOCKET_LAST is dropped at a full queue | violates `AppTold` |
+
+The model does not have the checks of the frame reader and the CLOSE frames
+that they send, the read timeout or the keepalive PING. It sends at most
+3 application messages and 2 client frames, and the queue becomes full once.
+Port messages are not lost. There is no fairness.
+
+## Shared memory segments
+
+[FreeUnitShm](tla/FreeUnitShm.tla) follows the segments that one application
+process makes for the router: the allocation, a new segment, the hand-over,
+the release in the router, the OOSM wait and the death of the process.
+FreeUnitRoundTrip and FreeUnitPortMark have no segments. It cites FreeUnit
+master `65c54c875`.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitShm.cfg) | 2 segments of 2 chunks, 5 buffers, the process can die | no error (43,734 distinct states) |
+| [norecheck](tla/FreeUnitShm_norecheck.cfg) | the OOSM handler does not look for a free chunk | violates `NoLostWakeup` |
+| [lateflag](tla/FreeUnitShm_lateflag.cfg) | OOSM before the flags | violates `NoLostWakeup` |
+| [noref](tla/FreeUnitShm_noref.cfg) | a buffer holds no reference to its segment | violates `NoUseAfterUnmap` |
+
+The model has one thread in the process, buffers of one chunk, and only the
+direction from the application to the router. Port messages are not lost and
+those of the process arrive in order. It omits the non-blocking probe and a
+failed memfd or mmap. `NoLostWakeup` is a safety check: a process that waits
+has a message, an acknowledgement or a router buffer that can wake it.
+
+## TLS certificates under reconfiguration
+
+[FreeUnitCert](tla/FreeUnitCert.tla) follows PUT and DELETE of a bundle and
+PUT of the configuration, the router that reads each bundle from the disk,
+the store of conf.json, and the connections that hold the configuration they
+were accepted with. It has no cryptography. It cites FreeUnit master
+`65c54c875`.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitCert.cfg) | 2 bundles, 2 versions, 4 requests, 2 faults, 1 connection | no error (7,395 distinct states) |
+| [nopostpone](tla/FreeUnitCert_nopostpone.cfg) | DELETE does not wait for a reconfiguration | violates `NoMissingFile` |
+| [nostored](tla/FreeUnitCert_nostored.cfg) | DELETE reads the running configuration only | violates `StoredLoadable` |
+| [unchanged](tla/FreeUnitCert_unchanged.cfg) | a bundle that the router did not load counts as unchanged | violates `ServesAcked` |
+| [noref](tla/FreeUnitCert_noref.cfg) | a connection holds no reference | violates `NoUseAfterFree` |
+
+A reconfiguration is one job of the controller and the router: main reads are
+one step per bundle. The model omits a restart of the controller or the
+router, a failed store of a bundle, the `/js_modules` store and SNI names.
+There is no fairness.
+
+## Idle timeout and the clock wrap
+
+[FreeUnitIdleClock](tla/FreeUnitIdleClock.tla) checks the idle timer of one
+process with a clock that wraps, at FreeUnit master `65c54c875`. The fix is
+ea10eff6 (freeunit#1220). The clock is modulo 16 (2^32 in C), the timeout 5
+and the timer is at most 2 late; every start time is checked.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitIdleClock.cfg) | nothing | no error (191 distinct states) |
+| [unsigned](tla/FreeUnitIdleClock_unsigned.cfg) | before ea10eff6: `idle_start + idle_timeout > now` | violates `NotEarly` |
+| [zero](tla/FreeUnitIdleClock_zero.cfg) | a start at time 0 is kept as 0 | violates `ZeroIsSpare` |
+
+`NotEarly` allows 1 ms: a start at time 0 is stored as the value before it.
+The model omits `nxt_router_app_quit_expire()`, which had the same
+comparison, spare processes and waiting requests.
+
+## Areas with no model yet
+
+- The TLS handshake, and a TLS read that waits for a write or a write that
+  waits for a read. FreeUnitCert covers certificate bundles only.
+- The RPC paths of a truncated message, item 2 of the checklist above.
+- cgroup setup and limits, and most of the isolation of a process.
+  FreeUnitMountRace covers mounts in one rootfs. The mount namespace is
+  [issue 28](https://github.com/andypost/freeunit-model/issues/28).
+
 ## Manifest
 
 [MANIFEST.md](MANIFEST.md) lists each property of the models, the C
@@ -165,7 +751,7 @@ symbols it binds to, the assumptions of its configurations and the mutant
 configuration that must fail. A row is `closed` only when a named mutant
 fails. A passing model closes no row.
 
-`manifest.py` prints one line per row: the row id, the model commit, the C
+`manifest.py` prints one line per row: the row id, the model tree, the C
 sha, the C symbols, the assumptions and the mutant. It runs offline and
 needs Python 3 and git. Give it a clone of FreeUnit that has the shas:
 
@@ -178,3 +764,13 @@ when a symbol is not in `src/` at the sha of its row, when a configuration
 is missing, or when a row is `closed` with no mutant. It exits with 2 when
 it cannot check, for example with no C tree. Update the manifest in the
 same change that moves the pin.
+
+`drift.py` answers what `manifest.py` does not: which rows name a function
+that changed after the sha of the row.
+
+```sh
+python3 formal/drift.py --c-tree /path/to/freeunit --ref origin/master
+```
+
+Such a row is to be read again. It is not known to be wrong. The state page
+shows the number of these rows for master.

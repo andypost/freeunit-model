@@ -1,8 +1,8 @@
 ---------------------------- MODULE FreeUnitRoundTrip ----------------------------
 (***************************************************************************)
 (* The message passing between the FreeUnit router and the processes of    *)
-(* one application, as of master 944a356d5.  The C files cited below did   *)
-(* not change between f87172a9f and 944a356d5, so the line numbers hold.   *)
+(* one application, as of master f4c3d9de9.  The line numbers are of that  *)
+(* commit.                                                                 *)
 (*                                                                         *)
 (* A request makes one round trip through two channels.                    *)
 (*                                                                         *)
@@ -41,7 +41,7 @@
 (*     a stall for a module with its own event loop (ASGI, Node.js).       *)
 (*   - A timer can expire at any moment after it is armed.                 *)
 (*   - The sweep after the last process died runs whenever no process is   *)
-(*     left.  Master has more conditions (nxt_router.c:8424): a start is   *)
+(*     left.  Master has more conditions (nxt_router.c:8909): a start is   *)
 (*     reserved and no other start or sweep is pending.                    *)
 (*   - nxt_app_queue_depth() is one read here.  In C it is two.            *)
 (***************************************************************************)
@@ -176,7 +176,7 @@ Init ==
 -----------------------------------------------------------------------------
 (***************************************************************************)
 (* The router sends a request: nxt_router_app_queue_send() and             *)
-(* nxt_app_queue_send_bound(), src/nxt_router.c:9391 and                   *)
+(* nxt_app_queue_send_bound(), src/nxt_router.c:10348 and                  *)
 (* src/nxt_app_queue.h:82.                                                 *)
 (***************************************************************************)
 
@@ -198,7 +198,7 @@ R_Alloc(r) ==
                    histVars>>
 
 \* No free slot: nxt_app_queue_send_bound() answers NXT_AGAIN and the router
-\* answers the request with an error (src/nxt_router.c:9299).  A request
+\* answers the request with an error (src/nxt_router.c:10256).  A request
 \* that waits to be sent again gets 503 after NXT_ROUTER_RESEND_RETRIES.
 R_Full(r) ==
     /\ \/ rq[r].pc = "new" /\ rq[r].send = "idle"
@@ -248,7 +248,7 @@ R_Ring(r) ==
 (***************************************************************************)
 (* The timers of a request with no acknowledgement:                        *)
 (* nxt_router_app_timeout() and nxt_router_msg_retract(),                  *)
-(* src/nxt_router.c:9880 and :1399.                                        *)
+(* src/nxt_router.c:10837 and :1422.                                       *)
 (***************************************************************************)
 
 \* The first expiry.  With "timeout": 0 the handler leaves a request alone
@@ -286,7 +286,7 @@ R_AckExpire(r) ==
 (***************************************************************************)
 (* A worker waits for a request: nxt_unit_read_buf(),                      *)
 (* nxt_unit_shared_port_recv() and nxt_app_queue_recv_claim(),             *)
-(* src/nxt_unit.c:6847 and :9363, src/nxt_app_queue.h:211.                 *)
+(* src/nxt_unit.c:6941 and :9529, src/nxt_app_queue.h:211.                 *)
 (***************************************************************************)
 
 \* The first step of a message that goes to the socket.
@@ -403,7 +403,7 @@ W_Unflag(w) ==
 (***************************************************************************)
 (* A worker sends the messages of a request to the router:                 *)
 (* nxt_unit_req_send() and nxt_unit_port_send_impl(),                      *)
-(* src/nxt_unit.c:8780 and :8982.                                          *)
+(* src/nxt_unit.c:8946 and :9148.                                          *)
 (***************************************************************************)
 
 \* nxt_port_queue_send_pos(): the message goes into the ring.
@@ -463,9 +463,9 @@ W_MSend(w) ==
 -----------------------------------------------------------------------------
 (***************************************************************************)
 (* The router reads its engine port: nxt_port_queue_read_handler(),        *)
-(* src/nxt_port_socket.c:2065, and the handlers of a request,              *)
+(* src/nxt_port_socket.c:2099, and the handlers of a request,              *)
 (* nxt_router_response_ready_handler() and                                 *)
-(* nxt_router_req_headers_ack_handler(), src/nxt_router.c:6568 and :6942.  *)
+(* nxt_router_req_headers_ack_handler(), src/nxt_router.c:6878 and :7250.  *)
 (***************************************************************************)
 
 \* The router knows the port of worker w, generation g: the process is the
@@ -609,7 +609,7 @@ W_Crash(w) ==
     /\ crashes' = crashes + 1
     /\ UNCHANGED <<aqVars, rq, wk, epVars, sweep, histVars>>
 
-\* nxt_router_app_port_close(), src/nxt_router.c:8302, and the close of the
+\* nxt_router_app_port_close(), src/nxt_router.c:8755, and the close of the
 \* RPC peer.  Requests that the worker acknowledged fail.  If the queue is
 \* not empty the router rings again.  If this was the last process, each
 \* request with no acknowledgement goes to the requeue handler.
@@ -632,7 +632,7 @@ R_PortClose(w) ==
     /\ UNCHANGED <<aqRing, aqFree, aqData, aqTrack, aqHead, notified, wk,
                    epVars, dead, crashes, orderErr, tooMany>>
 
-\* nxt_router_app_requeue_handler(), src/nxt_router.c:8543, on the engine
+\* nxt_router_app_requeue_handler(), src/nxt_router.c:9039, on the engine
 \* of the request.  A retraction that wins proves that no worker saw the
 \* request, so it is sent again.  One that loses is answered 503.
 R_SweepOne(r) ==

@@ -3,7 +3,8 @@
 \* the plain sendbuf of a header and a file part, at FreeUnit master
 \* e749e9bf (e749e9bfa02fe486ed329350de3a06114d72291a,
 \* https://github.com/freeunitorg/freeunit/pull/1095).  Line numbers are in
-\* src/nxt_conn_write.c at that commit unless a file is named.
+\* src/nxt_conn_write.c at that commit unless a file is named.  The cited
+\* lines are the same at master f4c3d9de9.
 \*
 \* The mechanism.  nxt_conn_io_write() (17) sets sb.limit to 10 MiB (61) and
 \* calls c->io->sendbuf() in a loop.  It subtracts each result from the

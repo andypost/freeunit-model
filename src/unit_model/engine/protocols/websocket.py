@@ -8,7 +8,7 @@ nxt_websocket_header.h, and nxt_h1proto_websocket.c), including:
 - RFC 6455 Section 5.5.3 pong coalescing (at most two PONGs kept for connection)
 - Control frame interleaving inside fragmented message streams
 - Router-side failure closes and read handling, as of FreeUnit master
-  944a356d5: CLOSE 1011 when the router cannot get memory for a frame or
+  f4c3d9de9: CLOSE 1011 when the router cannot get memory for a frame or
   cannot hand it to the application (fail_internal()), a partial frame
   header kept across reads, and no read once the connection is closing
   (receive_bytes()).
@@ -34,7 +34,7 @@ class WebSocketOpcode(IntEnum):
         return bool(self & 0x08)
 
 
-# CLOSE reasons the router sends with 1011 (FreeUnit master 944a356d5).
+# CLOSE reasons the router sends with 1011 (FreeUnit master f4c3d9de9).
 WS_REASON_OUT_OF_MEMORY = "Out of memory"              # nxt_h1proto_websocket.c:49-51
 WS_REASON_NO_SHM = "Out of shared memory"              # nxt_http_websocket.c:47-48
 WS_REASON_NO_APP = "Application unreachable"           # nxt_http_websocket.c:49-50
@@ -261,7 +261,7 @@ class WebSocketConnection:
         self.fragment_buffer: bytearray = bytearray()
         self.utf8_state = WsUtf8Buffer()
 
-        # Pong coalescing matching nxt_h1proto_websocket.c:953-963
+        # Pong coalescing matching nxt_h1proto_websocket.c:1017-1027
         self.pong_queued: bool = False
         self.pong_next_payload: Optional[bytes] = None
 

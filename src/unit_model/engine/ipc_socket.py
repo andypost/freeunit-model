@@ -101,7 +101,7 @@ class UnixSocketPair:
             self.loop.record_trace(self.name, "send_on_closed_socket", source=source)
             return False
 
-        wire_size = NXT_PORT_MSG_SIZE + len(payload)  # iov[0] = nxt_port_msg_t (src/nxt_port_socket.c:1211)
+        wire_size = NXT_PORT_MSG_SIZE + len(payload)  # iov[0] = nxt_port_msg_t (src/nxt_port_socket.c:1221)
         curr_bytes = getattr(self, byte_counter.lstrip("_"))
         if curr_bytes + wire_size > self.buffer_capacity_bytes:
             self.loop.record_trace(
