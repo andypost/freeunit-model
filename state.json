@@ -1,0 +1,2693 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-26T13:20:23Z",
+ "stale_after": "2026-12-26T16:20:23Z",
+ "sources": [
+  {
+   "id": "server",
+   "url": "https://github.com/freeunitorg/freeunit",
+   "as_of": "2026-12-26T13:20:23Z",
+   "commit": "6c39190c6bcafc6fb13763bad0705f13e481a6cc"
+  },
+  {
+   "id": "bug-labels",
+   "url": "https://github.com/freeunitorg/freeunit-harness/tree/main/docs/bug-statistics",
+   "as_of": "2026-12-23T21:48:13Z",
+   "commit": "82284aca79cef2ab2e76e26ab3fd7a4ac8eb8c0b"
+  },
+  {
+   "id": "model",
+   "url": "https://github.com/andypost/freeunit-model",
+   "as_of": "2026-12-26T13:20:23Z",
+   "commit": "cdc5e5803db7c1b7405c5a61c1e3655552bc53b9"
+  },
+  {
+   "id": "control-center",
+   "url": "https://github.com/andypost/freeunit-acc",
+   "as_of": "2026-12-26T13:20:23Z",
+   "commit": null
+  }
+ ],
+ "latest_release": {
+  "tag": "1.37.3",
+  "published_at": "2026-11-27T10:13:37Z",
+  "url": "https://github.com/freeunitorg/freeunit/releases/tag/1.37.3"
+ },
+ "branches": {
+  "master": {
+   "commit": "6c39190c6bcafc6fb13763bad0705f13e481a6cc",
+   "date": "2026-12-26T12:49:59Z"
+  },
+  "1.37": {
+   "commit": "3f5e1e68aca3fb91a715a660aff1e838eae782d8",
+   "date": "2026-12-17T22:01:14Z"
+  }
+ },
+ "next_release": {
+  "milestone": "1.37.4",
+  "due": "2026-12-31",
+  "branch": "1.37",
+  "open_items": 2,
+  "closed_items": 110,
+  "candidate": {
+   "number": 1138,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1138",
+   "draft": true,
+   "head": "bcd1148fb1f9e5a7769531834efb6eedb31f67e9",
+   "checks": {
+    "passed": 77,
+    "pending": 0,
+    "skipped": 5,
+    "failed": 0
+   }
+  }
+ },
+ "milestones": [
+  {
+   "title": "1.37.4",
+   "due": "2026-12-31",
+   "url": "https://github.com/freeunitorg/freeunit/milestone/14",
+   "open": [
+    {
+     "number": 1220,
+     "type": "issue",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/issues/1220"
+    },
+    {
+     "number": 1138,
+     "type": "pull",
+     "title": "release: 1.37.4 candidate (backport batch + release prep)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1138"
+    }
+   ],
+   "merged": [],
+   "backport": [
+    {
+     "number": 1249,
+     "type": "pull",
+     "title": "ci: verify SPDX package lists on published Docker images",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1249"
+    },
+    {
+     "number": 1244,
+     "type": "pull",
+     "title": "router: warn when \"processes\": {\"max\"} is passed",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1244"
+    },
+    {
+     "number": 1243,
+     "type": "pull",
+     "title": "Port: gave application processes a private RPC stream counter",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1243"
+    },
+    {
+     "number": 1241,
+     "type": "pull",
+     "title": "Port: recover when a descriptor of a port is lost",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1241"
+    },
+    {
+     "number": 1240,
+     "type": "pull",
+     "title": "Port: kept an RPC answer that could not get memory",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1240"
+    },
+    {
+     "number": 1239,
+     "type": "pull",
+     "title": "Node.js: replaced line breaks in response headers",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1239"
+    },
+    {
+     "number": 1238,
+     "type": "pull",
+     "title": "fix(router): keep the idle timer right when the clock wraps",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1238"
+    },
+    {
+     "number": 1237,
+     "type": "pull",
+     "title": "test: closed two gaps in the tests of #1234",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1237"
+    },
+    {
+     "number": 1235,
+     "type": "pull",
+     "title": "Proxy: limit how far the body is read ahead of the client",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1235"
+    },
+    {
+     "number": 1234,
+     "type": "pull",
+     "title": "Closed small remarks of the 1.37.4 reviews",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1234"
+    },
+    {
+     "number": 1233,
+     "type": "pull",
+     "title": "Pool: kept the memory of the request object for reuse",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1233"
+    },
+    {
+     "number": 1232,
+     "type": "pull",
+     "title": "Port: ended a start whose port the router could not take",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1232"
+    },
+    {
+     "number": 1231,
+     "type": "pull",
+     "title": "test(java): wait until a stopped process does not run any more",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1231"
+    },
+    {
+     "number": 1230,
+     "type": "pull",
+     "title": "port: give an empty buffer to the handler of a message with no segment",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1230"
+    },
+    {
+     "number": 1229,
+     "type": "pull",
+     "title": "port: end the RPC of a message with truncated control data",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1229"
+    },
+    {
+     "number": 1228,
+     "type": "pull",
+     "title": "fix(controller): keep the configuration when the router dies in an apply",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1228"
+    },
+    {
+     "number": 1223,
+     "type": "pull",
+     "title": "router: send an answer again when an application queue is full",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1223"
+    },
+    {
+     "number": 1222,
+     "type": "pull",
+     "title": "Node.js: added response.appendHeader()",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1222"
+    },
+    {
+     "number": 1221,
+     "type": "pull",
+     "title": "libunit: read a request body before the next request",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1221"
+    },
+    {
+     "number": 1218,
+     "type": "pull",
+     "title": "router: read the engine ports before removing an exited app process",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1218"
+    },
+    {
+     "number": 1217,
+     "type": "pull",
+     "title": "Unit library: fixed a crash when an answer cannot be sent",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1217"
+    },
+    {
+     "number": 1215,
+     "type": "pull",
+     "title": "Isolation: do not mount and unmount in one rootfs at the same time",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1215"
+    },
+    {
+     "number": 1214,
+     "type": "pull",
+     "title": "Go: stopped losing a request body that comes at once",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1214"
+    },
+    {
+     "number": 1210,
+     "type": "pull",
+     "title": "test: make the process, settings, TLS and status tests wait less",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1210"
+    },
+    {
+     "number": 1207,
+     "type": "pull",
+     "title": "Router: load libgcc_s at start, not at the first thread exit",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1207"
+    },
+    {
+     "number": 1206,
+     "type": "pull",
+     "title": "Main: replaced a socket file that a killed server left for a listener",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1206"
+    },
+    {
+     "number": 1205,
+     "type": "pull",
+     "title": "fix(go): let a process that ends its last request in a goroutine exit",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1205"
+    },
+    {
+     "number": 1204,
+     "type": "pull",
+     "title": "Fix a doubled Transfer-Encoding and accept \"EC PARAMETERS\" in a certificate",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1204"
+    },
+    {
+     "number": 1201,
+     "type": "pull",
+     "title": "fix(js,var): end long error texts with a NUL",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1201"
+    },
+    {
+     "number": 1198,
+     "type": "pull",
+     "title": "Perl, Ruby, Python and Wasm module fixes for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1198"
+    },
+    {
+     "number": 1196,
+     "type": "pull",
+     "title": "Controller: log that a refused configuration is replaced",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1196"
+    },
+    {
+     "number": 1194,
+     "type": "pull",
+     "title": "Runtime, cert, script: log each file that is refused or skipped",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1194"
+    },
+    {
+     "number": 1193,
+     "type": "pull",
+     "title": "libunit: released the chunk of a small retained WebSocket frame",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1193"
+    },
+    {
+     "number": 1192,
+     "type": "pull",
+     "title": "test: upgrade from 1.37.3, read-only root and start after an unclean exit",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1192"
+    },
+    {
+     "number": 1191,
+     "type": "pull",
+     "title": "Fix HTTP dates before 1970 and an IPv6 address that ends with \"::\"",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1191"
+    },
+    {
+     "number": 1190,
+     "type": "pull",
+     "title": "Java: fix seven old bugs of the request, the response and the log",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1190"
+    },
+    {
+     "number": 1189,
+     "type": "pull",
+     "title": "fix(main): give the reopened log to a starting process when it is ready",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1189"
+    },
+    {
+     "number": 1188,
+     "type": "pull",
+     "title": "HTTP, WebSocket, static, compression and njs fixes for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1188"
+    },
+    {
+     "number": 1187,
+     "type": "pull",
+     "title": "Router, port and main process fixes for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1187"
+    },
+    {
+     "number": 1186,
+     "type": "pull",
+     "title": "fix(router): do not make a request wait for an idle process that exits",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1186"
+    },
+    {
+     "number": 1183,
+     "type": "pull",
+     "title": "fix(conf): set the position of a JSON error after bad UTF-8",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1183"
+    },
+    {
+     "number": 1182,
+     "type": "pull",
+     "title": "fix(libunit): read a request body part that is in the message itself",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1182"
+    },
+    {
+     "number": 1180,
+     "type": "pull",
+     "title": "fix(http): accept short IPv4 addresses with a prefix again",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1180"
+    },
+    {
+     "number": 1179,
+     "type": "pull",
+     "title": "Main: created Unix sockets with their mode and owner",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1179"
+    },
+    {
+     "number": 1176,
+     "type": "pull",
+     "title": "Controller: joined the parts of a large status report",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1176"
+    },
+    {
+     "number": 1171,
+     "type": "pull",
+     "title": "Pods: exit when discovery fails, accept the own user of an unprivileged unitd",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1171"
+    },
+    {
+     "number": 1169,
+     "type": "pull",
+     "title": "Port and Python: two fixes for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1169"
+    },
+    {
+     "number": 1166,
+     "type": "pull",
+     "title": "Router, proxy, main: seven fixes for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1166"
+    },
+    {
+     "number": 1165,
+     "type": "pull",
+     "title": "ci: give the module tests 20 minutes instead of 12",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1165"
+    },
+    {
+     "number": 1162,
+     "type": "pull",
+     "title": "Proxy: fixed $response_header_* in the access log",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1162"
+    },
+    {
+     "number": 1155,
+     "type": "pull",
+     "title": "Isolation: fix a crash of main with a rootfs and no CAP_SETUID",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1155"
+    },
+    {
+     "number": 1153,
+     "type": "pull",
+     "title": "fix(app): give worker threads a full stack on musl",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1153"
+    },
+    {
+     "number": 1152,
+     "type": "pull",
+     "title": "Isolation: make the mounts of a rootfs in a mount namespace",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1152"
+    },
+    {
+     "number": 1151,
+     "type": "pull",
+     "title": "fix: thirteen bugs in the router, Node.js, Java and the configuration for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1151"
+    },
+    {
+     "number": 1150,
+     "type": "pull",
+     "title": "fix: eleven bugs in the core, Python and Go for 1.37.4",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1150"
+    },
+    {
+     "number": 1149,
+     "type": "pull",
+     "title": "fix(libunit): remove the requests of a context that ends from port lists",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1149"
+    },
+    {
+     "number": 1148,
+     "type": "pull",
+     "title": "fix(main): copy the application name out of the START_PROCESS message",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1148"
+    },
+    {
+     "number": 1147,
+     "type": "pull",
+     "title": "ci: survive a slow mirror in the dnf jobs",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1147"
+    },
+    {
+     "number": 1146,
+     "type": "pull",
+     "title": "fix(main): reset an ignored SIGCHLD at start",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1146"
+    },
+    {
+     "number": 1145,
+     "type": "pull",
+     "title": "fix(router): remove the context ports of a freed application from rt->ports",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1145"
+    },
+    {
+     "number": 1144,
+     "type": "pull",
+     "title": "fix(main): exit when a signal meets the start or the exit of a process",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1144"
+    },
+    {
+     "number": 1143,
+     "type": "pull",
+     "title": "fix(router): bound the time that a stopped idle process blocks requests",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1143"
+    },
+    {
+     "number": 1142,
+     "type": "pull",
+     "title": "fix(libunit): do not count a failed segment against the shm limit",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1142"
+    },
+    {
+     "number": 1141,
+     "type": "pull",
+     "title": "fix(port): keep the socket mark count right after a message with no mark",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1141"
+    },
+    {
+     "number": 1140,
+     "type": "pull",
+     "title": "Python: ASGI WebSocket receive() and send() as in 1.37.3",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1140"
+    },
+    {
+     "number": 1139,
+     "type": "pull",
+     "title": "Python: ASGI HTTP receive() after and around the end of a response",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1139"
+    },
+    {
+     "number": 1137,
+     "type": "pull",
+     "title": "fix(router): end a configuration apply with the task of the engine",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1137"
+    },
+    {
+     "number": 1136,
+     "type": "pull",
+     "title": "fix(router): keep the queue of a restarted application for its requests",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1136"
+    },
+    {
+     "number": 1135,
+     "type": "pull",
+     "title": "Python: ignore the body of an ASGI WebSocket handshake",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1135"
+    },
+    {
+     "number": 1134,
+     "type": "pull",
+     "title": "docs: correct the abstract socket version and the PHP minimums",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1134"
+    },
+    {
+     "number": 1133,
+     "type": "pull",
+     "title": "fix(sockaddr): keep the \"@\" of an abstract socket in the parsed string",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1133"
+    },
+    {
+     "number": 1132,
+     "type": "pull",
+     "title": "fix(proxy): release the request once when a chunk header fails",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1132"
+    },
+    {
+     "number": 1129,
+     "type": "pull",
+     "title": "docker: warn when several .json files replace each other; document initial config",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1129"
+    },
+    {
+     "number": 1128,
+     "type": "pull",
+     "title": "test: compare the abstract socket bind error with the libc's strerror()",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1128"
+    },
+    {
+     "number": 1126,
+     "type": "pull",
+     "title": "test: build the wasm guest fixture for wasm32-wasip1",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1126"
+    },
+    {
+     "number": 1125,
+     "type": "pull",
+     "title": "http: close an idle connection of a listener that lost \"tls\"",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1125"
+    },
+    {
+     "number": 1124,
+     "type": "pull",
+     "title": "contrib: bump libunit-wasm to 0.6.0",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1124"
+    },
+    {
+     "number": 1123,
+     "type": "pull",
+     "title": "discovery: quiet SIGCHLD notice; cover discovery in the syscall gate",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1123"
+    },
+    {
+     "number": 1122,
+     "type": "pull",
+     "title": "Fix leaks and use-after-free found by the bug hunt (router, controller, Python, libunit, isolation)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1122"
+    },
+    {
+     "number": 1120,
+     "type": "pull",
+     "title": "Run unitd without a pid file or control socket, and from a --config file",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1120"
+    },
+    {
+     "number": 1119,
+     "type": "pull",
+     "title": "deps: move Wasmtime to 48.0.12",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1119"
+    },
+    {
+     "number": 1115,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1115"
+    },
+    {
+     "number": 1114,
+     "type": "pull",
+     "title": "docker: update the NTS PHP 8.6 base to 8.6.1",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1114"
+    },
+    {
+     "number": 1113,
+     "type": "pull",
+     "title": "controller: send the whole response",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1113"
+    },
+    {
+     "number": 1111,
+     "type": "pull",
+     "title": "router: keep a process that the idle timer stops until it exits",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1111"
+    },
+    {
+     "number": 1110,
+     "type": "pull",
+     "title": "test: read the proxy header timeout memory once it is settled",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1110"
+    },
+    {
+     "number": 1106,
+     "type": "pull",
+     "title": "unitctl: connect to abstract control sockets",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1106"
+    },
+    {
+     "number": 1104,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1104"
+    },
+    {
+     "number": 1101,
+     "type": "pull",
+     "title": "ci: run the arm/v7 timing leg under qemu when the host has no AArch32",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1101"
+    },
+    {
+     "number": 1100,
+     "type": "pull",
+     "title": "store: close GET request descriptors in the handler, refuse a second buffer for scripts",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1100"
+    },
+    {
+     "number": 1098,
+     "type": "pull",
+     "title": "wasm-wasi-component: give request header values to http as bytes (1.37)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1098"
+    },
+    {
+     "number": 1097,
+     "type": "pull",
+     "title": "wasm-wasi-component: give request header values to http as bytes",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1097"
+    },
+    {
+     "number": 1095,
+     "type": "pull",
+     "title": "conn: bound a sendfile() write by the write limit",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1095"
+    },
+    {
+     "number": 1094,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1094"
+    },
+    {
+     "number": 1092,
+     "type": "pull",
+     "title": "build(deps): backport Dependabot updates from master (1.37)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1092"
+    },
+    {
+     "number": 1091,
+     "type": "pull",
+     "title": "ci: remove the @claude workflow (1.37)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1091"
+    },
+    {
+     "number": 1089,
+     "type": "pull",
+     "title": "ci: download Wasmtime from GitHub when the mirror does not have it",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1089"
+    },
+    {
+     "number": 1084,
+     "type": "pull",
+     "title": "deps: move Wasmtime to 48.0.11 (1.37)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1084"
+    },
+    {
+     "number": 1082,
+     "type": "pull",
+     "title": "ci: remove the @claude workflow",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1082"
+    },
+    {
+     "number": 1081,
+     "type": "pull",
+     "title": "libunit: close the socketpair when SO_PASSCRED setup fails",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1081"
+    },
+    {
+     "number": 1072,
+     "type": "pull",
+     "title": "cert: check the name of a CERT_GET request in main",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1072"
+    },
+    {
+     "number": 1065,
+     "type": "pull",
+     "title": "docs: remove private host names from the PCRE2 JIT benchmark",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1065"
+    },
+    {
+     "number": 1055,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1055"
+    },
+    {
+     "number": 1054,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1054"
+    },
+    {
+     "number": 1052,
+     "type": "pull",
+     "title": "router: start or adopt no process for an application being freed",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1052"
+    },
+    {
+     "number": 1047,
+     "type": "pull",
+     "title": "Fix a startup leak with an empty environment, and zero the sendbuf state",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1047"
+    },
+    {
+     "number": 1044,
+     "type": "pull",
+     "title": "conf: wasm: validate the \"access\" \"filesystem\" entries",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1044"
+    },
+    {
+     "number": 1039,
+     "type": "pull",
+     "title": "discovery: load each language module in its own process",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1039"
+    },
+    {
+     "number": 1019,
+     "type": "pull",
+     "title": "tls: reach the connection entry point through the backend table",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1019"
+    },
+    {
+     "number": 1012,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1012"
+    },
+    {
+     "number": 1006,
+     "type": "pull",
+     "title": "http: try the static shares and the fallback in a loop",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1006"
+    },
+    {
+     "number": 986,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/986"
+    },
+    {
+     "number": 983,
+     "type": "pull",
+     "title": "fix: exit on a pid file failure and accept an abstract control socket",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/983"
+    }
+   ]
+  },
+  {
+   "title": "1.38",
+   "due": "2027-01-29",
+   "url": "https://github.com/freeunitorg/freeunit/milestone/9",
+   "open": [
+    {
+     "number": 1257,
+     "type": "pull",
+     "title": "fix(router): let old processes finish requests at a restart",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1257"
+    },
+    {
+     "number": 1256,
+     "type": "pull",
+     "title": "Tests: checked the limits of the cache of large allocations",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1256"
+    },
+    {
+     "number": 1255,
+     "type": "pull",
+     "title": "Router: count and kill processes that do not exit after a QUIT",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1255"
+    },
+    {
+     "number": 1242,
+     "type": "pull",
+     "title": "conf: wasm: refuse a stored invalid \"filesystem\" entry (1.38)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1242"
+    },
+    {
+     "number": 1236,
+     "type": "pull",
+     "title": "docs: add certificate deletion and /js_modules to the OpenAPI file",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1236"
+    },
+    {
+     "number": 1227,
+     "type": "pull",
+     "title": "Node.js: aligned more calls of the response object with Node.js",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1227"
+    },
+    {
+     "number": 1226,
+     "type": "pull",
+     "title": "test(python): check the body and status of each request at a limits exit",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1226"
+    },
+    {
+     "number": 1225,
+     "type": "pull",
+     "title": "Main, Tests: follow-up for the mode of Unix socket files (#1179)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1225"
+    },
+    {
+     "number": 1224,
+     "type": "pull",
+     "title": "test(controller): pin the restart, the TCP socket and the sender checks of main",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1224"
+    },
+    {
+     "number": 1212,
+     "type": "pull",
+     "title": "Fix control socket and listener socket defects",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1212"
+    },
+    {
+     "number": 1211,
+     "type": "pull",
+     "title": "test: make the HTTP, proxy, static and PHP tests wait less",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1211"
+    },
+    {
+     "number": 1209,
+     "type": "pull",
+     "title": "test: make the WebSocket, ASGI and Python tests wait less",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1209"
+    },
+    {
+     "number": 1208,
+     "type": "pull",
+     "title": "test: mark the slow tests and add a parallel runner",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1208"
+    },
+    {
+     "number": 1203,
+     "type": "pull",
+     "title": "test: cover old code that no test ran",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1203"
+    },
+    {
+     "number": 1199,
+     "type": "pull",
+     "title": "fix(libunit): take a datagram that was read before its mark",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1199"
+    },
+    {
+     "number": 1197,
+     "type": "issue",
+     "title": "1.38: decisions, merge order and follow-ups",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/issues/1197"
+    },
+    {
+     "number": 1185,
+     "type": "pull",
+     "title": "fix(port): do not stall a router port after an application process is killed",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1185"
+    },
+    {
+     "number": 1184,
+     "type": "pull",
+     "title": "docs(acme): use the lego 5 commands and upload after every run",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1184"
+    },
+    {
+     "number": 1178,
+     "type": "pull",
+     "title": "php: worker mode: OPcache restart, static variables and more resets for Drupal",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1178"
+    },
+    {
+     "number": 1177,
+     "type": "pull",
+     "title": "test: cover the paths of #1169 that no test reached",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1177"
+    },
+    {
+     "number": 1174,
+     "type": "pull",
+     "title": "Keep a stored configuration that was refused at start",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1174"
+    },
+    {
+     "number": 1173,
+     "type": "pull",
+     "title": "main: ignore a second stop signal instead of leaving the children",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1173"
+    },
+    {
+     "number": 1172,
+     "type": "pull",
+     "title": "fix(router): drain client connections on a graceful quit (#1014 rebased)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1172"
+    },
+    {
+     "number": 1168,
+     "type": "pull",
+     "title": "unitctl: move to freeunitorg/unitctl",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1168"
+    },
+    {
+     "number": 1167,
+     "type": "pull",
+     "title": "feat(controller): add a read-only status socket with Prometheus metrics",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1167"
+    },
+    {
+     "number": 1164,
+     "type": "pull",
+     "title": "test(perl): check the stack of the worker threads",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1164"
+    },
+    {
+     "number": 1161,
+     "type": "pull",
+     "title": "fix(main): do not alert when a prototype exits before the WHOAMI",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1161"
+    },
+    {
+     "number": 1160,
+     "type": "pull",
+     "title": "node: build and install unit-http with npm 12",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1160"
+    },
+    {
+     "number": 1159,
+     "type": "pull",
+     "title": "libunit: wait 10 seconds for the router to take the queue messages",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1159"
+    },
+    {
+     "number": 1158,
+     "type": "pull",
+     "title": "feat(http): add a \"max_length\" option to a compressor",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1158"
+    },
+    {
+     "number": 1157,
+     "type": "pull",
+     "title": "feat(static): serve precompressed files next to the original",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1157"
+    },
+    {
+     "number": 1156,
+     "type": "pull",
+     "title": "build(deps): refresh OpenSSL in CI and the Rust lock files for 1.38",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1156"
+    },
+    {
+     "number": 1154,
+     "type": "pull",
+     "title": "Isolation: refuse a rootfs without a mount namespace, drop the unmount in main",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1154"
+    },
+    {
+     "number": 1088,
+     "type": "pull",
+     "title": "test: switch the SSL_CTX in the SNI callback",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1088"
+    },
+    {
+     "number": 1071,
+     "type": "pull",
+     "title": "log: share the console write of nxt_log_handler() and nxt_log_time_handler()",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1071"
+    },
+    {
+     "number": 1070,
+     "type": "pull",
+     "title": "sendbuf: let nxt_sendbuf_mem_coalesce0() use nxt_sendbuf_mem_coalesce()",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1070"
+    },
+    {
+     "number": 1069,
+     "type": "pull",
+     "title": "nncq: instantiate both rings from one template",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1069"
+    },
+    {
+     "number": 1068,
+     "type": "pull",
+     "title": "http: move the HTTP/1.1 upstream peer code to nxt_h1proto_upstream.c",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1068"
+    },
+    {
+     "number": 1067,
+     "type": "pull",
+     "title": "cgroup: declare the cgroup functions in nxt_cgroup.h",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1067"
+    },
+    {
+     "number": 1062,
+     "type": "pull",
+     "title": "port: move the READY handler and the NEW_PORT broadcast to nxt_process.c",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1062"
+    },
+    {
+     "number": 1060,
+     "type": "pull",
+     "title": "refactor: remove unused subsystems, dead helpers, and orphan declarations",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1060"
+    },
+    {
+     "number": 1058,
+     "type": "issue",
+     "title": "router: investigate delayed IPC reads while draining the event loop",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/issues/1058"
+    },
+    {
+     "number": 1051,
+     "type": "pull",
+     "title": "router: read the engine ports before removing an exited app process",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1051"
+    },
+    {
+     "number": 1050,
+     "type": "pull",
+     "title": "php: add worker mode",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1050"
+    },
+    {
+     "number": 1046,
+     "type": "pull",
+     "title": "http: proxy to port 80 when \"http://\" names no port",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1046"
+    },
+    {
+     "number": 1043,
+     "type": "pull",
+     "title": "ci: add the build image and the threat model for the OSS Scanner",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1043"
+    },
+    {
+     "number": 1042,
+     "type": "pull",
+     "title": "port: prepare a socket message before its READ_SOCKET mark",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1042"
+    },
+    {
+     "number": 1041,
+     "type": "pull",
+     "title": "libunit: drop the message of a refused GET_MMAP",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1041"
+    },
+    {
+     "number": 1040,
+     "type": "pull",
+     "title": "router: send a new process its segments before PORT_ACK",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1040"
+    },
+    {
+     "number": 1028,
+     "type": "pull",
+     "title": "Added --malloc=jemalloc|mimalloc to link an allocator into unitd",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1028"
+    },
+    {
+     "number": 1022,
+     "type": "pull",
+     "title": "tls: rotate session ticket keys with \"ticket_lifetime\"",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1022"
+    },
+    {
+     "number": 1021,
+     "type": "pull",
+     "title": "tls: bind sessions to the certificate with a session id context",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1021"
+    },
+    {
+     "number": 1020,
+     "type": "pull",
+     "title": "tls: validate conf_commands with a dry run of the library",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1020"
+    },
+    {
+     "number": 1016,
+     "type": "pull",
+     "title": "docker: simplify the PHP 8.6 variant plumbing, correct the reason for the NTS base",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1016"
+    },
+    {
+     "number": 1015,
+     "type": "pull",
+     "title": "docker: stop Unit gracefully with SIGQUIT",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1015"
+    },
+    {
+     "number": 1013,
+     "type": "pull",
+     "title": "fix(router): keep a busy worker out of idle when its client leaves",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1013"
+    },
+    {
+     "number": 1002,
+     "type": "pull",
+     "title": "docker: rebuild release images when their base images change",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1002"
+    },
+    {
+     "number": 1001,
+     "type": "pull",
+     "title": "docker: retire EOL java-26 image (unpatched CVE-2026-114938)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1001"
+    },
+    {
+     "number": 1000,
+     "type": "pull",
+     "title": "release: refuse Docker images below a runtime security floor",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1000"
+    },
+    {
+     "number": 998,
+     "type": "pull",
+     "title": "docs: add PHP hardening guide and test options.admin limits",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/998"
+    },
+    {
+     "number": 991,
+     "type": "pull",
+     "title": "test: hold the queue-full WebSocket app until the router pauses",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/991"
+    },
+    {
+     "number": 990,
+     "type": "pull",
+     "title": "regex: check a request value for UTF-8 once per request",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/990"
+    },
+    {
+     "number": 959,
+     "type": "pull",
+     "title": "router, h1proto, conf: queue retraction on client close, limits.pending_requests, and timeout diagnostics",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/959"
+    },
+    {
+     "number": 940,
+     "type": "pull",
+     "title": "refactor(time): share the weekday and month abbreviations",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/940"
+    },
+    {
+     "number": 937,
+     "type": "pull",
+     "title": "wasm-wasi-component: prototype of WASI 0.3 (wasi:http@0.3.0) support",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/937"
+    },
+    {
+     "number": 921,
+     "type": "pull",
+     "title": "perf(http): scan field values a word at a time",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/921"
+    },
+    {
+     "number": 919,
+     "type": "pull",
+     "title": "router: delay the restart of workers that exit before they answer",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/919"
+    },
+    {
+     "number": 863,
+     "type": "issue",
+     "title": "docs: add a BREACH note to the compression settings",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/issues/863"
+    },
+    {
+     "number": 805,
+     "type": "pull",
+     "title": "libunit: protocol number, frozen init ABI and notes for embedders (1.38)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/805"
+    },
+    {
+     "number": 778,
+     "type": "pull",
+     "title": "access log: write a credential header as REDACTED, add \"log_credentials\"",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/778"
+    }
+   ],
+   "merged": [
+    {
+     "number": 1171,
+     "type": "pull",
+     "title": "Pods: exit when discovery fails, accept the own user of an unprivileged unitd",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1171"
+    },
+    {
+     "number": 1096,
+     "type": "pull",
+     "title": "ci: run the Alpine timing tests on Alpine 3.25",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1096"
+    },
+    {
+     "number": 1077,
+     "type": "pull",
+     "title": "deps: move pin-project-lite to 0.2.19, the older versions are yanked",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1077"
+    },
+    {
+     "number": 1037,
+     "type": "pull",
+     "title": "docs: update the end of support dates of Java 17, 21 and 25",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1037"
+    },
+    {
+     "number": 1008,
+     "type": "pull",
+     "title": "fix(deps): update wasmtime to 48.0.10",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1008"
+    },
+    {
+     "number": 1003,
+     "type": "pull",
+     "title": "fix(deps): update wasmtime to 48.0.9",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1003"
+    },
+    {
+     "number": 999,
+     "type": "pull",
+     "title": "release: attest the source tarball and the .deb packages",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/999"
+    },
+    {
+     "number": 982,
+     "type": "pull",
+     "title": "php: test the failed open of a script that missed OPcache",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/982"
+    },
+    {
+     "number": 981,
+     "type": "pull",
+     "title": "fix(php): do not register UNIT_REWRITTEN_PATH for unchanged dot paths",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/981"
+    },
+    {
+     "number": 980,
+     "type": "pull",
+     "title": "fix(http): reject control characters in request targets",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/980"
+    },
+    {
+     "number": 978,
+     "type": "pull",
+     "title": "ci: keep the old tip as the layout base after a replaced branch",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/978"
+    },
+    {
+     "number": 977,
+     "type": "pull",
+     "title": "fix(http): reject unencoded spaces in request targets",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/977"
+    },
+    {
+     "number": 976,
+     "type": "pull",
+     "title": "docs: record the Wasmtime 48 LTS end of support",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/976"
+    },
+    {
+     "number": 971,
+     "type": "pull",
+     "title": null,
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/971"
+    },
+    {
+     "number": 967,
+     "type": "pull",
+     "title": "perf(php): gate UNIT_REWRITTEN_PATH on the router's path flag (follow-up to #829)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/967"
+    },
+    {
+     "number": 966,
+     "type": "pull",
+     "title": "ci: attach the source tarball to the GitHub release",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/966"
+    },
+    {
+     "number": 965,
+     "type": "pull",
+     "title": "ci: fix the deb install steps in the release body, keep the notes",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/965"
+    },
+    {
+     "number": 962,
+     "type": "pull",
+     "title": "test: widen the margins of the stream slow read test",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/962"
+    },
+    {
+     "number": 961,
+     "type": "pull",
+     "title": "changelog: open the 1.38.0 section",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/961"
+    },
+    {
+     "number": 949,
+     "type": "pull",
+     "title": "regex: match route patterns in UTF mode with a byte-mode twin",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/949"
+    },
+    {
+     "number": 897,
+     "type": "pull",
+     "title": "ci: cut the runner time of pull request pipelines",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/897"
+    },
+    {
+     "number": 781,
+     "type": "pull",
+     "title": "php: run a fixed script from OPcache without opening it",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/781"
+    }
+   ],
+   "backport": null
+  },
+  {
+   "title": "1.38.1",
+   "due": "2027-02-26",
+   "url": "https://github.com/freeunitorg/freeunit/milestone/12",
+   "open": [],
+   "merged": [],
+   "backport": null
+  },
+  {
+   "title": "1.39",
+   "due": null,
+   "url": "https://github.com/freeunitorg/freeunit/milestone/13",
+   "open": [
+    {
+     "number": 1216,
+     "type": "pull",
+     "title": "http: the request limiter as a module",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1216"
+    },
+    {
+     "number": 1200,
+     "type": "pull",
+     "title": "http: HTTP/2 over TLS as a protocol module (experiment)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1200"
+    },
+    {
+     "number": 1175,
+     "type": "pull",
+     "title": "http: separate HTTP/1 and its parser from the core (prototype)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1175"
+    },
+    {
+     "number": 1170,
+     "type": "pull",
+     "title": "test(fuzzing): fuzz the HTTP/1 request parser alone",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1170"
+    },
+    {
+     "number": 1163,
+     "type": "pull",
+     "title": "tls: move the OpenSSL backend out of the core, built in or as a module",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/1163"
+    },
+    {
+     "number": 984,
+     "type": "pull",
+     "title": "schedules: run a command at an interval in the context of an application (1.39, behind --scheduler)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/984"
+    },
+    {
+     "number": 924,
+     "type": "pull",
+     "title": "openssl: send static files with SSL_sendfile() over kTLS (S1)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/924"
+    },
+    {
+     "number": 887,
+     "type": "pull",
+     "title": "http: a basic request rate limiter (POC)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/887"
+    },
+    {
+     "number": 879,
+     "type": "pull",
+     "title": "router: a trusted source list for \"proxy_protocol\"",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/879"
+    },
+    {
+     "number": 877,
+     "type": "pull",
+     "title": "router: accept the PROXY protocol v1/v2 header on a listener",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/877"
+    },
+    {
+     "number": 484,
+     "type": "pull",
+     "title": "build(pkg): enable --h2 where nghttp2 has the flood limits natively",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/484"
+    },
+    {
+     "number": 483,
+     "type": "pull",
+     "title": "fix(h2): apply the header limits to request trailers",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/483"
+    },
+    {
+     "number": 479,
+     "type": "pull",
+     "title": "ci(h2): run h2spec, document tls.http2, add the changelog (stage 4)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/479"
+    },
+    {
+     "number": 471,
+     "type": "pull",
+     "title": "test(fuzz): add a libFuzzer target for the HTTP/2 frontend",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/471"
+    },
+    {
+     "number": 470,
+     "type": "pull",
+     "title": "feat(h2): drain, flow-control timeout, error matrix and CI (stage 3)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/470"
+    },
+    {
+     "number": 467,
+     "type": "pull",
+     "title": "feat(h2): progress timer, lifecycle fixes and limit tests (stage 2)",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/467"
+    },
+    {
+     "number": 463,
+     "type": "pull",
+     "title": "feat(h2): HTTP/2 over TLS with nghttp2 (stage 1)",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/463"
+    },
+    {
+     "number": 459,
+     "type": "pull",
+     "title": "refactor(http): add a protocol-neutral request field hash",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/459"
+    },
+    {
+     "number": 453,
+     "type": "pull",
+     "title": "feat(docker): add a Drupal core dev kit image",
+     "draft": true,
+     "url": "https://github.com/freeunitorg/freeunit/pull/453"
+    },
+    {
+     "number": 452,
+     "type": "pull",
+     "title": "feat(router): add schedules",
+     "draft": false,
+     "url": "https://github.com/freeunitorg/freeunit/pull/452"
+    }
+   ],
+   "merged": [],
+   "backport": null
+  }
+ ],
+ "unsorted": [
+  {
+   "number": 1254,
+   "type": "pull",
+   "title": "Port: counted queued write and error handlers",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1254"
+  },
+  {
+   "number": 1253,
+   "type": "pull",
+   "title": "fuzzing: pack the seed corpus of every target",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1253"
+  },
+  {
+   "number": 1252,
+   "type": "pull",
+   "title": "CHANGES: prepare entries for #1243 and #1244 on 1.37.4",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1252"
+  },
+  {
+   "number": 1251,
+   "type": "pull",
+   "title": "Tests: exercise both RPC fallback paths and clean up reserve fixtures",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1251"
+  },
+  {
+   "number": 1250,
+   "type": "pull",
+   "title": "ci: optionally export CycloneDX for Docker images in 1.38",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1250"
+  },
+  {
+   "number": 1248,
+   "type": "pull",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1248"
+  },
+  {
+   "number": 1247,
+   "type": "pull",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1247"
+  },
+  {
+   "number": 1246,
+   "type": "pull",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1246"
+  },
+  {
+   "number": 1245,
+   "type": "pull",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1245"
+  },
+  {
+   "number": 1213,
+   "type": "pull",
+   "title": "docs: add review rules for coding agents",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1213"
+  },
+  {
+   "number": 1195,
+   "type": "pull",
+   "title": "docs: add two principles and shorten PRINCIPLES.md",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1195"
+  },
+  {
+   "number": 1130,
+   "type": "pull",
+   "title": "wasm-wasi-component: stream large WASI 0.3 request bodies",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1130"
+  },
+  {
+   "number": 1118,
+   "type": "pull",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1118"
+  },
+  {
+   "number": 1112,
+   "type": "pull",
+   "title": "unitctl: bound each status attempt of the wait loop",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1112"
+  },
+  {
+   "number": 1109,
+   "type": "pull",
+   "title": "unitctl: run live tests only against a named control socket",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1109"
+  },
+  {
+   "number": 1108,
+   "type": "pull",
+   "title": "unitctl: talk HTTP/1.1 over std sockets, without tokio",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1108"
+  },
+  {
+   "number": 1107,
+   "type": "pull",
+   "title": "unitctl: drop the generated OpenAPI client",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1107"
+  },
+  {
+   "number": 1087,
+   "type": "pull",
+   "title": "wasm-wc: add an in-memory wasi:keyvalue store per worker",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1087"
+  },
+  {
+   "number": 1086,
+   "type": "issue",
+   "title": "wasm-wc: pooling allocator and a default execution timeout",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/1086"
+  },
+  {
+   "number": 1085,
+   "type": "issue",
+   "title": "wasm-wc: request channel blocks the libunit thread and raises p99",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/1085"
+  },
+  {
+   "number": 1075,
+   "type": "pull",
+   "title": "php: experimental concurrent PHP via TrueAsync (design + Phase 0)",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1075"
+  },
+  {
+   "number": 1074,
+   "type": "pull",
+   "title": "isolation: share nxt_rootfs_resolves_to_root() through nxt_isolation.h",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1074"
+  },
+  {
+   "number": 1063,
+   "type": "pull",
+   "title": "perf: simplify router header merge, RPC stream IDs, mmap scan, and pool release",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1063"
+  },
+  {
+   "number": 1061,
+   "type": "pull",
+   "title": "main: one store for certificate bundles and JS modules",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1061"
+  },
+  {
+   "number": 1059,
+   "type": "issue",
+   "title": "core: architectural simplification, dead-code removal, and hot-path decoupling: plan and progress",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/1059"
+  },
+  {
+   "number": 1049,
+   "type": "pull",
+   "title": "wasm-wc: allow outbound HTTP to origins in \"access\": {\"outbound\"}",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1049"
+  },
+  {
+   "number": 1048,
+   "type": "pull",
+   "title": "wasm-wc: add the \"wasm\" object with \"max_memory\" and \"max_stack\"",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1048"
+  },
+  {
+   "number": 1045,
+   "type": "pull",
+   "title": "router: add the \"response_timeout\" application limit",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1045"
+  },
+  {
+   "number": 1038,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/1038"
+  },
+  {
+   "number": 1018,
+   "type": "issue",
+   "title": "TLS 1.3: track the missing listener features",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/1018"
+  },
+  {
+   "number": 1014,
+   "type": "pull",
+   "title": "fix(router): drain client connections on a graceful quit",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1014"
+  },
+  {
+   "number": 1005,
+   "type": "pull",
+   "title": "contrib: name RUST_LOG in the humantime allow-list reason",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/1005"
+  },
+  {
+   "number": 996,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/996"
+  },
+  {
+   "number": 995,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/995"
+  },
+  {
+   "number": 969,
+   "type": "pull",
+   "title": "release: prepare 1.38.0",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/969"
+  },
+  {
+   "number": 968,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/968"
+  },
+  {
+   "number": 954,
+   "type": "pull",
+   "title": "access log: add the log sink interface and the file sink",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/954"
+  },
+  {
+   "number": 952,
+   "type": "issue",
+   "title": "proxy: pass WebSocket through a proxy route (Connection: Upgrade, tunnel after 101)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/952"
+  },
+  {
+   "number": 939,
+   "type": "issue",
+   "title": "Share the weekday and month abbreviations (nginx/unit#721 revisited)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/939"
+  },
+  {
+   "number": 936,
+   "type": "issue",
+   "title": "wasm-wasi-component: support WASI 0.3 (wasi:http@0.3.0)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/936"
+  },
+  {
+   "number": 923,
+   "type": "issue",
+   "title": "Router string comparison and header matching: plan and progress",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/923"
+  },
+  {
+   "number": 922,
+   "type": "pull",
+   "title": "http: dispatch request fields through a direct-mapped table",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/922"
+  },
+  {
+   "number": 918,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/918"
+  },
+  {
+   "number": 917,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/917"
+  },
+  {
+   "number": 915,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/915"
+  },
+  {
+   "number": 914,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/914"
+  },
+  {
+   "number": 913,
+   "type": "pull",
+   "title": "docs: propose a wasm block for Wasm app config",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/913"
+  },
+  {
+   "number": 911,
+   "type": "pull",
+   "title": "test: add wasm-bench, wasm load-time examples and harnesses",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/911"
+  },
+  {
+   "number": 909,
+   "type": "issue",
+   "title": "WebAssembly: dev/prod modes, AOT and compilation cache",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/909"
+  },
+  {
+   "number": 908,
+   "type": "issue",
+   "title": "Wasm: narrow Wasmtime C API features — full inventory",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/908"
+  },
+  {
+   "number": 907,
+   "type": "issue",
+   "title": "Wasm: version the module in a separate repository under LTS pins",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/907"
+  },
+  {
+   "number": 906,
+   "type": "issue",
+   "title": "Docs: extend docs#62 with AOT and cache",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/906"
+  },
+  {
+   "number": 905,
+   "type": "issue",
+   "title": "Test: test/wasm-bench — five services and JIT/cache/cwasm measurements",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/905"
+  },
+  {
+   "number": 904,
+   "type": "issue",
+   "title": "Wasm: AOT path — load .cwasm via deserialize",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/904"
+  },
+  {
+   "number": 903,
+   "type": "issue",
+   "title": "Wasm: narrow Wasmtime C API features — low risk",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/903"
+  },
+  {
+   "number": 902,
+   "type": "issue",
+   "title": "Wasm: enable Wasmtime compilation cache",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/902"
+  },
+  {
+   "number": 896,
+   "type": "pull",
+   "title": "ipc: explicit request slot states (design and step 1)",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/896"
+  },
+  {
+   "number": 892,
+   "type": "issue",
+   "title": "IPC: move router-worker request handoff to a single message-based protocol",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/892"
+  },
+  {
+   "number": 891,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/891"
+  },
+  {
+   "number": 876,
+   "type": "issue",
+   "title": "listener: \"trusted\" source list for \"proxy_protocol\"",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/876"
+  },
+  {
+   "number": 871,
+   "type": "pull",
+   "title": "http: brotli quality 5 by default, no compression of event streams",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/871"
+  },
+  {
+   "number": 869,
+   "type": "pull",
+   "title": "libunit: serve the request rung for before a graceful QUIT",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/869"
+  },
+  {
+   "number": 864,
+   "type": "issue",
+   "title": "Tracking: compression and static delivery for 1.38",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/864"
+  },
+  {
+   "number": 862,
+   "type": "issue",
+   "title": "static: send identity files with sendfile(), and with kTLS over TLS",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/862"
+  },
+  {
+   "number": 861,
+   "type": "issue",
+   "title": "static: serve precompressed files (.br, .gz) next to the original",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/861"
+  },
+  {
+   "number": 860,
+   "type": "issue",
+   "title": "static: compressing a file on the fly costs the whole file per request and stalls the router thread",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/860"
+  },
+  {
+   "number": 859,
+   "type": "pull",
+   "title": "http: hold unknown-length application responses for \"min_length\" (hold_timeout)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/859"
+  },
+  {
+   "number": 834,
+   "type": "pull",
+   "title": "libunit: wait in poll() when the application has fewer than 4 processes",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/834"
+  },
+  {
+   "number": 833,
+   "type": "pull",
+   "title": "libunit: wake one idle context for each READ_QUEUE",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/833"
+  },
+  {
+   "number": 832,
+   "type": "pull",
+   "title": "libunit: wait for a message through one function",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/832"
+  },
+  {
+   "number": 822,
+   "type": "pull",
+   "title": "perf(http): cache Accept-Encoding in the request field hash",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/822"
+  },
+  {
+   "number": 807,
+   "type": "pull",
+   "title": "libunit: gate and reorder the exclusive wait on the shared port",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/807"
+  },
+  {
+   "number": 802,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/802"
+  },
+  {
+   "number": 792,
+   "type": "pull",
+   "title": "access log: bound and configure the JSON record (1.38 draft)",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/792"
+  },
+  {
+   "number": 773,
+   "type": "issue",
+   "title": "build: the #undef of _FORTIFY_SOURCE in nxt_unix.h keeps fortification out of unitd and libunit",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/773"
+  },
+  {
+   "number": 728,
+   "type": "pull",
+   "title": "pkg/selinux: proof-of-concept unitd policy module",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/728"
+  },
+  {
+   "number": 727,
+   "type": "issue",
+   "title": "SELinux: ship a policy module for unitd",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/727"
+  },
+  {
+   "number": 724,
+   "type": "issue",
+   "title": "libunit: reuse send buffers from a pool instead of allocating per small response",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/724"
+  },
+  {
+   "number": 688,
+   "type": "issue",
+   "title": "FreeUnit on musl (Alpine) uses 12 to 17 percent more CPU per request than on glibc: the allocator returns freed blocks to the kernel",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/688"
+  },
+  {
+   "number": 686,
+   "type": "issue",
+   "title": "ci: a hook the optimizer inlines away is invisible to check-test-hooks.sh",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/686"
+  },
+  {
+   "number": 684,
+   "type": "issue",
+   "title": "ci: cover the hook gate in a debug build, and decide LibreSSL coverage",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/684"
+  },
+  {
+   "number": 669,
+   "type": "issue",
+   "title": "libunit: the 1 s drain timeout turns a router stall into errors",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/669"
+  },
+  {
+   "number": 668,
+   "type": "issue",
+   "title": "libunit: back off small-buffer probes when the shared memory limit is FULL",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/668"
+  },
+  {
+   "number": 662,
+   "type": "issue",
+   "title": "libunit: a context freed with a buffer in flight has no test that starts a thread",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/662"
+  },
+  {
+   "number": 655,
+   "type": "issue",
+   "title": "ast-grep gate: rule widening and precision follow-up from #449",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/655"
+  },
+  {
+   "number": 654,
+   "type": "issue",
+   "title": "Tracking: the CI job shape, its cost, and the rules that must survive a change",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/654"
+  },
+  {
+   "number": 650,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/650"
+  },
+  {
+   "number": 640,
+   "type": "issue",
+   "title": "main: answer a refused WHOAMI on FreeBSD, NetBSD, OpenBSD and macOS",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/640"
+  },
+  {
+   "number": 597,
+   "type": "issue",
+   "title": "Tracking: performance and bug-fix track beside worker mode",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/597"
+  },
+  {
+   "number": 596,
+   "type": "issue",
+   "title": "Tracking: PHP worker mode and Rapira parity, the 1.38.0 waves",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/596"
+  },
+  {
+   "number": 559,
+   "type": "issue",
+   "title": "static: extend the built-in MIME table and give it a maintenance policy",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/559"
+  },
+  {
+   "number": 546,
+   "type": "issue",
+   "title": "static: a share cannot refuse a file only when it exists (Apache <FilesMatch> parity)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/546"
+  },
+  {
+   "number": 545,
+   "type": "issue",
+   "title": "regex: evaluate optional PCRE2 JIT with capability detection and configuration cleanup",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/545"
+  },
+  {
+   "number": 540,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/540"
+  },
+  {
+   "number": 539,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/539"
+  },
+  {
+   "number": 537,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/537"
+  },
+  {
+   "number": 531,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/531"
+  },
+  {
+   "number": 525,
+   "type": "issue",
+   "title": "state directory: finish the atomic, non-blocking store for every state file",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/525"
+  },
+  {
+   "number": 496,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/496"
+  },
+  {
+   "number": 488,
+   "type": "issue",
+   "title": "java: connectToServer() throws NullPointerException; the WebSocket client container has never worked",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/488"
+  },
+  {
+   "number": 461,
+   "type": "pull",
+   "title": "feat(router): match on an absent header, cookie or argument",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/461"
+  },
+  {
+   "number": 460,
+   "type": "pull",
+   "title": "feat(controller): add a read-only status socket",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/pull/460"
+  },
+  {
+   "number": 443,
+   "type": "issue",
+   "title": "Tracking: split #437 into small PRs (IPC hardening, gates, USDT, schedules)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/443"
+  },
+  {
+   "number": 425,
+   "type": "issue",
+   "title": "nxt_port_release keys process teardown off link.next, and release builds drop the guard",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/425"
+  },
+  {
+   "number": 402,
+   "type": "issue",
+   "title": "ci: the remaining Python-leg time is sleeping tests, not missing parallelism",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/402"
+  },
+  {
+   "number": 377,
+   "type": "issue",
+   "title": "http: no stated contract for non-ASCII bytes in a request target",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/377"
+  },
+  {
+   "number": 365,
+   "type": "issue",
+   "title": "unitctl: the makefile requires rustup even for a native build that does not use it",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/365"
+  },
+  {
+   "number": 356,
+   "type": "issue",
+   "title": "static: the ETag cannot see a same-size rewrite within one second",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/356"
+  },
+  {
+   "number": 343,
+   "type": "issue",
+   "title": "port: an abandoned fragment stream leaks its descriptor and pool memory",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/343"
+  },
+  {
+   "number": 323,
+   "type": "issue",
+   "title": "static: PHP source stays reachable past the usual guards — a \"types\" denylist passes unmapped extensions, and \"index\" skips the types check",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/323"
+  },
+  {
+   "number": 311,
+   "type": "issue",
+   "title": "conf: no encoding contract — UTF-8 handling audit and follow-ups",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/311"
+  },
+  {
+   "number": 308,
+   "type": "issue",
+   "title": "ci: a leg wedged in the checkout post-step blocks every rerun on the PR",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/308"
+  },
+  {
+   "number": 306,
+   "type": "issue",
+   "title": "test: test_app_start_timeout_bounds_orphans races on prototype cohort membership",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/306"
+  },
+  {
+   "number": 305,
+   "type": "issue",
+   "title": "router: a prototype that never announces itself is not collected, and on the config-apply path not accounted either",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/305"
+  },
+  {
+   "number": 223,
+   "type": "issue",
+   "title": "port: the NEW_PORT handlers ask more of a contributor than the code makes visible",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/223"
+  },
+  {
+   "number": 198,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/198"
+  },
+  {
+   "number": 196,
+   "type": "pull",
+   "title": "http: support \"json\" access log format shorthand",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/196"
+  },
+  {
+   "number": 172,
+   "type": "issue",
+   "title": "Harden the shared-memory port protocol against a malicious application process (follow-up to #120)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/172"
+  },
+  {
+   "number": 135,
+   "type": "issue",
+   "title": "Remove the vestigial nxt_lib_stop() exported symbol (dead in fork + upstream)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/135"
+  },
+  {
+   "number": 130,
+   "type": "issue",
+   "title": "pkg/docker: dpkg-query failure can silently truncate /requirements.apt under set -e (template-wide)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/130"
+  },
+  {
+   "number": 121,
+   "type": "issue",
+   "title": "Plan njs 1.0 / QuickJS migration for FreeUnit scripting support",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/121"
+  },
+  {
+   "number": 93,
+   "type": "pull",
+   "title": "docs: add AGENTS.md agent instructions",
+   "draft": true,
+   "url": "https://github.com/freeunitorg/freeunit/pull/93"
+  },
+  {
+   "number": 52,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/52"
+  },
+  {
+   "number": 51,
+   "type": "issue",
+   "title": "Failure building 1.35.4 on s390x",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/51"
+  },
+  {
+   "number": 43,
+   "type": "issue",
+   "title": "Implement PHP Status API (P2 from roadmap)",
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/43"
+  },
+  {
+   "number": 42,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/42"
+  },
+  {
+   "number": 27,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/27"
+  },
+  {
+   "number": 24,
+   "type": "issue",
+   "title": null,
+   "draft": false,
+   "url": "https://github.com/freeunitorg/freeunit/issues/24"
+  }
+ ],
+ "bug_statistics": {
+  "as_of": "2026-12-23T21:48:13Z",
+  "fixed": 701,
+  "unlabelled_commits": 88,
+  "method": "https://github.com/freeunitorg/freeunit-harness/blob/main/docs/bug-statistics.md",
+  "by_year": {
+   "2017": 72,
+   "2018": 72,
+   "2019": 56,
+   "2020": 75,
+   "2021": 54,
+   "2022": 26,
+   "2023": 27,
+   "2024": 33,
+   "2025": 14,
+   "2026": 272
+  },
+  "by_month_2026": {
+   "2026-04": 8,
+   "2026-05": 8,
+   "2026-06": 1,
+   "2026-07": 44,
+   "2026-08": 11,
+   "2026-09": 52,
+   "2026-10": 42,
+   "2026-11": 24,
+   "2026-12": 82
+  },
+  "by_class": {
+   "logic": 204,
+   "race": 98,
+   "leak": 79,
+   "lifetime": 77,
+   "errorpath": 75,
+   "bounds": 58,
+   "parsing": 53,
+   "config": 35,
+   "trust": 22
+  },
+  "by_component": {
+   "http": 139,
+   "lang-module": 139,
+   "router": 101,
+   "process": 80,
+   "other": 62,
+   "port-ipc": 54,
+   "conf-controller": 49,
+   "libunit": 48,
+   "tls": 22,
+   "wasm": 7
+  }
+ },
+ "model_manifest": {
+  "rows": 119,
+  "closed": 87,
+  "stale": 50,
+  "url": "https://github.com/andypost/freeunit-model/blob/main/formal/MANIFEST.md"
+ },
+ "decisions": [
+  {
+   "number": 18,
+   "title": "Decision: Is the TLC gate required only for rows with model_row?",
+   "closed_at": "2026-12-19T23:17:25Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/18"
+  },
+  {
+   "number": 17,
+   "title": "Decision: Separate GitHub identities per line?",
+   "closed_at": "2026-12-19T23:14:47Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/17"
+  },
+  {
+   "number": 16,
+   "title": "Decision: Codex quota is gone: wait or n/a?",
+   "closed_at": "2026-12-19T23:12:55Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/16"
+  },
+  {
+   "number": 15,
+   "title": "Decision: Carry verdicts by patch_id after a clean rebase?",
+   "closed_at": "2026-12-19T23:11:30Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/15"
+  },
+  {
+   "number": 14,
+   "title": "Decision: Where does stacks.json live?",
+   "closed_at": "2026-12-19T23:10:15Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/14"
+  },
+  {
+   "number": 13,
+   "title": "Decision: Lock rule and time to live",
+   "closed_at": "2026-12-19T22:54:09Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/13"
+  },
+  {
+   "number": 11,
+   "title": "Decision: Which always-on machine hosts cc-state?",
+   "closed_at": "2026-12-19T22:47:35Z",
+   "url": "https://github.com/andypost/freeunit-acc/issues/11"
+  }
+ ]
+}
