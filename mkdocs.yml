@@ -87,6 +87,7 @@ nav:
   - Performance & Optimizations:
       - Optimization Proposals (K1, K2): benchmarks/optimizations.md
       - Lock-Free SHM Slabs: benchmarks/lockfree-shm.md
+      - Request Memory on musl: benchmarks/musl-allocator.md
   - Roadmap: roadmap.md
   - Versions: versions.md
   - Articles & Posts:
