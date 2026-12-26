@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `f2d0bad694`
+Model tree: `a29732277f`
 C sha: `f4c3d9de9`
 Date: 2026-12-25
 
@@ -155,6 +155,8 @@ header names it.
 | CK-1 | unknown | The idle timer stops no process before its timeout, also over a clock wrap | `NotEarly` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_adjust_idle_timer`, `nxt_msec_diff` | cites master 65c54c875, not the pin; clock modulo 16; timeout 5; timer at most 2 late; one process; no quit expiry, spare processes or waiting requests; 1 ms early is allowed for a start at time 0 | `FreeUnitIdleClock_unsigned.cfg` (SignedDiff FALSE) fails `NotEarly` | closed | [README](README.md#idle-timeout-and-the-clock-wrap) |
 | CK-2 | unknown | The time 0 in idle_start marks a spare port only | `ZeroIsSpare` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_app_port_idle`, `nxt_router_app_spare_rebalance` | as CK-1 | `FreeUnitIdleClock_zero.cfg` (ZeroMoved FALSE) fails `ZeroIsSpare` | closed | [README](README.md#idle-timeout-and-the-clock-wrap) |
 | CK-3 | unknown | An idle process has a timer that ends at its deadline | `ArmedRight` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_adjust_idle_timer` | as CK-1 | none | open | [README](README.md#idle-timeout-and-the-clock-wrap) |
+| SL-1 | unknown | Every start ends, and a request that waits for it is answered, when a message of the start is lost | `StartEnds`, `RequestAnswered` | `FreeUnitStartLoss_pr1232.cfg` | `65c54c87` | `nxt_port_truncated_msg_error`, `nxt_port_process_ready_handler`, `nxt_port_refuse_new_port`, `nxt_port_new_port_refused_handler` | one start, one worker; the losses are those of the switches, read by hand from C; faults bounded; weak fairness per step; a worker that loads for ever is left out; START, WHOAMI and NEWPORT losses are configured | `FreeUnitStartLoss_before1232.cfg` (NEWPORT not in Handled) fails `StartEnds` | closed | [README](README.md#every-start-ends-whatever-is-lost) |
+| SL-2 | unknown | A refused port leaves no worker that the router cannot reach | `NoUnreachableWorker` | `FreeUnitStartLoss_pr1232.cfg` | `65c54c87` | `nxt_port_truncated_msg_error`, `nxt_port_process_ready_handler`, `nxt_port_refuse_new_port`, `nxt_port_new_port_refused_handler` | as SL-1 | `FreeUnitStartLoss_nokill.cfg` (RefuseKills FALSE) fails `NoUnreachableWorker` | closed | [README](README.md#every-start-ends-whatever-is-lost) |
 
 ## TLC results of 2026-12-22
 

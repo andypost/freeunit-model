@@ -107,5 +107,7 @@
  "TC-5": "router",
  "CK-1": "router",
  "CK-2": "router",
- "CK-3": "router"
+ "CK-3": "router",
+ "SL-1": "main>proto",
+ "SL-2": "main>proto"
 }

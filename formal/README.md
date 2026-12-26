@@ -12,6 +12,8 @@ FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
 `0ae73b76`; FreeUnitListen, FreeUnitLogReopen and FreeUnitBody cite
 `65c54c875`; see their sections.
 
+FreeUnitStartLoss cites `65c54c87`.
+
 ## Run the checks
 
 Use a JDK and the [TLA+ tools](https://github.com/tlaplus/tlaplus/releases).
@@ -394,6 +396,52 @@ and the buffers that hold the pool while they are sent.
 [scene/](scene/README.md) turns a TLC error trace into a scenario of the
 [3D scene](https://andypost.github.io/freeunit-model/scene/). The first one is
 an idle worker race of FreeUnitIdle.
+## Every start ends, whatever is lost
+
+[FreeUnitStartLoss](tla/FreeUnitStartLoss.tla) asks one question of the start
+of an application process: can it be left without an end? It follows
+FreeUnit master 65c54c87. The environment can lose any message of the start,
+at the receiver (no free descriptor, no memory) or at the sender, and the
+worker can die. The configuration says only which losses the code handles
+(`Handled`, `SendHandled`). A message that is added to the model is lost
+silently until a handler is named for it. Faults are bounded and unfair;
+each step of the code has weak fairness. `StartEnds` and `RequestAnswered`
+are the liveness properties, `NoUnreachableWorker` the safety one. In this
+model a request waits only for the start, so `RequestAnswered` follows from
+`StartEnds`.
+
+[FreeUnitStartRefused](tla/FreeUnitStartRefused.tla) checks the design of
+freeunit#1232 in detail (forged and stale refusals). This model is coarser.
+Its configurations lose the START, the WHOAMI port and the port of the new
+process; they claim nothing about other losses.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [pr1232](tla/FreeUnitStartLoss_pr1232.cfg) | the port of a new process is lost | no error (16) |
+| [before1232](tla/FreeUnitStartLoss_before1232.cfg) | the same before freeunit#1232 | violates `StartEnds`, 8 states |
+| [before1229](tla/FreeUnitStartLoss_before1229.cfg) | a lost START gets no reply | violates `StartEnds`, 3 states |
+| [before1241](tla/FreeUnitStartLoss_before1241.cfg) | a lost WHOAMI leaves the worker waiting | violates `StartEnds`, 5 states |
+| [nokill](tla/FreeUnitStartLoss_nokill.cfg) | the refused port only fails the start | violates `NoUnreachableWorker`, 9 states |
+| [timeout](tla/FreeUnitStartLoss_timeout.cfg) | before freeunit#1232, with `start_timeout` | violates `NoUnreachableWorker`, 8 states |
+
+TLC from `tla2tools.jar` of release v1.8.0 (`2026.12.24`), `-workers 1`.
+Each run takes about 1 s.
+
+## Every port message is accounted for
+
+[messages.txt](messages.txt) has one line for each port message of the C tree,
+with the modules that have it, or `-` for none. CI runs
+[messages.py](messages.py) on the current FreeUnit master, so a new message
+fails the job until somebody writes its line.
+
+```
+formal/messages.py --c-tree /path/to/freeunit
+```
+
+The check is of names. A module that names a message does not have to let the
+message be lost, and `-` can be a message that a module has under a name of
+its own.
+
 ## A start whose port the router cannot take
 
 [FreeUnitStartRefused](tla/FreeUnitStartRefused.tla) follows the start of

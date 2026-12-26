@@ -61,7 +61,7 @@ def result_of(output):
         return m.group(1)
     if "Error: Deadlock reached" in output:
         return "deadlock"
-    if re.search(r"Error: Temporal propert(y \w+ was|ies were) violated", output):
+    if re.search(r"Error: Temporal propert(y|ies)[\w ,]* w(as|ere) violated", output):
         return "temporal"
     if "Model checking completed. No error has been found" in output:
         return "ok"

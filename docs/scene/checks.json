@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875",
- "model": "f2d0bad694",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 65c54c87",
+ "model": "a29732277f",
  "date": "2026-12-25",
  "rows": [
   {
@@ -874,6 +874,22 @@
    "property": "An idle process has a timer that ends at its deadline",
    "invariant": "ArmedRight",
    "code": "65c54c875"
+  },
+  {
+   "id": "SL-1",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "Every start ends, and a request that waits for it is answered, when a message of the start is lost",
+   "invariant": "StartEnds, RequestAnswered",
+   "code": "65c54c87"
+  },
+  {
+   "id": "SL-2",
+   "at": "main>proto",
+   "status": "closed",
+   "property": "A refused port leaves no worker that the router cannot reach",
+   "invariant": "NoUnreachableWorker",
+   "code": "65c54c87"
   }
  ]
 }
