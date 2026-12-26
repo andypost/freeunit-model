@@ -98,7 +98,7 @@
  "Send a letter": "Надіслати лист",
  "Next step": "Наступний крок",
  "Eight letters at once": "Вісім листів одразу",
- "Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server. The server is quick: only this picture runs ten times slower, so that you can follow it. Letters inside one dashed frame share one process.": "Кожен змушує маленьку тестову програму чекати 0,1 секунди, як чекають на базу даних. Виміряно на справжньому сервері. Сам сервер швидкий: вдесятеро сповільнено лише картинку, щоб ви встигли все побачити. Листи всередині однієї пунктирної рамки ділять один процес.",
+ "A letter here is one request of a visitor. Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server. The server is quick: only this picture runs ten times slower, so that you can follow it. Letters inside one dashed frame share one process.": "Лист тут означає один запит відвідувача. Кожен змушує маленьку тестову програму чекати 0,1 секунди, як чекають на базу даних. Виміряно на справжньому сервері. Сам сервер швидкий: вдесятеро сповільнено лише картинку, щоб ви встигли все побачити. Листи всередині однієї пунктирної рамки ділять один процес.",
  "Send eight letters": "Надіслати вісім листів",
  "Good to know": "Корисно знати",
  "The configuration of this house": "Конфігурація цього будинку",

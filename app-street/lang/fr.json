@@ -98,7 +98,7 @@
  "Send a letter": "Envoyer une lettre",
  "Next step": "Étape suivante",
  "Eight letters at once": "Huit lettres à la fois",
- "Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server. The server is quick: only this picture runs ten times slower, so that you can follow it. Letters inside one dashed frame share one process.": "Chacune fait attendre 0,1 seconde à un petit programme de test, comme pour une base de données. Mesuré sur un vrai serveur. Le serveur est rapide : seule cette image va dix fois plus lentement, pour que vous puissiez suivre. Les lettres d’un même cadre en pointillés partagent un processus.",
+ "A letter here is one request of a visitor. Each one makes a small test program wait 0.1 seconds, as for a database. Measured on a real server. The server is quick: only this picture runs ten times slower, so that you can follow it. Letters inside one dashed frame share one process.": "Ici, une lettre est une requête d’un visiteur. Chacune fait attendre 0,1 seconde à un petit programme de test, comme pour une base de données. Mesuré sur un vrai serveur. Le serveur est rapide : seule cette image va dix fois plus lentement, pour que vous puissiez suivre. Les lettres d’un même cadre en pointillés partagent un processus.",
  "Send eight letters": "Envoyer huit lettres",
  "Good to know": "Bon à savoir",
  "The configuration of this house": "La configuration de cette maison",
