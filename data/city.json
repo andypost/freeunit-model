@@ -1113,6 +1113,7 @@
    "does": "These are not characters of the game: real bots read the code and the pages of FreeUnit and write down what they find. Every find is checked before anybody believes it.",
    "pages": [],
    "jobs": "/control/bot/job/",
+   "all": "/control/bot/town.json",
    "crew": [
     {
      "id": "dot",

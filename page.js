@@ -83,21 +83,26 @@
     if (post_.own && at) reading(at); if (!at) { post_ = null; pause = clock + 2; }
   }
 
-  /* ---- the board of the bots: the titles of their jobs, read from the desk while the card is open, at most once a minute ---- */
-  const crew = by.bots ? by.bots.crew : [], jobs = {}; let askedAt = 0, bot = null;
+  /* ---- the board of the bots, see ../board. The desk answers for all of them at once, at most once a minute; the page of one bot is read only when its card is open ---- */
+  const crew = by.bots ? by.bots.crew : [], jobs = {}, FOLD = 12; let askedAt = 0, bot = null, everyone = false, shown = crew.slice(0, Board.MOST);
   function boardOf(p, one) {
-    const box = el('div', 'crew'); box.append(el('p', 'fault small'), ...lamp(p, one ? T('Open the table of this bot or answer its question, and the lamp of this place lights up.') : T('Open one of the bots, and the lamp of this place lights up.')));
-    for (const c of p.crew) {
-      const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(el('b', '', c.name), T(c.does), el('span', 'now')); d.append(s, el('div', 'work'));
-      s.addEventListener('click', e => { e.preventDefault(); bot = bot === c.id ? null : c.id; if (!seen.has(p.id)) mark(p.id); board(); redraw(); }); box.append(d);
-    }
+    const box = el('div', 'crew'), more = btn('', false, () => { everyone = true; board(); }), rows = el('div', 'rows'); if (one) box.dataset.one = one; more.classList.add('more_');
+    box.append(el('p', 'sum'), el('p', 'fault small'), ...lamp(p, one ? T('Open the table of this bot or answer its question, and the lamp of this place lights up.') : T('Open one of the bots, and the lamp of this place lights up.')), rows, more);
     box.append(el('p', 'small', T('The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.')));
     if (I18N.code !== 'ru') box.append(el('p', 'small', T('The titles of the jobs are in Russian.')));
     box.append(el('p', 'small', T('The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.')));
     box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
   }
+  /* one line for a bot: its figure, its name, how it stands with it and the first job in hand; everything else when it is opened */
+  function rowOf(c, place) {
+    const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(faceOf(c), el('b', 'name_', c.name), el('span', 'state_'), el('span', 'line'), el('span', 'now')); d.append(s, el('div', 'work'));
+    s.addEventListener('click', e => { e.preventDefault(); open_(bot === c.id ? null : c.id); if (!seen.has(place)) mark(place); }); return d;
+  }
+  /* the picture of the figure, from one strip for all; a bot that came later has the plain robot, the first one */
+  const faceOf = c => { const i = el('i', 'face'); i.style.setProperty('--k', Math.max(0, (still_.faces || []).indexOf(c.id))); return i; };
+  function open_(id) { bot = id; board(); redraw(); const c = crew.find(c => c.id === id); if (c && common && !(jobs[id] || {}).full) fetched(c).then(() => { board(); redraw(); }); }
   /* an agent that lives in the town: who thinks for it, and its table, the same as on the board */
-  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [taskOf(p), row, boardOf({id: p.id, crew: [c]}, true)]; }
+  function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [taskOf(p), row, boardOf(p, p.bot)]; }
   /* the one question of a house: three answers, the right one gets a stamp and says why */
   function taskOf({id, task}) {
     const f = el('fieldset', 'task'), said = el('p', 'said'); said.setAttribute('role', 'status'); f.append(el('legend', '', T(task.ask)));
@@ -106,44 +111,57 @@
   }
   /* titles come from outside the town: always as text, and marked as Russian for a reader aloud */
   const title = j => { const s = el('span', '', String(j.title)); s.lang = 'ru'; return s; };
-  /* the marks over a bot, one for every job in hand and four at most; a cup for a bot with nothing to do, and an own mark where the desk is silent, also when older data is there */
-  const MOST = 4, cells = id => { const w = word(id), l = w && w !== 'none' ? jobs[id].hand.slice(0, MOST).map(x => x.state) : []; return l.length || !w ? l : [w]; };
+  /* how it stands with a bot, and its marks: one for every kind of job, four at most, each with its number */
+  const word = id => Board.word(jobs[id]), marks = id => Board.marks(jobs[id]), cells = id => marks(id).map(([k]) => k), MOST = 4;
+  const top_ = id => { const w = word(id); return w && w !== 'none' ? jobs[id].hand.find(x => x.state === w) : null; };
   for (const [k, [color, line]] of Object.entries(MARKS)) { const r = document.documentElement.style; r.setProperty('--' + k, color); r.setProperty(`--${k}-mark`, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${line}' fill='none' stroke='#000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}")`); }
   /* what lies on the table of a bot, as a list: for its card and for the hint over the board */
   function table(c) {
-    const w = word(c.id), hand = jobs[c.id] ? jobs[c.id].hand : [], ul = el('ul', 'hand'), row = (state, text, ...more) => { const li = el('li', state); li.append(el('b', '', text), ...more); ul.append(li); };
+    const w = word(c.id), {hand, count} = jobs[c.id] || {hand: [], count: {}}, ul = el('ul', 'hand'), row = (state, text, ...more) => { const li = el('li', state); li.append(el('b', '', text), ...more); ul.append(li); }, rest = Object.values(count).reduce((a, b) => a + b, 0) - Math.min(MOST, hand.length);
     if (w === 'free') row('free', T(WORDS.free)); for (const x of hand.slice(0, MOST)) row(x.state, called(x), title(x), ...(Date.parse(x.since) ? [el('small', '', new Date(x.since).toLocaleString(I18N.code, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'}))] : []));
-    if (hand.length > MOST) ul.append(el('li', 'small', T('And {n} more', {n: hand.length - MOST}))); return [...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])];
+    if (rest > 0) ul.append(el('li', 'small', T('And {n} more', {n: rest}))); return [...(w === 'none' ? [el('i', 'none', T(WORDS.none)), hand.length ? '. ' + T('Last seen:') : ''] : []), ...(ul.firstChild ? [ul] : [])];
   }
   const made = c => c.harness ? [el('p', 'small', T('Model: {m}. Harness: {h}.', {m: c.model, h: c.harness}))] : [];   /* who thinks and where: the head and the suit of the figure */
-  function board() { for (const box of document.querySelectorAll('.crew')) tables(box, crew.filter(c => box.querySelector(`[data-bot="${c.id}"]`))); }
+  function board() {
+    /* more bots than cells: those with something in hand stand in the cabinet */
+    const few = new Set(Board.order(crew, id => jobs[id]).slice(0, Board.MOST)), next = crew.filter(c => few.has(c)); if (String(next.map(c => c.id)) !== String(shown.map(c => c.id))) { shown = next; if (folk) folk.seat(shown); }
+    if (folk) for (const c of crew) folk.hand(c.id, cells(c.id));
+    for (const box of document.querySelectorAll('.crew')) tables(box, box.dataset.one ? crew.filter(c => c.id === box.dataset.one) : Board.order(crew, id => jobs[id]));
+  }
   function tables(box, crew) {
-    const sum = box.querySelector('.sum') || box.insertBefore(el('p', 'sum'), box.firstChild), all_ = crew.flatMap(c => [...(jobs[c.id] ? jobs[c.id].hand.map(x => x.state) : []), ...(word(c.id) === 'free' ? ['free'] : [])]);
-    sum.replaceChildren(...[...Object.keys(HAND), 'free'].filter(k => all_.includes(k)).map(k => { const s = el('span', k, T(HAND[k] || WORDS.free) + ' '); s.append(el('b', '', String(all_.filter(x => x === k).length))); return s; })); sum.hidden = !sum.firstChild || crew.length < 2;
+    const one = box.dataset.one, rows = box.querySelector('.rows'), sum = box.querySelector('.sum'), n = k => crew.reduce((a, c) => a + (word(c.id) === 'none' ? 0 : k === 'free' ? word(c.id) === 'free' : jobs[c.id] && jobs[c.id].count[k] || 0), 0), row = c => rows.querySelector(`[data-bot="${c.id}"]`);
+    sum.replaceChildren(...[...Object.keys(HAND), 'free'].filter(n).map(k => { const s = el('span', k, T(HAND[k] || WORDS.free) + ' '); s.append(el('b', '', String(+n(k)))); return s; })); sum.hidden = !sum.firstChild || !!one;
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
-    for (const c of crew) {
-      const d = box.querySelector(`[data-bot="${c.id}"]`), j = jobs[c.id], work = d.querySelector('.work'), now = d.querySelector('.now'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id;
-      now.replaceChildren(...table(c)); work.replaceChildren(...made(c));
-      if (folk) folk.hand(c.id, cells(c.id));
+    const lines = crew.map(c => row(c) || rowOf(c, one ? box.closest('.who').dataset.id : 'bots')); if (lines.some((d, k) => rows.children[k] !== d) && !(rows.contains(document.activeElement) && lines.every(d => d.parentNode))) rows.replaceChildren(...lines);   /* nothing moves under the fingers of somebody who reads the list by keyboard */
+    const long = !one && !everyone && crew.length > FOLD + 1, more = box.querySelector('.more_'); more.hidden = !long; more.textContent = T('And {n} more', {n: crew.length - FOLD});
+    crew.forEach((c, k) => {
+      const d = row(c), j = jobs[c.id], w = word(c.id), first = top_(c.id), work = d.querySelector('.work'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id; d.hidden = long && k >= FOLD && !d.open;
+      d.querySelector('.state_').className = 'state_ ' + w; d.querySelector('.state_').textContent = w && T(STAND[w]); d.querySelector('.line').replaceChildren(...(one ? [] : first ? [title(first)] : [T(c.role)])); d.querySelector('.now').replaceChildren(...(one ? table(c) : []));
+      work.replaceChildren(el('p', '', T(c.does)), ...made(c), ...(one ? [] : table(c)));
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
       if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
-    }
+    });
   }
   /* what lies on the table of a bot, in words. Whether it works at this moment nobody can see from here, and the board does not pretend to know. */
   const STAND = {taken: 'Busy', asked: 'Answer due', job: 'Has a job', sent: 'In review', free: 'Free', none: 'No data'};   /* on the board, in two words */
   const HAND = {asked: 'We wait for its answer', taken: 'Taken', job: 'Job', sent: 'Waits for our check'};
   const WORDS = {again: 'Once more', free: 'Free', none: 'No data'}, called = x => T(x.again ? WORDS.again : HAND[x.state]);
-  const word = id => jobs[id] === undefined ? '' : !jobs[id] || jobs[id].old ? 'none' : Object.keys(STAND).find(k => jobs[id].hand.some(x => x.state === k)) || 'free';
-  const atTable = () => chosen && (chosen === 'bots' || by[chosen].bot);
-  async function ask() {
-    board(); if (!atTable() || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now();
-    await Promise.all(crew.map(fetched)); board(); redraw();
+  const atTable = () => chosen && (chosen === 'bots' || by[chosen].bot), silent = id => { jobs[id] = jobs[id] ? {...jobs[id], old: true} : null; };
+  /* a desk that has no common answer yet is asked for every bot alone, and then only while somebody looks at the board */
+  let common = true;
+  async function ask(first) {
+    board(); if (document.hidden || Date.now() - askedAt < 6e4 || !common && !atTable() && first !== true) return; const now = Date.now(); if (common || atTable()) askedAt = now;
+    if (common) await all_(); if (!common) { const list = atTable() ? crew : crew.filter(c => all.some(p => p.bot === c.id)); if (list === crew) askedAt = now; else askedAt = 0; await Promise.all(list.map(fetched)); } board(); redraw();
   }
-  async function fetched(c) { const list = x => Array.isArray(x) ? x.filter(j => j && j.title) : []; try { const r = await fetch(by.bots.jobs + c.id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(c.id + ' ' + r.status); const j = await r.json(); if (j.name !== c.id) throw new Error(c.id + ': not its page'); const done = list(j.done).slice(0, 5), hand = list(j.hand).filter(x => HAND[x.state]), order = Object.keys(HAND);
-      if (j.job && j.title && !hand.some(x => x.job === j.job)) hand.push({job: j.job, title: j.title, state: 'job', again: done.some(x => x.state !== 'accepted' && x.title === j.title)}); jobs[c.id] = {hand: hand.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), next: list(j.next).slice(0, 3), done}; } catch (e) { console.warn(e); jobs[c.id] = jobs[c.id] ? {...jobs[c.id], old: true} : null; } }
-  /* the lamps of the agents' houses: read once when the map opens, later with the board */
-  Promise.all(crew.filter(c => all.some(p => p.bot === c.id)).map(fetched)).then(l => { if (l.length) { board(); redraw(); } });
-  if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', ask); }
+  async function all_() {
+    try {
+      const r = await fetch(by.bots.all, {credentials: 'omit'}); if (r.status === 404) { common = false; return; } if (!r.ok) throw new Error('the desk: ' + r.status);
+      const {bots} = await r.json(), said = new Map(bots.map(b => [b.name, b])); crew.push(...Board.fresh(bots, crew)); for (const {id} of crew) if (said.has(id)) jobs[id] = Board.read(said.get(id)); else silent(id);
+      const c = crew.find(c => c.id === bot); if (c) await fetched(c);
+    } catch (e) { console.warn(e); for (const {id} of crew) silent(id); }
+  }
+  async function fetched({id}) { try { const r = await fetch(by.bots.jobs + id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(id + ' ' + r.status); const j = await r.json(); if (j.name !== id) throw new Error(id + ': not its page'); jobs[id] = {...Board.read(j), full: true}; } catch (e) { console.warn(e); silent(id); } }
+  if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', () => ask()); }
 
   /* ---- the panel: everything the map shows, also as text ---- */
   function card(p) {
@@ -314,22 +332,35 @@
   catch (e) { console.warn(e); world = folk = null; }
   const yard = by.yard ? YardPlug({T, el, code: () => I18N.code, folk, world, bubble: bubbleAt, redraw, calm: still, over: Flags.trying('board') && {stage: $('stage'), open: () => choose('yard', true)}}) : null;   /* ../yard */
   $('view').addEventListener('webglcontextlost', redraw);   /* after the world has heard of it: the still picture takes over at once */
-  /* on the board, when one stands in front of it: the name, how it stands with the bot, the marks and the number of those that found no room; under the bot the job itself, in Russian as on the desk, elsewhere or without a job what it is good at. That a job was sent back stands only in the card.
-     The card says the same to a reader aloud. The scene draws the marks itself; over the still picture they lie as large as there, where one step from board to board is 2.2 */
-  const over = id => Math.max(0, (word(id) && word(id) !== 'none' ? jobs[id].hand.length : 0) - MOST);
-  const TAGS = {name: (c, tight) => tight ? c.name.split(' ')[0] : c.name, word: c => { const w = word(c.id); return w && el('b', w, T(STAND[w])); }, marks: (c, tight, unit) => unit && cells(c.id).map(x => el('i', x)), more: c => over(c.id) ? '+' + over(c.id) : '', role: c => { const w = word(c.id), x = I18N.code === 'ru' && w && w !== 'none' && jobs[c.id].hand.find(x => x.state === w); return el('span', '', x ? x.title : T(c.role)); }};
-  const tags = Object.keys(TAGS).flatMap(k => crew.map(c => { const s = el('span', 'tag ' + k); s.setAttribute('aria-hidden', 'true'); $('labels').append(s); return {s, k, c}; }));
+  /* over each cell of the cabinet, in the scene and in the still picture: the marks with their numbers, the name, and in a wide cell how it stands with the bot and the job itself, in Russian as on the desk, elsewhere what it is good at.
+     The card says the same to a reader aloud. Without 3D the cell shows the figure and its window too */
+  const case_ = el('div', 'case'), over = new Map(), cellOf = c => { if (!over.has(c.id)) { const d = el('div', 'cell'), foot = el('p'); d.dataset.cell = c.id; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--c', c.color); foot.append(el('b', ''), el('span')); d.append(faceOf(c), el('div', 'marks'), foot); case_.after(d); over.set(c.id, d); } return over.get(c.id); };
+  $('labels').prepend(case_); const same = (a, b) => a && a.every((x, k) => x === b[k]);   /* every answer of the desk is a new object */
+  function write(c, d, size_) {
+    const w = word(c.id), is = String(cells(c.id)), job = I18N.code === 'ru' && top_(c.id), was = d.dataset.cells; d.className = `cell ${size_} ${w}`;
+    d.querySelector('.marks').replaceChildren(...marks(c.id).slice(0, size_ === 'tiny' ? 1 : MOST).map(([k, n]) => { const s = el('span', k, n > 1 ? String(n) : ''); s.prepend(el('i')); return s; })); d.querySelector('p b').textContent = size_ === 'wide' ? c.name : c.name.replace(/ \(.*/, ''); d.querySelector('p span').replaceChildren(...(w ? [el('b', w, T(STAND[w]))] : []), ' ', job ? job.title : T(c.role));
+    d.dataset.cells = is; if (was && was !== is) { d.classList.remove('news'); void d.offsetWidth; d.classList.add('news'); }
+  }
+  function cabinet(v) {
+    const near_ = v ? v.near : chosen === 'bots', n = shown.length, wood = v && v.near && Board.flat(n, size.w, size.h).map(q => ({...v.big(q), w: q.w * v.z, h: q.h * v.z})); spots = !near_ ? [] : v ? wood.slice(0, n) : folk.cells().map(q => q.map(q => world.project(q))).map(([a, b]) => ({x: Math.min(a.x, b.x), y: a.y, w: Math.abs(b.x - a.x), h: b.y - a.y}));
+    for (const [id, d] of over) if (!spots.length || !shown.some(c => c.id === id)) d.hidden = true;
+    spots.forEach((q, k) => { const c = shown[k], d = cellOf(c), size_ = q.w < 62 ? 'tiny' : q.w < 150 ? 'narrow' : 'wide', is = [jobs[c.id], size_, I18N.code]; d.hidden = false; if (!same(d.is, is)) { d.is = is; write(c, d, size_); }
+      const at = [q.x, q.y, q.w, q.h].map(Math.round).join(); if (d.dataset.at !== at) { d.dataset.at = at; d.style.cssText = `--c:${c.color};--u:${(q.h / Board.H).toFixed(1)}px;width:${Math.round(q.w)}px;height:${Math.round(q.h)}px;transform:translate(${Math.round(q.x)}px,${Math.round(q.y)}px)`; } });
+    if (wood) { const a = wood[0], z = wood[wood.length - 1]; case_.style.cssText = `left:${a.x}px;top:${a.y}px;width:${z.x + z.w - a.x}px;height:${z.y + z.h - a.y}px`; }
+    $('stage').classList.toggle('near', !!wood); explain();
+  }
   /* the hint: what the bot under the pointer does, or the one that was picked on the board or in its card; the card says the same to a reader aloud */
-  const tip = el('div', 'tip'); let hovered = null, columns = null; tip.setAttribute('aria-hidden', 'true'); $('labels').append(tip);
-  const column = e => { const r = $('stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = columns ? columns.top.findIndex((q, i) => Math.abs(x - q.x) < columns.step / 2 && y > q.y - columns.step && y < columns.foot[i].y + 24) : -1; return k < 0 ? null : crew[k].id; };
-  function explain(step, read) {
-    columns = read.length ? {step, top: read.slice(0, crew.length), foot: read.slice(-crew.length)} : null; const id = columns && (hovered || bot), k = crew.findIndex(c => c.id === id); tip.hidden = k < 0; if (k < 0) return;
-    const c = crew[k], key = JSON.stringify([id, jobs[id], I18N.code]); if (tip.dataset.key !== key) { tip.dataset.key = key; const role = el('p', '', T(c.role)); tip.replaceChildren(el('strong', '', c.name), role, ...made(c), ...table(c)); }
-    const q = columns.foot[k], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)))}px,${Math.round(Math.max(4, Math.min(size.h - h - 4, q.y - 10)))}px)`;
+  const tip = el('div', 'tip'); let hovered = null, spots = []; tip.setAttribute('aria-hidden', 'true'); $('labels').append(tip);
+  const column = e => { const r = $('stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = spots.findIndex(q => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h); return k < 0 ? null : shown[k].id; };
+  function explain() {
+    const id = spots.length && (hovered || bot), k = shown.findIndex(c => c.id === id); tip.hidden = k < 0; if (k < 0) return;
+    const c = shown[k], q = spots[k], is = [id, jobs[id], I18N.code]; if (!same(tip.is, is)) { tip.is = is; tip.replaceChildren(el('strong', '', c.name), el('p', '', T(c.role)), ...made(c), ...table(c)); }
+    /* under the cell, or over it where the picture ends; the bot itself stays in sight */
+    const w = tip.offsetWidth, h = tip.offsetHeight, below = q.y + q.h - 6, y = below + h < size.h - 4 ? below : Math.max(4, q.y - h + 6); tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(size.w - w - 4, q.x + (q.w - w) / 2)))}px,${Math.round(y)}px)`;
   }
   const point = id => { if (id === hovered) return; hovered = id; $('stage').style.cursor = id ? 'pointer' : ''; redraw(); };
   $('stage').addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(e.buttons || e.target.closest('button') ? null : column(e)); }); $('stage').addEventListener('pointerleave', () => point(null));
-  function pickBot(id) { bot = bot === id ? null : id; if (!seen.has('bots')) mark('bots'); board(); redraw(); const d = document.querySelector(`[data-bot="${id}"]`); if (d && bot && !narrow.matches) d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
+  function pickBot(id) { open_(bot === id ? null : id); if (!seen.has('bots')) mark('bots'); const d = document.querySelector(`[data-bot="${id}"]`); if (d && bot && !narrow.matches) d.scrollIntoView({block: 'nearest', behavior: still.matches ? 'auto' : 'smooth'}); }
   for (const p of all) { const b = el('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => touch(p.id)); $('labels').append(b); labels[p.id] = b; }
   function paint() {
     for (const p of all) { const b = labels[p.id]; b.className = 'label ' + state(p) + (p.id === (chosen || greet && 'courier') ? ' on' : ''); const k = at >= 0 ? stops.findIndex(s => s.of === p.id) : -1; b.replaceChildren(el('span', 'mark'), ...(k < 0 ? [] : [el('b', '', String(k + 1))]), nameOf(p), ...(seen.has(p.id) ? [tick()] : [])); b.setAttribute('aria-label', nameOf(p) + '. ' + T(GROUPS[state(p)]) + (seen.has(p.id) ? '. ' + T('You have been here') : '')); }
@@ -344,25 +375,32 @@
   list(); riddle(); post(); if (at >= 0) goTo(at); else { choose(null); walk(); }
   welcome();
   if (more) lookAt('tree');
+  if (crew.length) ask(true);   /* the windows of the board and the lamps of the agents' houses are seen from afar */
   let size = {w: 1, h: 1}, clock = 6, last = 0, raf = 0, drawn = 0, frozen = false;
   const cam = {x: -4, y: 1, z: 0, dist: 50, yaw: 0, pitch: .75};
   /* where somebody stands on the screen: in the scene or in the still picture, whose edges may be cut off */
   const head = who => typeof who === 'string' && who.startsWith('toy:') ? folk.toy(+who.slice(4)) || folk.top('elder') : folk.top(who);
   function spot(who) {
     if (!flat()) return world.project(head(who));
-    const {s, k, x0, y0, near} = picture(), [x, y] = s.at[who.startsWith('toy:') ? 'tree' : who] || (near ? [0, 0] : [s.w / 2, s.h / 2]);
-    return {x: Math.max(20, Math.min(size.w - 20, x0 + x * k)), y: Math.max(30, Math.min(size.h - 6, y0 + y * k)), z: near && !s.at[who] ? 1 : 0};
+    const {s, k, x0, y0, near} = picture(); if (near) return {x: size.w / 2, y: 62, z: who === 'bots' ? 0 : 1}; const [x, y] = s.at[who.startsWith('toy:') ? 'tree' : who] || [s.w / 2, s.h / 2];
+    return {x: Math.max(20, Math.min(size.w - 20, x0 + x * k)), y: Math.max(30, Math.min(size.h - 6, y0 + y * k)), z: 0};
   }
-  /* the still picture behind the names, how large it is drawn and where it begins: the whole town, or the board of the bots from near, its cloud never cut at the sides */
+  /* the still picture behind the names, how large it is drawn and where it begins; from near the cabinet of the bots, which needs no picture of its own */
   function picture() {
-    const near = chosen === 'bots' && still_.bots, s = near || still_[narrow.matches ? 'square' : 'wide'], w = size.w / s.w, k = Math.min(Math.max(near ? w * 1.18 : w, size.h / s.h), near ? w * 1.4 : 1 / 0);
-    const x0 = (size.w - s.w * k) / 2, y0 = (size.h - s.h * k) / (near ? 2 : 4), z = near ? 1 : 1 / Math.min(1, user.zoom), far_ = (at, half) => Math.max(-half * (z - 1), Math.min(half * (z - 1), at));
-    user.px = far_(user.px, size.w / 2); user.py = far_(user.py, size.h / 2);
-    return {s, k: k * z, x0: size.w / 2 + (x0 - size.w / 2) * z + user.px, y0: size.h / 2 + (y0 - size.h / 2) * z + user.py, near: !!near, z};
+    const s = still_[narrow.matches ? 'square' : 'wide'], k = Math.max(size.w / s.w, size.h / s.h), z = 1 / Math.min(1, user.zoom), far_ = (at, half) => Math.max(-half * (z - 1), Math.min(half * (z - 1), at));
+    user.px = far_(user.px, size.w / 2); user.py = far_(user.py, size.h / 2); const big = q => ({x: size.w / 2 + (q.x - size.w / 2) * z + user.px, y: size.h / 2 + (q.y - size.h / 2) * z + user.py}), {x: x0, y: y0} = big({x: (size.w - s.w * k) / 2, y: (size.h - s.h * k) / 4});
+    return {s, k: k * z, x0, y0, near: chosen === 'bots', z, big};
+  }
+  /* right in front of the cabinet, as near as it fits between the buttons above and below */
+  function board_() {
+    const c = folk.spot('bots'), n = shown.length, {cols, rows} = Board.grid(n), k = Board.scale(n), t = 2 * Math.tan(world.camera.fov / 360 * Math.PI), [top, low] = Board.ROOM;
+    const dist = Math.max((cols * Board.W * k + .6) / (t * size.w / size.h), (rows * Board.H * k + .7) / (t * (1 - (top + low) / size.h))) + .9;
+    return {x: c.x, y: c.y + (rows * Board.H / 2 - 1) * k + (top - low) / 2 / size.h * t * dist, z: c.z, dist: dist * user.zoom, yaw: user.yaw - .1, pitch: Math.max(.05, Math.min(1.35, .2 + user.pitch))};
   }
   function goal() {
+    if (chosen === 'bots' && !look) return board_();
     const c = look ? folk.tree : chosen && folk.spot(chosen), a = size.w / size.h;
-    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? chosen === 'router' ? 17 : chosen === 'bots' ? Math.max(14.8, 15 / a) : 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? !look && chosen === 'router' ? .82 : !look && chosen === 'bots' ? .22 : .5 : a < .9 ? .95 : .72) + user.pitch))};
+    return {x: c ? c.x : -4.6, y: c ? c.y + 1.2 : 1.4, z: c ? c.z : -.5, dist: (look ? 12 : c ? chosen === 'router' ? 17 : 15 : far) * user.zoom, yaw: user.yaw, pitch: Math.max(.12, Math.min(1.35, (c ? !look && chosen === 'router' ? .82 : .5 : a < .9 ? .95 : .72) + user.pitch))};
   }
   /* how far to stand so that everybody is in the picture */
   let far = 50;
@@ -393,13 +431,8 @@
       y = Math.max(2, y); if (clash() && !small) { if (p.id !== chosen) return false; for (y = 2; clash() && y < size.h - h; ) y += 4; }   /* the chosen one is always named, if need be higher or lower */
       taken.push([l, y, l + w, y + h]); b.style.visibility = 'visible'; b.style.transform = `translate(${Math.round(l)}px,${Math.round(y)}px)`; return true;
     };
-    const v = flat() && picture(); Houses.lay(v, $('stage'), id => cells(id)[0]); taken.push(...Signs.lay(v, $('labels'), id => [cells(id)[0], jobs[id] ? jobs[id].hand.length : 0], world && (q => world.project(q)), MARKS)); const read = v ? v.near ? v.s.tags.map(([x, y]) => ({x: v.x0 + x * v.k, y: v.y0 + y * v.k})) : [] : chosen === 'bots' ? folk.bots().map(q => world.project(q)) : [];
-    const at_ = v && (v.near || v.z > 1) && `${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat`; $('stage').style.background = at_ ? `${v.near && v.y0 > 0 ? `linear-gradient(#0d3230,transparent 20%,transparent 85%,#0d3230) ${at_},` : ''}url(${v.near ? 'still-bots' : narrow.matches ? 'still-square' : 'still'}.webp) ${at_} #0d3230` : '';
-    const step = read.length && read[1].x - read[0].x; $('labels').classList.toggle('tight', step < 84);   /* from one board to the next: the words must find room */
-    tags.forEach(({s, k, c}, i) => { const q = read[i], unit = v ? step / 2.2 : 0, key = [word(c.id), cells(c.id), over(c.id), k === 'role' && jobs[c.id] ? jobs[c.id].hand.map(x => x.title) : '', k === 'word' || k === 'role' ? step : step < 84, unit, I18N.code].join('|'); s.hidden = !q; if (!q) return;
-      if (s.dataset.key !== key) { s.dataset.key = key; s.replaceChildren(...[TAGS[k](c, step < 84, unit)].flat().filter(Boolean)); s.classList.toggle('two', cells(c.id).length > 2); if (k === 'marks') { const is = String(cells(c.id)), was = s.dataset.cells; s.dataset.cells = is; if (was && was !== is) { s.classList.remove('news'); void s.offsetWidth; s.classList.add('news'); } } s.style.fontSize = k === 'marks' ? unit + 'px' : k === 'word' ? Math.min(12, step / 9.8) + 'px' : ''; s.style.maxWidth = k === 'role' ? Math.min(112, step - 4) + 'px' : ''; }
-      s.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,${k === 'role' ? '-14px' : '-50%'})`; });
-    explain(step, read);
+    const v = flat() && picture(); Houses.lay(v, $('stage'), id => cells(id)[0]); taken.push(...Signs.lay(v, $('labels'), id => [cells(id)[0], jobs[id] ? Object.values(jobs[id].count).reduce((a, b) => a + b, 0) : 0], world && (q => world.project(q)), MARKS)); cabinet(v);
+    $('stage').style.background = v && !v.near && v.z > 1 ? `url(${narrow.matches ? 'still-square' : 'still'}.webp) ${v.x0}px ${v.y0}px/${v.s.w * v.k}px ${v.s.h * v.k}px no-repeat #0d3230` : '';
     const first = chosen || greet && 'courier', named = first && put(by[first], false);   /* the whole name first: the words then keep off it */
     const toy = speaks && speaks.startsWith('toy:'); if (speaks) { const q = spot(speaks), w = bubble.offsetWidth, h = bubble.offsetHeight; let x = Math.max(4, Math.min(size.w - w - 4, q.x - w / 2)), y = Math.max(4, q.y - (toy ? 0 : labels[speaks].offsetHeight * 1.6) - h - 6);
       for (const r of taken) if (x < r[2] + 4 && x + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1]) { if (r[2] + 6 + w <= size.w - 4) x = r[2] + 6; else y = r[1] < size.h / 2 ? r[3] + 6 : r[1] - h - 6; }
@@ -436,8 +469,8 @@
   stage.addEventListener('click', e => { if (dragged && e.detail && onMap(e)) { e.stopPropagation(); e.preventDefault(); } dragged = false; }, true);   /* a drag that began on a name is not a tap on it */
   stage.addEventListener('wheel', e => { if (!onMap(e)) return; e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, {passive: false});
   new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); if (r.width && r.height) { size = {w: r.width, h: r.height}; if (world) { world.resize(size.w, size.h); if (!chosen && !user.yaw && !user.pitch) fit(); } redraw(); } }).observe($('stage'));
-  window.__city = {touch, spot, stop() {}};
+  window.__city = {touch, spot, cells: () => spots, stop() {}};
   if (!world) return;
   Object.assign(cam, goal()); go();
-  window.__city = {touch, spot, marks: folk.marks, pose: folk.pose, home: folk.home, tags: () => folk.bots().map(q => world.project(q)).map(q => [Math.round(q.x), Math.round(q.y)]), at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
+  window.__city = {touch, spot, cells: () => spots, face: folk.face, marks: folk.marks, pose: folk.pose, home: folk.home, at: () => Object.fromEntries([...all.map(p => [p.id, world.project(head(p.id))]), ['tree', world.project([folk.tree.x, folk.tree.y + 3, folk.tree.z])]].map(([id, q]) => [id, [Math.round(q.x), Math.round(q.y)]])), riddle: () => today, toys: () => [...toys], toyAt: k => world.project(folk.toy(k)), pick: folk.pick, look: () => lookAt('tree', 6e4), stop() { frozen = true; stop(); }, tick(s) { clock += s; for (let i = 0; i < 60; i++) aim(.3); frame(); }, choose, goTo, labels: () => all.map(p => [p.id, labels[p.id].style.visibility, labels[p.id].classList.contains('dot')])};
 })();
