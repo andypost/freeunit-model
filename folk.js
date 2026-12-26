@@ -105,8 +105,10 @@ function buildFolk(world, city) {
     /* the window behind a bot says from afar how it stands with it: the colour of its first mark, dim for a free one, dark where the desk is silent */
     const GLOW = {empty: '#2a2622', none: '#26302f', free: '#6b5436'}, lit = x => { const w = (x.cells || [])[0]; panes.setColorAt(x.glass, light.set(GLOW[w] || (MARKS[w] || [GLOW.empty])[0])); panes.instanceColor.needsUpdate = true; };
     hand = (id, cells) => { const x = bots.find(b => b.id === id); if (!x || String(x.cells) === String(cells)) return; x.news = !!(x.cells && x.cells.length); x.cells = cells; if (x.box && x.box.visible) lit(x); };
-    const corner = new T3.Vector3(), out = (x, a, b) => { corner.set(x.box.position.x + a, x.box.position.y + b, .95); const q = f.body.localToWorld(corner); return [q.x, q.y, q.z]; };
-    cells = () => shown.map(x => [out(x, -W / 2, H - 1), out(x, W / 2, -1)]);
+    const corner = new T3.Vector3(), out = (x, a, b, z = .95) => { corner.set(x.box.position.x + a, x.box.position.y + b, z); const q = f.body.localToWorld(corner); return [q.x, q.y, q.z]; };
+    /* of each cell: two corners of its place, the four corners of its name plate (from the upper left, clockwise) and the upper right corner of its window, where the marks hang */
+    const PW = (W - .3) / 2;
+    cells = () => shown.map(x => [out(x, -W / 2, H - 1), out(x, W / 2, -1), out(x, -PW, -.1), out(x, PW, -.1), out(x, PW, -.9), out(x, -PW, -.9), out(x, W / 2 - .22, H - 1.14, -.3)]);
     /* the picture of one figure for the town without 3D, made by tools/stills.js */
     face = (c, wide, high) => { const s = new T3.Scene(), sun = new T3.DirectionalLight(0xffffff, 1.7), cam = new T3.OrthographicCamera(-W / 2 + .18, W / 2 - .18, H - 1.22, .08, .1, 50), x = known(c); sun.position.set(-4, 7, 9); cam.position.z = 20; s.add(new T3.HemisphereLight(0xe8fbff, 0x886655, 1.7), sun);
       put(s, m => badge(m, x.id, -W / 2 + .56, 2.3, -1.1, .4)); put(s, m => { x.suit(m, x.id); x.head(m); }).rotation.set(.12, .12, 0); world.renderer.setPixelRatio(1); world.renderer.setSize(wide, high, false); world.renderer.render(s, cam); return world.renderer.domElement.toDataURL(); };

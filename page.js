@@ -342,11 +342,24 @@
     d.querySelector('.marks').replaceChildren(...marks(c.id).slice(0, size_ === 'tiny' ? 1 : MOST).map(([k, n]) => { const s = el('span', k, n > 1 ? String(n) : ''); s.prepend(el('i')); return s; })); d.querySelector('p b').textContent = size_ === 'wide' ? c.name : c.name.replace(/ \(.*/, ''); d.querySelector('p span').replaceChildren(...(w ? [el('b', w, T(STAND[w]))] : []), ' ', job ? job.title : T(c.role));
     d.dataset.cells = is; if (was && was !== is) { d.classList.remove('news'); void d.offsetWidth; d.classList.add('news'); }
   }
+  /* In the scene the cabinet is seen from a side and from above: the words lie on the name plate, turned and leaned as it is, and the marks hang at the corner of their own window.
+     The plate from its four corners: width and height in pixels, and the matrix that lays a box of that size onto it */
+  function plate([a, b, c, d]) {
+    const ux = (b.x - a.x + c.x - d.x) / 2, uy = (b.y - a.y + c.y - d.y) / 2, vx = (d.x - a.x + c.x - b.x) / 2, vy = (d.y - a.y + c.y - b.y) / 2, w = Math.hypot(ux, uy) || 1, h = Math.hypot(vx, vy) || 1;
+    return {w, h, m: [ux / w, uy / w, vx / h, vy / h], x: (a.x + b.x + c.x + d.x) / 4 - (ux + vx) / 2, y: (a.y + b.y + c.y + d.y) / 4 - (uy + vy) / 2};
+  }
+  function lay(d, q, x, y) {
+    const p = q.plate, foot = d.querySelector('p'), tags = d.querySelector('.marks');
+    foot.style.cssText = p ? `left:0;top:0;right:auto;bottom:auto;margin:0;padding:0 2px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;transform-origin:0 0;transform:matrix(${p.m.map(n => n.toFixed(4))},${(p.x - x).toFixed(1)},${(p.y - y).toFixed(1)})` : '';
+    const tiny = d.classList.contains('tiny'), at = p && (tiny ? {x: p.x + (p.m[0] * p.w + p.m[2] * p.h) / 2, y: p.y + (p.m[1] * p.w + p.m[3] * p.h) / 2} : q.pin);   /* a small cell has one mark, on the plate, not on the figure */
+    tags.style.cssText = p ? `left:${(at.x - x).toFixed(1)}px;top:${(at.y - y).toFixed(1)}px;right:auto;bottom:auto;translate:${tiny ? '-50% -50%' : '-100%'}` : '';
+  }
   function cabinet(v) {
-    const near_ = v ? v.near : chosen === 'bots', n = shown.length, wood = v && v.near && Board.flat(n, size.w, size.h).map(q => ({...v.big(q), w: q.w * v.z, h: q.h * v.z})); spots = !near_ ? [] : v ? wood.slice(0, n) : folk.cells().map(q => q.map(q => world.project(q))).map(([a, b]) => ({x: Math.min(a.x, b.x), y: a.y, w: Math.abs(b.x - a.x), h: b.y - a.y}));
+    const near_ = v ? v.near : chosen === 'bots', n = shown.length, wood = v && v.near && Board.flat(n, size.w, size.h).map(q => ({...v.big(q), w: q.w * v.z, h: q.h * v.z})); spots = !near_ ? [] : v ? wood.slice(0, n) : folk.cells().map(q => q.map(q => world.project(q))).map(([a, b, ...on]) => ({x: Math.min(a.x, b.x), y: a.y, w: Math.abs(b.x - a.x), h: b.y - a.y, plate: plate(on.slice(0, 4)), pin: on[4]}));
     for (const [id, d] of over) if (!spots.length || !shown.some(c => c.id === id)) d.hidden = true;
     spots.forEach((q, k) => { const c = shown[k], d = cellOf(c), size_ = q.w < 62 ? 'tiny' : q.w < 150 ? 'narrow' : 'wide', is = [jobs[c.id], size_, I18N.code]; d.hidden = false; if (!same(d.is, is)) { d.is = is; write(c, d, size_); }
-      const at = [q.x, q.y, q.w, q.h].map(Math.round).join(); if (d.dataset.at !== at) { d.dataset.at = at; d.style.cssText = `--c:${c.color};--u:${(q.h / Board.H).toFixed(1)}px;width:${Math.round(q.w)}px;height:${Math.round(q.h)}px;transform:translate(${Math.round(q.x)}px,${Math.round(q.y)}px)`; } });
+      const x = Math.round(q.x), y = Math.round(q.y), at = [x, y, Math.round(q.w), Math.round(q.h), ...(q.plate ? [q.plate.m, q.plate.w, q.plate.h, q.pin.x, q.pin.y].map(n => Math.round(n * 50)) : [])].join(); if (d.dataset.at === at) return; d.dataset.at = at;
+      d.style.cssText = `--c:${c.color};--u:${(q.h / Board.H).toFixed(1)}px;width:${Math.round(q.w)}px;height:${Math.round(q.h)}px;transform:translate(${x}px,${y}px)`; lay(d, q, x, y); });
     if (wood) { const a = wood[0], z = wood[wood.length - 1]; case_.style.cssText = `left:${a.x}px;top:${a.y}px;width:${z.x + z.w - a.x}px;height:${z.y + z.h - a.y}px`; }
     $('stage').classList.toggle('near', !!wood); explain();
   }
