@@ -5,6 +5,7 @@ Usage:
     python3 -m unit_model.cli simulate [--requests N] [--workers M]
     python3 -m unit_model.cli verify [--chaos] [--seed S]
     python3 -m unit_model.cli benchmark-optimizations
+    python3 -m unit_model.cli pages [TRACE ...] [--src DIR]
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -370,6 +372,31 @@ def cmd_conformance(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_pages(args: argparse.Namespace) -> int:
+    from unit_model import pages
+
+    with tempfile.TemporaryDirectory() as tmp:
+        traces = args.traces
+        if not traces:
+            traces = []
+            for mode in pages.MODES:
+                trace = os.path.join(args.out or tmp, mode + ".trace")
+                pages.capture(args.src, mode, trace)
+                traces.append(trace)
+
+        for cc in ("musl-gcc", "gcc"):
+            if not pages.have(cc, "strace"):
+                print("%s or strace not found" % cc, file=sys.stderr)
+                return 2
+            replay = pages.build_replay(cc, tmp)
+            for trace in traces:
+                r = pages.measure(replay, trace, args.conns)
+                print("%-8s %-40s unmaps/request median %.3f max %.3f sizes %s"
+                      % (cc, os.path.basename(trace), r["median"], r["max"],
+                         r["sizes"]))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="FreeUnit Behavioral & Invariant Simulation CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -412,6 +439,13 @@ def main() -> int:
     p_conf = subparsers.add_parser("conformance", help="Run differential conformance against live FreeUnit")
     p_conf.add_argument("--url", help="URL of live FreeUnit server (e.g. http://127.0.0.1:8080)")
 
+    # pages
+    p_pages = subparsers.add_parser("pages", help="Count memory returned to the kernel per request (musl, glibc)")
+    p_pages.add_argument("traces", nargs="*", help="Heap traces; with none, capture from the build in --src")
+    p_pages.add_argument("--src", default=DEFAULT_SRC, help="FreeUnit tree with build/sbin/unitd")
+    p_pages.add_argument("--out", help="Keep the captured traces in this directory")
+    p_pages.add_argument("--conns", type=int, default=4, help="Concurrent connections in the replay")
+
     args = parser.parse_args()
 
     if args.command == "schema":
@@ -430,6 +464,8 @@ def main() -> int:
         return cmd_replay(args)
     elif args.command == "conformance":
         return cmd_conformance(args)
+    elif args.command == "pages":
+        return cmd_pages(args)
     return 0
 
 

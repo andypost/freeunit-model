@@ -25,6 +25,10 @@ jobs:
     - name: Set up Python ${{ matrix.python-version }}
       run: uv python install ${{ matrix.python-version }}
 
+    # tests/test_pages.py replays heap traces on the musl allocator.
+    - name: Install musl-gcc and strace
+      run: sudo apt-get update && sudo apt-get install -y musl-tools strace
+
     - name: Run pytest
       run: uv run --python ${{ matrix.python-version }} --with pytest --with hypothesis pytest -v
 
