@@ -296,7 +296,7 @@
   let look = null, back = 0;
   function lookAt(what, ms = 3600) { if (!world) return; look = what; dirty = true; clearTimeout(back); back = setTimeout(() => { look = null; dirty = true; }, ms); }
 
-  function choose(id, scroll) { if (yard) yard.opened(id === 'yard');
+  function choose(id, scroll) { if (yard) yard.opened(id === 'yard', !!id);
     chosen = id; for (const d of document.querySelectorAll('.who')) d.open = d.dataset.id === id;
     $('whole').hidden = !id || !world && id !== 'bots'; if (folk) folk.choose(id); user.zoom = 1; user.yaw = user.pitch = 0; paint(); $('now').textContent = id ? nameOf(by[id]) + '. ' + T(GROUPS[state(by[id])]) + '.' : '';
     if (atTable()) ask(); if (id && scroll) show(id);
@@ -311,7 +311,7 @@
   function redraw() { dirty = true; if (flat()) queueMicrotask(names); }
   try { world = createWorld($('view')); folk = buildFolk(world, city); S = stateAt(STORIES[0], 0, 0); world.setTheme(true); world.setHoliday(true); }
   catch (e) { console.warn(e); world = folk = null; }
-  const yard = by.yard ? YardPlug({T, el, code: () => I18N.code, folk, world, bubble: bubbleAt, redraw, calm: still}) : null;   /* ../yard */
+  const yard = by.yard ? YardPlug({T, el, code: () => I18N.code, folk, world, bubble: bubbleAt, redraw, calm: still, over: Flags.trying('board') && {stage: $('stage'), open: () => choose('yard', true)}}) : null;   /* ../yard */
   $('view').addEventListener('webglcontextlost', redraw);   /* after the world has heard of it: the still picture takes over at once */
   /* on the board, when one stands in front of it: the name, how it stands with the bot, the marks and the number of those that found no room; under the bot the job itself, in Russian as on the desk, elsewhere or without a job what it is good at. That a job was sent back stands only in the card.
      The card says the same to a reader aloud. The scene draws the marks itself; over the still picture they lie as large as there, where one step from board to board is 2.2 */
@@ -377,7 +377,7 @@
   }
   /* a label that finds no room shrinks to its mark, so that nobody disappears from the map */
   const RANK = {open: 0, shut: 1, none: 2}, order = [...all].sort((a, b) => RANK[state(a)] - RANK[state(b)]);
-  const KEEP = ['whole', 'post', 'mode'], ASIDE = [...Array(1089)].map((_, k) => [(k % 33 - 16) / 2, (Math.floor(k / 33) - 16) / 2]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));   /* a mark steps aside to the nearest free place before it covers a name or a button */
+  const KEEP = ['whole', 'post', 'mode', 'board'], ASIDE = [...Array(1089)].map((_, k) => [(k % 33 - 16) / 2, (Math.floor(k / 33) - 16) / 2]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));   /* a mark steps aside to the nearest free place before it covers a name or a button */
   function names() {
     const taken = KEEP.map($).filter(b => b && b.offsetWidth).map(b => { const r = b.getBoundingClientRect(), o = $('stage').getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]; });   /* the buttons over the picture stay free */
     const put = (p, small) => {
