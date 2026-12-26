@@ -1,7 +1,8 @@
 # Model manifest
 
-Model tree: `f9fc9c141e`
-Model tree: `f9fc9c141e`
+Model tree: `5c078f986b`
+Model tree: `5c078f986b`
+Model tree: `5c078f986b`
 C sha: `f4c3d9de9`
 Date: 2026-12-26
 
@@ -160,6 +161,8 @@ header names it.
 | RR-2 | unknown | A closed port keeps no static message | `NoStaticOnClosed` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_chk_insert`, `nxt_port_close` | as RR-1; only the path through `nxt_port_msg_chk_insert` | `FreeUnitRpcReserve_closed.cfg` (RefuseClosed FALSE) fails `NoStaticOnClosed` | closed | [README](README.md#rpc-reply-reserve) |
 | RR-3 | unknown | An RPC answer is lost only when all static messages are in use | `NoNeedlessLoss` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_reserve`, `nxt_main_port_socket_handler` | as RR-1; the bare error stands for the answer it replaces | `FreeUnitRpcReserve_noreserve.cfg` (Reserve FALSE) and `FreeUnitRpcReserve_noerror.cfg` (ErrorInstead FALSE) fail `NoNeedlessLoss` | closed | [README](README.md#rpc-reply-reserve) |
 | RR-4 | unknown | Every answer ends: sent, not needed or lost | `Settled` | `FreeUnitRpcReserve.cfg` | `360a7580` | `nxt_port_msg_alloc` | as RR-1 with weak fairness of Next; a loss counts as an end | none | open | [README](README.md#rpc-reply-reserve) |
+| SL-1 | unknown | Every start ends, and a request that waits for it is answered, when a message of the start is lost | `StartEnds`, `RequestAnswered` | `FreeUnitStartLoss_pr1232.cfg` | `65c54c87` | `nxt_port_truncated_msg_error`, `nxt_port_process_ready_handler`, `nxt_port_refuse_new_port`, `nxt_port_new_port_refused_handler` | one start, one worker; the losses are those of the switches, read by hand from C; faults bounded; weak fairness per step; a worker that loads for ever is left out; START, WHOAMI and NEWPORT losses are configured | `FreeUnitStartLoss_before1232.cfg` (NEWPORT not in Handled) fails `StartEnds` | closed | [README](README.md#every-start-ends-whatever-is-lost) |
+| SL-2 | unknown | A refused port leaves no worker that the router cannot reach | `NoUnreachableWorker` | `FreeUnitStartLoss_pr1232.cfg` | `65c54c87` | `nxt_port_truncated_msg_error`, `nxt_port_process_ready_handler`, `nxt_port_refuse_new_port`, `nxt_port_new_port_refused_handler` | as SL-1 | `FreeUnitStartLoss_nokill.cfg` (RefuseKills FALSE) fails `NoUnreachableWorker` | closed | [README](README.md#every-start-ends-whatever-is-lost) |
 
 ## TLC results of 2026-12-22
 

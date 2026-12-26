@@ -77,6 +77,9 @@ jobs:
     - name: Check the manifest
       run: python3 formal/manifest.py --c-tree freeunit
 
+    - name: Check that every port message is listed
+      run: python3 formal/messages.py --c-tree freeunit
+
     - name: Run TLC
       run: python3 formal/check.py
 

@@ -165,6 +165,12 @@ FreeUnitSlotState_design.cfg NoDoubleFree
 FreeUnitSlotState_design_cancel.cfg NoDoubleFree
 FreeUnitSlotState_fix_kill.cfg ok
 FreeUnitSlotState_fix_kill_leak.cfg NoLeak
+FreeUnitStartLoss_before1229.cfg temporal
+FreeUnitStartLoss_before1232.cfg temporal
+FreeUnitStartLoss_before1241.cfg temporal
+FreeUnitStartLoss_nokill.cfg NoUnreachableWorker
+FreeUnitStartLoss_pr1232.cfg ok
+FreeUnitStartLoss_timeout.cfg NoUnreachableWorker
 FreeUnitStartRefused.cfg ok
 FreeUnitStartRefused_fallback.cfg NoUnreachableLiveProcess
 FreeUnitStartRefused_foreign.cfg NoForeignKill
