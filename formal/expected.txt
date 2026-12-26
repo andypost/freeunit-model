@@ -208,3 +208,11 @@ FreeUnitCert_noref.cfg NoUseAfterFree
 FreeUnitIdleClock.cfg ok
 FreeUnitIdleClock_unsigned.cfg NotEarly
 FreeUnitIdleClock_zero.cfg ZeroIsSpare
+FreeUnitQuitDeadline.cfg ok
+FreeUnitQuitDeadline_max2.cfg ok
+FreeUnitQuitDeadline_softmax.cfg MaxBound
+FreeUnitQuitDeadline_nokill.cfg temporal
+FreeUnitQuitDeadline_notell.cfg temporal
+FreeUnitQuitDeadline_routertime.cfg temporal
+FreeUnitQuitDeadline_early503.cfg NotRefused
+FreeUnitQuitDeadline_gap_request.cfg temporal

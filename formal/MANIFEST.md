@@ -1,8 +1,8 @@
 # Model manifest
 
-Model tree: `f2d0bad694`
+Model tree: `e9b90cdd56`
 C sha: `f4c3d9de9`
-Date: 2026-12-25
+Date: 2026-12-26
 
 This table binds each TLA+ property in `formal/tla` to C symbols and lists
 what the model assumes. It is an index. It does not close the gap between
@@ -155,6 +155,10 @@ header names it.
 | CK-1 | unknown | The idle timer stops no process before its timeout, also over a clock wrap | `NotEarly` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_adjust_idle_timer`, `nxt_msec_diff` | cites master 65c54c875, not the pin; clock modulo 16; timeout 5; timer at most 2 late; one process; no quit expiry, spare processes or waiting requests; 1 ms early is allowed for a start at time 0 | `FreeUnitIdleClock_unsigned.cfg` (SignedDiff FALSE) fails `NotEarly` | closed | [README](README.md#idle-timeout-and-the-clock-wrap) |
 | CK-2 | unknown | The time 0 in idle_start marks a spare port only | `ZeroIsSpare` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_app_port_idle`, `nxt_router_app_spare_rebalance` | as CK-1 | `FreeUnitIdleClock_zero.cfg` (ZeroMoved FALSE) fails `ZeroIsSpare` | closed | [README](README.md#idle-timeout-and-the-clock-wrap) |
 | CK-3 | unknown | An idle process has a timer that ends at its deadline | `ArmedRight` | `FreeUnitIdleClock.cfg` | `65c54c875` | `nxt_router_adjust_idle_timer` | as CK-1 | none | open | [README](README.md#idle-timeout-and-the-clock-wrap) |
+| QD-1 | unknown | "processes": {"max"} bounds the processes that live, also those that got a QUIT | `MaxBound` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_router_app_can_start`, `nxt_router_app_port_close` | freeunit#1255 at d2317e9b, a draft, is the passing side; 2 requests; max 1 or 2; at most 2 hangs, 1 restart and 1 replaced process; no clock; no request deadline | `FreeUnitQuitDeadline_softmax.cfg` (HardMax FALSE, as in 1.37.4) fails `MaxBound` | closed | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
+| QD-2 | unknown | A request that waits is taken, also when a process that got a QUIT hangs | `Served` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_proto_quit_children`, `nxt_router_adjust_idle_timer`, `nxt_router_app_restart_handler` | as QD-1; weak fairness of all steps but a new request, a hang, a restart and a replaced process; a process does not hang in a request before it got a QUIT (`FreeUnitQuitDeadline_gap_request.cfg` shows that gap) | `FreeUnitQuitDeadline_nokill.cfg` (Deadline FALSE), `FreeUnitQuitDeadline_notell.cfg` (TellProto FALSE) and `FreeUnitQuitDeadline_routertime.cfg` (ProtoTime FALSE) fail `Served` | closed | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
+| QD-3 | unknown | No request gets 503 because a process that got a QUIT holds the last slot | `NotRefused` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_router_app_start_reserve` | as QD-1 | `FreeUnitQuitDeadline_early503.cfg` (WaitForExit FALSE) fails `NotRefused` | closed | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
+| QD-4 | unknown | A deadline runs only for a process that got a QUIT, and such a process ends | `DueAfterQuit`, `Ends` | `FreeUnitQuitDeadline.cfg`, `FreeUnitQuitDeadline_max2.cfg` | `ec9080a1` | `nxt_proto_quit_children` | as QD-2 | none | open | [README](README.md#a-process-that-does-not-exit-after-a-quit) |
 
 ## TLC results of 2026-12-22
 

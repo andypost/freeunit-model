@@ -1,7 +1,7 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875",
- "model": "f2d0bad694",
- "date": "2026-12-25",
+ "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, ec9080a1",
+ "model": "e9b90cdd56",
+ "date": "2026-12-26",
  "rows": [
   {
    "id": "IPC-1",
@@ -874,6 +874,38 @@
    "property": "An idle process has a timer that ends at its deadline",
    "invariant": "ArmedRight",
    "code": "65c54c875"
+  },
+  {
+   "id": "QD-1",
+   "at": "router",
+   "status": "closed",
+   "property": "\"processes\": {\"max\"} bounds the processes that live, also those that got a QUIT",
+   "invariant": "MaxBound",
+   "code": "ec9080a1"
+  },
+  {
+   "id": "QD-2",
+   "at": "proto",
+   "status": "closed",
+   "property": "A request that waits is taken, also when a process that got a QUIT hangs",
+   "invariant": "Served",
+   "code": "ec9080a1"
+  },
+  {
+   "id": "QD-3",
+   "at": "router",
+   "status": "closed",
+   "property": "No request gets 503 because a process that got a QUIT holds the last slot",
+   "invariant": "NotRefused",
+   "code": "ec9080a1"
+  },
+  {
+   "id": "QD-4",
+   "at": "proto",
+   "status": "open",
+   "property": "A deadline runs only for a process that got a QUIT, and such a process ends",
+   "invariant": "DueAfterQuit, Ends",
+   "code": "ec9080a1"
   }
  ]
 }
