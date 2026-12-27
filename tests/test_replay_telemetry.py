@@ -107,3 +107,49 @@ def test_root_cause_analyzer_and_litmus_generator():
     assert "#include <nxt_app_queue.h>" in c_code
     assert "NXT_TEST_CHECK" in c_code
     assert "sigkill_double_free" in c_code
+
+
+def _unitd_span(method, path, status):
+    """A span as unitd sends it: only names from src/otel/src/lib.rs."""
+    return {
+        "name": "request",
+        "startTimeUnixNano": "1000",
+        "endTimeUnixNano": "101000",
+        "attributes": [
+            {"key": "http.request.method", "value": {"stringValue": method}},
+            {"key": "url.path", "value": {"stringValue": path}},
+            {"key": "url.scheme", "value": {"stringValue": "http"}},
+            {"key": "network.protocol.version", "value": {"stringValue": "1.1"}},
+            {"key": "http.response.status_code", "value": {"intValue": str(status)}},
+        ],
+    }
+
+
+def test_replay_uses_the_attribute_names_of_unitd(monkeypatch):
+    replayer = DeterministicReplayer()
+    seen = []
+    monkeypatch.setattr(
+        replayer.router,
+        "on_listener_request",
+        lambda **kw: seen.append((kw["req"].method, kw["req"].path)),
+    )
+    replayer.load_events(
+        TelemetryIngestor().ingest_otlp_json([_unitd_span("POST", "/pay", 200)])
+    )
+    assert replayer.replay_all().anomalies == []
+    assert seen == [("POST", "/pay")]
+
+
+@pytest.mark.parametrize("end_ns, at_ns", [(101000, 100000), (1000, 0)])
+def test_replay_reports_an_error_status_of_unitd(end_ns, at_ns):
+    span = _unitd_span("GET", "/px", 502)
+    span["endTimeUnixNano"] = str(end_ns)
+    events = TelemetryIngestor().ingest_otlp_json([span])
+    replayer = DeterministicReplayer()
+    replayer.load_events(events)
+    summary = replayer.replay_all()
+    assert [(a["type"], a["action"], a["time_ns"]) for a in summary.anomalies] == [
+        ("observed_error", "observed_502", at_ns)
+    ]
+    window = RootCauseAnalyzer(summary, events).isolate_critical_race_window()
+    assert window == [events[-1]]

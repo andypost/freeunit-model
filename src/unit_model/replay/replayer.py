@@ -23,6 +23,14 @@ from unit_model.engine import (
 from unit_model.replay.ingest import TraceEvent
 
 
+def _first(attrs: Dict[str, Any], names: tuple, default: Any) -> Any:
+    """Return the first attribute present: the name unitd sends, then older ones."""
+    for name in names:
+        if attrs.get(name) is not None:
+            return attrs[name]
+    return default
+
+
 @dataclass
 class ReplaySummary:
     """Summary of deterministic replay execution and detected anomalies."""
@@ -92,6 +100,8 @@ class DeterministicReplayer:
                 if stream_id is not None:
                     self.completed_streams.add(stream_id)
 
+        self._collect_observed_errors()
+
         worker_states = {
             w_id: w.state.name for w_id, w in self.workers.items()
         }
@@ -105,6 +115,32 @@ class DeterministicReplayer:
             worker_states=worker_states,
         )
 
+    def _collect_observed_errors(self) -> None:
+        """Report the 5xx statuses that the server recorded in its spans.
+
+        They come from the trace, not from the simulation: the replay does not
+        reproduce their cause.
+        """
+        # The start and end events of a span share one attribute dictionary. The
+        # status belongs to the last of them; a span of zero length has no end.
+        last = {id(ev.attributes): ev for ev in self.events}
+        for ev in last.values():
+            status = int(
+                _first(
+                    ev.attributes, ("http.response.status_code", "http.status_code"), 0
+                )
+            )
+            if status >= 500:
+                self.detected_anomalies.append(
+                    {
+                        "type": "observed_error",
+                        "time_ns": ev.timestamp_ns,
+                        "actor": ev.subsystem,
+                        "action": f"observed_{status}",
+                        "details": dict(ev.attributes),
+                    }
+                )
+
     def _schedule_event(self, ev: TraceEvent) -> None:
         """Translates a TraceEvent into a discrete-event simulator action."""
         delay = max(0, ev.timestamp_ns - self.loop.now())
@@ -113,8 +149,10 @@ class DeterministicReplayer:
             def on_start():
                 conn = self.listener.accept_client("127.0.0.1")
                 req = UnitRequest(
-                    method=ev.attributes.get("http.method", "GET"),
-                    path=ev.attributes.get("http.route", "/"),
+                    method=_first(
+                        ev.attributes, ("http.request.method", "http.method"), "GET"
+                    ),
+                    path=_first(ev.attributes, ("url.path", "http.route"), "/"),
                     headers=[],
                 )
                 self.router.on_listener_request(
