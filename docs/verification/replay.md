@@ -41,9 +41,22 @@ flowchart LR
 
 ## 2. Ingestion Formats (`TelemetryIngestor`)
 
-- **OpenTelemetry (OTLP)**: Ingests spans exported by `src/nxt_otel.c` and `src/otel/src/lib.rs`, extracting attributes (`http.status_code`, `http.method`, `unit.stream_id`, `unit.engine_id`) and nanosecond timestamps.
+- **OpenTelemetry (OTLP)**: Ingests spans exported by `src/nxt_otel.c` and `src/otel/src/lib.rs`, extracting attributes (`http.request.method`, `url.path`, `http.response.status_code`) and nanosecond timestamps. The input is OTLP JSON, as a collector writes it to a file.
 - **USDT DTrace / eBPF Probes**: Parses kernel/user probe trace outputs from `freeunit:queue__enqueue`, `freeunit:mmap__alloc`, `freeunit:worker_crash`.
 - **Debug Logs**: Extracts stream IDs, HTTP statuses, and sequential transitions from FreeUnit debug outputs.
+
+### What a FreeUnit span does not tell
+
+Checked on a running `unitd` (1.37.4 candidate; the span code is the same in 1.37.3):
+
+- A span has no stream, engine or worker number, so several requests cannot be
+  put back into their real interleaving. Use USDT probes for that.
+- The span ends when the response header is sent. It does not include the
+  body: a response that streamed for 3 s has a span of about 1 ms, and a
+  worker killed in the middle of the body leaves a span with status 200.
+- A 5xx status is reported as `observed_error`. The replay does not find its
+  cause.
+- The generated C test is a fixed template. It does not depend on the trace.
 
 ---
 

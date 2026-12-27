@@ -373,7 +373,10 @@ def cmd_replay(args: argparse.Namespace) -> int:
     print(f"[+] Anomalies detected: {len(summary.anomalies)}")
 
     analyzer = RootCauseAnalyzer(summary, events)
-    if args.emit_litmus or summary.anomalies:
+    # The generated C test is a fixed queue test, so do not print it for an error
+    # that was only read from the trace.
+    simulated = [a for a in summary.anomalies if a["type"] != "observed_error"]
+    if args.emit_litmus or simulated:
         litmus = analyzer.generate_c_litmus_test("nxt_repro_race_test", "injected_worker_crash")
         print("\n--- Synthesized Standalone C Litmus Test (src/test/nxt_repro_test.c) ---")
         print(litmus)
