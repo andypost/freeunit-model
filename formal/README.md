@@ -11,7 +11,9 @@ except these: FreeUnitPortMark cites [`944a356d5`](https://github.com/freeunitor
 FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
 `0ae73b76`; FreeUnitListen, FreeUnitLogReopen, FreeUnitBody and
 FreeUnitStartLoss cite `65c54c875`; FreeUnitQuitDeadline cites `ec9080a1` and a
-draft; see their sections.
+draft; see their sections. FreeUnitHeld and the refused start of FreeUnitCert
+cite `0480a1f9b` (2026-12-27), as do the manifest rows RS-3, CT-2, ST-1, PM-2
+and TC-1, whose functions were read again at that commit.
 
 ## Run the checks
 
@@ -780,6 +782,36 @@ A reconfiguration is one job of the controller and the router: main reads are
 one step per bundle. The model omits a restart of the controller or the
 router, a failed store of a bundle, the `/js_modules` store and SNI names.
 There is no fairness.
+
+One restart is modelled, at master `0480a1f9b`: a start that refuses
+conf.json. The router then runs no configuration and the controller has no
+parsed copy to check a DELETE against.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [refused](tla/FreeUnitCert_refused.cfg) | one refused start | no error (29,364 distinct states) |
+| [forgot](tla/FreeUnitCert_forgot.cfg) | before `0480a1f9b`: DELETE works after a refused start | violates `StoredLoadable` |
+
+## A request held by a process that dies
+
+[FreeUnitHeld](tla/FreeUnitHeld.tla) follows one request with a body in a
+file from the acknowledgement until its end, at FreeUnit master `0480a1f9b`
+(d8afbdef). libunit marks the request while it holds it, and the router sends
+a marked request to another process when nobody can act on its memory.
+
+| Configuration | What changes | Result |
+| --- | --- | --- |
+| [master](tla/FreeUnitHeld.cfg) | 3 deaths, a child of the process, a dead prototype | no error (229 distinct states) |
+| [live](tla/FreeUnitHeld_live.cfg) | the same, with fairness | no error |
+| [noredispatch](tla/FreeUnitHeld_noredispatch.cfg) | before d8afbdef | violates `HeldKept` |
+| [lateunhold](tla/FreeUnitHeld_lateunhold.cfg) | the mark is cleared after the handler | violates `RunsOnce` |
+| [noholder](tla/FreeUnitHeld_noholder.cfg) | the router does not ask whether the holder is gone | violates `RunsOnce` |
+| [onelook](tla/FreeUnitHeld_onelook.cfg) | the router reads the mark once | violates `RunsOnce` |
+
+The model omits requests without the mark (a data handler, Python ASGI, a
+body in memory), reuse of the released memory, timers, a full shared queue
+and the drain of the ports before REMOVE_PID. It was checked against the C
+by reading, not by a test.
 
 ## Idle timeout and the clock wrap
 
