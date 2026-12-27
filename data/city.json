@@ -1114,12 +1114,22 @@
     -6
    ],
    "up": 8,
-   "name": "Board of the bots",
+   "name": "Cloud of contributors",
    "home": "On a cloud above the city",
-   "does": "These are not characters of the game: real bots read the code and the pages of FreeUnit and write down what they find. Every find is checked before anybody believes it.",
+   "does": "These are not characters of the game: real contributors, bots and people, read the code and the pages of FreeUnit and write down what they find. Every find is checked before anybody believes it.",
    "pages": [],
    "jobs": "/control/bot/job/",
    "all": "/control/bot/town.json",
+   "people": [
+    {
+     "id": "nd",
+     "name": "ND",
+     "kind": "person",
+     "color": "#d9a441",
+     "role": "looks after the project",
+     "does": "A person, not a bot: looks after the project, gives the bots their tasks and checks what they bring."
+    }
+   ],
    "crew": [
     {
      "id": "dot",
