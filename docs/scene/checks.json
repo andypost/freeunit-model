@@ -1,7 +1,7 @@
 {
- "code": "f4c3d9de9, 944a356d5, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1",
- "model": "c7cb815530",
- "date": "2026-12-26",
+ "code": "f4c3d9de9, 944a356d5, 0480a1f9b, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1",
+ "model": "fa79cf3405",
+ "date": "2026-12-27",
  "rows": [
   {
    "id": "IPC-1",
@@ -65,7 +65,7 @@
    "status": "open",
    "property": "With a dead peer, a mark with no datagram is left only after a send failed outright and the error handler ran",
    "invariant": "NoOrphanMark",
-   "code": "944a356d5"
+   "code": "0480a1f9b"
   },
   {
    "id": "PM-3",
@@ -329,7 +329,7 @@
    "status": "closed",
    "property": "app->resend_pending counts the requests on their way between the lists",
    "invariant": "ResendCount",
-   "code": "0ae73b76"
+   "code": "0480a1f9b"
   },
   {
    "id": "RS-4",
@@ -473,7 +473,7 @@
    "status": "closed",
    "property": "The main process does not exit before its children",
    "invariant": "MainLast",
-   "code": "f4c3d9de9"
+   "code": "0480a1f9b"
   },
   {
    "id": "ST-2",
@@ -569,7 +569,7 @@
    "status": "closed",
    "property": "A lost port announcement or a lost PROCESS_READY does not leave the controller waiting for ever",
    "invariant": "NoStuckHalf, AllDone",
-   "code": "5e2df4d"
+   "code": "0480a1f9b"
   },
   {
    "id": "CT-3",
@@ -817,7 +817,7 @@
    "status": "closed",
    "property": "A reconfiguration finds each bundle that it names",
    "invariant": "NoMissingFile",
-   "code": "65c54c875"
+   "code": "0480a1f9b"
   },
   {
    "id": "TC-2",
@@ -954,6 +954,38 @@
    "property": "A deadline runs only for a process that got a QUIT, and such a process ends",
    "invariant": "DueAfterQuit, Ends",
    "code": "ec9080a1"
+  },
+  {
+   "id": "HD-1",
+   "at": "router>shm",
+   "status": "closed",
+   "property": "Application code runs a request at most once, also when the process that acknowledged it dies",
+   "invariant": "RunsOnce",
+   "code": "0480a1f9b"
+  },
+  {
+   "id": "HD-2",
+   "at": "router>shm",
+   "status": "closed",
+   "property": "A request that still has its mark, and whose holder is gone, is not answered with 503 under the limit",
+   "invariant": "HeldKept",
+   "code": "0480a1f9b"
+  },
+  {
+   "id": "HD-3",
+   "at": "router>shm",
+   "status": "open",
+   "property": "The request gets an answer, unless a child of the dead process keeps its memory",
+   "invariant": "Answered",
+   "code": "0480a1f9b"
+  },
+  {
+   "id": "TC-6",
+   "at": "ctl>router",
+   "status": "closed",
+   "property": "After a start that refused conf.json no delete removes a bundle that it names",
+   "invariant": "StoredLoadable",
+   "code": "0480a1f9b"
   }
  ]
 }
