@@ -37,11 +37,13 @@ const Board = (() => {
   const marks = d => { const w = word(d); return !w ? [] : w === 'none' || w === 'free' ? [[w, 0]] : KINDS.filter(k => d.count[k]).map(k => [k, d.count[k]]); };
   /* in the list: who works comes first, who only waits for us after them, the free and the silent ones last; the same order as on the board among equals */
   const RANK = ['taken', 'asked', 'job', 'sent', 'free', '', 'none'], order = (crew, of) => crew.map((c, k) => [RANK.indexOf(word(of(c.id))), k, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  /* the desk says who is a person; everybody else is a bot */
+  const person = (bots, id) => bots.some(b => b && b.name === id && b.kind === 'person');
   /* the bots that the desk names and the town does not know yet: a name, and what the owner wrote about them there. Nothing but plain words and one colour comes through */
   function fresh(bots, crew) {
     const said = (x, most) => typeof x === 'string' && x.trim() ? x.trim().slice(0, most) : '';
     return list((Array.isArray(bots) ? bots : []).map(b => b && b.card && /^[a-z][a-z0-9-]{0,23}$/.test(b.name) && !crew.some(c => c.id === b.name) && {id: b.name, title: said(b.card.name, 24), card: b.card}))
-      .map(({id, title, card}) => ({id, name: title, model: said(card.model, 40), harness: said(card.harness, 40), color: /^#[0-9a-f]{6}$/i.test(card.color) ? card.color : '#6f7f7b', role: said(card.role, 60), does: said(card.does, 200)}));
+      .map(({id, title, card}) => ({id, name: title, ...(person(bots, id) ? {kind: 'person', model: '', harness: ''} : {model: said(card.model, 40), harness: said(card.harness, 40)}), color: /^#[0-9a-f]{6}$/i.test(card.color) ? card.color : '#6f7f7b', role: said(card.role, 60), does: said(card.does, 200)}));
   }
   return {W, H, MOST, ROOM, grid, seat, scale, flat, KINDS, read, word, marks, order, fresh};
 })();

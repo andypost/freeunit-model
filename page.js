@@ -84,23 +84,24 @@
   }
 
   /* ---- the board of the bots, see ../board. The desk answers for all of them at once, at most once a minute; the page of one bot is read only when its card is open ---- */
-  const crew = by.bots ? by.bots.crew : [], jobs = {}, FOLD = 12; let askedAt = 0, bot = null, everyone = false, shown = crew.slice(0, Board.MOST);
+  const crew = by.bots ? [...(by.bots.people || []), ...by.bots.crew] : [], jobs = {}, FOLD = 12; let askedAt = 0, bot = null, everyone = false, shown = crew.slice(0, Board.MOST);
+  const guests = new Set();   /* people whom the desk named: they leave when it stops; a person written into people.json stays, and has a state only when the desk gives one */
   function boardOf(p, one) {
     const box = el('div', 'crew'), more = btn('', false, () => { everyone = true; board(); }), rows = el('div', 'rows'); if (one) box.dataset.one = one; more.classList.add('more_');
-    box.append(el('p', 'sum'), el('p', 'fault small'), ...lamp(p, one ? T('Open the table of this bot or answer its question, and the lamp of this place lights up.') : T('Open one of the bots, and the lamp of this place lights up.')), rows, more);
-    box.append(el('p', 'small', T('The board shows what lies on the table of each bot. Whether it works at this moment cannot be seen from here.')));
+    box.append(el('p', 'sum'), el('p', 'fault small'), ...(one ? [] : [el('p', 'kinds small')]), ...lamp(p, one ? T('Open the table of this bot or answer its question, and the lamp of this place lights up.') : T('Open one of them, and the lamp of this place lights up.')), rows, more);
+    box.append(el('p', 'small', T('The cloud shows what lies on the table of each contributor. Whether somebody works at this moment cannot be seen from here.')));
     if (I18N.code !== 'ru') box.append(el('p', 'small', T('The titles of the jobs are in Russian.')));
-    box.append(el('p', 'small', T('The head of a figure is the model, its suit the program it works in, as the bot or its program tells it.')));
+    box.append(el('p', 'small', T('A person is drawn as a person. A bot has the head of its model and the suit of the program it works in, as the bot or its program tells it.')));
     box.append(el('p', 'small', T('The names of the bots belong to their owners, who have no tie to FreeUnit. The signs are our jokes on the names, not their logos.'))); return box;
   }
   /* one line for a bot: its figure, its name, how it stands with it and the first job in hand; everything else when it is opened */
   function rowOf(c, place) {
-    const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); s.append(faceOf(c), el('b', 'name_', c.name), el('span', 'state_'), el('span', 'line'), el('span', 'now')); d.append(s, el('div', 'work'));
+    const d = el('details'), s = el('summary'); d.dataset.bot = c.id; d.style.setProperty('--c', c.color); const name = el('b', 'name_', c.name); if (c.kind) name.append(el('small', 'kind_', T('person'))); s.append(faceOf(c), name, el('span', 'state_'), el('span', 'line'), el('span', 'now')); d.append(s, el('div', 'work'));
     s.addEventListener('click', e => { e.preventDefault(); open_(bot === c.id ? null : c.id); if (!seen.has(place)) mark(place); }); return d;
   }
   /* the picture of the figure, from one strip for all; a bot that came later has the plain robot, the first one */
-  const faceOf = c => { const i = el('i', 'face'); i.style.setProperty('--k', Math.max(0, (still_.faces || []).indexOf(c.id))); return i; };
-  function open_(id) { bot = id; board(); redraw(); const c = crew.find(c => c.id === id); if (c && common && !(jobs[id] || {}).full) fetched(c).then(() => { board(); redraw(); }); }
+  const faceOf = c => { const i = el('i', c.kind ? 'face person' : 'face'); i.style.setProperty('--k', Math.max(0, (still_.faces || []).indexOf(c.id))); return i; };
+  function open_(id) { bot = id; board(); redraw(); const c = crew.find(c => c.id === id); if (c && common && (!c.kind || jobs[id]) && !(jobs[id] || {}).full) fetched(c).then(() => { board(); redraw(); }); }
   /* an agent that lives in the town: who thinks for it, and its table, the same as on the board */
   function agentOf(p) { const c = crew.find(c => c.id === p.bot), row = el('p', 'model'), i = el('img'); i.src = 'data:image/svg+xml,' + encodeURIComponent(Models.sign(c.sign)); i.alt = ''; row.append(i, T('An agent: a real bot, not a character of the game. The model that thinks for it: {m}.', {m: c.sign.name})); return [taskOf(p), row, el('p', 'small lights', T('The light on the house itself shows the bot’s table: it burns when something lies there and blinks when we wait for the bot’s answer. The street lantern beside the house lights up from your visit.')), boardOf(p, p.bot)]; }
   /* the one question of a house: three answers, the right one gets a stamp and says why */
@@ -133,33 +134,35 @@
     const all_ = [...Object.keys(HAND), 'free'].filter(n).map(k => { const s = el('span', k, (k === 'sent' ? T('Letters to check') : T(HAND[k] || WORDS.free)) + ' '); s.append(el('b', '', String(+n(k)))); return s; });
     sum.replaceChildren(...(all_.length ? [el('small', '', T('All tables together')), ...all_] : [])); sum.hidden = !all_.length || !!one;
     box.querySelector('.fault').textContent = askedAt && crew.some(c => word(c.id) === 'none') ? T('A part of the board cannot be read right now. It tries again in a minute.') : '';
-    const lines = crew.map(c => row(c) || rowOf(c, one ? box.closest('.who').dataset.id : 'bots')); if (lines.some((d, k) => rows.children[k] !== d) && !(rows.contains(document.activeElement) && lines.every(d => d.parentNode))) rows.replaceChildren(...lines);   /* nothing moves under the fingers of somebody who reads the list by keyboard */
+    const lines = crew.map(c => row(c) || rowOf(c, one ? box.closest('.who').dataset.id : 'bots')); if ((rows.children.length !== lines.length || lines.some((d, k) => rows.children[k] !== d)) && !(rows.contains(document.activeElement) && lines.every(d => d.parentNode))) rows.replaceChildren(...lines);   /* nothing moves under the fingers of somebody who reads the list by keyboard */
+    const kinds = box.querySelector('.kinds'), people = crew.filter(c => c.kind).length; if (kinds) kinds.textContent = T('Bots: {n}.', {n: crew.length - people}) + ' ' + (people ? T('People: {n}.', {n: people}) : T('A person is shown here only after asking to be.'));
     const long = !one && !everyone && crew.length > FOLD + 1, more = box.querySelector('.more_'); more.hidden = !long; more.textContent = T('And {n} more', {n: crew.length - FOLD});
     crew.forEach((c, k) => {
       const d = row(c), j = jobs[c.id], w = word(c.id), first = top_(c.id), work = d.querySelector('.work'), part = (name, list) => list.length ? [el('b', '', name), list.reduce((ul, li) => (ul.append(li), ul), el('ul'))] : []; d.open = bot === c.id; d.hidden = long && k >= FOLD && !d.open;
       d.querySelector('.state_').className = 'state_ ' + w; d.querySelector('.state_').textContent = w && T(STAND[w]); d.querySelector('.line').replaceChildren(...(one ? [] : first ? [title(first)] : [T(c.role)])); d.querySelector('.now').replaceChildren(...(one ? table(c) : []));
       work.replaceChildren(el('p', '', T(c.does)), ...made(c), ...(one ? [] : table(c)));
       if (c.says) work.append(el('p', '', T('“{x}”', {x: T(c.says)})), ...(I18N.code === 'ru' ? [] : [el('p', 'small', T('Its own words, translated from Russian'))]));
-      if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, the bot does it once more'))); return li; })));
+      if (j) work.append(...part(T('Next'), j.next.map(x => { const li = el('li'); li.append(title(x)); return li; })), ...part(T('Done lately'), j.done.map(x => { const li = el('li', x.state === 'accepted' ? 'good' : 'again'); li.append(title(x), el('small', '', x.state === 'accepted' ? T('accepted') : T('sent back, to be done once more'))); return li; })));
     });
   }
   /* what lies on the table of a bot, in words. Whether it works at this moment nobody can see from here, and the board does not pretend to know. */
   const STAND = {taken: 'Job taken', asked: 'Answer due', job: 'Has a job', sent: 'In review', free: 'Free', none: 'No data'};   /* on the board, in two words */
-  const HAND = {asked: 'We wait for its answer', taken: 'Taken', job: 'Job', sent: 'Waits for our check'};
+  const HAND = {asked: 'We wait for an answer', taken: 'Taken', job: 'Job', sent: 'Waits for our check'};
   const WORDS = {again: 'Once more', free: 'Free', none: 'No data'}, called = x => T(x.again ? WORDS.again : HAND[x.state]);
   const atTable = () => chosen && (chosen === 'bots' || by[chosen].bot), silent = id => { jobs[id] = jobs[id] ? {...jobs[id], old: true} : null; };
   /* a desk that has no common answer yet is asked for every bot alone, and then only while somebody looks at the board */
   let common = true;
   async function ask(first) {
     board(); if (document.hidden || Date.now() - askedAt < 6e4 || !common && !atTable() && first !== true) return; const now = Date.now(); if (common || atTable()) askedAt = now;
-    if (common) await all_(); if (!common) { const list = atTable() ? crew : crew.filter(c => all.some(p => p.bot === c.id)); if (list === crew) askedAt = now; else askedAt = 0; await Promise.all(list.map(fetched)); } board(); redraw();
+    if (common) await all_(); if (!common) { const every = atTable(), list = crew.filter(c => !c.kind && (every || all.some(p => p.bot === c.id))); askedAt = every ? now : 0; await Promise.all(list.map(fetched)); } board(); redraw();
   }
   async function all_() {
     try {
       const r = await fetch(by.bots.all, {credentials: 'omit'}); if (r.status === 404) { common = false; return; } if (!r.ok) throw new Error('the desk: ' + r.status);
-      const {bots} = await r.json(), said = new Map(bots.map(b => [b.name, b])); crew.push(...Board.fresh(bots, crew)); for (const {id} of crew) if (said.has(id)) jobs[id] = Board.read(said.get(id)); else silent(id);
-      const c = crew.find(c => c.id === bot); if (c) await fetched(c);
-    } catch (e) { console.warn(e); for (const {id} of crew) silent(id); }
+      const {bots} = await r.json(), said = new Map(bots.map(b => [b.name, b])); for (let k = crew.length; k--;) if (guests.has(crew[k].id) && !said.has(crew[k].id)) crew.splice(k, 1);   /* a person who no longer asks to be shown leaves at once */
+      const come = Board.fresh(bots, crew); for (const c of come) if (c.kind) guests.add(c.id); crew.push(...come); for (const {id, kind} of crew) if (said.has(id)) jobs[id] = Board.read(said.get(id)); else if (!kind) silent(id);
+      const c = crew.find(c => c.id === bot); if (c && (!c.kind || jobs[c.id])) await fetched(c);
+    } catch (e) { console.warn(e); for (const {id, kind} of crew) if (!kind || jobs[id]) silent(id); }
   }
   async function fetched({id}) { try { const r = await fetch(by.bots.jobs + id + '?format=json', {credentials: 'omit'}); if (!r.ok) throw new Error(id + ' ' + r.status); const j = await r.json(); if (j.name !== id) throw new Error(id + ': not its page'); jobs[id] = {...Board.read(j), full: true}; } catch (e) { console.warn(e); silent(id); } }
   if (crew.length) { setInterval(ask, 61e3); document.addEventListener('visibilitychange', () => ask()); }
