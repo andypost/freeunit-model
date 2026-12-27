@@ -80,6 +80,10 @@ class InvariantChecker:
         closed_conns: Set[int] = set()
         header_sent: Dict[int, int] = {}      # stream -> count of headers
         body_before_header: Set[int] = set()
+        responses_sent: Set[int] = set()
+        stream_conn: Dict[int, int] = {}      # stream -> its connection
+        body_bytes: Dict[int, int] = {}       # stream -> bytes of body parts
+        open_response: Dict[int, int] = {}    # conn -> stream being answered
 
         for rec in trace:
             # Invariant 5: no I/O on closed connections.
@@ -125,16 +129,133 @@ class InvariantChecker:
                         )
                     )
 
+            # Invariant 1: nothing of a response follows its end.
+            if rec.action in ("response_header_sent", "response_body_part"):
+                stream = rec.details.get("stream")
+                if stream in responses_sent:
+                    self.violations.append(
+                        InvariantViolation(
+                            invariant_id="INV-1-HEADER-ONCE",
+                            description=f"Response bytes after the end of the response on stream {stream}.",
+                            trace_step=rec,
+                        )
+                    )
+
+            # Invariant 1: one whole response per stream.
+            if rec.action == "response_sent":
+                stream = rec.details.get("stream")
+                if stream is not None:
+                    # A response that ends has had a header, whatever happens
+                    # to the stream afterwards.
+                    if header_sent.get(stream, 0) == 0 and stream not in body_before_header:
+                        self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-1-HEADER-ONCE",
+                                description=f"Response sent without a header on stream {stream}.",
+                                trace_step=rec,
+                            )
+                        )
+                    if stream in responses_sent:
+                        self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-1-HEADER-ONCE",
+                                description=f"Response sent twice on stream {stream}.",
+                                trace_step=rec,
+                            )
+                        )
+                    responses_sent.add(stream)
+
+            # Invariant 1: a response keeps to one connection, a connection
+            # answers one request at a time, and the byte count of the end
+            # matches the parts that were written.
+            stream = rec.details.get("stream")
+            conn_id = rec.details.get("conn_id")
+            if rec.action in CLIENT_WRITE_ACTIONS and stream is not None and conn_id is not None:
+                if stream_conn.setdefault(stream, conn_id) != conn_id:
+                    self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-1-HEADER-ONCE",
+                                description=f"Stream {stream} wrote to two connections.",
+                                trace_step=rec,
+                            )
+                        )
+
+            if rec.action == "response_header_sent" and stream is not None and conn_id is not None:
+                if open_response.get(conn_id, stream) != stream:
+                    self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-1-HEADER-ONCE",
+                                description=f"Stream {stream} answered connection {conn_id} inside another response.",
+                                trace_step=rec,
+                            )
+                        )
+                open_response[conn_id] = stream
+
+            if rec.action == "response_body_part" and stream is not None:
+                body_bytes[stream] = body_bytes.get(stream, 0) + rec.details.get("bytes", 0)
+
+            if rec.action == "response_sent" and stream is not None:
+                open_response.pop(conn_id, None)
+                total = rec.details.get("body_bytes")
+                if total is not None and total != body_bytes.get(stream, 0):
+                    self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-1-HEADER-ONCE",
+                                description=f"Stream {stream} ended with {total} body bytes, parts had {body_bytes.get(stream, 0)}.",
+                                trace_step=rec,
+                            )
+                        )
+
+            # Invariant 4: no retry of a request that already got an answer.
+            if rec.action in ("requeued_request_sent", "redispatch_after_worker_death"):
+                if header_sent.get(stream, 0) > 0:
+                    self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-4-PROGRESS",
+                                description=f"Stream {stream} sent to a worker again after its response began.",
+                                trace_step=rec,
+                            )
+                        )
+
             # Invariant 4: stream completion tracking.
             if rec.action == "route_dispatch":
                 stream = rec.details.get("stream")
                 if stream is not None:
+                    # Stream ids are not reused (router.next_stream_id).
+                    if stream in active_streams or stream in completed_streams:
+                        self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-4-PROGRESS",
+                                description=f"Stream {stream} dispatched twice.",
+                                trace_step=rec,
+                            )
+                        )
                     active_streams.add(stream)
 
             if rec.action in ("stream_completed", "stream_failed", "stream_dropped_conn_closed",
                               "app_not_found_503", "dispatch_failed_oosm"):
                 stream = rec.details.get("stream")
                 if stream is not None:
+                    # A completed stream has sent a header.  A body without one
+                    # is already reported above.
+                    if (rec.action == "stream_completed"
+                            and header_sent.get(stream, 0) == 0
+                            and stream not in body_before_header):
+                        self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-1-HEADER-ONCE",
+                                description=f"Stream {stream} completed without a response header.",
+                                trace_step=rec,
+                            )
+                        )
+                    if stream in completed_streams:
+                        self.violations.append(
+                            InvariantViolation(
+                                invariant_id="INV-4-PROGRESS",
+                                description=f"Stream {stream} ended twice.",
+                                trace_step=rec,
+                            )
+                        )
                     active_streams.discard(stream)
                     completed_streams.add(stream)
 
