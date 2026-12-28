@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script data-parts>if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) { const s = navigator.serviceWorker, url = '../sw.js';
+/* A first visit: sw.js loads the town in small parts. When the page still hangs or shows an error after
+   some seconds, the frozen requests are dropped, they hold all six connections, and the page starts
+   again through sw.js. Once in a tab. */
+s.register(url).catch(() => {});
+setTimeout(() => { const e = document.getElementById('error');
+  if (document.readyState === 'complete' && !(e && e.textContent)) return;
+  try { if (sessionStorage.getItem('fu-again')) return; sessionStorage.setItem('fu-again', '1'); } catch (x) { return; }
+  try { if (!localStorage.getItem('fu-lang')) sessionStorage.removeItem('fu-lang'); } catch (x) { /* the failed load may have written English down */ }
+  stop(); const again = () => location.reload(); setTimeout(again, 30000);
+  s.register(url).then(() => s.ready).then(again, () => {}); }, 6000); }
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Город задач: пробки и светофоры</title>
 <meta name="claude:search" content="Маленькая игра-тайкун про очередь задач для агентов. Задачи едут машинками к исполнителям, стоят на светофорах стенда и проверки, а игрок крутит три ручки, чтобы город не встал. Всё на пробных данных, ничего не отправляется.">
