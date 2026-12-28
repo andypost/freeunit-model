@@ -86,12 +86,16 @@ class Source:
         return min(self.defs.get(name, []), key=lambda d: d[0] != near, default=None)
 
     def body_hash(self, name: str, near: str) -> Optional[str]:
-        """A hash of the body without comments and layout."""
+        """A hash of the body without comments and layout.
+
+        The #if conditions above a token are part of the body.
+        """
         d = self.definition(name, near)
         if d is None:
             return None
         f, a, b = d
-        text = " ".join(t.s for t in self.toks[f][a:b + 1])
+        text = " ".join(t.s if not t.guard else f"{t.s} [{' && '.join(t.guard)}]"
+                        for t in self.toks[f][a:b + 1])
         return hashlib.sha256(text.encode()).hexdigest()[:12]
 
     def block(self, f: str, i: int) -> Tuple[int, int]:
@@ -122,6 +126,7 @@ class Rulebook:
     tables: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     gates: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     gate_state: Dict[str, str] = field(default_factory=dict)
+    handler_state: Dict[str, str] = field(default_factory=dict)
     sends: Dict[str, List[str]] = field(default_factory=dict)
     unread: List[str] = field(default_factory=list)
     problems: List[str] = field(default_factory=list)
@@ -134,6 +139,7 @@ class Rulebook:
         _links(src, w)
         _tables(src, w)
         _gates(src, w)
+        _handler_rules(src, w)
         _sends(src, w)
         return w
 
@@ -254,12 +260,12 @@ def _tables(src: Source, w: Rulebook) -> None:
     need(d, f"{f}: {SELF_READ}() not found")
     _, a, b = d
     toks = src.toks[f]
-    slots = {}
+    slots, switch = {}, src.body_hash(SELF_READ, f)
     for i in range(a, b):
         m = MSG.match(toks[i + 1].s) if toks[i].s == "case" else None
         if m:
             slots[m.group(1)] = {"fn": SELF_READ, "at": src.at(f, i), "if": list(toks[i].guard),
-                                 "body": None, "tests": {}}
+                                 "body": switch, "tests": {}}
     need(slots, f"{f}: no case labels in {SELF_READ}()")
     w.tables["libunit switch"] = {"at": src.at(f, a), "slots": slots, "owner": "APP", "port": "unit"}
 
@@ -320,6 +326,18 @@ def _gates(src: Source, w: Rulebook) -> None:
                               f"(body {body}): its verdicts are UNKNOWN")
 
 
+def _handler_rules(src: Source, w: Rulebook) -> None:
+    """Handlers whose own sender test is described in hand.json."""
+    for name, rule in HAND["handler_tests"].items():
+        body = src.body_hash(name, rule["file"])
+        if body is None:
+            continue            # the ref is older than the handler
+        w.handler_state[name] = "read" if body == rule["body"] else "changed"
+        if w.handler_state[name] == "changed":
+            w.problems.append(f"{name}() changed after hand.json described it "
+                              f"(body {body}): its verdicts are UNKNOWN")
+
+
 def _sends(src: Source, w: Rulebook) -> None:
     """Calls that send a message, and the ones whose type is not a literal."""
     sends = defaultdict(list)
@@ -362,6 +380,11 @@ def verdict(w: Rulebook, actor: str, msg: str, target: str, port: str = "main") 
                 return "UNKNOWN", f"gate row of {msg} not understood ({where})"
             where = gate["at"]
         return ("ALLOW" if actor in admits else "DENY"), f"gate admits {', '.join(admits) or 'nobody'} ({where})"
+    if set(slot["tests"]) == {fn} and w.handler_state.get(fn) == "read":
+        admits = HAND["handler_tests"][fn]["allow"].get(target)
+        if admits is not None:
+            return ("ALLOW" if actor in admits else "DENY"), \
+                f"{fn}() admits {', '.join(admits)} ({where})"
     if slot["tests"]:
         return "UNKNOWN", f"{fn}() has a test of its own ({where})"
     return "OPEN", f"{fn}(), no sender test seen ({where})"
@@ -407,7 +430,9 @@ def compare(old: Rulebook, new: Rulebook) -> List[Change]:
                               f"gate row {m}: check {x['check']} -> {y['check']} ({y['at']})"))
         elif x["check_body"] != y["check_body"]:
             out.append(Change("read again", f"gate row {m}: {y['check']}() changed ({y['at']})"))
-        if x["fn"] == y["fn"] and x["body"] != y["body"]:
+        if x["fn"] != y["fn"]:
+            out.append(Change("read again", f"gate row {m}: handler {x['fn']}() -> {y['fn']}() ({y['at']})"))
+        elif x["body"] != y["body"]:
             out.append(Change("read again", f"handler {y['fn']}() of {m} changed"))
 
     seen = set()

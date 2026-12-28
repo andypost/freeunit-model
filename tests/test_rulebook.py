@@ -93,6 +93,27 @@ def test_an_edited_test_inside_a_handler_is_to_be_read_again(files, good):
     assert has(kinds(good, new), "read again", "nxt_main_port_conf_store_handler() of CONF_STORE")
 
 
+def test_a_gate_row_that_changes_its_handler(files, good):
+    new = Rulebook.from_files(edit(files, ROUTER, good.gates["GET_PORT"]["fn"] + " }", "nxt_router_other_handler }"))
+    assert has(kinds(good, new), "read again", "gate row GET_PORT: handler ")
+
+
+def test_an_edit_of_the_preprocessor_alone_changes_a_body(files, good):
+    text = files[MAIN]
+    start = text.index("\nnxt_main_port_conf_store_handler(", text.index("nxt_main_process_port_handlers = {"))
+    a = text.index("\n{", start) + 2
+    b = text.index("\n}", a)
+    new = Rulebook.from_files({**files, MAIN: text[:a] + "\n#if 0" + text[a:b] + "\n#endif" + text[b:]})
+    assert has(kinds(good, new), "read again", "nxt_main_port_conf_store_handler() of CONF_STORE")
+
+
+def test_an_edit_inside_the_libunit_switch_is_reported(files, good):
+    text = files["src/nxt_unit.c"]
+    a = text.index("case _NXT_PORT_MSG_QUIT:")
+    new = Rulebook.from_files({**files, "src/nxt_unit.c": text[:a] + text[a:].replace("break;", "rc = 0; break;", 1)})
+    assert has(kinds(good, new), "read again", "nxt_unit_process_msg() of ")
+
+
 def test_a_new_link_between_processes(files, good):
     row = "{ 1, 0, 0, 1, 0, 0 },"
     weak = Rulebook.from_files(edit(files, "src/nxt_process.c", row, "{ 1, 0, 1, 1, 0, 0 },", count=99))
@@ -147,3 +168,19 @@ def test_the_command_fails_on_a_weakened_guard(files, tmp_path, capsys):
     assert "DENY -> ALLOW" in capsys.readouterr().out
     assert run("weak", "good") == 0
     assert run("good", "no-such-ref") == 2
+
+
+NEW_PIN = "0480a1f9b34b0f27dd21420a1a5d3a5ef226380c"
+
+
+def test_a_described_test_inside_a_handler_gives_a_verdict():
+    files = read_ref(SRC, NEW_PIN)[1]
+    good = Rulebook.from_files(files)
+    assert good.problems == []
+    assert verdict(good, "ROUTER", "NEW_PORT_REFUSED", "MAIN")[0] == "ALLOW"
+    assert verdict(good, "APP", "NEW_PORT_REFUSED", "MAIN")[0] == "DENY"
+    assert verdict(good, "APP", "NEW_PORT_REFUSED", "PROTOTYPE")[0] == "DENY"
+    weak = Rulebook.from_files(edit(files, "src/nxt_port.c", "msg->port_msg.stream == 0\n                      || nxt_buf",
+                                    "0\n                      || nxt_buf"))
+    assert has(kinds(good, weak), "weaker", "nxt_port_new_port_refused_handler() changed")
+    assert verdict(weak, "ROUTER", "NEW_PORT_REFUSED", "MAIN")[0] == "UNKNOWN"

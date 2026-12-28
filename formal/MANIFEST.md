@@ -1,6 +1,6 @@
 # Model manifest
 
-Model tree: `fa79cf3405`
+Model tree: `7c241c77b0`
 C sha: `f4c3d9de9`
 Date: 2026-12-27
 
@@ -169,6 +169,7 @@ header names it.
 | HD-2 | unknown | A request that still has its mark, and whose holder is gone, is not answered with 503 under the limit | `HeldKept` | `FreeUnitHeld.cfg` | `0480a1f9b` | `nxt_router_app_redispatch`, `nxt_router_request_held` | as HD-1 | `FreeUnitHeld_noredispatch.cfg` (Redispatch FALSE, before d8afbdef) fails `HeldKept` | closed | [README](README.md#a-request-held-by-a-process-that-dies) |
 | HD-3 | unknown | The request gets an answer, unless a child of the dead process keeps its memory | `Answered` | `FreeUnitHeld_live.cfg` | `0480a1f9b` | `nxt_router_app_redispatch` | as HD-1; weak fairness of the worker and of the router | none | open | [README](README.md#a-request-held-by-a-process-that-dies) |
 | TC-6 | unknown | After a start that refused conf.json no delete removes a bundle that it names | `StoredLoadable` | `FreeUnitCert_refused.cfg` | `0480a1f9b` | `nxt_controller_prefork`, `nxt_controller_file_read`, `nxt_controller_process_cert` | as TC-1, but one start that refuses conf.json; a start that applies it is not in the model | `FreeUnitCert_forgot.cfg` (KeepRefused FALSE, before 0480a1f9b) fails `StoredLoadable` | closed | [README](README.md#tls-certificates-under-reconfiguration) |
+| WQ-1 | unknown | A worker whose requests other threads end exits after a graceful QUIT | `Quits` | `FreeUnitWorkerQuit.cfg` | `da1c7ba7` | `nxt_unit_quit`, `nxt_unit_run`, `nxt_unit_request_done` | cites master da1c7ba7, not the pin; one context; 2 requests; one libunit call is one step; graceful quit only; no shared queue, detached request, WebSocket or wait for shared memory; weak fairness of the sends, the reads and the end of each request | `FreeUnitWorkerQuit_nocallback.cfg` (QuitHandler FALSE, before freeunit#1289) fails `Quits` | closed | [README](README.md#a-graceful-quit-while-another-thread-has-a-request) |
 
 ## TLC results of 2026-12-22
 

@@ -1,5 +1,5 @@
 {
-  "_note": "Written by hand, NOT read from the source. A gate function is pinned to a hash of its body: after an edit its verdicts become UNKNOWN until someone reads it again and updates the hash.",
+  "_note": "Written by hand, NOT read from the source. A gate or handler function is pinned to a hash of its body: after an edit its verdicts become UNKNOWN until someone reads it again and updates the hash.",
   "table_owner": {
     "nxt_main_process_port_handlers": [
       "MAIN",
@@ -56,19 +56,29 @@
         "PROTOTYPE"
       ],
       "file": "src/nxt_main_process.c",
-      "body": "97cdf193cc06"
+      "body": "13de7b9f47e4"
     },
     "nxt_app_gate_handler": {
       "allow": [
         "MAIN"
       ],
       "file": "src/nxt_application.c",
-      "body": "061f2352d857"
+      "body": "b1ef0ca01d85"
     },
     "nxt_router_gate_handler": {
       "allow": null,
       "file": "src/nxt_router.c",
       "body": "e8eaefe59d33"
+    }
+  },
+  "handler_tests": {
+    "nxt_port_new_port_refused_handler": {
+      "allow": {
+        "MAIN": ["ROUTER"],
+        "PROTOTYPE": ["ROUTER", "MAIN"]
+      },
+      "file": "src/nxt_port.c",
+      "body": "97bd769c73f7"
     }
   }
 }

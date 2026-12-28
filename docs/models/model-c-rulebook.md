@@ -25,7 +25,7 @@ A move is a sender, a message and a port of the target.
 | Verdict | Meaning |
 |---|---|
 | `DENY` | No link between the processes, no handler, or the gate refuses the sender |
-| `ALLOW` | A gate admits the sender |
+| `ALLOW` | A gate admits the sender, or a handler test that is described by hand |
 | `UNKNOWN` | The handler has a test of its own, and Model C does not read that rule |
 | `OPEN` | There is a handler and no sender test was seen. This is not a proof that there is none |
 
@@ -44,18 +44,20 @@ These facts are in `src/unit_model/rulebook/hand.json`:
 - the parent of each process;
 - the owner of three handler tables;
 - the processes that each `NXT_ROUTER_SENDER_*` class admits;
-- the senders that the gate functions of main and of applications admit.
+- the senders that the gate functions of main and of applications admit;
+- the senders that the own test of `nxt_port_new_port_refused_handler()` admits, for each target. A prototype with its own PID namespace sees both the router and main as PID 0, so both are listed for it.
 
-Each gate function is pinned to a hash of its body. After an edit, its verdicts are `UNKNOWN` and `compare-refs` reports it as `WEAKER`, until someone reads the function and updates the hash.
+Each of these functions is pinned to a hash of its body, with the `#if` conditions above each token. After an edit, its verdicts are `UNKNOWN` and `compare-refs` reports it as `WEAKER`, until someone reads the function and updates the hash.
 
 ## Limits
 
 - The rules are static. Model C has no state, so it finds no race and no lost request. Use the TLA+ specifications in `formal/` for these.
 - No verdict was compared with a running `unitd`.
+- An edit anywhere in `nxt_unit_process_msg()` marks all its messages for reading again.
 - A change in a function that a handler calls is not seen, except in a check of the gate and in a `*_sender_ok()` function.
 - Ports that a process gets at run time are not modelled.
 - Sends whose message type is not a literal are counted, and `--verbose` lists them.
 
 ## Tests
 
-`tests/test_rulebook.py` weakens the source at a pinned FreeUnit commit and expects a report: every restricted gate row opened to any sender, a removed second check, a slot that goes around the gate, and others. The tests need `RULEBOOK_SRC`, the path of a FreeUnit clone with that commit. CI fetches it.
+`tests/test_rulebook.py` weakens the source at a pinned FreeUnit commit and expects a report: every restricted gate row opened to any sender, a removed second check, a slot that goes around the gate, an edit of the preprocessor alone, and others. The tests need `RULEBOOK_SRC`, the path of a FreeUnit clone with that commit. CI fetches it.
