@@ -10,7 +10,8 @@ The specifications cite FreeUnit master [`f4c3d9de9`](https://github.com/freeuni
 except these: FreeUnitPortMark cites [`944a356d5`](https://github.com/freeunitorg/freeunit/tree/944a356d5);
 FreeUnitIdleStop, FreeUnitRestart, FreeUnitReqPool and FreeUnitRequestLife cite
 `0ae73b76`; FreeUnitListen, FreeUnitLogReopen, FreeUnitBody and
-FreeUnitStartLoss cite `65c54c875`; FreeUnitQuitDeadline cites `ec9080a1` and a
+FreeUnitStartLoss cite `65c54c875`; FreeUnitWorkerQuit cites `da1c7ba7`;
+FreeUnitQuitDeadline cites `ec9080a1` and a
 draft; see their sections. FreeUnitHeld and the refused start of FreeUnitCert
 cite `0480a1f9b` (2026-12-27), as do the manifest rows RS-3, CT-2, ST-1, PM-2
 and TC-1, whose functions were read again at that commit.
@@ -829,6 +830,25 @@ and the timer is at most 2 late; every start time is checked.
 `NotEarly` allows 1 ms: a start at time 0 is stored as the value before it.
 The model omits `nxt_router_app_quit_expire()`, which had the same
 comparison, spare processes and waiting requests.
+
+## A graceful QUIT while another thread has a request
+
+[FreeUnitWorkerQuit](tla/FreeUnitWorkerQuit.tla) follows a libunit context
+whose requests are ended by other threads than the one in `nxt_unit_run()`,
+as in the `wasm-wasi-component` module. It cites master `da1c7ba7`, the merge
+commit of [freeunit#1289](https://github.com/freeunitorg/freeunit/pull/1289).
+
+The last `request_done()` completes a graceful quit on its own thread, and
+nothing wakes the thread in `nxt_unit_run()`. The fix is a `quit` callback
+that ends the process while a request is in flight. Without it a second QUIT
+ends the worker late, so a worker that stops by `idle_timeout` hides the
+fault and a fixed number of processes does not.
+
+| configuration | what | result |
+| --- | --- | --- |
+| [fixed](tla/FreeUnitWorkerQuit.cfg) | with the callback | no error (14 distinct states) |
+| [no callback](tla/FreeUnitWorkerQuit_nocallback.cfg) | before freeunit#1289 | violates `Quits` |
+| [later](tla/FreeUnitWorkerQuit_later.cfg) | no callback, a second QUIT | no error (19 distinct states) |
 
 ## Areas with no model yet
 

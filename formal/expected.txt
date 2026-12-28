@@ -241,3 +241,6 @@ FreeUnitWsClose_noclose.cfg ShmFailureAnswered
 FreeUnitWsClose_nodrop.cfg NoDataAfterClose
 FreeUnitWsClose_nolast.cfg AppTold
 FreeUnitWsClose_untracked.cfg OneClose
+FreeUnitWorkerQuit.cfg ok
+FreeUnitWorkerQuit_nocallback.cfg temporal
+FreeUnitWorkerQuit_later.cfg ok
