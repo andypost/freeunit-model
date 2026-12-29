@@ -1,6 +1,6 @@
 {
- "code": "f4c3d9de9, 944a356d5, 0480a1f9b, e752b88a, 0ae73b76, ee83fa9d, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1, da1c7ba7, b78ddbe5, 491c7ced2",
- "model": "fb757eab40",
+ "code": "f4c3d9de9, 944a356d5, 0480a1f9b, e752b88a, 0ae73b76, ee83fa9d, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1, da1c7ba7, b78ddbe5, a9a3829d2",
+ "model": "834a9a967f",
  "date": "2026-12-29",
  "rows": [
   {
@@ -1065,7 +1065,7 @@
    "status": "closed",
    "property": "A report of a correct prototype that main reads after its SIGCHLD raises no alert",
    "invariant": "NoFalseAlert",
-   "code": "491c7ced2"
+   "code": "a9a3829d2"
   },
   {
    "id": "MG-2",
@@ -1073,7 +1073,7 @@
    "status": "closed",
    "property": "Once all reports are read, main has started to remove every worker of a reaped prototype",
    "invariant": "NoLeftover",
-   "code": "491c7ced2"
+   "code": "a9a3829d2"
   }
  ]
 }
