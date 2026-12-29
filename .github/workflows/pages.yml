@@ -72,6 +72,19 @@ jobs:
       - name: Publish the state page as Markdown too
         run: cp docs/state/index.md site/state/index.md
 
+      # A second address of the town, for a visitor whose network cuts every connection to our
+      # server after about 16 KB. The branch `town` is what is live there; the copy follows it
+      # at the next run. What the town asks our server (the board, letters) has no answer here.
+      - name: Add the copy of the town
+        continue-on-error: true
+        run: |
+          git fetch --depth=1 origin town
+          mkdir -p site/town
+          git archive FETCH_HEAD | tar -x -C site/town
+          # The copy names itself as its own address. The board and the letters stay on our server.
+          grep -rlIF 'https://freeunit.andypost.dev/town/' site/town |
+            xargs -r sed -i "s#https://freeunit.andypost.dev/town/#https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/town/#g"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
