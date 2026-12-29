@@ -15,7 +15,9 @@ FreeUnitQuitDeadline cites `ec9080a1` and a
 draft; see their sections. FreeUnitHeld and the refused start of FreeUnitCert
 cite `0480a1f9b` (2026-12-27), as do the manifest rows RS-3, CT-2, ST-1, PM-2
 and TC-1, whose functions were read again at that commit. FreeUnitMpCache
-cites `b78ddbe5` and FreeUnitShmWait `0480a1f9b`; see their sections.
+cites `b78ddbe5`, FreeUnitShmWait and FreeUnitStartAgain `ee83fa9d`,
+FreeUnitMainGate `491c7ced2` (freeunit#1305); see their sections. The manifest rows QD-1, BD-3, LR-3, RS-4, RQ-2 and LF-4 cite
+`ee83fa9d` too: the changes in their functions do not touch what the row says.
 
 ## Run the checks
 
@@ -882,28 +884,88 @@ which is merged after the pin, are not modeled. Builds with AddressSanitizer or
 
 ## A wait for shared memory
 
-[FreeUnitShmWait](tla/FreeUnitShmWait.tla) asks whether a wait of libunit for
-shared memory always ends. An application at its `shm` limit waits in
-`nxt_unit_wait_shm_ack()` for `SHM_ACK` from the router. A router that is gone
-sends nothing. The model cites master `0480a1f9b`. The wait that ends on the
-hang-up of the router port is
-[freeunit#1294](https://github.com/freeunitorg/freeunit/pull/1294) at
-`32c0c59b`, which is an open draft.
+[FreeUnitShmWait](tla/FreeUnitShmWait.tla) asks whether a wait for shared
+memory always ends. An application at its `shm` limit waits for `SHM_ACK` from
+the router, and a router that is gone sends nothing. The model cites master
+`ee83fa9d`.
 
-A QUIT cannot end the wait: a restart and a shutdown send the same message,
-and after a restart the router still takes the rest of the response.
+A blocking caller waits in `nxt_unit_wait_shm_ack()`. Since
+[freeunit#1294](https://github.com/freeunitorg/freeunit/pull/1294) (`8150c1fc`)
+the wait also ends on the hang-up of the router port. A QUIT cannot end it: a
+restart and a shutdown send the same message, and after a restart the router
+still takes the rest of the response.
+
+wasm-wasi-component does not wait there since
+[freeunit#1297](https://github.com/freeunitorg/freeunit/pull/1297)
+(`ee83fa9d`): its main thread reads the port, `shm_ack_handler` wakes the
+writers, and they also try again after 100 ms. A try that finds no room sends
+OOSM, and that send fails when the router is gone.
 
 | Configuration | Question | Result |
 | --- | --- | --- |
-| [code](tla/FreeUnitShmWait.cfg) | does every wait end, with no response cut, with freeunit#1294? | no error (558 distinct states) |
-| [master](tla/FreeUnitShmWait_master.cfg) | does every wait end on master? | violates `WaitEnds` |
+| [code](tla/FreeUnitShmWait.cfg) | does every blocking wait end, with no response cut? | no error (586 distinct states) |
+| [wasm](tla/FreeUnitShmWait_wasm.cfg) | the same for wasm-wasi-component, when an ack can be lost | no error |
+| [master](tla/FreeUnitShmWait_master.cfg) | only `SHM_ACK` ends the wait, before `8150c1fc` | violates `WaitEnds` |
+| [shared](tla/FreeUnitShmWait_shared.cfg) | another thread reads the same port, before `ee83fa9d` | violates `WaitEnds` |
 | [quit](tla/FreeUnitShmWait_quit.cfg) | what if a QUIT ends the wait? | violates `NotCut` |
-| [gap_async](tla/FreeUnitShmWait_gap_async.cfg) | Go and Python ASGI with freeunit#1294 | violates `WaitEnds`: a known gap |
+| [gap_async](tla/FreeUnitShmWait_gap_async.cfg) | Go and Python ASGI, which wait for the handler only | violates `WaitEnds`: a known gap |
 
 The model has two threads, one free chunk and two parts for each response.
 Idle threads, parked buffers
-([freeunit#1263](https://github.com/freeunitorg/freeunit/issues/1263)), lost
-port messages and the exit of the process after its waits are not modeled.
+([freeunit#1263](https://github.com/freeunitorg/freeunit/issues/1263)), other
+lost port messages, the run of chunks that large headers need and the exit of
+the process after its waits are not modeled.
+
+The model leaves out a limit that is reached only by chunks that the
+application holds and has not sent. libunit sends no OOSM then, so these
+results say nothing about that case.
+
+## A restart while a worker is starting
+
+[FreeUnitStartAgain](tla/FreeUnitStartAgain.tla) asks whether an application
+gets its `spare` workers back after a restart that comes while one worker is
+still starting. The restart sends QUIT to that worker too. It still counts as
+pending when the old workers exit, so no replacement starts for it then. If it
+registers, the router quits it and starts a new one. If it exits without
+registering, master starts nothing, and the application stays one worker
+short until a request comes.
+[freeunit#1304](https://github.com/freeunitorg/freeunit/pull/1304) at
+`e992f46f` starts the replacement there too. It is merged as `177c6a6d`.
+
+| Configuration | Question | Result |
+| --- | --- | --- |
+| [code](tla/FreeUnitStartAgain.cfg) | `"spare"` 2, two restarts, with freeunit#1304 | no error |
+| [master](tla/FreeUnitStartAgain_master.cfg) | the same as the first, on master | violates `SpareReturns` |
+| [gap_timeout](tla/FreeUnitStartAgain_gap_timeout.cfg) | freeunit#1304, and the old start reaches `start_timeout` | violates `SpareReturns`: a known gap |
+
+A start past `start_timeout` whose process then exits gets no replacement,
+with freeunit#1304 too. This is read in the code and the model, not run. A
+failed start gets no replacement without a restart either.
+
+The model has no requests, so the processes never exceed `spare`, and `max`
+is not modeled. It omits other failed starts, the prototype and
+`max_pending_processes`.
+
+## A report of an exited prototype
+
+[FreeUnitMainGate](tla/FreeUnitMainGate.tla) asks what the main process does
+with a report that an application prototype sent before it exited, when main
+reads it after the prototype's SIGCHLD. Master logs the alert "not a child of
+the sender".
+[freeunit#1305](https://github.com/freeunitorg/freeunit/pull/1305) at
+`491c7ced2` drops without an alert only a report that names a worker the
+prototype no longer lists; a report of a listed worker is still handled. It is
+open.
+
+| Configuration | Question | Result |
+| --- | --- | --- |
+| [code](tla/FreeUnitMainGate.cfg) | with freeunit#1305 | no error |
+| [master](tla/FreeUnitMainGate_master.cfg) | the same, on master | violates `NoFalseAlert` |
+| [broad](tla/FreeUnitMainGate_broad.cfg) | every message of a reaped prototype is dropped | violates `NoLeftover` |
+
+The model has one prototype and one worker, and the prototype reports the end
+of the worker before it exits. "Removed" means that main has closed the ports
+of the worker. It was not run against a live `unitd`.
 
 ## Areas with no model yet
 

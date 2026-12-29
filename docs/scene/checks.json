@@ -1,7 +1,7 @@
 {
- "code": "f4c3d9de9, 944a356d5, 0480a1f9b, e752b88a, 0ae73b76, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1, da1c7ba7, b78ddbe5",
- "model": "b0acba936e",
- "date": "2026-12-27",
+ "code": "f4c3d9de9, 944a356d5, 0480a1f9b, e752b88a, 0ae73b76, ee83fa9d, 5e2df4d, 65c54c875, 360a7580, 65c54c87, ec9080a1, da1c7ba7, b78ddbe5, 491c7ced2",
+ "model": "fb757eab40",
+ "date": "2026-12-29",
  "rows": [
   {
    "id": "IPC-1",
@@ -337,7 +337,7 @@
    "status": "open",
    "property": "A request runs at most once and gets no error, and a work item is not posted again before it runs",
    "invariant": "RunsOnce, NoError, WorkOnce",
-   "code": "0ae73b76"
+   "code": "ee83fa9d"
   },
   {
    "id": "RQ-1",
@@ -353,7 +353,7 @@
    "status": "open",
    "property": "Each pool is freed in the end, a list holds a reference to each of its requests, and one death gives at most one start",
    "invariant": "AllFreed, LinkHeld, OneStart, NoStartInSweep, AnsweredOnce",
-   "code": "0ae73b76"
+   "code": "ee83fa9d"
   },
   {
    "id": "RL-1",
@@ -633,7 +633,7 @@
    "status": "closed",
    "property": "A waiting request is taken although a replaced worker still runs, and \"processes\" stays in \"max\"",
    "invariant": "Served, SlotsBounded",
-   "code": "65c54c875"
+   "code": "ee83fa9d"
   },
   {
    "id": "LF-5",
@@ -713,7 +713,7 @@
    "status": "open",
    "property": "The router access log writes to the current file at rest",
    "invariant": "AccessNew",
-   "code": "65c54c875"
+   "code": "ee83fa9d"
   },
   {
    "id": "BD-1",
@@ -737,7 +737,7 @@
    "status": "closed",
    "property": "A request is ended once, also when a body part cannot be allocated",
    "invariant": "DoneOnce",
-   "code": "65c54c875"
+   "code": "ee83fa9d"
   },
   {
    "id": "WS-1",
@@ -929,7 +929,7 @@
    "status": "closed",
    "property": "\"processes\": {\"max\"} bounds the processes that live, also those that got a QUIT",
    "invariant": "MaxBound",
-   "code": "ec9080a1"
+   "code": "ee83fa9d"
   },
   {
    "id": "QD-2",
@@ -1041,7 +1041,7 @@
    "status": "closed",
    "property": "A wait for shared memory ends, also when the router is gone",
    "invariant": "WaitEnds",
-   "code": "0480a1f9b"
+   "code": "ee83fa9d"
   },
   {
    "id": "SW-2",
@@ -1049,7 +1049,31 @@
    "status": "closed",
    "property": "No response is cut while the router can still take it",
    "invariant": "NotCut",
-   "code": "0480a1f9b"
+   "code": "ee83fa9d"
+  },
+  {
+   "id": "RS-5",
+   "at": "shm>w1",
+   "status": "closed",
+   "property": "After a restart that stops a starting worker, \"spare\" new workers come back without a request",
+   "invariant": "SpareReturns",
+   "code": "ee83fa9d"
+  },
+  {
+   "id": "MG-1",
+   "at": "main",
+   "status": "closed",
+   "property": "A report of a correct prototype that main reads after its SIGCHLD raises no alert",
+   "invariant": "NoFalseAlert",
+   "code": "491c7ced2"
+  },
+  {
+   "id": "MG-2",
+   "at": "main",
+   "status": "closed",
+   "property": "Once all reports are read, main has started to remove every worker of a reaped prototype",
+   "invariant": "NoLeftover",
+   "code": "491c7ced2"
   }
  ]
 }
