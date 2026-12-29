@@ -100,6 +100,9 @@ FreeUnitLogReopen.cfg ok
 FreeUnitLogReopen_access.cfg ok
 FreeUnitLogReopen_nolate.cfg NewFile
 FreeUnitLogReopen_old.cfg QuietDelivered
+FreeUnitMainGate.cfg ok
+FreeUnitMainGate_broad.cfg NoLeftover
+FreeUnitMainGate_master.cfg NoFalseAlert
 FreeUnitMountRace.cfg ok
 FreeUnitMountRace_both.cfg OneStays
 FreeUnitMountRace_enoent.cfg MountSucceeds
@@ -204,6 +207,9 @@ FreeUnitSlotState_design.cfg NoDoubleFree
 FreeUnitSlotState_design_cancel.cfg NoDoubleFree
 FreeUnitSlotState_fix_kill.cfg ok
 FreeUnitSlotState_fix_kill_leak.cfg NoLeak
+FreeUnitStartAgain.cfg ok
+FreeUnitStartAgain_gap_timeout.cfg temporal
+FreeUnitStartAgain_master.cfg temporal
 FreeUnitStartLoss_before1229.cfg temporal
 FreeUnitStartLoss_before1232.cfg temporal
 FreeUnitStartLoss_before1241.cfg temporal
@@ -255,3 +261,5 @@ FreeUnitShmWait.cfg ok
 FreeUnitShmWait_master.cfg temporal
 FreeUnitShmWait_quit.cfg NotCut
 FreeUnitShmWait_gap_async.cfg temporal
+FreeUnitShmWait_shared.cfg temporal
+FreeUnitShmWait_wasm.cfg ok
