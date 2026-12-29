@@ -16,7 +16,7 @@ draft; see their sections. FreeUnitHeld and the refused start of FreeUnitCert
 cite `0480a1f9b` (2026-12-27), as do the manifest rows RS-3, CT-2, ST-1, PM-2
 and TC-1, whose functions were read again at that commit. FreeUnitMpCache
 cites `b78ddbe5`, FreeUnitShmWait and FreeUnitStartAgain `ee83fa9d`,
-FreeUnitMainGate `491c7ced2` (freeunit#1305); see their sections. The manifest rows QD-1, BD-3, LR-3, RS-4, RQ-2 and LF-4 cite
+FreeUnitMainGate `a9a3829d2` (freeunit#1305); see their sections. The manifest rows QD-1, BD-3, LR-3, RS-4, RQ-2 and LF-4 cite
 `ee83fa9d` too: the changes in their functions do not touch what the row says.
 
 ## Run the checks
@@ -891,15 +891,24 @@ the router, and a router that is gone sends nothing. The model cites master
 
 A blocking caller waits in `nxt_unit_wait_shm_ack()`. Since
 [freeunit#1294](https://github.com/freeunitorg/freeunit/pull/1294) (`8150c1fc`)
-the wait also ends on the hang-up of the router port. A QUIT cannot end it: a
-restart and a shutdown send the same message, and after a restart the router
-still takes the rest of the response.
+the wait also ends on the hang-up of the router port, so at a shutdown it ends
+when the router goes. The QUIT that a prototype passes to its workers at a
+restart or a shutdown does not end it: that QUIT carries a parameter, and of
+the QUIT messages the wait ends only on one with no body (`nxt_unit_is_quit()`).
+Such a QUIT comes, for example, from main to the workers that a dead prototype
+leaves, and then the response is cut while the router is there. The model
+leaves this out. After a restart the wait must go on, because the router still
+takes the rest of the response.
 
 wasm-wasi-component does not wait there since
 [freeunit#1297](https://github.com/freeunitorg/freeunit/pull/1297)
 (`ee83fa9d`): its main thread reads the port, `shm_ack_handler` wakes the
 writers, and they also try again after 100 ms. A try that finds no room sends
-OOSM, and that send fails when the router is gone.
+OOSM, and that send fails when the router is gone. Its `quit_handler` ends the
+process at once while a request is in flight, so a normal QUIT cuts that
+response. A graceful QUIT (SIGQUIT) does not call the handler while a request is
+in flight. The model does not have this step: "no response cut" is about the
+wait only.
 
 | Configuration | Question | Result |
 | --- | --- | --- |
@@ -938,7 +947,8 @@ short until a request comes.
 | [master](tla/FreeUnitStartAgain_master.cfg) | the same as the first, on master | violates `SpareReturns` |
 | [gap_timeout](tla/FreeUnitStartAgain_gap_timeout.cfg) | freeunit#1304, and the old start reaches `start_timeout` | violates `SpareReturns`: a known gap |
 
-A start past `start_timeout` whose process then exits gets no replacement,
+The model lets only a start of the old generation reach `start_timeout`. Such a
+start whose process then exits gets no replacement,
 with freeunit#1304 too. This is read in the code and the model, not run. A
 failed start gets no replacement without a restart either.
 
@@ -950,12 +960,12 @@ is not modeled. It omits other failed starts, the prototype and
 
 [FreeUnitMainGate](tla/FreeUnitMainGate.tla) asks what the main process does
 with a report that an application prototype sent before it exited, when main
-reads it after the prototype's SIGCHLD. Master logs the alert "not a child of
-the sender".
+reads it after the prototype's SIGCHLD. Before freeunit#1305 master logged the
+alert "not a child of the sender".
 [freeunit#1305](https://github.com/freeunitorg/freeunit/pull/1305) at
-`491c7ced2` drops without an alert only a report that names a worker the
-prototype no longer lists; a report of a listed worker is still handled. It is
-open.
+`a9a3829d2` drops without an alert a report that names a process which the
+prototype does not list, when the prototype is reaped or main has no record of
+the process; a report of a listed worker is still handled. It is merged.
 
 | Configuration | Question | Result |
 | --- | --- | --- |
