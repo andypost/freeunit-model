@@ -1020,38 +1020,53 @@ and the copy of the pool that a `fork()` makes.
 
 [FreeUnitQuitDeadline](tla/FreeUnitQuitDeadline.tla) follows
 [freeunit#1255](https://github.com/freeunitorg/freeunit/pull/1255), a draft
-for 1.38, at `d2317e9b`. A process that got a QUIT counts against
+for 1.38, at `d6f3cf2a`. A process that got a QUIT counts against
 `"processes": {"max"}` until it exits, and its prototype kills it when
 `"limits": {"quit_timeout"}` is over. FreeUnitIdleStop has the rule of 1.37.4,
 where such a process gives its slot back.
 
 The two rules need each other. The limit alone lets one process that hangs
 stop the application; the kill alone lets more than `max` processes live. The
-prototype has to keep the time: after a restart the router knows only the new
-prototype, which is not the parent of the old processes. Without a restart the
-router could do it too.
+prototype has to keep the time. After a restart the router has no prototype to
+ask until the next start, and with `"max": 1` the old process prevents that
+start. Later it knows only the new prototype, which is not the parent of the
+old processes. Without a restart the router could do it too.
 
-The rows of the manifest bind to symbols of master `ec9080a1`, because the
-functions that the pull request adds are not there yet.
+The router tells the prototype first and sends the QUIT after that, and each
+step can fail and be repeated. So with a deadline configured, for each process
+that got a QUIT the deadline runs, or its prototype still has to read its own
+QUIT, which starts it (`QuitHasDeadline`).
+
+This holds while the prototype lives. The model has no death of a prototype.
+If one dies before its children, main sends them only a QUIT, the next
+prototype is not their parent, and nothing kills a child that hangs. The pull
+request names this case as not covered.
+
+The rows of the manifest bind to symbols of master (QD-1 at `ee83fa9d`, the
+others at `ec9080a1`), because the functions that the pull request adds are
+not there yet.
 
 | Action | File | C symbol |
 | --- | --- | --- |
 | `CanStart`, `NeedStart`, `Arrive` | `src/nxt_router.h`, `src/nxt_router.c` | `nxt_router_app_can_start`, `nxt_router_app_need_start`, `nxt_router_app_start_reserve` |
+| `StartDone` | `src/nxt_router.c` | `nxt_router_app_port_ready` |
 | `IdleQuit`, `Expire`, `Replace` | `src/nxt_router.c` | `nxt_router_adjust_idle_timer`, `nxt_router_app_quit_expire`, `nxt_router_app_port_replace` |
-| `Tell` | `src/nxt_router.c`, `src/nxt_application.c` | new: `nxt_router_app_child_quit`, `nxt_proto_child_quit_handler` |
-| `Restart`, `ProtoQuit` | `src/nxt_router.c`, `src/nxt_application.c` | `nxt_router_app_restart_handler`, `nxt_proto_quit_children` |
+| `Report`, `Tell`, `SendQuit` | `src/nxt_router.c`, `src/nxt_application.c` | new: `nxt_router_app_child_quit`, `nxt_proto_child_quit_handler`, `nxt_router_app_replace_quit`, `nxt_router_app_quit_again` |
+| `Restart`, `ProtoQuit` | `src/nxt_router.c`, `src/nxt_application.c` | `nxt_router_app_restart_handler`, new: `nxt_router_app_restart_slots`, `nxt_proto_quit_children` |
 | `Kill` | `src/nxt_application.c` | new: `nxt_proto_quit_expire` |
-| `Gone` | `src/nxt_router.c` | `nxt_router_app_port_close` |
+| `Gone` | `src/nxt_router.c` | `nxt_router_app_port_close`, before READY `nxt_router_app_start_again` |
 
 | Configuration | What changes | Result |
 | --- | --- | --- |
-| [max 1](tla/FreeUnitQuitDeadline.cfg) | nothing | no error; `MaxBound`, `NotRefused`, `DueAfterQuit`, `Served` and `Ends` hold (3,151 distinct states) |
-| [max 2](tla/FreeUnitQuitDeadline_max2.cfg) | `"max": 2` | no error (59,347 distinct states) |
+| [max 1](tla/FreeUnitQuitDeadline.cfg) | nothing | no error; `MaxBound`, `NotRefused`, `DueAfterQuit`, `QuitHasDeadline`, `Served` and `Ends` hold (4,458 distinct states) |
+| [max 2](tla/FreeUnitQuitDeadline_max2.cfg) | `"max": 2` | no error (116,026 distinct states) |
 | [softmax](tla/FreeUnitQuitDeadline_softmax.cfg) | such a process does not count, as in 1.37.4 | violates `MaxBound` |
+| [late](tla/FreeUnitQuitDeadline_late.cfg) | a process that was still starting at a restart counts nowhere, as in 1.37.4 | violates `MaxBound` |
 | [nokill](tla/FreeUnitQuitDeadline_nokill.cfg) | the limit alone, `"quit_timeout": 0` | violates `Served` |
 | [notell](tla/FreeUnitQuitDeadline_notell.cfg) | the router does not report its own QUIT | violates `Served` |
-| [routertime](tla/FreeUnitQuitDeadline_routertime.cfg) | the router keeps the time and asks its current prototype | violates `Served` after a restart |
-| [early503](tla/FreeUnitQuitDeadline_early503.cfg) | a request gets 503 while such a process holds the last slot | violates `NotRefused` |
+| [routertime](tla/FreeUnitQuitDeadline_routertime.cfg) | the router keeps the time and asks its current prototype | violates `Served`: after a restart there is no prototype to ask |
+| [otherparent](tla/FreeUnitQuitDeadline_otherparent.cfg) | the same with `"max": 2`, so that a new prototype is there | violates `EndsWithProto`: that one is not the parent |
+| [early503](tla/FreeUnitQuitDeadline_early503.cfg) | a request gets 503 while such a process holds the last slot, also before the QUIT of a restart is sent | violates `NotRefused` |
 | [gap_request](tla/FreeUnitQuitDeadline_gap_request.cfg) | a process hangs in a request and gets no QUIT | violates `Served`: a known gap, the subject of freeunit#1013 |
 
 There is no clock, and a kill can come at any moment after the QUIT. The model

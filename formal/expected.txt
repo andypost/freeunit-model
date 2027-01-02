@@ -143,9 +143,11 @@ FreeUnitPortMark_unmarked_takeover.cfg ok
 FreeUnitQuitDeadline.cfg ok
 FreeUnitQuitDeadline_early503.cfg NotRefused
 FreeUnitQuitDeadline_gap_request.cfg temporal
+FreeUnitQuitDeadline_late.cfg MaxBound
 FreeUnitQuitDeadline_max2.cfg ok
 FreeUnitQuitDeadline_nokill.cfg temporal
 FreeUnitQuitDeadline_notell.cfg temporal
+FreeUnitQuitDeadline_otherparent.cfg temporal
 FreeUnitQuitDeadline_routertime.cfg temporal
 FreeUnitQuitDeadline_softmax.cfg MaxBound
 FreeUnitRemovePid.cfg ok
